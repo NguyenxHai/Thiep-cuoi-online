@@ -55,14 +55,15 @@ export function parseVietnamDateParts(solarDate: string): VietnamDateParts {
     }
   }
 
-  // Trường hợp ngày thuần YYYY-MM-DD: tách trực tiếp không thông qua múi giờ thiết bị
+  // Trường hợp ngày thuần YYYY-MM-DD hoặc datetime-local YYYY-MM-DDTHH:mm: tách trực tiếp không thông qua múi giờ thiết bị
   const match = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   if (match) {
-    return {
-      year: Number(match[1]),
-      month: Number(match[2]),
-      day: Number(match[3]),
-    };
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    if (year >= 1900 && year <= 2100 && month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return { year, month, day };
+    }
   }
 
   return { year: 2026, month: 12, day: 20 };
@@ -85,6 +86,69 @@ export function extractStartTime(timeRange?: string | null): { hour: number; min
 }
 
 /**
+ * Chuyển đổi ngày dương lịch và khung giờ thành giá trị chuẩn cho ô nhập <input type="datetime-local"> (YYYY-MM-DDTHH:mm).
+ */
+export function toDateTimeLocalValue(solarDate: string, timeRange?: string | null): string {
+  const { year, month, day } = parseVietnamDateParts(solarDate);
+  const inlineTimeMatch = solarDate.match(/[Tt](\d{1,2}):(\d{2})/);
+  const { hour, minute } = inlineTimeMatch
+    ? {
+        hour: Math.min(23, Math.max(0, Number(inlineTimeMatch[1]))),
+        minute: Math.min(59, Math.max(0, Number(inlineTimeMatch[2]))),
+      }
+    : extractStartTime(timeRange);
+
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+/**
+ * Trích xuất giờ kết thúc (HH:mm) nếu khung giờ có dạng "HH:mm - HH:mm".
+ */
+export function extractEndTimeValue(timeRange?: string | null): string {
+  if (!timeRange) {
+    return '';
+  }
+  const matches = Array.from(timeRange.matchAll(/(\d{1,2}):(\d{2})/g));
+  const second = matches[1];
+  if (!second) {
+    return '';
+  }
+  const hour = Math.min(23, Math.max(0, Number(second[1])));
+  const minute = Math.min(59, Math.max(0, Number(second[2])));
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+/**
+ * Tách giá trị <input type="datetime-local"> (YYYY-MM-DDTHH:mm) thành ngày (YYYY-MM-DD) và giờ bắt đầu (HH:mm).
+ */
+export function splitDateTimeLocalValue(dateTimeLocal: string): {
+  solarDate: string;
+  startTime: string;
+} {
+  const match = dateTimeLocal.trim().match(/^(\d{4}-\d{2}-\d{2})[Tt](\d{2}:\d{2})/);
+  if (match && match[1] && match[2]) {
+    return {
+      solarDate: match[1],
+      startTime: match[2],
+    };
+  }
+  const parts = parseVietnamDateParts(dateTimeLocal);
+  return {
+    solarDate: `${String(parts.year).padStart(4, '0')}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`,
+    startTime: '10:30',
+  };
+}
+
+/**
+ * Tạo chuỗi hiển thị khung giờ thống nhất từ giờ bắt đầu và giờ kết thúc (ví dụ: "10:30 - 13:30").
+ */
+export function formatCeremonyTimeRange(startTime: string, endTime?: string): string {
+  const cleanStart = startTime.trim() || '10:30';
+  const cleanEnd = (endTime ?? '').trim();
+  return cleanEnd ? `${cleanStart} - ${cleanEnd}` : cleanStart;
+}
+
+/**
  * Tạo mốc thời gian chuẩn UTC tương ứng với giờ Việt Nam (+07:00) để đồng hồ đếm ngược
  * chạy đồng nhất dù khách mở thiệp ở bất kỳ quốc gia nào.
  */
@@ -98,7 +162,13 @@ export function buildCeremonyTimestamp(solarDate: string, timeRange?: string | n
   }
 
   const { year, month, day } = parseVietnamDateParts(trimmed);
-  const { hour, minute } = extractStartTime(timeRange);
+  const inlineTimeMatch = trimmed.match(/[Tt](\d{1,2}):(\d{2})/);
+  const { hour, minute } = inlineTimeMatch
+    ? {
+        hour: Math.min(23, Math.max(0, Number(inlineTimeMatch[1]))),
+        minute: Math.min(59, Math.max(0, Number(inlineTimeMatch[2]))),
+      }
+    : extractStartTime(timeRange);
 
   return Date.UTC(year, month - 1, day, hour - VIETNAM_OFFSET_HOURS, minute, 0);
 }

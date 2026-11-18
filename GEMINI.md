@@ -6,3 +6,4 @@
 6. Cấm sử dụng icon cho phản hồi lẫn viết giao diện (chỉ sử dụng cho các nút)
 7. Luôn sử dụng từ ngữ chuyên nghiệp, không sử dụng thuật ngữ chỉ dev hiểu hoặc lộ database, không nói về dữ liệu (ví dụ "Uy tín doanh nghiệp (Trust score hoặc trust_score)" => Uy tín doanh nghiệp)
 8. Cấm tự tiện xóa comment
+9. Dự án chỉ sử dụng Supabase và Supabase Storage, tuyệt đối không thêm bất kỳ cơ sở dữ liệu hoặc dịch vụ lưu trữ bên thứ ba nào khác

@@ -6,19 +6,26 @@ import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import type { WeddingBankInfo } from '@/types/wedding.types';
 import { downloadQrImage } from '@/utils/download-qr';
+import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { CheckIcon, CloseIcon, CopyIcon, DownloadIcon, GiftIcon } from './ButtonIcons';
 
 interface GiftBoxModalProps {
   bankInfo: WeddingBankInfo;
   theme: ResolvedWeddingTheme;
   styleCategory: TemplateStyleCategory;
+  preferredSide?: PreferredGuestSide;
 }
 
 /**
  * Hộp mừng cưới hiển thị ảnh mã QR thuần và thông tin ngân hàng Nhà Trai - Nhà Gái,
  * kèm nút sao chép số tài khoản tương thích Webview và nút tải ảnh mã QR về điện thoại.
  */
-export function GiftBoxModal({ bankInfo, theme, styleCategory }: GiftBoxModalProps) {
+export function GiftBoxModal({
+  bankInfo,
+  theme,
+  styleCategory,
+  preferredSide = null,
+}: GiftBoxModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [downloadingSide, setDownloadingSide] = useState<string | null>(null);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
@@ -27,6 +34,14 @@ export function GiftBoxModal({ bankInfo, theme, styleCategory }: GiftBoxModalPro
   if (!bankInfo || bankInfo.length === 0) {
     return null;
   }
+
+  const orderedBankInfo = preferredSide
+    ? [...bankInfo].sort((a, b) => {
+        if (a.side === preferredSide && b.side !== preferredSide) return -1;
+        if (b.side === preferredSide && a.side !== preferredSide) return 1;
+        return 0;
+      })
+    : bankInfo;
 
   const handleDownloadQr = async (qrUrl: string, side: 'groom' | 'bride', accountNumber: string) => {
     const sideKey = `${side}-${accountNumber}`;
@@ -173,7 +188,7 @@ export function GiftBoxModal({ bankInfo, theme, styleCategory }: GiftBoxModalPro
             )}
 
             <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              {bankInfo.map((account) => {
+              {orderedBankInfo.map((account) => {
                 const accountKey = `${account.side}-${account.account_number}`;
                 const isCopied = copiedKey === accountKey;
                 const isDownloading = downloadingSide === accountKey;

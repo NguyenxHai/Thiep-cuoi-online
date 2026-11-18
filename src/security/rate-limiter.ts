@@ -137,3 +137,83 @@ export function resetRateLimitStore(bucketKey?: string): void {
   }
   rateLimitStore.clear();
 }
+
+const DEFAULT_PIN_LOCK_LIMIT = 5;
+const DEFAULT_PIN_LOCK_WINDOW_MS = 15 * 60 * 1000; // Khóa IP 15 phút khi nhập sai quá 5 lần
+
+/**
+ * Kiểm tra xem khóa IP đã bị tạm khóa do vượt quá số lần nhập sai mã PIN/mật khẩu hay chưa (không tăng bộ đếm).
+ */
+export function checkFailedAttemptLock(
+  bucketKey: string,
+  options: RateLimitOptions = {},
+): RateLimitResult {
+  const limit = options.limit ?? DEFAULT_PIN_LOCK_LIMIT;
+  const windowMs = options.windowMs ?? DEFAULT_PIN_LOCK_WINDOW_MS;
+  const nowMs = options.nowMs ?? Date.now();
+  const cutoff = nowMs - windowMs;
+
+  const existing = rateLimitStore.get(bucketKey);
+  const recentFailures = (existing?.timestamps ?? []).filter((ts) => ts > cutoff);
+
+  if (recentFailures.length >= limit) {
+    const oldestFailure = recentFailures[0] ?? nowMs;
+    const resetAt = oldestFailure + windowMs;
+    const retryAfterSeconds = Math.max(1, Math.ceil((resetAt - nowMs) / 1000));
+    rateLimitStore.set(bucketKey, { timestamps: recentFailures });
+    return {
+      allowed: false,
+      limit,
+      remaining: 0,
+      retryAfterSeconds,
+      resetAt,
+    };
+  }
+
+  return {
+    allowed: true,
+    limit,
+    remaining: Math.max(0, limit - recentFailures.length),
+    retryAfterSeconds: 0,
+    resetAt: nowMs + windowMs,
+  };
+}
+
+/**
+ * Ghi nhận một lần nhập sai mã PIN/mật khẩu; nếu đạt ngưỡng 5 lần trong 15 phút thì trả về allowed = false.
+ */
+export function recordFailedAttempt(
+  bucketKey: string,
+  options: RateLimitOptions = {},
+): RateLimitResult {
+  const limit = options.limit ?? DEFAULT_PIN_LOCK_LIMIT;
+  const windowMs = options.windowMs ?? DEFAULT_PIN_LOCK_WINDOW_MS;
+  const nowMs = options.nowMs ?? Date.now();
+  const cutoff = nowMs - windowMs;
+
+  pruneExpiredEntries(windowMs, nowMs);
+
+  const existing = rateLimitStore.get(bucketKey);
+  const recentFailures = (existing?.timestamps ?? []).filter((ts) => ts > cutoff);
+  recentFailures.push(nowMs);
+  rateLimitStore.set(bucketKey, { timestamps: recentFailures });
+
+  const oldestFailure = recentFailures[0] ?? nowMs;
+  const resetAt = oldestFailure + windowMs;
+  const locked = recentFailures.length >= limit;
+
+  return {
+    allowed: !locked,
+    limit,
+    remaining: Math.max(0, limit - recentFailures.length),
+    retryAfterSeconds: locked ? Math.max(1, Math.ceil((resetAt - nowMs) / 1000)) : 0,
+    resetAt,
+  };
+}
+
+/**
+ * Xóa lịch sử nhập sai sau khi người dùng xác thực thành công.
+ */
+export function clearFailedAttempts(bucketKey: string): void {
+  rateLimitStore.delete(bucketKey);
+}

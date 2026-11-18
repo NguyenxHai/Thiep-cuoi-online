@@ -1,9 +1,12 @@
 import Link from 'next/link';
+import { SiteFooter } from '@/components/gallery/SiteFooter';
 import { TemplateCatalogSection } from '@/components/gallery/TemplateCatalogSection';
 import { TemplateShowcaseActions } from '@/components/gallery/TemplateShowcaseActions';
-import { PRICING_PACKAGE_LIST } from '@/config/pricing-packages';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
-import { loadTemplateCatalog } from '@/services/wedding-data-loader';
+import {
+  loadEffectivePricingPackageList,
+  loadTemplateCatalog,
+} from '@/services/wedding-data-loader';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +26,10 @@ const TOUCHPOINTS = [
 ];
 
 export default async function HomePage() {
-  const templates = await loadTemplateCatalog();
+  const [templates, pricingPackages] = await Promise.all([
+    loadTemplateCatalog(),
+    loadEffectivePricingPackageList(),
+  ]);
   const sampleSlug = MOCK_WEDDING_PHUONG_HUAN.slug;
   const coupleDisplay = `${MOCK_WEDDING_PHUONG_HUAN.groom_info.short_name} & ${MOCK_WEDDING_PHUONG_HUAN.bride_info.short_name}`;
 
@@ -67,7 +73,6 @@ export default async function HomePage() {
         {/* Bộ lọc 1 hàng theo Phong cách & Lưới Card Mockup khung điện thoại */}
         <TemplateCatalogSection
           templates={templates}
-          sampleWeddingSlug={sampleSlug}
           coupleDisplay={coupleDisplay}
           eventDateDisplay={MOCK_WEDDING_PHUONG_HUAN.groom_event.solar_date}
         />
@@ -92,7 +97,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-8 grid gap-6 md:grid-cols-2">
-            {PRICING_PACKAGE_LIST.map((pkg) => {
+            {pricingPackages.map((pkg) => {
               const isPremium = pkg.code === 'premium';
               return (
                 <div
@@ -149,6 +154,8 @@ export default async function HomePage() {
           </div>
         </section>
       </div>
+
+      <SiteFooter />
     </div>
   );
 }

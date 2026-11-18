@@ -1,30 +1,37 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { isCloudinaryConfigured } from '@/config/env';
+import { isSupabaseStorageConfigured } from '@/config/env';
 import {
   PRICING_PACKAGES,
   type PricingPackageType,
   validateAlbumCountForPackage,
 } from '@/config/pricing-packages';
-import { uploadWeddingMedia, type WeddingMediaKind } from '@/storage/cloudinary.service';
+import {
+  MAX_AUDIO_BYTES,
+  MAX_PHOTO_BYTES,
+  uploadWeddingMedia,
+  type WeddingMediaKind,
+} from '@/storage/supabase-storage.service';
 
 export const runtime = 'nodejs';
 
 /**
- * Kiểm tra trạng thái dịch vụ lưu trữ đám mây (không lộ khóa bí mật).
+ * Kiểm tra trạng thái dịch vụ lưu trữ Supabase Storage (không lộ khóa bí mật).
  */
 export async function GET() {
   return NextResponse.json({
-    cloudinary_configured: isCloudinaryConfigured(),
-    max_file_bytes: 15 * 1024 * 1024,
+    supabase_storage_configured: isSupabaseStorageConfigured(),
+    max_photo_bytes: MAX_PHOTO_BYTES,
+    max_audio_bytes: MAX_AUDIO_BYTES,
     basic_max_album_photos: PRICING_PACKAGES.basic.max_album_photos,
+    premium_max_album_photos: PRICING_PACKAGES.premium.max_album_photos,
     supported_image_formats: ['jpg', 'png', 'webp', 'heic'],
     supported_audio_formats: ['mp3', 'wav', 'm4a', 'ogg'],
   });
 }
 
 /**
- * Cổng tải ảnh cưới độ phân giải cao và nhạc nền lên Cloudinary (tự nén & chuyển đổi WebP),
- * hoặc lưu cục bộ phục vụ kiểm thử khi chưa cấu hình khóa Cloudinary.
+ * Cổng tải ảnh cưới và nhạc nền lên Supabase Storage,
+ * hoặc lưu tạm cục bộ phục vụ kiểm thử khi chưa điền khóa Supabase.
  */
 export async function POST(request: NextRequest) {
   let formData: FormData;

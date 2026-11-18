@@ -1,7 +1,11 @@
 import { isWeddingLinkExpired } from '../config/pricing-packages';
-import { createSupabasePublicClient } from '../config/supabase-client';
+import { createSupabaseAdminClient } from '../config/supabase-client';
 import { MOCK_WEDDING_PHUONG_HUAN } from '../data/mock-weddings';
-import { appendMockWish, listPublicMockWishes } from '../data/mock-wish-store';
+import {
+  appendMockWish,
+  listPublicMockWishes,
+  publishWishRealtimeEvent,
+} from '../data/mock-wish-store';
 import { WeddingRepository } from '../repositories/wedding.repository';
 import { toPublicWishDto, WishRepository } from '../repositories/wish.repository';
 import { validateWishContentSafety } from '../security/profanity-filter';
@@ -51,7 +55,7 @@ export async function resolveWeddingIdentifier(
 ): Promise<{ weddingId: string; canAcceptWishes: boolean } | null> {
   if (isSupabaseConfigured()) {
     try {
-      const client = createSupabasePublicClient();
+      const client = createSupabaseAdminClient();
       const repo = new WeddingRepository(client);
       const result = UUID_REGEX.test(idOrSlug)
         ? await repo.getWeddingById(idOrSlug)
@@ -109,7 +113,7 @@ export async function fetchWeddingWishesPipeline(
 
   if (isSupabaseConfigured()) {
     try {
-      const client = createSupabasePublicClient();
+      const client = createSupabaseAdminClient();
       const wishRepo = new WishRepository(client);
       const result = await wishRepo.listPublicGuestbookWishes(target.weddingId, options);
 
@@ -210,7 +214,7 @@ export async function submitWishPipeline(
   // 4. Lưu vào Supabase hoặc kho mẫu cục bộ và chỉ trả về DTO công khai
   if (isSupabaseConfigured()) {
     try {
-      const client = createSupabasePublicClient();
+      const client = createSupabaseAdminClient();
       const wishRepo = new WishRepository(client);
       const result = await wishRepo.createWish({
         ...validated,
@@ -223,6 +227,8 @@ export async function submitWishPipeline(
           body: { error: result.error ?? 'Không thể ghi nhận phản hồi lúc này.' },
         };
       }
+
+      publishWishRealtimeEvent(result.data, 'INSERT');
 
       return {
         status: 201,

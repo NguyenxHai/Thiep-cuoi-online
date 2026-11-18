@@ -1,25 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../types/database.types.js';
-import { getAdminEnv, getPublicEnv } from './env.js';
+import { getAdminEnv } from './env.js';
 
 export type TypedSupabaseClient = SupabaseClient<Database>;
-
-/**
- * Khởi tạo kết nối Supabase công khai dùng cho giao diện khách mời xem thiệp.
- * Mọi truy vấn qua kết nối này đều tuân thủ chính sách bảo mật cấp dòng (RLS).
- */
-export function createSupabasePublicClient(
-  customEnv?: Record<string, string | undefined>,
-): TypedSupabaseClient {
-  const { supabaseUrl, supabaseAnonKey } = getPublicEnv(customEnv);
-
-  return createClient<Database>(supabaseUrl, supabaseAnonKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
-  });
-}
 
 /**
  * Khởi tạo kết nối Supabase quyền quản trị.

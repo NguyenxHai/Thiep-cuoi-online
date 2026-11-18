@@ -82,23 +82,32 @@ export function listPublicMockWishes(
 }
 
 /**
- * Thêm bản ghi mới vào kho mẫu cục bộ và chỉ phát sóng DTO công khai nếu có nội dung lời chúc được duyệt.
+ * Phát sự kiện lời chúc công khai tới các trình duyệt đang lắng nghe luồng SSE.
  */
-export function appendMockWish(wish: WishRecord): WishRecord {
-  const { wishesByWedding, emitter } = getRuntimeState();
-  const existing = wishesByWedding.get(wish.wedding_id) ?? [];
-  wishesByWedding.set(wish.wedding_id, [wish, ...existing]);
-
+export function publishWishRealtimeEvent(
+  wish: WishRecord,
+  type: 'INSERT' | 'UPDATE' = 'INSERT',
+): void {
+  const { emitter } = getRuntimeState();
   const publicDto = toPublicWishDto(wish);
   if (publicDto) {
     const eventPayload: WishRealtimeEvent = {
-      type: 'INSERT',
+      type,
       weddingId: wish.wedding_id,
       wish: publicDto,
     };
     emitter.emit(`wish:${wish.wedding_id}`, eventPayload);
   }
+}
 
+/**
+ * Thêm bản ghi mới vào kho mẫu cục bộ và chỉ phát sóng DTO công khai nếu có nội dung lời chúc được duyệt.
+ */
+export function appendMockWish(wish: WishRecord): WishRecord {
+  const { wishesByWedding } = getRuntimeState();
+  const existing = wishesByWedding.get(wish.wedding_id) ?? [];
+  wishesByWedding.set(wish.wedding_id, [wish, ...existing]);
+  publishWishRealtimeEvent(wish, 'INSERT');
   return wish;
 }
 
@@ -115,4 +124,46 @@ export function subscribeLocalWishEvents(
   return () => {
     emitter.off(channel, listener);
   };
+}
+
+/**
+ * Lấy toàn bộ danh sách lời chúc và xác nhận tham dự (kể cả số điện thoại và trạng thái ẩn/hiện)
+ * để chủ thiệp xem sau khi đã mở khóa bằng mã PIN.
+ */
+export function listMockWishesForOwner(weddingId: string): WishRecord[] {
+  const { wishesByWedding } = getRuntimeState();
+  const records = wishesByWedding.get(weddingId) ?? [];
+  return [...records].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+}
+
+/**
+ * Bật hoặc ẩn hiển thị một lời chúc trên sổ lưu bút công khai của thiệp mẫu cục bộ.
+ */
+export function toggleMockWishApproval(
+  weddingId: string,
+  wishId: string,
+  isApproved: boolean,
+): WishRecord | null {
+  const { wishesByWedding } = getRuntimeState();
+  const records = wishesByWedding.get(weddingId) ?? [];
+  const target = records.find((item) => item.id === wishId);
+  if (!target) {
+    return null;
+  }
+  target.is_approved = isApproved;
+  return target;
+}
+
+/**
+ * Tìm bản ghi lời chúc theo mã định danh trên tất cả thiệp cục bộ.
+ */
+export function findMockWishById(wishId: string): WishRecord | null {
+  const { wishesByWedding } = getRuntimeState();
+  for (const records of wishesByWedding.values()) {
+    const found = records.find((item) => item.id === wishId);
+    if (found) {
+      return found;
+    }
+  }
+  return null;
 }

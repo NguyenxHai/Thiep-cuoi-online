@@ -18,6 +18,7 @@ interface UseRsvpFormOptions {
   initialWishes: PublicWishDto[];
   initialPagination?: WishPaginationMeta;
   defaultGuestName: string;
+  defaultEventSide?: EventSide;
   canSubmit: boolean;
 }
 
@@ -91,6 +92,7 @@ export function useRsvpForm({
   initialWishes,
   initialPagination,
   defaultGuestName,
+  defaultEventSide = 'both',
   canSubmit,
 }: UseRsvpFormOptions) {
   const prefilledName =
@@ -116,7 +118,7 @@ export function useRsvpForm({
 
   const [guestName, setGuestName] = useState(prefilledName);
   const [guestPhone, setGuestPhone] = useState('');
-  const [eventSide, setEventSide] = useState<EventSide>('both');
+  const [eventSide, setEventSide] = useState<EventSide>(defaultEventSide);
   const [attendanceStatus, setAttendanceStatus] = useState<AttendanceStatus>('attending');
   const [numberOfGuests, setNumberOfGuests] = useState(1);
   const [message, setMessage] = useState('');

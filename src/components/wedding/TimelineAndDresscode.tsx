@@ -1,12 +1,14 @@
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import type { DresscodeConfig, TimelineItem } from '@/types/wedding.types';
+import type { PreferredGuestSide } from '@/utils/guest-personalization';
 
 interface TimelineAndDresscodeProps {
   timeline: TimelineItem[];
   dresscode?: DresscodeConfig | null;
   theme: ResolvedWeddingTheme;
   styleCategory: TemplateStyleCategory;
+  preferredSide?: PreferredGuestSide;
 }
 
 const SIDE_LABELS: Record<'groom' | 'bride' | 'both', string> = {
@@ -23,11 +25,20 @@ export function TimelineAndDresscode({
   dresscode,
   theme,
   styleCategory,
+  preferredSide = null,
 }: TimelineAndDresscodeProps) {
   const isTraditional = styleCategory === 'traditional';
   const isMinimalist = styleCategory === 'minimalist';
   const hasTimeline = timeline.length > 0;
   const hasDresscode = Boolean(dresscode && dresscode.colors.length > 0);
+
+  const orderedTimeline = preferredSide
+    ? [...timeline].sort((a, b) => {
+        const score = (side?: 'groom' | 'bride' | 'both') =>
+          side === preferredSide ? 0 : side === 'both' || !side ? 1 : 2;
+        return score(a.side) - score(b.side);
+      })
+    : timeline;
 
   if (!hasTimeline && !hasDresscode) {
     return null;
@@ -80,7 +91,7 @@ export function TimelineAndDresscode({
               </h3>
 
               <div className="mt-6 space-y-6 border-l pl-6" style={{ borderColor: `${theme.primary_color}45` }}>
-                {timeline.map((item, idx) => (
+                {orderedTimeline.map((item, idx) => (
                   <div key={`${item.time}-${idx}`} className="relative">
                     <span
                       className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 bg-white"

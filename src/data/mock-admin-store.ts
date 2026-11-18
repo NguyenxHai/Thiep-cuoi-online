@@ -1,0 +1,305 @@
+import { randomUUID } from 'node:crypto';
+import {
+  calculatePackageExpiresAt,
+  isWeddingLinkExpired,
+  type PricingPackageType,
+  validateAlbumCountForPackage,
+} from '../config/pricing-packages';
+import {
+  buildRenderedWeddingPayload,
+  type RenderedWeddingPayload,
+} from '../services/wedding-renderer.service';
+import type { TemplateFeatureCode, TemplateRecord } from '../types/template.types';
+import type {
+  CreateWeddingInput,
+  PublicWeddingRecord,
+  WeddingRecord,
+} from '../types/wedding.types';
+import { MOCK_TEMPLATES, MOCK_WEDDING_PHUONG_HUAN } from './mock-weddings';
+import { listPublicMockWishes } from './mock-wish-store';
+
+const ALL_FEATURES: TemplateFeatureCode[] = [
+  'countdown',
+  'album',
+  'love_story',
+  'timeline',
+  'map',
+  'music',
+  'bank_qr',
+  'rsvp',
+];
+
+interface GlobalAdminRuntimeState {
+  templates: TemplateRecord[];
+  weddings: WeddingRecord[];
+}
+
+const globalForAdminStore = globalThis as unknown as {
+  __weddingAdminRuntimeState?: GlobalAdminRuntimeState;
+};
+
+function getAdminRuntimeState(): GlobalAdminRuntimeState {
+  if (!globalForAdminStore.__weddingAdminRuntimeState) {
+    const initialWedding: WeddingRecord = {
+      ...MOCK_WEDDING_PHUONG_HUAN,
+      passcode: '123456',
+    };
+
+    globalForAdminStore.__weddingAdminRuntimeState = {
+      templates: MOCK_TEMPLATES.map((tpl) => ({
+        ...tpl,
+        features: [...tpl.features],
+        default_config: { ...tpl.default_config },
+      })),
+      weddings: [initialWedding],
+    };
+  }
+  return globalForAdminStore.__weddingAdminRuntimeState;
+}
+
+export function listMockTemplates(onlyActive = false): TemplateRecord[] {
+  const all = getAdminRuntimeState().templates;
+  const filtered = onlyActive ? all.filter((tpl) => tpl.is_active) : all;
+  return [...filtered].sort((a, b) => a.sort_order - b.sort_order);
+}
+
+export function getMockTemplateBySlug(slug: string): TemplateRecord | null {
+  return getAdminRuntimeState().templates.find((tpl) => tpl.slug === slug) ?? null;
+}
+
+export function getMockTemplateById(id: string): TemplateRecord | null {
+  return getAdminRuntimeState().templates.find((tpl) => tpl.id === id) ?? null;
+}
+
+export function createMockTemplateRecord(input: {
+  name: string;
+  slug: string;
+  description?: string | null;
+  thumbnail_url: string;
+  style_category: TemplateRecord['style_category'];
+  default_config?: TemplateRecord['default_config'];
+  is_active?: boolean;
+}): TemplateRecord {
+  const state = getAdminRuntimeState();
+  const cleanSlug = input.slug.trim().toLowerCase();
+  if (state.templates.some((tpl) => tpl.slug === cleanSlug)) {
+    throw new Error(`Đường dẫn mẫu "${cleanSlug}" đã tồn tại.`);
+  }
+
+  const now = new Date().toISOString();
+  const record: TemplateRecord = {
+    id: randomUUID(),
+    name: input.name.trim(),
+    slug: cleanSlug,
+    description: input.description?.trim() || null,
+    thumbnail_url: input.thumbnail_url.trim(),
+    demo_url: `/phuong-huan-wedding?template=${cleanSlug}`,
+    style_category: input.style_category,
+    features: [...ALL_FEATURES],
+    default_config: input.default_config ?? {
+      primary_color: '#8C3B4A',
+      secondary_color: '#F8ECEE',
+      background_color: '#FFFDFD',
+      text_color: '#2D2426',
+    },
+    is_active: input.is_active ?? true,
+    sort_order: state.templates.length + 1,
+    created_at: now,
+    updated_at: now,
+  };
+
+  state.templates.push(record);
+  return record;
+}
+
+export function updateMockTemplateRecord(
+  id: string,
+  patch: Partial<
+    Pick<
+      TemplateRecord,
+      'name' | 'slug' | 'description' | 'thumbnail_url' | 'style_category' | 'default_config' | 'is_active'
+    >
+  >,
+): TemplateRecord | null {
+  const state = getAdminRuntimeState();
+  const target = state.templates.find((tpl) => tpl.id === id);
+  if (!target) {
+    return null;
+  }
+
+  Object.assign(target, {
+    ...patch,
+    updated_at: new Date().toISOString(),
+  });
+  return target;
+}
+
+export function listMockPublishedWeddingsForAdmin(): WeddingRecord[] {
+  return [...getAdminRuntimeState().weddings].sort(
+    (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at),
+  );
+}
+
+export function listMockWeddingSlugs(): string[] {
+  return getAdminRuntimeState().weddings.map((w) => w.slug);
+}
+
+export function createMockWeddingRecord(
+  input: CreateWeddingInput & { package_type: PricingPackageType },
+): WeddingRecord {
+  const state = getAdminRuntimeState();
+  if (state.weddings.some((w) => w.slug === input.slug)) {
+    throw new Error(`Đường dẫn "${input.slug}" đã tồn tại.`);
+  }
+
+  const now = new Date();
+  const nowIso = now.toISOString();
+
+  const record: WeddingRecord = {
+    id: randomUUID(),
+    slug: input.slug,
+    template_id: input.template_id,
+    package_type: input.package_type,
+    passcode: input.passcode,
+    is_active: input.is_active ?? true,
+    status: input.status ?? 'published',
+    groom_info: input.groom_info,
+    bride_info: input.bride_info,
+    groom_event: input.groom_event,
+    bride_event: input.bride_event,
+    cover_image_url: input.cover_image_url ?? input.album_urls?.[0]?.full_url ?? null,
+    album_urls: input.album_urls ?? [],
+    music_url: input.music_url ?? '/assets/audio/wedding-melody.wav',
+    music_title: input.music_title ?? 'Bản tình ca ngày cưới',
+    love_story: input.love_story ?? [],
+    timeline: input.timeline ?? [],
+    bank_info: input.bank_info ?? [],
+    custom_config: input.custom_config ?? {
+      countdown_target_side: 'groom',
+      show_love_story: true,
+      show_timeline: true,
+      show_bank_info: true,
+      show_rsvp: true,
+      show_music: true,
+      show_map: true,
+    },
+    published_at: nowIso,
+    expires_at: calculatePackageExpiresAt(input.package_type, now),
+    created_at: nowIso,
+    updated_at: nowIso,
+  };
+
+  state.weddings.unshift(record);
+  return record;
+}
+
+export function toggleMockWeddingActive(id: string, isActive: boolean): WeddingRecord | null {
+  const target = getAdminRuntimeState().weddings.find((w) => w.id === id);
+  if (!target) {
+    return null;
+  }
+  target.is_active = isActive;
+  target.updated_at = new Date().toISOString();
+  return target;
+}
+
+/**
+ * Tra cứu hồ sơ đám cưới cục bộ cho Cổng chủ thiệp theo slug (bao gồm cả trường hợp đang tạm tắt is_active).
+ */
+export function findMockWeddingBySlugForOwner(slug: string): WeddingRecord | null {
+  return getAdminRuntimeState().weddings.find((w) => w.slug === slug) ?? null;
+}
+
+/**
+ * Cho phép chủ thiệp tự cập nhật thông tin cơ bản và album ảnh sau khi xác thực đúng mã PIN 6 số.
+ * Luôn khóa cứng giới hạn ảnh theo gói dịch vụ đã đăng ký.
+ */
+export function updateMockWeddingForOwner(
+  slug: string,
+  passcode: string,
+  patch: Partial<
+    Pick<
+      WeddingRecord,
+      | 'is_active'
+      | 'groom_info'
+      | 'bride_info'
+      | 'groom_event'
+      | 'bride_event'
+      | 'cover_image_url'
+      | 'album_urls'
+      | 'music_url'
+      | 'music_title'
+      | 'bank_info'
+      | 'custom_config'
+    >
+  >,
+): { data: PublicWeddingRecord | null; error: string | null } {
+  const target = getAdminRuntimeState().weddings.find((w) => w.slug === slug);
+  if (!target) {
+    return { data: null, error: 'Không tìm thấy hồ sơ đám cưới tương ứng.' };
+  }
+
+  if (target.passcode !== passcode.trim()) {
+    return { data: null, error: 'Mã PIN quản lý thiệp không chính xác.' };
+  }
+
+  if (isWeddingLinkExpired(target.expires_at)) {
+    return { data: null, error: 'Liên kết thiệp cưới đã hết thời hạn lưu trữ của gói.' };
+  }
+
+  const nextAlbumUrls = patch.album_urls ?? target.album_urls;
+  const albumCheck = validateAlbumCountForPackage(target.package_type, nextAlbumUrls.length);
+  if (!albumCheck.valid) {
+    return { data: null, error: albumCheck.error };
+  }
+
+  Object.assign(target, {
+    ...patch,
+    updated_at: new Date().toISOString(),
+  });
+
+  const { passcode: _passcode, ...publicRecord } = target;
+  return { data: publicRecord, error: null };
+}
+
+export function getMockRenderedWeddingFromStore(
+  slug: string,
+  templateSlugOverride?: string | null,
+): RenderedWeddingPayload | null {
+  const state = getAdminRuntimeState();
+  const weddingRecord = state.weddings.find((w) => w.slug === slug);
+  if (
+    !weddingRecord ||
+    !weddingRecord.is_active ||
+    isWeddingLinkExpired(weddingRecord.expires_at)
+  ) {
+    return null;
+  }
+
+  // Luôn tra cứu mẫu kể cả khi mẫu đó vừa được gạt Ẩn khỏi trang chủ, giúp thiệp cũ không bị lỗi
+  const matchedTemplate =
+    (templateSlugOverride
+      ? state.templates.find((t) => t.slug === templateSlugOverride)
+      : undefined) ??
+    state.templates.find((t) => t.id === weddingRecord.template_id) ??
+    state.templates[0];
+
+  if (!matchedTemplate) {
+    return null;
+  }
+
+  const { passcode: _passcode, ...publicWedding }: { passcode: string } & PublicWeddingRecord =
+    weddingRecord;
+
+  const paginatedWishes = listPublicMockWishes(weddingRecord.id, { page: 1, limit: 20 });
+
+  return buildRenderedWeddingPayload(
+    {
+      ...publicWedding,
+      template_id: matchedTemplate.id,
+    },
+    matchedTemplate,
+    paginatedWishes.wishes,
+    paginatedWishes.pagination,
+  );
+}

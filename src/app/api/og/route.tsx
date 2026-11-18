@@ -1,11 +1,16 @@
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
 import { loadRenderedWedding } from '@/services/wedding-data-loader';
+import type { PublicWeddingRecord } from '@/types/wedding.types';
 import { resolveGuestNameFromQuery } from '@/utils/guest-personalization';
 
 export const runtime = 'nodejs';
+
+const MAX_OG_IMAGE_BYTES = 295 * 1024;
+const MAX_SOURCE_IMAGE_BYTES = 1800 * 1024;
 
 type OgFontOption = {
   name: string;
@@ -83,9 +88,128 @@ function loadOgFonts(): OgFontOption[] {
   return cachedOgFonts;
 }
 
+function getSupportedRasterMime(urlOrExt: string): 'image/jpeg' | 'image/png' | null {
+  const lower = urlOrExt.toLowerCase().split('?')[0] ?? '';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) {
+    return 'image/jpeg';
+  }
+  if (lower.endsWith('.png')) {
+    return 'image/png';
+  }
+  return null;
+}
+
+async function readLocalPublicFileAsDataUrl(relativeUrl: string): Promise<string | null> {
+  const publicRoot = path.resolve(process.cwd(), 'public');
+  let diskPath: string | null = null;
+
+  if (relativeUrl.startsWith('/api/media/local/')) {
+    const subPath = relativeUrl.replace('/api/media/local/', '').split('?')[0] ?? '';
+    const segments = subPath.split('/').filter((s) => s && s !== '.' && s !== '..');
+    const uploadsRoot = path.resolve(publicRoot, 'uploads');
+    const resolved = path.resolve(uploadsRoot, ...segments);
+    if (resolved.startsWith(`${uploadsRoot}${path.sep}`)) {
+      diskPath = resolved;
+    }
+  } else if (relativeUrl.startsWith('/')) {
+    const cleanPath = relativeUrl.slice(1).split('?')[0] ?? '';
+    const resolved = path.resolve(publicRoot, cleanPath);
+    if (resolved.startsWith(`${publicRoot}${path.sep}`)) {
+      diskPath = resolved;
+    }
+  }
+
+  if (!diskPath) {
+    return null;
+  }
+
+  const mime = getSupportedRasterMime(diskPath);
+  if (!mime) {
+    return null;
+  }
+
+  try {
+    const fileStat = await fsp.stat(diskPath);
+    if (!fileStat.isFile() || fileStat.size > MAX_SOURCE_IMAGE_BYTES) {
+      return null;
+    }
+    const buffer = await fsp.readFile(diskPath);
+    return `data:${mime};base64,${buffer.toString('base64')}`;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveCoverImageDataUrl(wedding?: PublicWeddingRecord): Promise<string | null> {
+  if (!wedding) {
+    return null;
+  }
+
+  const candidates: string[] = [];
+  if (wedding.cover_image_url) {
+    const matchingAlbumItem = (wedding.album_urls ?? []).find(
+      (item) =>
+        item.full_url === wedding.cover_image_url ||
+        item.url === wedding.cover_image_url ||
+        item.thumb_url === wedding.cover_image_url,
+    );
+    if (matchingAlbumItem?.thumb_url) {
+      candidates.push(matchingAlbumItem.thumb_url);
+    }
+    candidates.push(wedding.cover_image_url);
+  }
+
+  for (const item of wedding.album_urls ?? []) {
+    if (item.thumb_url) {
+      candidates.push(item.thumb_url);
+    }
+  }
+
+  for (const candidate of candidates) {
+    if (!candidate) {
+      continue;
+    }
+
+    if (candidate.startsWith('/')) {
+      const localDataUrl = await readLocalPublicFileAsDataUrl(candidate);
+      if (localDataUrl) {
+        return localDataUrl;
+      }
+      continue;
+    }
+
+    if (candidate.startsWith('https://')) {
+      const mime = getSupportedRasterMime(candidate);
+      if (!mime) {
+        continue;
+      }
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        const res = await fetch(candidate, { signal: controller.signal });
+        clearTimeout(timer);
+
+        if (!res.ok) {
+          continue;
+        }
+
+        const arrayBuf = await res.arrayBuffer();
+        if (arrayBuf.byteLength > 0 && arrayBuf.byteLength <= MAX_SOURCE_IMAGE_BYTES) {
+          return `data:${mime};base64,${Buffer.from(arrayBuf).toString('base64')}`;
+        }
+      } catch {
+        // Bỏ qua nếu ảnh từ xa không kịp phản hồi trong giới hạn thời gian
+      }
+    }
+  }
+
+  return null;
+}
+
 /**
- * Sinh ảnh xem trước OpenGraph (1200x630) phía máy chủ cho Zalo, Messenger và Facebook.
- * Hiển thị tên cặp đôi, ngày cưới và tên khách mời đã làm sạch theo tham số URL.
+ * Sinh ảnh xem trước OpenGraph (1200x630, luôn < 300KB) phía máy chủ cho Zalo, Messenger và Facebook.
+ * Hiển thị tên cặp đôi, ảnh bìa cưới (khi đủ gọn), ngày cưới và tên khách mời đã làm sạch.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -123,9 +247,10 @@ export async function GET(request: NextRequest) {
   const venueLine = primaryEvent?.venue_name ?? '';
 
   const fonts = loadOgFonts();
+  const coverDataUrl = await resolveCoverImageDataUrl(result.payload?.wedding);
 
-  return new ImageResponse(
-    (
+  function renderCard(withPhotoUrl: string | null) {
+    return (
       <div
         style={{
           width: '100%',
@@ -134,7 +259,7 @@ export async function GET(request: NextRequest) {
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: bgColor,
-          padding: '38px',
+          padding: '34px',
           fontFamily: 'Be Vietnam Pro',
           color: textColor,
         }}
@@ -144,124 +269,185 @@ export async function GET(request: NextRequest) {
             width: '100%',
             height: '100%',
             display: 'flex',
-            flexDirection: 'column',
+            flexDirection: withPhotoUrl ? 'row' : 'column',
             alignItems: 'center',
-            justifyContent: 'center',
+            justifyContent: withPhotoUrl ? 'space-between' : 'center',
+            gap: '38px',
             backgroundColor: cardBg,
             border: `2px solid ${borderColor}`,
             borderRadius: isTraditional || isMinimalist ? '4px' : '24px',
-            padding: '44px 64px',
-            textAlign: 'center',
+            padding: withPhotoUrl ? '36px 46px' : '44px 64px',
+            textAlign: withPhotoUrl ? 'left' : 'center',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              fontSize: '18px',
-              letterSpacing: '6px',
-              textTransform: 'uppercase',
-              color: primaryColor,
-              fontWeight: 600,
-            }}
-          >
-            Thiệp Mời Thành Hôn
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              marginTop: '24px',
-              fontSize: '64px',
-              fontFamily: 'Playfair Display',
-              fontWeight: 600,
-              color: textColor,
-            }}
-          >
-            {`${groomName}  &  ${brideName}`}
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              width: '120px',
-              height: '2px',
-              backgroundColor: primaryColor,
-              marginTop: '26px',
-              marginBottom: '26px',
-            }}
-          />
+          {withPhotoUrl && (
+            <div
+              style={{
+                width: '360px',
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                overflow: 'hidden',
+                borderRadius: isTraditional || isMinimalist ? '4px' : '18px',
+                border: `2px solid ${borderColor}`,
+                flexShrink: 0,
+              }}
+            >
+              <img
+                src={withPhotoUrl}
+                alt={`${groomName} & ${brideName}`}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                }}
+              />
+            </div>
+          )}
 
           <div
             style={{
               display: 'flex',
               flexDirection: 'column',
-              alignItems: 'center',
+              alignItems: withPhotoUrl ? 'flex-start' : 'center',
               justifyContent: 'center',
-              padding: '18px 40px',
-              borderRadius: isTraditional || isMinimalist ? '4px' : '16px',
-              border: `1px solid ${primaryColor}`,
-              backgroundColor: isTraditional ? 'rgba(255,255,255,0.06)' : '#FAF6F4',
+              flex: 1,
             }}
           >
             <div
               style={{
                 display: 'flex',
-                fontSize: '15px',
-                letterSpacing: '3px',
+                fontSize: '17px',
+                letterSpacing: '5px',
                 textTransform: 'uppercase',
-                opacity: 0.78,
+                color: primaryColor,
+                fontWeight: 600,
+              }}
+            >
+              Thiệp Cưới Thành Hôn
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                marginTop: '18px',
+                fontSize: withPhotoUrl ? '54px' : '64px',
+                fontFamily: 'Playfair Display',
+                fontWeight: 600,
                 color: textColor,
               }}
             >
-              Trân trọng kính mời
+              {`${groomName}  &  ${brideName}`}
             </div>
+
             <div
               style={{
                 display: 'flex',
-                marginTop: '8px',
-                fontSize: '34px',
+                width: '110px',
+                height: '2px',
+                backgroundColor: primaryColor,
+                marginTop: '20px',
+                marginBottom: '22px',
+              }}
+            />
+
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: withPhotoUrl ? 'flex-start' : 'center',
+                justifyContent: 'center',
+                padding: '16px 32px',
+                borderRadius: isTraditional || isMinimalist ? '4px' : '16px',
+                border: `1px solid ${primaryColor}`,
+                backgroundColor: isTraditional ? 'rgba(255,255,255,0.06)' : '#FAF6F4',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  fontSize: '14px',
+                  letterSpacing: '3px',
+                  textTransform: 'uppercase',
+                  opacity: 0.78,
+                  color: textColor,
+                }}
+              >
+                Trân trọng kính mời
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  marginTop: '8px',
+                  fontSize: '30px',
+                  fontWeight: 600,
+                  color: isTraditional ? '#F2D28B' : primaryColor,
+                }}
+              >
+                {guestName}
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                marginTop: '22px',
+                fontSize: '19px',
                 fontWeight: 600,
-                color: isTraditional ? '#F2D28B' : primaryColor,
+                opacity: 0.9,
               }}
             >
-              {guestName}
+              {dateLine}
             </div>
-          </div>
 
-          <div
-            style={{
-              display: 'flex',
-              marginTop: '28px',
-              fontSize: '20px',
-              fontWeight: 600,
-              opacity: 0.9,
-            }}
-          >
-            {dateLine}
+            {venueLine && (
+              <div
+                style={{
+                  display: 'flex',
+                  marginTop: '8px',
+                  fontSize: '16px',
+                  opacity: 0.76,
+                }}
+              >
+                {venueLine}
+              </div>
+            )}
           </div>
-
-          {venueLine && (
-            <div
-              style={{
-                display: 'flex',
-                marginTop: '10px',
-                fontSize: '17px',
-                opacity: 0.76,
-              }}
-            >
-              {venueLine}
-            </div>
-          )}
         </div>
       </div>
-    ),
-    {
-      width: 1200,
-      height: 630,
-      fonts,
-      headers: {
-        'Cache-Control': 'public, max-age=300',
-      },
+    );
+  }
+
+  if (coverDataUrl) {
+    try {
+      const photoResponse = new ImageResponse(renderCard(coverDataUrl), {
+        width: 1200,
+        height: 630,
+        fonts,
+      });
+      const photoBuffer = Buffer.from(await photoResponse.arrayBuffer());
+      if (photoBuffer.byteLength <= MAX_OG_IMAGE_BYTES) {
+        return new Response(photoBuffer, {
+          status: 200,
+          headers: {
+            'Content-Type': 'image/png',
+            'Content-Length': String(photoBuffer.byteLength),
+            'Cache-Control': 'public, max-age=300',
+          },
+        });
+      }
+    } catch {
+      // Quay về phiên bản chữ gọn nhẹ nếu ảnh nguồn vượt ngưỡng dung lượng hoặc không giải mã được
+    }
+  }
+
+  return new ImageResponse(renderCard(null), {
+    width: 1200,
+    height: 630,
+    fonts,
+    headers: {
+      'Cache-Control': 'public, max-age=300',
     },
-  );
+  });
 }

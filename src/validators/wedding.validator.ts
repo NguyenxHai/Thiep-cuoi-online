@@ -26,28 +26,6 @@ export const geoCoordinatesSchema = z.object({
   lng: z.number().min(-180, 'Kinh độ không hợp lệ').max(180, 'Kinh độ không hợp lệ'),
 });
 
-export const personProfileSchema = z.object({
-  full_name: z.string().trim().min(2, 'Họ tên không được để trống').max(120),
-  short_name: z.string().trim().min(1, 'Tên gọi ngắn không được để trống').max(60),
-  avatar_url: z.string().url('Đường dẫn ảnh đại diện không hợp lệ').nullable().optional(),
-  bio: z.string().trim().max(500).nullable().optional(),
-  birth_order: z.string().trim().max(50).nullable().optional(),
-  father_name: z.string().trim().max(120).nullable().optional(),
-  mother_name: z.string().trim().max(120).nullable().optional(),
-  family_address: z.string().trim().max(255).nullable().optional(),
-});
-
-export const weddingEventDetailSchema = z.object({
-  ceremony_name: z.string().trim().min(2, 'Tên nghi lễ không được để trống').max(120),
-  solar_date: z.string().trim().min(4, 'Ngày dương lịch không hợp lệ').max(40),
-  lunar_date: z.string().trim().min(4, 'Ngày âm lịch không được để trống').max(100),
-  time_range: z.string().trim().min(2, 'Khung giờ tổ chức không hợp lệ').max(60),
-  venue_name: z.string().trim().min(2, 'Tên địa điểm không được để trống').max(160),
-  address: z.string().trim().min(4, 'Địa chỉ không được để trống').max(300),
-  coordinates: geoCoordinatesSchema.nullable().optional(),
-  map_url: z.string().url('Đường dẫn bản đồ không hợp lệ').nullable().optional(),
-});
-
 const mediaPathOrUrlSchema = z
   .string()
   .trim()
@@ -56,6 +34,59 @@ const mediaPathOrUrlSchema = z
     (val) => val.startsWith('/') || /^https?:\/\/.+/i.test(val),
     'Đường dẫn ảnh hoặc âm thanh phải là địa chỉ web hợp lệ hoặc đường dẫn nội bộ',
   );
+
+export const personProfileSchema = z.object({
+  full_name: z.string().trim().min(2, 'Họ tên không được để trống').max(120),
+  short_name: z.string().trim().min(1, 'Tên gọi ngắn không được để trống').max(60),
+  avatar_url: mediaPathOrUrlSchema.nullable().optional(),
+  bio: z.string().trim().max(500).nullable().optional(),
+  birth_order: z.string().trim().max(50).nullable().optional(),
+  father_name: z.string().trim().max(120).nullable().optional(),
+  mother_name: z.string().trim().max(120).nullable().optional(),
+  family_address: z.string().trim().max(255).nullable().optional(),
+});
+
+const optionalHttpUrlSchema = z.preprocess(
+  (value) => {
+    if (typeof value !== 'string') {
+      return value ?? null;
+    }
+    const trimmed = value.trim();
+    return trimmed === '' ? null : trimmed;
+  },
+  z.string().url('Đường dẫn bản đồ không hợp lệ').nullable().optional(),
+);
+
+export const weddingEventDetailSchema = z
+  .object({
+    ceremony_name: z.string().trim().min(2, 'Tên nghi lễ không được để trống').max(120),
+    solar_date: z.string().trim().min(4, 'Ngày dương lịch không hợp lệ').max(40),
+    lunar_date: z.string().trim().min(4, 'Ngày âm lịch không được để trống').max(100),
+    time_range: z.string().trim().min(2, 'Khung giờ tổ chức không hợp lệ').max(60),
+    venue_name: z.string().trim().min(2, 'Tên địa điểm không được để trống').max(160),
+    address: z.string().trim().max(300).optional(),
+    address_text: z.string().trim().max(300).nullable().optional(),
+    coordinates: geoCoordinatesSchema.nullable().optional(),
+    map_url: optionalHttpUrlSchema,
+  })
+  .superRefine((event, ctx) => {
+    const resolvedAddress = (event.address_text || event.address || '').trim();
+    if (resolvedAddress.length < 4) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['address'],
+        message: 'Địa chỉ ghi bằng chữ không được để trống',
+      });
+    }
+  })
+  .transform((event) => {
+    const resolvedAddress = (event.address_text || event.address || '').trim();
+    return {
+      ...event,
+      address: resolvedAddress,
+      address_text: resolvedAddress,
+    };
+  });
 
 export const albumPhotoSchema = z
   .object({
@@ -75,7 +106,7 @@ export const loveStoryMilestoneSchema = z.object({
   date: z.string().trim().min(2).max(60),
   title: z.string().trim().min(2).max(120),
   description: z.string().trim().min(2).max(600),
-  image_url: z.string().url('Đường dẫn ảnh minh họa không hợp lệ').nullable().optional(),
+  image_url: mediaPathOrUrlSchema.nullable().optional(),
 });
 
 export const timelineItemSchema = z.object({
@@ -91,7 +122,7 @@ export const bankAccountDetailSchema = z.object({
   account_number: z.string().trim().min(4).max(40),
   account_holder: z.string().trim().min(2).max(120),
   branch: z.string().trim().max(120).nullable().optional(),
-  qr_image_url: z.string().url('Đường dẫn ảnh mã QR không hợp lệ').nullable().optional(),
+  qr_image_url: mediaPathOrUrlSchema.nullable().optional(),
 });
 
 export const weddingBankInfoSchema = z
@@ -142,9 +173,9 @@ const baseCreateWeddingSchema = z.object({
   bride_info: personProfileSchema,
   groom_event: weddingEventDetailSchema,
   bride_event: weddingEventDetailSchema,
-  cover_image_url: z.string().url('Đường dẫn ảnh bìa không hợp lệ').nullable().optional(),
+  cover_image_url: mediaPathOrUrlSchema.nullable().optional(),
   album_urls: z.array(albumPhotoSchema).optional(),
-  music_url: z.string().url('Đường dẫn nhạc nền không hợp lệ').nullable().optional(),
+  music_url: mediaPathOrUrlSchema.nullable().optional(),
   music_title: z.string().trim().max(120).nullable().optional(),
   love_story: z.array(loveStoryMilestoneSchema).optional(),
   timeline: z.array(timelineItemSchema).optional(),

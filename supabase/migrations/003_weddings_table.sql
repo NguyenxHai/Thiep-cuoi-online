@@ -43,6 +43,10 @@ CREATE TABLE IF NOT EXISTS public.weddings (
   CONSTRAINT chk_weddings_basic_max_10_photos CHECK (
     package_type <> 'basic' OR jsonb_array_length(album_urls) <= 10
   ),
+  -- Gói Nâng cao cho phép tối đa 30 ảnh cưới
+  CONSTRAINT chk_weddings_premium_max_30_photos CHECK (
+    package_type <> 'premium' OR jsonb_array_length(album_urls) <= 30
+  ),
   -- Gói Nâng cao giữ link sống vĩnh viễn (expires_at IS NULL)
   CONSTRAINT chk_weddings_premium_no_expiry CHECK (
     package_type <> 'premium' OR expires_at IS NULL

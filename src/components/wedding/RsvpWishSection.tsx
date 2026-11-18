@@ -15,6 +15,7 @@ interface RsvpWishSectionProps {
   initialWishes: PublicWishDto[];
   initialPagination?: WishPaginationMeta;
   defaultGuestName: string;
+  defaultEventSide?: EventSide;
   canSubmit: boolean;
   theme: ResolvedWeddingTheme;
   styleCategory: TemplateStyleCategory;
@@ -40,6 +41,7 @@ export function RsvpWishSection({
   initialWishes,
   initialPagination,
   defaultGuestName,
+  defaultEventSide = 'both',
   canSubmit,
   theme,
   styleCategory,
@@ -72,6 +74,7 @@ export function RsvpWishSection({
     initialWishes,
     initialPagination,
     defaultGuestName,
+    defaultEventSide,
     canSubmit,
   });
 

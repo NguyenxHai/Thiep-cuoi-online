@@ -9,22 +9,32 @@ import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
 import { TimelineAndDresscode } from '@/components/wedding/TimelineAndDresscode';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
+import type { PreferredGuestSide } from '@/utils/guest-personalization';
 
 interface TemplateProps {
   payload: RenderedWeddingPayload;
   guestName: string;
+  preferredSide?: PreferredGuestSide;
 }
 
 /**
  * Mẫu 3: Tối giản Tinh khôi (Lụa Ngà - Xanh Olive).
  * Đề cao khoảng thở không gian, đường nét mảnh thanh lịch và typography cân đối.
  */
-export function MinimalistIvoryTemplate({ payload, guestName }: TemplateProps) {
+export function MinimalistIvoryTemplate({
+  payload,
+  guestName,
+  preferredSide = null,
+}: TemplateProps) {
   const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
 
   return (
-    <WeddingInvitationShell payload={payload} guestName={guestName}>
-      {({ primaryEvent, resolvedGuestName }) => (
+    <WeddingInvitationShell
+      payload={payload}
+      guestName={guestName}
+      preferredSide={preferredSide}
+    >
+      {({ primaryEvent, resolvedGuestName, resolvedSide }) => (
         <div>
           {/* Phần mở đầu tối giản cân đối */}
           <header className="border-b border-[#E4E0D8] px-4 py-14 sm:py-20">
@@ -149,6 +159,7 @@ export function MinimalistIvoryTemplate({ payload, guestName }: TemplateProps) {
               showMap={sections.map}
               theme={theme}
               styleCategory={template.style_category}
+              preferredSide={resolvedSide}
             />
           </div>
 
@@ -160,6 +171,7 @@ export function MinimalistIvoryTemplate({ payload, guestName }: TemplateProps) {
                 dresscode={wedding.custom_config.dresscode}
                 theme={theme}
                 styleCategory={template.style_category}
+                preferredSide={resolvedSide}
               />
             </div>
           )}
@@ -182,6 +194,7 @@ export function MinimalistIvoryTemplate({ payload, guestName }: TemplateProps) {
                 bankInfo={wedding.bank_info}
                 theme={theme}
                 styleCategory={template.style_category}
+                preferredSide={resolvedSide}
               />
             </div>
           )}
@@ -194,6 +207,7 @@ export function MinimalistIvoryTemplate({ payload, guestName }: TemplateProps) {
                 initialWishes={wishes}
                 initialPagination={wishes_pagination}
                 defaultGuestName={resolvedGuestName}
+                defaultEventSide={resolvedSide ?? 'both'}
                 canSubmit={sections.can_submit_rsvp}
                 theme={theme}
                 styleCategory={template.style_category}

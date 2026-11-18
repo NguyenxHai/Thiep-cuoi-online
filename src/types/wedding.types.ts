@@ -26,6 +26,7 @@ export interface WeddingEventDetail {
   time_range: string;
   venue_name: string;
   address: string;
+  address_text?: string | null;
   coordinates?: GeoCoordinates | null;
   map_url?: string | null;
 }

@@ -1,6 +1,7 @@
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import type { WeddingEventDetail } from '@/types/wedding.types';
+import type { PreferredGuestSide } from '@/utils/guest-personalization';
 
 interface EventsAndMapSectionProps {
   groomEvent: WeddingEventDetail;
@@ -8,11 +9,13 @@ interface EventsAndMapSectionProps {
   showMap: boolean;
   theme: ResolvedWeddingTheme;
   styleCategory: TemplateStyleCategory;
+  preferredSide?: PreferredGuestSide;
 }
 
 function resolveGoogleMapsLink(event: WeddingEventDetail): string | null {
-  if (event.map_url) {
-    return event.map_url;
+  const rawUrl = event.map_url?.trim();
+  if (rawUrl && /^https?:\/\/.+/i.test(rawUrl)) {
+    return rawUrl;
   }
   if (event.coordinates) {
     return `https://maps.google.com/?q=${event.coordinates.lat},${event.coordinates.lng}`;
@@ -29,13 +32,13 @@ export function EventsAndMapSection({
   showMap,
   theme,
   styleCategory,
+  preferredSide = null,
 }: EventsAndMapSectionProps) {
   const isTraditional = styleCategory === 'traditional';
   const isMinimalist = styleCategory === 'minimalist';
-  const events = [
-    { key: 'groom', sideLabel: 'Gia đình Nhà Trai', event: groomEvent },
-    { key: 'bride', sideLabel: 'Gia đình Nhà Gái', event: brideEvent },
-  ];
+  const groomCard = { key: 'groom' as const, sideLabel: 'Gia đình Nhà Trai', event: groomEvent };
+  const brideCard = { key: 'bride' as const, sideLabel: 'Gia đình Nhà Gái', event: brideEvent };
+  const events = preferredSide === 'bride' ? [brideCard, groomCard] : [groomCard, brideCard];
 
   return (
     <section className="py-14 px-4">
@@ -84,15 +87,28 @@ export function EventsAndMapSection({
                 }}
               >
                 <div>
-                  <span
-                    className="inline-block rounded-full px-3 py-1 text-xs font-medium"
-                    style={{
-                      backgroundColor: theme.secondary_color,
-                      color: theme.primary_color,
-                    }}
-                  >
-                    {sideLabel}
-                  </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className="inline-block rounded-full px-3 py-1 text-xs font-medium"
+                      style={{
+                        backgroundColor: theme.secondary_color,
+                        color: theme.primary_color,
+                      }}
+                    >
+                      {sideLabel}
+                    </span>
+                    {preferredSide === key && (
+                      <span
+                        className="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+                        style={{
+                          borderColor: theme.primary_color,
+                          color: theme.primary_color,
+                        }}
+                      >
+                        Ưu tiên theo thiệp mời
+                      </span>
+                    )}
+                  </div>
 
                   <h3
                     className="mt-4 text-2xl font-semibold"
@@ -122,7 +138,9 @@ export function EventsAndMapSection({
                     </p>
                     <div className="pt-2">
                       <p className="font-semibold">{event.venue_name}</p>
-                      <p className="mt-1 leading-relaxed opacity-80">{event.address}</p>
+                      <p className="mt-1 leading-relaxed opacity-80">
+                        {event.address_text || event.address}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -139,7 +157,7 @@ export function EventsAndMapSection({
                         color: theme.primary_color,
                       }}
                     >
-                      Xem chỉ đường trên bản đồ
+                      Mở bản đồ chỉ đường
                     </a>
                   </div>
                 )}

@@ -1,5 +1,6 @@
 import type { PricingPackageType } from '../config/pricing-packages.js';
 import type { EventSide } from './common.types.js';
+import type { OrderStatus } from './order.types.js';
 import type {
   TemplateDefaultConfig,
   TemplateFeatureCode,
@@ -204,6 +205,95 @@ export interface Database {
           },
         ];
       };
+      orders: {
+        Row: {
+          id: string;
+          template_id: string | null;
+          template_slug: string;
+          template_name: string;
+          package_type: PricingPackageType;
+          package_price_vnd: number;
+          customer_name: string;
+          customer_zalo_phone: string;
+          clipboard_message: string;
+          status: OrderStatus;
+          telegram_notified: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          template_id?: string | null;
+          template_slug: string;
+          template_name: string;
+          package_type?: PricingPackageType;
+          package_price_vnd: number;
+          customer_name: string;
+          customer_zalo_phone: string;
+          clipboard_message: string;
+          status?: OrderStatus;
+          telegram_notified?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          template_id?: string | null;
+          template_slug?: string;
+          template_name?: string;
+          package_type?: PricingPackageType;
+          package_price_vnd?: number;
+          customer_name?: string;
+          customer_zalo_phone?: string;
+          clipboard_message?: string;
+          status?: OrderStatus;
+          telegram_notified?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'orders_template_id_fkey';
+            columns: ['template_id'];
+            isOneToOne: false;
+            referencedRelation: 'templates';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      pricing_settings: {
+        Row: {
+          package_type: PricingPackageType;
+          name: string;
+          price_vnd: number;
+          max_album_photos: number | null;
+          retention_months: number | null;
+          summary: string;
+          highlights: string[];
+          updated_at: string;
+        };
+        Insert: {
+          package_type: PricingPackageType;
+          name: string;
+          price_vnd: number;
+          max_album_photos?: number | null;
+          retention_months?: number | null;
+          summary: string;
+          highlights?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          package_type?: PricingPackageType;
+          name?: string;
+          price_vnd?: number;
+          max_album_photos?: number | null;
+          retention_months?: number | null;
+          summary?: string;
+          highlights?: string[];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
@@ -213,6 +303,7 @@ export interface Database {
       wedding_status: WeddingStatus;
       attendance_status: AttendanceStatus;
       event_side: EventSide;
+      order_status: OrderStatus;
     };
     CompositeTypes: Record<string, never>;
   };

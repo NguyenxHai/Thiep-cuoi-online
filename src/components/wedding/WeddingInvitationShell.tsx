@@ -1,29 +1,50 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useGuestPersonalization } from '@/hooks/useGuestPersonalization';
 import { useInvitationAudio } from '@/hooks/useInvitationAudio';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { WeddingEventDetail } from '@/types/wedding.types';
+import {
+  parseGuestSideFromSearchString,
+  type PreferredGuestSide,
+} from '@/utils/guest-personalization';
 import { MusicPlayerButton } from './MusicPlayerButton';
 import { SplashEnvelope } from './SplashEnvelope';
 
 interface WeddingInvitationShellProps {
   payload: RenderedWeddingPayload;
   guestName: string;
-  children: (helpers: { primaryEvent: WeddingEventDetail; resolvedGuestName: string }) => ReactNode;
+  preferredSide?: PreferredGuestSide;
+  children: (helpers: {
+    primaryEvent: WeddingEventDetail;
+    resolvedGuestName: string;
+    resolvedSide: PreferredGuestSide;
+  }) => ReactNode;
 }
 
 /**
- * Khung bao bọc dùng chung cho cả 3 mẫu thiệp: kết nối Hook cá nhân hóa URL và Hook nhạc nền/màn hình chờ.
+ * Khung bao bọc dùng chung cho cả 4 mẫu thiệp: kết nối Hook cá nhân hóa URL (?name=...&side=...)
+ * và Hook nhạc nền/màn hình chờ.
  */
 export function WeddingInvitationShell({
   payload,
   guestName,
+  preferredSide = null,
   children,
 }: WeddingInvitationShellProps) {
   const { wedding, template, theme, sections } = payload;
   const resolvedGuestName = useGuestPersonalization(guestName);
+  const [resolvedSide, setResolvedSide] = useState<PreferredGuestSide>(preferredSide);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.search) {
+      const sideFromUrl = parseGuestSideFromSearchString(window.location.search);
+      if (sideFromUrl) {
+        setResolvedSide(sideFromUrl);
+      }
+    }
+  }, []);
 
   const {
     audioRef,
@@ -38,10 +59,9 @@ export function WeddingInvitationShell({
     enabled: sections.music,
   });
 
+  const effectiveSide = resolvedSide ?? wedding.custom_config?.countdown_target_side ?? 'groom';
   const primaryEvent =
-    wedding.custom_config?.countdown_target_side === 'bride'
-      ? wedding.bride_event
-      : wedding.groom_event;
+    effectiveSide === 'bride' ? wedding.bride_event : wedding.groom_event;
 
   return (
     <div
@@ -78,7 +98,7 @@ export function WeddingInvitationShell({
       )}
 
       <main className={isOpened ? 'animate-fade-in-up' : 'h-screen overflow-hidden'}>
-        {children({ primaryEvent, resolvedGuestName })}
+        {children({ primaryEvent, resolvedGuestName, resolvedSide })}
       </main>
 
       {isOpened && sections.music && wedding.music_url && (

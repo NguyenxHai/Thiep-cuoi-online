@@ -1,9 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { PRICING_PACKAGE_LIST } from '@/config/pricing-packages';
-import type { TemplateRecord, TemplateStyleCategory } from '@/types/template.types';
+import { useState } from 'react';
+import type { TemplateRecord } from '@/types/template.types';
 
 type StyleFilterKey = 'all' | 'modern' | 'traditional' | 'chibi';
 
@@ -19,27 +18,8 @@ const STYLE_FILTER_TABS: StyleFilterTab[] = [
   { key: 'chibi', label: 'Chibi' },
 ];
 
-const STYLE_LABELS: Record<TemplateStyleCategory, string> = {
-  modern: 'Hiện đại',
-  traditional: 'Truyền thống',
-  chibi: 'Chibi',
-  minimalist: 'Hiện đại - Tối giản',
-};
-
-const FEATURE_LABELS: Record<string, string> = {
-  countdown: 'Đếm ngược ngày cưới',
-  album: 'Thư viện ảnh phóng to',
-  love_story: 'Câu chuyện tình yêu',
-  timeline: 'Lịch trình & Trang phục',
-  map: 'Bản đồ hai họ',
-  music: 'Nhạc nền phong bì',
-  bank_qr: 'Hộp mừng cưới QR Code',
-  rsvp: 'Xác nhận tham dự & Lưu bút',
-};
-
 interface TemplateCatalogSectionProps {
   templates: TemplateRecord[];
-  sampleWeddingSlug: string;
   coupleDisplay: string;
   eventDateDisplay: string;
 }
@@ -51,12 +31,10 @@ function PhoneMockupPreview({
   template,
   coupleDisplay,
   eventDateDisplay,
-  large = false,
 }: {
   template: TemplateRecord;
   coupleDisplay: string;
   eventDateDisplay: string;
-  large?: boolean;
 }) {
   const primaryColor = template.default_config.primary_color ?? '#8C3B4A';
   const secondaryColor = template.default_config.secondary_color ?? '#F8ECEE';
@@ -64,11 +42,7 @@ function PhoneMockupPreview({
   const textColor = template.default_config.text_color ?? '#2D2426';
 
   return (
-    <div
-      className={`mx-auto rounded-[2.2rem] border-[6px] border-[#251E20] bg-[#251E20] p-1.5 shadow-xl ${
-        large ? 'w-[250px]' : 'w-[215px]'
-      }`}
-    >
+    <div className="mx-auto w-[215px] rounded-[2.2rem] border-[6px] border-[#251E20] bg-[#251E20] p-1.5 shadow-xl">
       <div
         className="relative overflow-hidden rounded-[1.75rem]"
         style={{ backgroundColor, color: textColor }}
@@ -112,31 +86,14 @@ function PhoneMockupPreview({
 }
 
 /**
- * Bộ lọc một hàng theo phong cách, lưới thẻ mockup khung điện thoại và hộp xem trước chi tiết mẫu thiệp.
+ * Bộ lọc một hàng theo phong cách và lưới thẻ mockup khung điện thoại dẫn tới Trang Chi tiết Mẫu thiệp.
  */
 export function TemplateCatalogSection({
   templates,
-  sampleWeddingSlug,
   coupleDisplay,
   eventDateDisplay,
 }: TemplateCatalogSectionProps) {
   const [activeFilter, setActiveFilter] = useState<StyleFilterKey>('all');
-  const [selectedTemplate, setSelectedTemplate] = useState<TemplateRecord | null>(null);
-
-  useEffect(() => {
-    if (!selectedTemplate) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setSelectedTemplate(null);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedTemplate]);
 
   const filteredTemplates = templates.filter((tpl) => {
     if (activeFilter === 'all') {
@@ -196,133 +153,19 @@ export function TemplateCatalogSection({
             </div>
 
             <div className="mt-5 w-full">
-              <button
-                type="button"
-                onClick={() => setSelectedTemplate(template)}
+              <Link
+                href={`/templates/${template.slug}`}
                 className="inline-flex w-full items-center justify-center rounded-full py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:opacity-90"
                 style={{
                   backgroundColor: template.default_config.primary_color ?? '#8C3B4A',
                 }}
               >
                 Xem chi tiết
-              </button>
+              </Link>
             </div>
           </article>
         ))}
       </div>
-
-      {/* Hộp xem trước chi tiết mẫu thiệp ngay tại chỗ */}
-      {selectedTemplate && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="template-detail-title"
-          onClick={() => setSelectedTemplate(null)}
-        >
-          <div
-            className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-[#FAF8F5] p-6 shadow-2xl sm:p-8"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-black/10 pb-4">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#8C3B4A]">
-                  {STYLE_LABELS[selectedTemplate.style_category]}
-                </p>
-                <h3
-                  id="template-detail-title"
-                  className="mt-1 text-2xl font-semibold text-[#2D2426]"
-                  style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-                >
-                  {selectedTemplate.name}
-                </h3>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setSelectedTemplate(null)}
-                className="rounded-full border border-black/15 bg-white px-4 py-1.5 text-xs font-semibold text-[#2D2426] transition hover:bg-black/5"
-              >
-                Đóng
-              </button>
-            </div>
-
-            <div className="mt-6 grid items-start gap-8 md:grid-cols-12">
-              <div className="md:col-span-5">
-                <PhoneMockupPreview
-                  template={selectedTemplate}
-                  coupleDisplay={coupleDisplay}
-                  eventDateDisplay={eventDateDisplay}
-                  large
-                />
-              </div>
-
-              <div className="space-y-5 md:col-span-7">
-                {selectedTemplate.description && (
-                  <p className="text-sm leading-relaxed text-[#2D2426]/80">
-                    {selectedTemplate.description}
-                  </p>
-                )}
-
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#2D2426]/70">
-                    Tính năng tích hợp sẵn
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {selectedTemplate.features.map((feat) => (
-                      <span
-                        key={feat}
-                        className="rounded-md border border-black/10 bg-white px-2.5 py-1 text-xs text-[#2D2426]/85"
-                      >
-                        {FEATURE_LABELS[feat] ?? feat}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-black/10 bg-white p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#8C3B4A]">
-                    Áp dụng đồng giá hai gói dịch vụ
-                  </p>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {PRICING_PACKAGE_LIST.map((pkg) => (
-                      <div key={pkg.code} className="rounded-xl bg-[#FAF8F5] p-3">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-xs font-semibold">{pkg.name}</span>
-                          <span className="text-sm font-bold text-[#8C3B4A]">
-                            {pkg.price_display}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-[11px] opacity-75">{pkg.photo_limit_label}</p>
-                        <p className="text-[11px] opacity-75">{pkg.retention_label}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-3 pt-1">
-                  <Link
-                    href={`/${sampleWeddingSlug}?template=${selectedTemplate.slug}&preview=1&name=Anh%20Tu%E1%BA%A5n`}
-                    className="inline-flex flex-1 items-center justify-center rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:opacity-90"
-                    style={{
-                      backgroundColor: selectedTemplate.default_config.primary_color ?? '#8C3B4A',
-                    }}
-                  >
-                    Mở bản xem thử tương tác
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTemplate(null)}
-                    className="inline-flex items-center justify-center rounded-full border border-black/15 bg-white px-5 py-3 text-xs font-semibold text-[#2D2426] transition hover:bg-black/5"
-                  >
-                    Quay lại
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

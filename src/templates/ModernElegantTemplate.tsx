@@ -9,22 +9,32 @@ import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
 import { TimelineAndDresscode } from '@/components/wedding/TimelineAndDresscode';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
+import type { PreferredGuestSide } from '@/utils/guest-personalization';
 
 interface TemplateProps {
   payload: RenderedWeddingPayload;
   guestName: string;
+  preferredSide?: PreferredGuestSide;
 }
 
 /**
  * Mẫu 1: Hiện đại Thanh lịch (Rose Gold Editorial).
  * Phong cách tạp chí đương đại, tập trung hình ảnh bìa khổ lớn và câu chuyện tình yêu.
  */
-export function ModernElegantTemplate({ payload, guestName }: TemplateProps) {
+export function ModernElegantTemplate({
+  payload,
+  guestName,
+  preferredSide = null,
+}: TemplateProps) {
   const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
 
   return (
-    <WeddingInvitationShell payload={payload} guestName={guestName}>
-      {({ primaryEvent, resolvedGuestName }) => (
+    <WeddingInvitationShell
+      payload={payload}
+      guestName={guestName}
+      preferredSide={preferredSide}
+    >
+      {({ primaryEvent, resolvedGuestName, resolvedSide }) => (
         <div>
           {/* Phần mở đầu phong cách tạp chí */}
           <header className="px-4 pb-14 pt-10 sm:pt-14">
@@ -243,6 +253,7 @@ export function ModernElegantTemplate({ payload, guestName }: TemplateProps) {
             showMap={sections.map}
             theme={theme}
             styleCategory={template.style_category}
+            preferredSide={resolvedSide}
           />
 
           {/* Lịch trình & Trang phục gợi ý */}
@@ -253,6 +264,7 @@ export function ModernElegantTemplate({ payload, guestName }: TemplateProps) {
                 dresscode={wedding.custom_config.dresscode}
                 theme={theme}
                 styleCategory={template.style_category}
+                preferredSide={resolvedSide}
               />
             </div>
           )}
@@ -273,6 +285,7 @@ export function ModernElegantTemplate({ payload, guestName }: TemplateProps) {
                 bankInfo={wedding.bank_info}
                 theme={theme}
                 styleCategory={template.style_category}
+                preferredSide={resolvedSide}
               />
             </div>
           )}
@@ -284,6 +297,7 @@ export function ModernElegantTemplate({ payload, guestName }: TemplateProps) {
               initialWishes={wishes}
               initialPagination={wishes_pagination}
               defaultGuestName={resolvedGuestName}
+              defaultEventSide={resolvedSide ?? 'both'}
               canSubmit={sections.can_submit_rsvp}
               theme={theme}
               styleCategory={template.style_category}

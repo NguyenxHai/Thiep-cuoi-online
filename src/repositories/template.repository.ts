@@ -1,6 +1,37 @@
 import type { TypedSupabaseClient } from '../config/supabase-client.js';
 import type { ServiceResult } from '../types/common.types.js';
-import type { TemplateFilterOptions, TemplateRecord } from '../types/template.types.js';
+import type {
+  TemplateDefaultConfig,
+  TemplateFeatureCode,
+  TemplateFilterOptions,
+  TemplateRecord,
+  TemplateStyleCategory,
+} from '../types/template.types.js';
+
+export interface CreateTemplateInput {
+  name: string;
+  slug: string;
+  description?: string | null;
+  thumbnail_url: string;
+  demo_url?: string;
+  style_category: TemplateStyleCategory;
+  default_config?: TemplateDefaultConfig;
+  is_active?: boolean;
+  sort_order?: number;
+}
+
+export type UpdateTemplateInput = Partial<CreateTemplateInput>;
+
+const FULL_TEMPLATE_FEATURES: TemplateFeatureCode[] = [
+  'countdown',
+  'album',
+  'love_story',
+  'timeline',
+  'map',
+  'music',
+  'bank_qr',
+  'rsvp',
+];
 
 /**
  * Lớp truy xuất Kho mẫu thiệp (Templates).
@@ -79,5 +110,74 @@ export class TemplateRepository {
     }
 
     return { data, error: null };
+  }
+
+  /**
+   * Khai báo thông tin một mẫu thiệp đã hoàn thiện mã nguồn vào Kho mẫu.
+   * Tất cả mẫu đều mở khóa toàn bộ tính năng và áp dụng bảng giá chung.
+   */
+  async createTemplate(input: CreateTemplateInput): Promise<ServiceResult<TemplateRecord>> {
+    const cleanSlug = input.slug.trim().toLowerCase();
+    const { data, error } = await this.client
+      .from('templates')
+      .insert({
+        name: input.name.trim(),
+        slug: cleanSlug,
+        description: input.description?.trim() || null,
+        thumbnail_url: input.thumbnail_url.trim(),
+        demo_url: input.demo_url?.trim() || `/phuong-huan-wedding?template=${cleanSlug}`,
+        style_category: input.style_category,
+        features: FULL_TEMPLATE_FEATURES,
+        default_config: input.default_config ?? {},
+        is_active: input.is_active ?? true,
+        sort_order: input.sort_order ?? 10,
+      })
+      .select('*')
+      .single();
+
+    if (error) {
+      return { data: null, error: `Không thể khai báo mẫu thiệp: ${error.message}` };
+    }
+
+    return { data, error: null };
+  }
+
+  /**
+   * Cập nhật thông tin khai báo hoặc màu sắc mặc định của một mẫu thiệp hiện có.
+   */
+  async updateTemplate(
+    id: string,
+    input: UpdateTemplateInput,
+  ): Promise<ServiceResult<TemplateRecord>> {
+    const { data, error } = await this.client
+      .from('templates')
+      .update({
+        ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+        ...(input.slug !== undefined ? { slug: input.slug.trim().toLowerCase() } : {}),
+        ...(input.description !== undefined ? { description: input.description?.trim() || null } : {}),
+        ...(input.thumbnail_url !== undefined ? { thumbnail_url: input.thumbnail_url.trim() } : {}),
+        ...(input.demo_url !== undefined ? { demo_url: input.demo_url?.trim() } : {}),
+        ...(input.style_category !== undefined ? { style_category: input.style_category } : {}),
+        ...(input.default_config !== undefined ? { default_config: input.default_config } : {}),
+        ...(input.is_active !== undefined ? { is_active: input.is_active } : {}),
+        ...(input.sort_order !== undefined ? { sort_order: input.sort_order } : {}),
+      })
+      .eq('id', id)
+      .select('*')
+      .single();
+
+    if (error) {
+      return { data: null, error: `Không thể cập nhật thông tin mẫu thiệp: ${error.message}` };
+    }
+
+    return { data, error: null };
+  }
+
+  /**
+   * Bật hoặc ẩn một mẫu thiệp khỏi danh mục bán công khai mà không xóa dữ liệu,
+   * đảm bảo các thiệp cũ của khách hàng đang gắn với mẫu này không bị lỗi.
+   */
+  async toggleTemplateActive(id: string, isActive: boolean): Promise<ServiceResult<TemplateRecord>> {
+    return this.updateTemplate(id, { is_active: isActive });
   }
 }

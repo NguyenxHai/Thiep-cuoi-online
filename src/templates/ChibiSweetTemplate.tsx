@@ -9,22 +9,32 @@ import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
 import { TimelineAndDresscode } from '@/components/wedding/TimelineAndDresscode';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
+import type { PreferredGuestSide } from '@/utils/guest-personalization';
 
 interface TemplateProps {
   payload: RenderedWeddingPayload;
   guestName: string;
+  preferredSide?: PreferredGuestSide;
 }
 
 /**
  * Mẫu 4: Chibi Ngọt Ngào - Ký Ức Đôi Mình.
  * Phong cách trẻ trung, bo tròn ấm áp với bảng màu san hô và kem dịu.
  */
-export function ChibiSweetTemplate({ payload, guestName }: TemplateProps) {
+export function ChibiSweetTemplate({
+  payload,
+  guestName,
+  preferredSide = null,
+}: TemplateProps) {
   const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
 
   return (
-    <WeddingInvitationShell payload={payload} guestName={guestName}>
-      {({ primaryEvent, resolvedGuestName }) => (
+    <WeddingInvitationShell
+      payload={payload}
+      guestName={guestName}
+      preferredSide={preferredSide}
+    >
+      {({ primaryEvent, resolvedGuestName, resolvedSide }) => (
         <div>
           {/* Phần mở đầu Chibi trẻ trung với khung bo tròn mềm mại */}
           <header className="relative overflow-hidden px-4 pb-16 pt-12 sm:pt-16">
@@ -169,6 +179,7 @@ export function ChibiSweetTemplate({ payload, guestName }: TemplateProps) {
             showMap={sections.map}
             theme={theme}
             styleCategory={template.style_category}
+            preferredSide={resolvedSide}
           />
 
           {/* Lịch trình & Trang phục gợi ý */}
@@ -179,6 +190,7 @@ export function ChibiSweetTemplate({ payload, guestName }: TemplateProps) {
                 dresscode={wedding.custom_config.dresscode}
                 theme={theme}
                 styleCategory={template.style_category}
+                preferredSide={resolvedSide}
               />
             </div>
           )}
@@ -199,6 +211,7 @@ export function ChibiSweetTemplate({ payload, guestName }: TemplateProps) {
                 bankInfo={wedding.bank_info}
                 theme={theme}
                 styleCategory={template.style_category}
+                preferredSide={resolvedSide}
               />
             </div>
           )}
@@ -210,6 +223,7 @@ export function ChibiSweetTemplate({ payload, guestName }: TemplateProps) {
               initialWishes={wishes}
               initialPagination={wishes_pagination}
               defaultGuestName={resolvedGuestName}
+              defaultEventSide={resolvedSide ?? 'both'}
               canSubmit={sections.can_submit_rsvp}
               theme={theme}
               styleCategory={template.style_category}

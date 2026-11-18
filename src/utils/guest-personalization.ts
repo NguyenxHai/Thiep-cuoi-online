@@ -5,6 +5,49 @@
 export const DEFAULT_GUEST_DISPLAY_NAME = 'Quý khách';
 export const MAX_GUEST_NAME_LENGTH = 40;
 
+export type PreferredGuestSide = 'groom' | 'bride' | null;
+
+/**
+ * Chuẩn hóa tham số nhánh khách mời từ URL (?side=trai hoặc ?side=gai).
+ */
+export function resolveGuestSideFromQuery(
+  rawSide: string | string[] | null | undefined,
+): PreferredGuestSide {
+  const candidate = Array.isArray(rawSide) ? rawSide[0] : rawSide;
+  if (!candidate) {
+    return null;
+  }
+
+  const normalized = candidate.trim().toLowerCase();
+  if (normalized === 'trai' || normalized === 'groom') {
+    return 'groom';
+  }
+  if (normalized === 'gai' || normalized === 'bride') {
+    return 'bride';
+  }
+  return null;
+}
+
+/**
+ * Đọc tham số `side` trực tiếp từ chuỗi query string trên trình duyệt.
+ */
+export function parseGuestSideFromSearchString(search: string): PreferredGuestSide {
+  const cleanSearch = search.startsWith('?') ? search.slice(1) : search;
+  if (!cleanSearch) {
+    return null;
+  }
+
+  const pairs = cleanSearch.split('&');
+  for (const pair of pairs) {
+    const [rawKey, rawVal = ''] = pair.split('=');
+    if (rawKey === 'side') {
+      return resolveGuestSideFromQuery(safeDecodeQueryParam(rawVal));
+    }
+  }
+
+  return null;
+}
+
 /**
  * Giải mã an toàn chuỗi tham số URL (bao gồm cả ký tự dấu '+' đại diện cho khoảng trắng).
  */
