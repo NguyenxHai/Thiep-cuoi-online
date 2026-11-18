@@ -3,7 +3,11 @@ import type { CreateWishInput } from '../types/wish.types.js';
 
 /**
  * Bộ kiểm tra tính hợp lệ cho dữ liệu Sổ lưu bút và Xác nhận tham dự (Wishes).
+ * Giới hạn chặt chẽ độ dài tên (< 50 ký tự) và lời chúc (<= 500 ký tự) ngay tại cổng tiếp nhận.
  */
+
+export const MAX_WISH_GUEST_NAME_LENGTH = 50;
+export const MAX_WISH_MESSAGE_LENGTH = 500;
 
 export const createWishSchema = z
   .object({
@@ -12,7 +16,7 @@ export const createWishSchema = z
       .string()
       .trim()
       .min(1, 'Vui lòng nhập tên của bạn')
-      .max(120, 'Tên khách mời tối đa 120 ký tự'),
+      .max(MAX_WISH_GUEST_NAME_LENGTH, `Tên khách mời tối đa ${MAX_WISH_GUEST_NAME_LENGTH} ký tự`),
     guest_phone: z
       .string()
       .trim()
@@ -23,7 +27,7 @@ export const createWishSchema = z
     message: z
       .string()
       .trim()
-      .max(1000, 'Lời chúc tối đa 1000 ký tự')
+      .max(MAX_WISH_MESSAGE_LENGTH, `Lời chúc tối đa ${MAX_WISH_MESSAGE_LENGTH} ký tự`)
       .nullable()
       .optional(),
     attendance_status: z.enum(['attending', 'not_attending', 'maybe']),

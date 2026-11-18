@@ -35,7 +35,7 @@ Ngoài ra, cặp đôi có thể bật hoặc tắt tính năng hộp mừng cư
 
 ## 5. Bộ ảnh cưới, Nhạc nền, Lịch trình và Câu chuyện Tình yêu
 
-- **Bộ ảnh cưới**: Mỗi bức ảnh đi kèm thứ tự sắp xếp, mô tả chú thích và loại khung hình (ảnh bìa, ảnh thư viện) để hiển thị đẹp mắt trên mọi bố cục.
+- **Bộ ảnh cưới**: Mỗi bức ảnh tách riêng đường dẫn ảnh thu nhỏ dung lượng nhẹ (hiển thị trên lưới ảnh để mở thiệp nhanh trên mạng di động) và đường dẫn ảnh gốc độ nét cao (chỉ tải khi khách bấm phóng to), đi kèm thứ tự sắp xếp, mô tả chú thích và loại khung hình (ảnh bìa, ảnh thư viện).
 - **Nhạc nền**: Lưu đường dẫn tệp âm thanh kèm tên bài hát và tùy chọn tự động phát hoặc hiển thị nút bật/tắt lịch sự trên giao diện.
 - **Lịch trình sự kiện**: Danh sách các mốc thời gian trong ngày cưới (đón khách, làm lễ, khai tiệc, tung hoa, chụp ảnh lưu niệm) kèm mô tả ngắn.
 - **Câu chuyện tình yêu**: Chuỗi các cột mốc đáng nhớ (lần đầu gặp gỡ, ngày hẹn hò, ngày cầu hôn) kèm mốc thời gian, tiêu đề, nội dung kể chuyện và ảnh minh họa.

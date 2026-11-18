@@ -8,8 +8,9 @@
 .env.*
 !.env.example
 
-# Thư mục phụ thuộc và kết quả biên dịch
+# Thư mục phụ thuộc, tệp tải lên cục bộ và kết quả biên dịch
 node_modules/
+public/uploads/
 dist/
 build/
 .next/

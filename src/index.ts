@@ -1,7 +1,10 @@
 // Cấu hình kết nối
 export {
   getAdminEnv,
+  getCloudinaryEnv,
   getPublicEnv,
+  isCloudinaryConfigured,
+  type CloudinaryEnv,
   type SupabaseAdminEnv,
   type SupabasePublicEnv,
 } from './config/env.js';
@@ -32,6 +35,8 @@ export type {
   AlbumPhoto,
   BankAccountDetail,
   CreateWeddingInput,
+  DresscodeColorItem,
+  DresscodeConfig,
   LoveStoryMilestone,
   PersonProfile,
   PublicWeddingRecord,
@@ -48,8 +53,11 @@ export type {
 export type {
   AttendanceStatus,
   CreateWishInput,
+  PaginatedPublicWishes,
+  PublicWishDto,
   RsvpAnalyticsSummary,
   SideAttendanceBreakdown,
+  WishPaginationMeta,
   WishQueryOptions,
   WishRecord,
 } from './types/wish.types.js';
@@ -59,6 +67,8 @@ export {
   albumPhotoSchema,
   bankAccountDetailSchema,
   createWeddingSchema,
+  dresscodeColorItemSchema,
+  dresscodeConfigSchema,
   geoCoordinatesSchema,
   isValidWeddingSlug,
   loveStoryMilestoneSchema,
@@ -73,12 +83,17 @@ export {
   weddingPasscodeSchema,
   weddingSlugSchema,
 } from './validators/wedding.validator.js';
-export { createWishSchema, validateCreateWishInput } from './validators/wish.validator.js';
+export {
+  createWishSchema,
+  MAX_WISH_GUEST_NAME_LENGTH,
+  MAX_WISH_MESSAGE_LENGTH,
+  validateCreateWishInput,
+} from './validators/wish.validator.js';
 
 // Lớp truy xuất dữ liệu
 export { TemplateRepository } from './repositories/template.repository.js';
 export { WeddingRepository } from './repositories/wedding.repository.js';
-export { WishRepository } from './repositories/wish.repository.js';
+export { toPublicWishDto, WishRepository } from './repositories/wish.repository.js';
 
 // Lớp xử lý nghiệp vụ
 export {
@@ -93,3 +108,39 @@ export {
   type ResolvedWeddingTheme,
   type WeddingSectionVisibility,
 } from './services/wedding-renderer.service.js';
+export {
+  fetchWeddingWishesPipeline,
+  resolveWeddingIdentifier,
+  submitWishPipeline,
+  type WishListOutcome,
+  type WishSubmissionOutcome,
+} from './services/wish-submission.service.js';
+
+// Bảo vệ chống spam và lọc nội dung nhạy cảm
+export {
+  checkSensitiveContent,
+  validateWishContentSafety,
+  type SensitiveContentCheckResult,
+} from './security/profanity-filter.js';
+export {
+  checkRateLimit,
+  DEFAULT_WISH_RATE_LIMIT,
+  DEFAULT_WISH_WINDOW_MS,
+  extractClientIp,
+  resetRateLimitStore,
+  type RateLimitOptions,
+  type RateLimitResult,
+} from './security/rate-limiter.js';
+
+// Lưu trữ đám mây Cloudinary
+export {
+  buildCloudinaryImageVariants,
+  createCloudinarySignedUploadParams,
+  optimizeCloudinaryUrl,
+  uploadWeddingMedia,
+  validateMediaFile,
+  type CloudinaryImageVariants,
+  type SignedUploadParams,
+  type UploadedWeddingMediaResult,
+  type WeddingMediaKind,
+} from './storage/cloudinary.service.js';

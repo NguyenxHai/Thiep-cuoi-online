@@ -1,8 +1,43 @@
 import type { TypedSupabaseClient } from '../config/supabase-client.js';
-import type { ServiceResult } from '../types/common.types.js';
-import type { CreateWishInput, WishQueryOptions, WishRecord } from '../types/wish.types.js';
+import type { EventSide, ServiceResult } from '../types/common.types.js';
+import type {
+  CreateWishInput,
+  PaginatedPublicWishes,
+  PublicWishDto,
+  WishQueryOptions,
+  WishRecord,
+} from '../types/wish.types.js';
 import { validateCreateWishInput } from '../validators/wish.validator.js';
 import { WeddingRepository } from './wedding.repository.js';
+
+const PUBLIC_WISH_COLUMNS = 'id, wedding_id, guest_name, event_side, message, created_at';
+
+/**
+ * Chuyển đổi bản ghi thô sang DTO công khai, loại bỏ hoàn toàn số điện thoại và thông tin điểm danh.
+ */
+export function toPublicWishDto(
+  record: Pick<WishRecord, 'id' | 'wedding_id' | 'guest_name' | 'event_side' | 'message' | 'created_at'> & {
+    is_approved?: boolean;
+  },
+): PublicWishDto | null {
+  if (record.is_approved === false) {
+    return null;
+  }
+
+  const trimmedMessage = record.message?.trim();
+  if (!trimmedMessage) {
+    return null;
+  }
+
+  return {
+    id: record.id,
+    wedding_id: record.wedding_id,
+    guest_name: record.guest_name,
+    event_side: record.event_side,
+    message: trimmedMessage,
+    created_at: record.created_at,
+  };
+}
 
 /**
  * Lớp truy xuất Sổ lưu bút và Xác nhận tham dự (Wishes).
@@ -50,7 +85,61 @@ export class WishRepository {
   }
 
   /**
-   * Lấy danh sách lời chúc của một đám cưới theo thứ tự mới nhất.
+   * Lấy danh sách lời chúc công khai (chỉ gồm tên, lời chúc, bên gia đình và thời gian) có phân trang.
+   * Tuyệt đối không chọn hoặc trả về số điện thoại và trạng thái xác nhận tham dự.
+   */
+  async listPublicGuestbookWishes(
+    weddingId: string,
+    options: { page?: number; limit?: number; event_side?: EventSide } = {},
+  ): Promise<ServiceResult<PaginatedPublicWishes>> {
+    const page = Math.max(1, Math.floor(options.page ?? 1));
+    const limit = Math.min(50, Math.max(1, Math.floor(options.limit ?? 20)));
+    const offset = (page - 1) * limit;
+
+    let query = this.client
+      .from('wishes')
+      .select(PUBLIC_WISH_COLUMNS, { count: 'exact' })
+      .eq('wedding_id', weddingId)
+      .eq('is_approved', true)
+      .not('message', 'is', null)
+      .neq('message', '')
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (options.event_side) {
+      query = query.eq('event_side', options.event_side);
+    }
+
+    const { data, count, error } = await query;
+
+    if (error) {
+      return { data: null, error: `Không thể tải danh sách lời chúc: ${error.message}` };
+    }
+
+    const wishes = (data ?? [])
+      .map((item) => toPublicWishDto(item as WishRecord))
+      .filter((item): item is PublicWishDto => item !== null);
+
+    const total = count ?? wishes.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+
+    return {
+      data: {
+        wishes,
+        pagination: {
+          page,
+          limit,
+          total,
+          total_pages: totalPages,
+          has_more: page < totalPages,
+        },
+      },
+      error: null,
+    };
+  }
+
+  /**
+   * Lấy danh sách lời chúc đầy đủ (chỉ dùng cho tác vụ quản trị nội bộ).
    */
   async listWishesByWeddingId(
     weddingId: string,

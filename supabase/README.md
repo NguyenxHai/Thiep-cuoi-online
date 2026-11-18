@@ -10,6 +10,7 @@ Thư mục này chứa toàn bộ cấu hình khởi tạo cấu trúc lưu tr�
    - Bước 3: Khởi tạo nơi lưu trữ Hồ sơ đám cưới, thiết lập liên kết chặt chẽ tới mẫu thiệp đã chọn (ngăn xóa nhầm mẫu khi đang có đám cưới sử dụng) và chỉ mục tìm kiếm nhanh theo đường dẫn riêng.
    - Bước 4: Khởi tạo nơi lưu trữ Sổ lưu bút và Xác nhận tham dự, gắn chặt với từng hồ sơ đám cưới (tự động dọn dẹp đồng bộ khi hồ sơ đám cưới bị xóa) và chỉ mục sắp xếp theo thời gian gửi mới nhất.
    - Bước 5: Thiết lập chính sách phân quyền truy cập chi tiết cho từng đối tượng người dùng.
+   - Bước 6: Kích hoạt kênh phát sóng thay đổi theo thời gian thực cho Sổ lưu bút để khách mời cùng xem thiệp nhận được lời chúc mới ngay lập tức.
 
 2. **Ràng buộc toàn vẹn nghiệp vụ**:
    - Đường dẫn mẫu thiệp và đường dẫn riêng của từng đám cưới phải đảm bảo tính duy nhất trên toàn hệ thống.

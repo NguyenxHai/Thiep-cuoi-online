@@ -90,14 +90,14 @@ VALUES
     'https://demo.example.com/templates/minimalist-ivory-silk',
     199000,
     'minimalist',
-    '["countdown", "album", "map", "bank_qr", "rsvp"]'::jsonb,
+    '["countdown", "album", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
     '{
       "primary_color": "#5C635A",
       "secondary_color": "#EAE7E1",
       "background_color": "#FAFAF8",
       "text_color": "#222522",
       "heading_font": "Lora",
-      "body_font": "Inter",
+      "body_font": "Be Vietnam Pro",
       "layout_variant": "clean-grid"
     }'::jsonb,
     true,

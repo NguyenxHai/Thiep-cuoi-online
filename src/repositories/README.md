@@ -15,6 +15,6 @@ Thư mục này đóng gói toàn bộ thao tác đọc, ghi và cập nhật th
 
 3. **Truy xuất Sổ lưu bút và Xác nhận tham dự**:
    - Thêm mới lời chúc (cho phép để trống) kèm phản hồi xác nhận tham dự theo từng bên gia đình sau khi đã kiểm tra tính hợp lệ đầu vào.
-   - Lấy danh sách lời chúc của một đám cưới theo thứ tự mới nhất, hỗ trợ lọc chỉ hiển thị lời chúc đã duyệt và có nội dung lời chúc, lọc theo bên tham dự tiệc hoặc trạng thái xác nhận.
+   - Khi phục vụ giao diện công khai: chỉ truy xuất đúng các trường hiển thị (tên khách, bên gia đình, nội dung lời chúc khác rỗng và thời gian gửi) theo từng trang (mặc định 20 lời chúc mỗi trang); tuyệt đối không để lộ số điện thoại hay thông tin điểm danh của khách mời ra ngoài.
    - Cập nhật trạng thái ẩn hoặc hiện lời chúc cho mục đích kiểm duyệt (hỗ trợ xác thực qua mã bảo mật chủ thiệp).
-   - Lấy toàn bộ bản ghi xác nhận tham dự (hỗ trợ xác thực qua mã bảo mật chủ thiệp) phục vụ tổng hợp số lượng khách và đặt cỗ từng bên.
+   - Lấy toàn bộ bản ghi xác nhận tham dự (chỉ dành cho chủ thiệp xác thực qua mã bảo mật hoặc quản trị viên) phục vụ tổng hợp số lượng khách và đặt cỗ từng bên.

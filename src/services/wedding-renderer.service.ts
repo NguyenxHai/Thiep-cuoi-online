@@ -4,7 +4,7 @@ import { WishRepository } from '../repositories/wish.repository.js';
 import type { ServiceResult } from '../types/common.types.js';
 import type { TemplateFeatureCode, TemplateRecord } from '../types/template.types.js';
 import type { AlbumPhoto, PublicWeddingRecord, WeddingStatus } from '../types/wedding.types.js';
-import type { WishRecord } from '../types/wish.types.js';
+import type { PublicWishDto, WishPaginationMeta } from '../types/wish.types.js';
 
 export interface ResolvedWeddingTheme {
   primary_color: string;
@@ -34,7 +34,8 @@ export interface RenderedWeddingPayload {
   theme: ResolvedWeddingTheme;
   sections: WeddingSectionVisibility;
   sorted_album: AlbumPhoto[];
-  wishes: WishRecord[];
+  wishes: PublicWishDto[];
+  wishes_pagination: WishPaginationMeta;
 }
 
 export interface RenderWeddingOptions {
@@ -99,11 +100,13 @@ function resolveSectionVisibility(
 
 /**
  * Hợp nhất dữ liệu thô của cặp đôi và mẫu giao diện thành bộ dữ liệu hoàn chỉnh để hiển thị.
+ * Đính kèm sẵn danh sách lời chúc trang đầu để tránh Waterfall request khi tải trang.
  */
 export function buildRenderedWeddingPayload(
   wedding: PublicWeddingRecord,
   template: TemplateRecord,
-  wishes: WishRecord[],
+  wishes: PublicWishDto[],
+  wishesPagination?: WishPaginationMeta,
 ): RenderedWeddingPayload {
   const sortedAlbum = [...(wedding.album_urls ?? [])].sort((a, b) => a.order - b.order);
 
@@ -114,6 +117,13 @@ export function buildRenderedWeddingPayload(
     sections: resolveSectionVisibility(wedding, template),
     sorted_album: sortedAlbum,
     wishes,
+    wishes_pagination: wishesPagination ?? {
+      page: 1,
+      limit: wishes.length || 20,
+      total: wishes.length,
+      total_pages: 1,
+      has_more: false,
+    },
   };
 }
 
@@ -130,7 +140,7 @@ export class WeddingRendererService {
   }
 
   /**
-   * Tải toàn bộ dữ liệu sẵn sàng hiển thị của một thiệp cưới theo đường dẫn riêng.
+   * Tải toàn bộ thông tin công khai của thiệp cưới kèm 20 lời chúc mới nhất ngay trong 1 lần gọi.
    */
   async getRenderedWeddingBySlug(
     slug: string,
@@ -149,22 +159,26 @@ export class WeddingRendererService {
 
     const { template, ...weddingRecord } = weddingResult.data;
 
-    // Sổ lưu bút công khai chỉ hiển thị các lời chúc đã duyệt và có nội dung
-    const wishesResult = await this.wishRepository.listWishesByWeddingId(weddingRecord.id, {
-      only_approved: true,
-      only_with_message: true,
-      limit: options.wishesLimit ?? 50,
+    // Đính kèm sẵn 20 lời chúc công khai mới nhất để không phải gọi API thứ hai khi vừa mở trang
+    const wishesResult = await this.wishRepository.listPublicGuestbookWishes(weddingRecord.id, {
+      page: 1,
+      limit: options.wishesLimit ?? 20,
     });
 
-    if (wishesResult.error) {
+    if (wishesResult.error || !wishesResult.data) {
       return {
         data: null,
-        error: wishesResult.error,
+        error: wishesResult.error ?? 'Không thể tải danh sách lời chúc.',
       };
     }
 
     return {
-      data: buildRenderedWeddingPayload(weddingRecord, template, wishesResult.data ?? []),
+      data: buildRenderedWeddingPayload(
+        weddingRecord,
+        template,
+        wishesResult.data.wishes,
+        wishesResult.data.pagination,
+      ),
       error: null,
     };
   }

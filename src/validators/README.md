@@ -12,8 +12,8 @@ Thư mục này bảo vệ hệ thống trước các thông tin nhập sai đ�
    - Đường dẫn ảnh cưới, nhạc nền và ảnh mã chuyển khoản phải là địa chỉ hợp lệ.
 
 2. **Đối với Sổ lưu bút và Xác nhận tham dự**:
-   - Tên người gửi không được để trống và phải nằm trong giới hạn ký tự cho phép; số điện thoại không bắt buộc nhập.
-   - Nội dung lời chúc cho phép để trống khi khách chỉ xác nhận tham dự; nếu có nội dung thì phải nằm trong giới hạn ký tự cho phép.
+   - Tên người gửi không được để trống và tối đa 50 ký tự; số điện thoại không bắt buộc nhập.
+   - Nội dung lời chúc cho phép để trống khi khách chỉ xác nhận tham dự; nếu có nội dung thì tối đa 500 ký tự.
    - Bên tham dự tiệc phải thuộc một trong ba nhóm (Nhà Trai, Nhà Gái, Cả hai).
    - Trạng thái xác nhận tham dự phải thuộc một trong ba giá trị quy định (Có tham dự, Không thể tham dự, Chưa chắc chắn).
    - Số lượng người đi cùng phải là số nguyên không âm; tự động chuẩn hóa về không nếu khách chọn Không thể tham dự.

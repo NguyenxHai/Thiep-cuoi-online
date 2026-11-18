@@ -30,7 +30,10 @@ export interface WeddingEventDetail {
 }
 
 export interface AlbumPhoto {
-  url: string;
+  thumb_url?: string | null;
+  full_url?: string | null;
+  // Giữ tương thích ngược nếu nguồn thông tin chỉ truyền một đường dẫn chung
+  url?: string | null;
   caption?: string | null;
   order: number;
   type?: 'cover' | 'gallery';
@@ -62,10 +65,23 @@ export interface BankAccountDetail {
 // Danh sách chứa thông tin ngân hàng và ảnh mã QR của Chú rể và Cô dâu
 export type WeddingBankInfo = BankAccountDetail[];
 
+export interface DresscodeColorItem {
+  name: string;
+  hex: string;
+}
+
+export interface DresscodeConfig {
+  title?: string | null;
+  note?: string | null;
+  colors: DresscodeColorItem[];
+}
+
 export interface WeddingCustomConfig {
   invitation_quote?: string | null;
   primary_color_override?: string | null;
   secondary_color_override?: string | null;
+  countdown_target_side?: 'groom' | 'bride';
+  dresscode?: DresscodeConfig | null;
   show_love_story?: boolean;
   show_timeline?: boolean;
   show_bank_info?: boolean;

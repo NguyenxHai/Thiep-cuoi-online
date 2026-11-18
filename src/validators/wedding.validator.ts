@@ -47,12 +47,28 @@ export const weddingEventDetailSchema = z.object({
   map_url: z.string().url('Đường dẫn bản đồ không hợp lệ').nullable().optional(),
 });
 
-export const albumPhotoSchema = z.object({
-  url: z.string().url('Đường dẫn ảnh cưới không hợp lệ'),
-  caption: z.string().trim().max(200).nullable().optional(),
-  order: z.number().int().min(0),
-  type: z.enum(['cover', 'gallery']).optional(),
-});
+const mediaPathOrUrlSchema = z
+  .string()
+  .trim()
+  .min(1, 'Đường dẫn tệp đa phương tiện không được để trống')
+  .refine(
+    (val) => val.startsWith('/') || /^https?:\/\/.+/i.test(val),
+    'Đường dẫn ảnh hoặc âm thanh phải là địa chỉ web hợp lệ hoặc đường dẫn nội bộ',
+  );
+
+export const albumPhotoSchema = z
+  .object({
+    thumb_url: mediaPathOrUrlSchema.nullable().optional(),
+    full_url: mediaPathOrUrlSchema.nullable().optional(),
+    url: mediaPathOrUrlSchema.nullable().optional(),
+    caption: z.string().trim().max(200).nullable().optional(),
+    order: z.number().int().min(0),
+    type: z.enum(['cover', 'gallery']).optional(),
+  })
+  .refine(
+    (photo) => Boolean(photo.thumb_url || photo.full_url || photo.url),
+    'Mỗi ảnh cưới cần có ít nhất một đường dẫn ảnh xem trước hoặc ảnh gốc',
+  );
 
 export const loveStoryMilestoneSchema = z.object({
   date: z.string().trim().min(2).max(60),
@@ -88,10 +104,23 @@ export const weddingBankInfoSchema = z
     { message: 'Mỗi bên Chú rể hoặc Cô dâu chỉ khai báo một tài khoản mừng cưới đại diện' },
   );
 
+export const dresscodeColorItemSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  hex: z.string().trim().regex(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, 'Mã màu trang phục không hợp lệ'),
+});
+
+export const dresscodeConfigSchema = z.object({
+  title: z.string().trim().max(120).nullable().optional(),
+  note: z.string().trim().max(300).nullable().optional(),
+  colors: z.array(dresscodeColorItemSchema).min(1).max(8),
+});
+
 export const weddingCustomConfigSchema = z.object({
   invitation_quote: z.string().trim().max(400).nullable().optional(),
   primary_color_override: z.string().trim().max(30).nullable().optional(),
   secondary_color_override: z.string().trim().max(30).nullable().optional(),
+  countdown_target_side: z.enum(['groom', 'bride']).optional(),
+  dresscode: dresscodeConfigSchema.nullable().optional(),
   show_love_story: z.boolean().optional(),
   show_timeline: z.boolean().optional(),
   show_bank_info: z.boolean().optional(),

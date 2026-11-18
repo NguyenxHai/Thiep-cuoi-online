@@ -71,25 +71,29 @@ VALUES (
   'https://cdn.example.com/weddings/phuong-huan/cover.jpg',
   '[
     {
-      "url": "https://cdn.example.com/weddings/phuong-huan/album-01.jpg",
+      "thumb_url": "https://cdn.example.com/weddings/phuong-huan/album-01-thumb.jpg",
+      "full_url": "https://cdn.example.com/weddings/phuong-huan/album-01-full.jpg",
       "caption": "Khoảnh khắc bình minh tại Đà Lạt",
       "order": 1,
       "type": "gallery"
     },
     {
-      "url": "https://cdn.example.com/weddings/phuong-huan/album-02.jpg",
+      "thumb_url": "https://cdn.example.com/weddings/phuong-huan/album-02-thumb.jpg",
+      "full_url": "https://cdn.example.com/weddings/phuong-huan/album-02-full.jpg",
       "caption": "Nắm tay nhau đi qua những mùa thu Hà Nội",
       "order": 2,
       "type": "gallery"
     },
     {
-      "url": "https://cdn.example.com/weddings/phuong-huan/album-03.jpg",
+      "thumb_url": "https://cdn.example.com/weddings/phuong-huan/album-03-thumb.jpg",
+      "full_url": "https://cdn.example.com/weddings/phuong-huan/album-03-full.jpg",
       "caption": "Lời hứa trăm năm",
       "order": 3,
       "type": "gallery"
     },
     {
-      "url": "https://cdn.example.com/weddings/phuong-huan/album-04.jpg",
+      "thumb_url": "https://cdn.example.com/weddings/phuong-huan/album-04-thumb.jpg",
+      "full_url": "https://cdn.example.com/weddings/phuong-huan/album-04-full.jpg",
       "caption": "Trang phục truyền thống áo dài cưới",
       "order": 4,
       "type": "gallery"
@@ -164,6 +168,17 @@ VALUES (
   '{
     "invitation_quote": "Hạnh phúc lớn nhất của chúng mình là được đón tiếp những người thân thương trong ngày trọng đại.",
     "primary_color_override": null,
+    "countdown_target_side": "groom",
+    "dresscode": {
+      "title": "Trang phục gợi ý",
+      "note": "Trân trọng gợi ý quý khách diện trang phục mang sắc thái nhẹ nhàng, thanh lịch để cùng lưu giữ những bức ảnh kỷ niệm hài hòa.",
+      "colors": [
+        { "name": "Trắng ngà", "hex": "#F7F3EE" },
+        { "name": "Hồng tro", "hex": "#C98A92" },
+        { "name": "Kem be", "hex": "#DFCBB8" },
+        { "name": "Xanh rêu nhạt", "hex": "#8D9B87" }
+      ]
+    },
     "show_love_story": true,
     "show_timeline": true,
     "show_bank_info": true,

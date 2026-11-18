@@ -1,0 +1,28 @@
+'use client';
+
+import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
+import { MinimalistIvoryTemplate } from './MinimalistIvoryTemplate';
+import { ModernElegantTemplate } from './ModernElegantTemplate';
+import { TraditionalCrimsonTemplate } from './TraditionalCrimsonTemplate';
+
+interface WeddingTemplateRendererProps {
+  payload: RenderedWeddingPayload;
+  guestName: string;
+}
+
+/**
+ * Bộ điều phối chọn giao diện mẫu tương ứng với phong cách thiết kế của thiệp cưới.
+ */
+export function WeddingTemplateRenderer({ payload, guestName }: WeddingTemplateRendererProps) {
+  const styleCategory = payload.template.style_category;
+
+  if (styleCategory === 'traditional') {
+    return <TraditionalCrimsonTemplate payload={payload} guestName={guestName} />;
+  }
+
+  if (styleCategory === 'minimalist') {
+    return <MinimalistIvoryTemplate payload={payload} guestName={guestName} />;
+  }
+
+  return <ModernElegantTemplate payload={payload} guestName={guestName} />;
+}

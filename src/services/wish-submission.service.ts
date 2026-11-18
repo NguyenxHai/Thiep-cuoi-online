@@ -1,0 +1,268 @@
+import { createSupabasePublicClient } from '../config/supabase-client';
+import { MOCK_WEDDING_PHUONG_HUAN } from '../data/mock-weddings';
+import { appendMockWish, listPublicMockWishes } from '../data/mock-wish-store';
+import { WeddingRepository } from '../repositories/wedding.repository';
+import { toPublicWishDto, WishRepository } from '../repositories/wish.repository';
+import { validateWishContentSafety } from '../security/profanity-filter';
+import { checkRateLimit } from '../security/rate-limiter';
+import type { EventSide } from '../types/common.types';
+import type {
+  CreateWishInput,
+  PublicWishDto,
+  WishPaginationMeta,
+} from '../types/wish.types';
+import { validateCreateWishInput } from '../validators/wish.validator';
+import { isSupabaseConfigured } from './wedding-data-loader';
+
+export interface WishSubmissionOutcome {
+  status: number;
+  body: {
+    source?: 'supabase' | 'mock';
+    rsvp_recorded?: boolean;
+    wish?: PublicWishDto | null;
+    error?: string;
+    rate_limit?: {
+      limit: number;
+      remaining: number;
+      retry_after_seconds: number;
+    };
+  };
+}
+
+export interface WishListOutcome {
+  status: number;
+  body: {
+    source: 'supabase' | 'mock';
+    wedding_id: string;
+    wishes?: PublicWishDto[];
+    pagination?: WishPaginationMeta;
+    error?: string;
+  };
+}
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/**
+ * Giải mã tham số định danh đám cưới (chấp nhận cả UUID hoặc slug) sang wedding_id chính xác.
+ */
+export async function resolveWeddingIdentifier(
+  idOrSlug: string,
+): Promise<{ weddingId: string; canAcceptWishes: boolean } | null> {
+  if (isSupabaseConfigured()) {
+    try {
+      const client = createSupabasePublicClient();
+      const repo = new WeddingRepository(client);
+      const result = UUID_REGEX.test(idOrSlug)
+        ? await repo.getWeddingById(idOrSlug)
+        : await repo.getWeddingBySlug(idOrSlug);
+
+      if (result.data) {
+        return {
+          weddingId: result.data.id,
+          canAcceptWishes: result.data.is_active && result.data.status === 'published',
+        };
+      }
+    } catch {
+      // Rút về nguồn mẫu cục bộ nếu kết nối chưa sẵn sàng
+    }
+  }
+
+  if (
+    idOrSlug === MOCK_WEDDING_PHUONG_HUAN.id ||
+    idOrSlug === MOCK_WEDDING_PHUONG_HUAN.slug
+  ) {
+    return {
+      weddingId: MOCK_WEDDING_PHUONG_HUAN.id,
+      canAcceptWishes:
+        MOCK_WEDDING_PHUONG_HUAN.is_active && MOCK_WEDDING_PHUONG_HUAN.status === 'published',
+    };
+  }
+
+  return null;
+}
+
+/**
+ * Tải danh sách lời chúc công khai có phân trang (?page=1&limit=20) cho GET /api/weddings/:id/wishes.
+ * Chỉ trả về các trường hiển thị công khai (tên, bên gia đình, lời chúc khác rỗng, thời gian).
+ */
+export async function fetchWeddingWishesPipeline(
+  idOrSlug: string,
+  options: { page?: number; limit?: number; event_side?: EventSide } = {},
+): Promise<WishListOutcome> {
+  const target = await resolveWeddingIdentifier(idOrSlug);
+  if (!target) {
+    return {
+      status: 404,
+      body: {
+        source: isSupabaseConfigured() ? 'supabase' : 'mock',
+        wedding_id: idOrSlug,
+        error: 'Không tìm thấy hồ sơ đám cưới tương ứng.',
+      },
+    };
+  }
+
+  if (isSupabaseConfigured()) {
+    try {
+      const client = createSupabasePublicClient();
+      const wishRepo = new WishRepository(client);
+      const result = await wishRepo.listPublicGuestbookWishes(target.weddingId, options);
+
+      if (result.data) {
+        return {
+          status: 200,
+          body: {
+            source: 'supabase',
+            wedding_id: target.weddingId,
+            wishes: result.data.wishes,
+            pagination: result.data.pagination,
+          },
+        };
+      }
+    } catch {
+      // Rút về nguồn mẫu cục bộ khi chưa kết nối được
+    }
+  }
+
+  const paginated = listPublicMockWishes(target.weddingId, options);
+  return {
+    status: 200,
+    body: {
+      source: 'mock',
+      wedding_id: target.weddingId,
+      wishes: paginated.wishes,
+      pagination: paginated.pagination,
+    },
+  };
+}
+
+/**
+ * Luồng xử lý thống nhất khi khách gửi lời chúc và xác nhận tham dự mới:
+ * Kiểm tra định dạng & độ dài -> Lọc từ khóa nhạy cảm -> Giới hạn tần suất IP (20 lượt/10 phút) -> Lưu & trả về DTO công khai.
+ */
+export async function submitWishPipeline(
+  rawInput: Partial<CreateWishInput>,
+  clientIp: string,
+): Promise<WishSubmissionOutcome> {
+  let validated: CreateWishInput;
+  try {
+    validated = validateCreateWishInput(rawInput as CreateWishInput);
+  } catch (err) {
+    return {
+      status: 400,
+      body: {
+        error: err instanceof Error ? err.message : 'Thông tin xác nhận tham dự không hợp lệ.',
+      },
+    };
+  }
+
+  // 1. Lọc từ khóa nhạy cảm, liên kết quảng cáo rác và nội dung quấy rối
+  const safety = validateWishContentSafety(validated.guest_name, validated.message);
+  if (!safety.isClean) {
+    return {
+      status: 400,
+      body: {
+        error:
+          safety.reason ??
+          'Nội dung chứa từ ngữ chưa phù hợp với không khí lễ cưới. Vui lòng chỉnh sửa lại.',
+      },
+    };
+  }
+
+  // 2. Kiểm tra thiệp cưới tồn tại và đang mở nhận phản hồi
+  const target = await resolveWeddingIdentifier(validated.wedding_id);
+  if (!target) {
+    return {
+      status: 404,
+      body: { error: 'Không tìm thấy thiệp cưới để gửi lời chúc.' },
+    };
+  }
+
+  if (!target.canAcceptWishes) {
+    return {
+      status: 403,
+      body: { error: 'Thiệp cưới hiện đã đóng tiếp nhận lời chúc và xác nhận tham dự mới.' },
+    };
+  }
+
+  // 3. Giới hạn tần suất gửi theo IP (tối đa 20 lượt trong 10 phút tránh chặn nhầm NAT Wi-Fi tại sảnh tiệc)
+  const rateLimit = checkRateLimit(`wish:${clientIp}:${target.weddingId}`);
+  if (!rateLimit.allowed) {
+    const waitMinutes = Math.max(1, Math.ceil(rateLimit.retryAfterSeconds / 60));
+    return {
+      status: 429,
+      body: {
+        error: `Hệ thống đang nhận nhiều phản hồi từ cùng mạng Wi-Fi. Vui lòng thử lại sau khoảng ${waitMinutes} phút.`,
+        rate_limit: {
+          limit: rateLimit.limit,
+          remaining: 0,
+          retry_after_seconds: rateLimit.retryAfterSeconds,
+        },
+      },
+    };
+  }
+
+  // 4. Lưu vào Supabase hoặc kho mẫu cục bộ và chỉ trả về DTO công khai
+  if (isSupabaseConfigured()) {
+    try {
+      const client = createSupabasePublicClient();
+      const wishRepo = new WishRepository(client);
+      const result = await wishRepo.createWish({
+        ...validated,
+        wedding_id: target.weddingId,
+      });
+
+      if (result.error || !result.data) {
+        return {
+          status: 400,
+          body: { error: result.error ?? 'Không thể ghi nhận phản hồi lúc này.' },
+        };
+      }
+
+      return {
+        status: 201,
+        body: {
+          source: 'supabase',
+          rsvp_recorded: true,
+          wish: toPublicWishDto(result.data),
+          rate_limit: {
+            limit: rateLimit.limit,
+            remaining: rateLimit.remaining,
+            retry_after_seconds: 0,
+          },
+        },
+      };
+    } catch {
+      return {
+        status: 500,
+        body: { error: 'Không thể kết nối tới dịch vụ lưu trữ.' },
+      };
+    }
+  }
+
+  const createdLocalWish = appendMockWish({
+    id: crypto.randomUUID(),
+    wedding_id: target.weddingId,
+    guest_name: validated.guest_name,
+    guest_phone: validated.guest_phone ?? null,
+    event_side: validated.event_side ?? 'both',
+    message: validated.message ?? null,
+    attendance_status: validated.attendance_status,
+    number_of_guests: validated.number_of_guests,
+    is_approved: true,
+    created_at: new Date().toISOString(),
+  });
+
+  return {
+    status: 201,
+    body: {
+      source: 'mock',
+      rsvp_recorded: true,
+      wish: toPublicWishDto(createdLocalWish),
+      rate_limit: {
+        limit: rateLimit.limit,
+        remaining: rateLimit.remaining,
+        retry_after_seconds: 0,
+      },
+    },
+  };
+}

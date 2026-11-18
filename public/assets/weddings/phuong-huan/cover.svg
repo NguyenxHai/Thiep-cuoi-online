@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#FDF4F5"/>
+      <stop offset="55%" stop-color="#F6E3E6"/>
+      <stop offset="100%" stop-color="#EAD2D6"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="42%" r="42%">
+      <stop offset="0%" stop-color="#FFFDF9" stop-opacity="0.95"/>
+      <stop offset="60%" stop-color="#FCE8EA" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#F6E3E6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="600" cy="340" r="340" fill="url(#sun)"/>
+  <path d="M0 610 Q320 540 620 595 T1200 570 L1200 800 L0 800 Z" fill="#E3C7CC" opacity="0.55"/>
+  <path d="M0 660 Q360 615 740 655 T1200 635 L1200 800 L0 800 Z" fill="#D5B0B7" opacity="0.65"/>
+  <path d="M360 720 L360 360 A240 240 0 0 1 840 360 L840 720" fill="none" stroke="#B76E79" stroke-width="2.5" opacity="0.6"/>
+  <path d="M385 720 L385 365 A215 215 0 0 1 815 365 L815 720" fill="none" stroke="#C9969F" stroke-width="1.2" opacity="0.5"/>
+  <g fill="#B76E79" opacity="0.32">
+    <circle cx="385" cy="285" r="36"/>
+    <circle cx="425" cy="235" r="28"/>
+    <circle cx="475" cy="195" r="24"/>
+    <circle cx="815" cy="285" r="34"/>
+    <circle cx="775" cy="235" r="26"/>
+    <circle cx="725" cy="195" r="22"/>
+  </g>
+  <g fill="#D89CA5" opacity="0.48">
+    <circle cx="408" cy="262" r="22"/>
+    <circle cx="452" cy="212" r="18"/>
+    <circle cx="792" cy="262" r="20"/>
+    <circle cx="748" cy="212" r="17"/>
+  </g>
+  <g fill="#6E7F6B" opacity="0.45">
+    <ellipse cx="362" cy="335" rx="18" ry="8" transform="rotate(-35 362 335)"/>
+    <ellipse cx="425" cy="200" rx="16" ry="7" transform="rotate(20 425 200)"/>
+    <ellipse cx="838" cy="335" rx="18" ry="8" transform="rotate(35 838 335)"/>
+    <ellipse cx="775" cy="200" rx="16" ry="7" transform="rotate(-20 775 200)"/>
+  </g>
+  <circle cx="575" cy="490" r="28" fill="#8C525C" opacity="0.22"/>
+  <circle cx="628" cy="500" r="25" fill="#B76E79" opacity="0.22"/>
+  <path d="M535 720 C535 585 605 560 605 720 Z" fill="#8C525C" opacity="0.24"/>
+  <path d="M590 720 C590 565 675 565 685 720 Z" fill="#B76E79" opacity="0.2"/>
+</svg>

@@ -19,6 +19,32 @@ export interface WishRecord {
   created_at: string;
 }
 
+/**
+ * Dữ liệu hiển thị công khai trên Sổ lưu bút (DTO).
+ * Tuyệt đối không chứa số điện thoại, trạng thái điểm danh hay số người đi cùng của khách khác.
+ */
+export interface PublicWishDto {
+  id: string;
+  wedding_id: string;
+  guest_name: string;
+  event_side: EventSide;
+  message: string;
+  created_at: string;
+}
+
+export interface WishPaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  total_pages: number;
+  has_more: boolean;
+}
+
+export interface PaginatedPublicWishes {
+  wishes: PublicWishDto[];
+  pagination: WishPaginationMeta;
+}
+
 export interface CreateWishInput {
   wedding_id: string;
   guest_name: string;
@@ -30,6 +56,7 @@ export interface CreateWishInput {
 }
 
 export interface WishQueryOptions extends PaginationOptions {
+  page?: number;
   only_approved?: boolean;
   only_with_message?: boolean;
   event_side?: EventSide;
