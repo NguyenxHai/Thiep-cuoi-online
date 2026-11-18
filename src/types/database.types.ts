@@ -1,0 +1,217 @@
+import type { EventSide } from './common.types.js';
+import type {
+  TemplateDefaultConfig,
+  TemplateFeatureCode,
+  TemplateStyleCategory,
+} from './template.types.js';
+import type {
+  AlbumPhoto,
+  LoveStoryMilestone,
+  PersonProfile,
+  TimelineItem,
+  WeddingBankInfo,
+  WeddingCustomConfig,
+  WeddingEventDetail,
+  WeddingStatus,
+} from './wedding.types.js';
+import type { AttendanceStatus } from './wish.types.js';
+
+/**
+ * Định nghĩa ánh xạ kiểu dữ liệu tổng hợp giữa Supabase và TypeScript.
+ */
+export interface Database {
+  public: {
+    Tables: {
+      templates: {
+        Row: {
+          id: string;
+          name: string;
+          slug: string;
+          description: string | null;
+          thumbnail_url: string;
+          demo_url: string;
+          price: number;
+          style_category: TemplateStyleCategory;
+          features: TemplateFeatureCode[];
+          default_config: TemplateDefaultConfig;
+          is_active: boolean;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          slug: string;
+          description?: string | null;
+          thumbnail_url: string;
+          demo_url: string;
+          price?: number;
+          style_category: TemplateStyleCategory;
+          features?: TemplateFeatureCode[];
+          default_config?: TemplateDefaultConfig;
+          is_active?: boolean;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          slug?: string;
+          description?: string | null;
+          thumbnail_url?: string;
+          demo_url?: string;
+          price?: number;
+          style_category?: TemplateStyleCategory;
+          features?: TemplateFeatureCode[];
+          default_config?: TemplateDefaultConfig;
+          is_active?: boolean;
+          sort_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      weddings: {
+        Row: {
+          id: string;
+          slug: string;
+          template_id: string;
+          passcode: string;
+          is_active: boolean;
+          status: WeddingStatus;
+          groom_info: PersonProfile;
+          bride_info: PersonProfile;
+          groom_event: WeddingEventDetail;
+          bride_event: WeddingEventDetail;
+          cover_image_url: string | null;
+          album_urls: AlbumPhoto[];
+          music_url: string | null;
+          music_title: string | null;
+          love_story: LoveStoryMilestone[];
+          timeline: TimelineItem[];
+          bank_info: WeddingBankInfo;
+          custom_config: WeddingCustomConfig;
+          published_at: string | null;
+          expires_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          slug: string;
+          template_id: string;
+          passcode: string;
+          is_active?: boolean;
+          status?: WeddingStatus;
+          groom_info: PersonProfile;
+          bride_info: PersonProfile;
+          groom_event: WeddingEventDetail;
+          bride_event: WeddingEventDetail;
+          cover_image_url?: string | null;
+          album_urls?: AlbumPhoto[];
+          music_url?: string | null;
+          music_title?: string | null;
+          love_story?: LoveStoryMilestone[];
+          timeline?: TimelineItem[];
+          bank_info?: WeddingBankInfo;
+          custom_config?: WeddingCustomConfig;
+          published_at?: string | null;
+          expires_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          slug?: string;
+          template_id?: string;
+          passcode?: string;
+          is_active?: boolean;
+          status?: WeddingStatus;
+          groom_info?: PersonProfile;
+          bride_info?: PersonProfile;
+          groom_event?: WeddingEventDetail;
+          bride_event?: WeddingEventDetail;
+          cover_image_url?: string | null;
+          album_urls?: AlbumPhoto[];
+          music_url?: string | null;
+          music_title?: string | null;
+          love_story?: LoveStoryMilestone[];
+          timeline?: TimelineItem[];
+          bank_info?: WeddingBankInfo;
+          custom_config?: WeddingCustomConfig;
+          published_at?: string | null;
+          expires_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'weddings_template_id_fkey';
+            columns: ['template_id'];
+            isOneToOne: false;
+            referencedRelation: 'templates';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      wishes: {
+        Row: {
+          id: string;
+          wedding_id: string;
+          guest_name: string;
+          guest_phone: string | null;
+          event_side: EventSide;
+          message: string | null;
+          attendance_status: AttendanceStatus;
+          number_of_guests: number;
+          is_approved: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          wedding_id: string;
+          guest_name: string;
+          guest_phone?: string | null;
+          event_side?: EventSide;
+          message?: string | null;
+          attendance_status?: AttendanceStatus;
+          number_of_guests?: number;
+          is_approved?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          wedding_id?: string;
+          guest_name?: string;
+          guest_phone?: string | null;
+          event_side?: EventSide;
+          message?: string | null;
+          attendance_status?: AttendanceStatus;
+          number_of_guests?: number;
+          is_approved?: boolean;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'wishes_wedding_id_fkey';
+            columns: ['wedding_id'];
+            isOneToOne: false;
+            referencedRelation: 'weddings';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
+    Enums: {
+      template_style: TemplateStyleCategory;
+      wedding_status: WeddingStatus;
+      attendance_status: AttendanceStatus;
+      event_side: EventSide;
+    };
+    CompositeTypes: Record<string, never>;
+  };
+}

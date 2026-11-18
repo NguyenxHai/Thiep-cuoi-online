@@ -1,0 +1,293 @@
+import type { TypedSupabaseClient } from '../config/supabase-client.js';
+import type { ServiceResult } from '../types/common.types.js';
+import type { TemplateRecord } from '../types/template.types.js';
+import type {
+  CreateWeddingInput,
+  PublicWeddingRecord,
+  PublicWeddingWithTemplate,
+  UpdateWeddingInput,
+  WeddingRecord,
+  WeddingStatus,
+} from '../types/wedding.types.js';
+import {
+  isValidWeddingSlug,
+  validateCreateWeddingInput,
+  validateUpdateWeddingInput,
+} from '../validators/wedding.validator.js';
+
+const PUBLIC_WEDDING_COLUMNS =
+  'id, slug, template_id, is_active, status, groom_info, bride_info, groom_event, bride_event, cover_image_url, album_urls, music_url, music_title, love_story, timeline, bank_info, custom_config, published_at, expires_at, created_at, updated_at';
+
+interface RawPublicWeddingWithTemplate extends PublicWeddingRecord {
+  template: TemplateRecord | TemplateRecord[] | null;
+}
+
+function normalizeWeddingWithTemplate(
+  raw: RawPublicWeddingWithTemplate,
+): PublicWeddingWithTemplate | null {
+  const template = Array.isArray(raw.template) ? raw.template[0] : raw.template;
+  if (!template) {
+    return null;
+  }
+
+  return {
+    ...raw,
+    template,
+  };
+}
+
+function stripPasscode(record: WeddingRecord): PublicWeddingRecord {
+  const { passcode: _passcode, ...publicRecord } = record;
+  return publicRecord;
+}
+
+/**
+ * Lớp truy xuất Hồ sơ đám cưới (Weddings).
+ */
+export class WeddingRepository {
+  constructor(private readonly client: TypedSupabaseClient) {}
+
+  /**
+   * Tra cứu hồ sơ đám cưới theo đường dẫn riêng kèm thông tin mẫu giao diện đang gắn.
+   */
+  async getWeddingBySlug(
+    slug: string,
+    options: { allowedStatuses?: WeddingStatus[]; onlyActive?: boolean } = {},
+  ): Promise<ServiceResult<PublicWeddingWithTemplate>> {
+    if (!isValidWeddingSlug(slug)) {
+      return { data: null, error: 'Đường dẫn thiệp cưới không đúng định dạng.' };
+    }
+
+    const allowedStatuses = options.allowedStatuses ?? ['published', 'archived'];
+    const onlyActive = options.onlyActive ?? true;
+
+    let query = this.client
+      .from('weddings')
+      .select(`${PUBLIC_WEDDING_COLUMNS}, template:templates(*)`)
+      .eq('slug', slug);
+
+    if (onlyActive) {
+      query = query.eq('is_active', true);
+    }
+
+    if (allowedStatuses.length > 0) {
+      query = query.in('status', allowedStatuses);
+    }
+
+    const { data, error } = await query.maybeSingle();
+
+    if (error) {
+      return { data: null, error: `Không thể tải hồ sơ đám cưới: ${error.message}` };
+    }
+
+    if (!data) {
+      return { data: null, error: 'Không tìm thấy thiệp cưới hoặc thiệp đã ngừng hoạt động.' };
+    }
+
+    const normalized = normalizeWeddingWithTemplate(
+      data as unknown as RawPublicWeddingWithTemplate,
+    );
+    if (!normalized) {
+      return { data: null, error: 'Hồ sơ đám cưới chưa liên kết với mẫu thiệp hợp lệ.' };
+    }
+
+    return { data: normalized, error: null };
+  }
+
+  /**
+   * Tra cứu hồ sơ đám cưới theo mã định danh.
+   */
+  async getWeddingById(id: string): Promise<ServiceResult<PublicWeddingWithTemplate>> {
+    const { data, error } = await this.client
+      .from('weddings')
+      .select(`${PUBLIC_WEDDING_COLUMNS}, template:templates(*)`)
+      .eq('id', id)
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, error: `Không thể tải hồ sơ đám cưới: ${error.message}` };
+    }
+
+    if (!data) {
+      return { data: null, error: 'Không tìm thấy hồ sơ đám cưới tương ứng.' };
+    }
+
+    const normalized = normalizeWeddingWithTemplate(
+      data as unknown as RawPublicWeddingWithTemplate,
+    );
+    if (!normalized) {
+      return { data: null, error: 'Hồ sơ đám cưới chưa liên kết với mẫu thiệp hợp lệ.' };
+    }
+
+    return { data: normalized, error: null };
+  }
+
+  /**
+   * Xác thực mã bảo mật quản lý gắn trực tiếp trên hồ sơ đám cưới.
+   */
+  async verifyPasscode(weddingId: string, passcode: string): Promise<ServiceResult<boolean>> {
+    const normalizedPasscode = passcode.trim();
+    if (!normalizedPasscode) {
+      return { data: false, error: 'Vui lòng nhập mã bảo mật quản lý thiệp.' };
+    }
+
+    const { data, error } = await this.client
+      .from('weddings')
+      .select('id, passcode')
+      .eq('id', weddingId)
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, error: `Không thể xác thực mã bảo mật: ${error.message}` };
+    }
+
+    if (!data) {
+      return { data: null, error: 'Không tìm thấy hồ sơ đám cưới tương ứng.' };
+    }
+
+    return { data: data.passcode === normalizedPasscode, error: null };
+  }
+
+  /**
+   * Tạo mới hồ sơ đám cưới cho cặp đôi sau khi đã kiểm tra tính hợp lệ đầu vào.
+   */
+  async createWedding(input: CreateWeddingInput): Promise<ServiceResult<PublicWeddingRecord>> {
+    let validated: CreateWeddingInput;
+    try {
+      validated = validateCreateWeddingInput(input);
+    } catch (err) {
+      return {
+        data: null,
+        error: err instanceof Error ? err.message : 'Dữ liệu tạo hồ sơ đám cưới không hợp lệ.',
+      };
+    }
+
+    const publishedAt = validated.status === 'published' ? new Date().toISOString() : null;
+
+    const { data, error } = await this.client
+      .from('weddings')
+      .insert({
+        ...validated,
+        published_at: publishedAt,
+      })
+      .select('*')
+      .single();
+
+    if (error) {
+      return { data: null, error: `Không thể tạo hồ sơ đám cưới: ${error.message}` };
+    }
+
+    return { data: stripPasscode(data), error: null };
+  }
+
+  /**
+   * Cập nhật thông tin chi tiết của một hồ sơ đám cưới.
+   */
+  async updateWedding(
+    id: string,
+    input: UpdateWeddingInput,
+  ): Promise<ServiceResult<PublicWeddingRecord>> {
+    let validated: UpdateWeddingInput;
+    try {
+      validated = validateUpdateWeddingInput(input);
+    } catch (err) {
+      return {
+        data: null,
+        error: err instanceof Error ? err.message : 'Dữ liệu cập nhật hồ sơ đám cưới không hợp lệ.',
+      };
+    }
+
+    const updatePayload: UpdateWeddingInput & { published_at?: string } = { ...validated };
+    if (validated.status === 'published') {
+      updatePayload.published_at = new Date().toISOString();
+    }
+
+    const { data, error } = await this.client
+      .from('weddings')
+      .update(updatePayload)
+      .eq('id', id)
+      .select('*')
+      .single();
+
+    if (error) {
+      return { data: null, error: `Không thể cập nhật hồ sơ đám cưới: ${error.message}` };
+    }
+
+    return { data: stripPasscode(data), error: null };
+  }
+
+  /**
+   * Cho phép chủ thiệp dùng mã bảo mật để tự cập nhật thông tin đám cưới.
+   */
+  async updateWeddingWithPasscode(
+    weddingId: string,
+    passcode: string,
+    input: UpdateWeddingInput,
+  ): Promise<ServiceResult<PublicWeddingRecord>> {
+    const authResult = await this.verifyPasscode(weddingId, passcode);
+    if (authResult.error) {
+      return { data: null, error: authResult.error };
+    }
+    if (!authResult.data) {
+      return { data: null, error: 'Mã bảo mật quản lý thiệp không chính xác.' };
+    }
+
+    return this.updateWedding(weddingId, input);
+  }
+
+  /**
+   * Bật hoặc tắt trạng thái hiển thị công khai của thiệp cưới bằng mã bảo mật.
+   */
+  async toggleActiveStatus(
+    weddingId: string,
+    passcode: string,
+    isActive: boolean,
+  ): Promise<ServiceResult<PublicWeddingRecord>> {
+    return this.updateWeddingWithPasscode(weddingId, passcode, { is_active: isActive });
+  }
+
+  /**
+   * Chuyển đổi mẫu thiệp cho đám cưới hiện có mà không làm mất nội dung cặp đôi đã nhập.
+   */
+  async switchTemplate(
+    weddingId: string,
+    newTemplateId: string,
+  ): Promise<ServiceResult<PublicWeddingRecord>> {
+    const { data: template, error: templateError } = await this.client
+      .from('templates')
+      .select('id, is_active')
+      .eq('id', newTemplateId)
+      .maybeSingle();
+
+    if (templateError) {
+      return { data: null, error: `Không thể kiểm tra mẫu thiệp mới: ${templateError.message}` };
+    }
+
+    if (!template || !template.is_active) {
+      return { data: null, error: 'Mẫu thiệp được chọn không tồn tại hoặc đã ngừng cung cấp.' };
+    }
+
+    const { data, error } = await this.client
+      .from('weddings')
+      .update({ template_id: newTemplateId })
+      .eq('id', weddingId)
+      .select('*')
+      .single();
+
+    if (error) {
+      return { data: null, error: `Không thể đổi mẫu thiệp: ${error.message}` };
+    }
+
+    return { data: stripPasscode(data), error: null };
+  }
+
+  /**
+   * Cập nhật vòng đời trạng thái của thiệp (Bản nháp / Phát hành / Lưu trữ).
+   */
+  async updateStatus(
+    weddingId: string,
+    status: WeddingStatus,
+  ): Promise<ServiceResult<PublicWeddingRecord>> {
+    return this.updateWedding(weddingId, { status });
+  }
+}

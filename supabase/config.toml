@@ -1,0 +1,17 @@
+# Cấu hình dự án Supabase cho Nền tảng Thiệp cưới Trực tuyến
+project_id = "online-wedding-platform"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed/*.sql"]
