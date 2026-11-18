@@ -1,6 +1,7 @@
 'use client';
 
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
+import { ChibiSweetTemplate } from './ChibiSweetTemplate';
 import { MinimalistIvoryTemplate } from './MinimalistIvoryTemplate';
 import { ModernElegantTemplate } from './ModernElegantTemplate';
 import { TraditionalCrimsonTemplate } from './TraditionalCrimsonTemplate';
@@ -22,6 +23,10 @@ export function WeddingTemplateRenderer({ payload, guestName }: WeddingTemplateR
 
   if (styleCategory === 'minimalist') {
     return <MinimalistIvoryTemplate payload={payload} guestName={guestName} />;
+  }
+
+  if (styleCategory === 'chibi') {
+    return <ChibiSweetTemplate payload={payload} guestName={guestName} />;
   }
 
   return <ModernElegantTemplate payload={payload} guestName={guestName} />;

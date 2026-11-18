@@ -16,9 +16,8 @@ Hệ thống chia làm hai lớp độc lập hoàn toàn nhưng liên kết ch�
 
 Mỗi mẫu thiệp chỉ định nghĩa:
 - Tên hiển thị, đường dẫn định danh mẫu, ảnh thu nhỏ và đường dẫn xem thử.
-- Giá thuê mẫu theo gói dịch vụ.
 - Nhóm phong cách thiết kế: Hiện đại, Truyền thống, Chibi hoặc Tối giản.
-- Danh sách các tính năng hỗ trợ của mẫu đó (ví dụ: có hỗ trợ câu chuyện tình yêu hay không, có bản đồ chỉ đường hay không, có khung đếm ngược ngày cưới hay không, có phát nhạc nền và hộp mừng cưới trực tuyến hay không).
+- Bộ tính năng tương tác đầy đủ áp dụng đồng nhất cho mọi mẫu (Nhạc nền phong bì, Hộp mừng cưới trực tuyến, Sổ lưu bút, Lịch tháng, Đếm ngược ngày cưới, Câu chuyện tình yêu, Lịch trình sự kiện và Bản đồ hai họ), không phân cấp tính năng theo từng mẫu hay theo giá tiền.
 - Cấu hình thẩm mỹ mặc định (tông màu chủ đạo, tông màu nhấn, cặp phông chữ tiêu đề và nội dung).
 
 Mẫu thiệp tuyệt đối không chứa tên cô dâu chú rể thật, ảnh cưới thật hay thông tin gia đình của bất kỳ khách hàng nào.
@@ -27,6 +26,7 @@ Mẫu thiệp tuyệt đối không chứa tên cô dâu chú rể thật, ảnh
 
 Mỗi đám cưới được cấp một đường dẫn riêng duy nhất (ví dụ: duong-dan-cap-doi) và liên kết tới một mẫu thiệp trong Kho mẫu thiệp. Hồ sơ này chỉ chứa:
 - Thông tin nhân vật chính, thông tin gia đình hai bên và các nghi lễ tổ chức.
+- Gói dịch vụ đồng giá đã đăng ký (Gói Cơ bản 199.000 đ giới hạn tối đa 10 ảnh cưới với thời hạn liên kết 3 tháng, hoặc Gói Nâng cao 399.000 đ không giới hạn ảnh cưới với thời hạn vĩnh viễn).
 - Bộ ảnh cưới, đường dẫn nhạc nền, lịch trình sự kiện, câu chuyện tình yêu và thông tin nhận quà mừng cưới.
 - Tùy chỉnh giao diện riêng của cặp đôi (như ghi đè tông màu chủ đạo hoặc chủ động ẩn/hiện một số khối nội dung không dùng tới).
 
@@ -42,7 +42,7 @@ Khi khách mời mở liên kết của một đám cưới:
 2. Lớp truy xuất tìm kiếm Hồ sơ đám cưới đang ở trạng thái đã phát hành khớp với đường dẫn đó, đồng thời lấy thông tin của Mẫu thiệp đang được liên kết.
 3. Lớp xử lý nghiệp vụ tiến hành hợp nhất Mẫu thiệp và Hồ sơ đám cưới:
    - Xác định bảng màu và phông chữ cuối cùng (ưu tiên tùy chỉnh của cặp đôi nếu có, nếu không dùng cấu hình mặc định của mẫu).
-   - Đối chiếu từng tính năng mà mẫu hỗ trợ với dữ liệu thực tế cặp đôi đã nhập và công tắc bật/tắt của cặp đôi để quyết định những khối nội dung nào sẽ hiển thị.
+   - Kiểm tra thời hạn hiệu lực liên kết theo gói dịch vụ và đối chiếu dữ liệu thực tế cặp đôi đã nhập cùng tùy chọn bật/tắt nội dung, giữ nguyên toàn bộ trải nghiệm tính năng ở cả hai gói dịch vụ mà không ẩn/hiện tính năng theo mức giá.
    - Đảm bảo an toàn giao diện: nếu một mục chưa được cặp đôi nhập thông tin (ví dụ chưa có câu chuyện tình yêu), khối đó tự động ẩn đi mà không gây lỗi hay khoảng trắng trên thiệp.
 4. Danh sách lời chúc đã được duyệt của đám cưới đó được tải song song để hiển thị tại khu vực Sổ lưu bút.
 

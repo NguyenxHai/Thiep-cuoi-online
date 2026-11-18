@@ -1,130 +1,152 @@
 import Link from 'next/link';
+import { TemplateCatalogSection } from '@/components/gallery/TemplateCatalogSection';
 import { TemplateShowcaseActions } from '@/components/gallery/TemplateShowcaseActions';
+import { PRICING_PACKAGE_LIST } from '@/config/pricing-packages';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
 import { loadTemplateCatalog } from '@/services/wedding-data-loader';
-import type { TemplateStyleCategory } from '@/types/template.types';
-
-const STYLE_LABELS: Record<TemplateStyleCategory, string> = {
-  modern: 'Hiện đại',
-  traditional: 'Truyền thống',
-  chibi: 'Chibi',
-  minimalist: 'Tối giản',
-};
-
-const FEATURE_LABELS: Record<string, string> = {
-  countdown: 'Đếm ngược ngày cưới',
-  album: 'Thư viện ảnh phóng to',
-  love_story: 'Câu chuyện tình yêu',
-  timeline: 'Lịch trình & Trang phục',
-  map: 'Bản đồ hai họ',
-  music: 'Nhạc nền phong bì',
-  bank_qr: 'Hộp mừng cưới mã QR',
-  rsvp: 'Xác nhận tham dự & Lưu bút',
-};
 
 export const dynamic = 'force-dynamic';
+
+const TOUCHPOINTS = [
+  {
+    title: 'Có nhạc',
+    detail: 'Nhạc nền lãng mạn phát ngay khi chạm mở phong bì kèm nút bật tắt tiện lợi.',
+  },
+  {
+    title: 'Có QR Code',
+    detail: 'Hộp mừng cưới hai họ kèm nút sao chép số tài khoản và tải ảnh chuyển khoản.',
+  },
+  {
+    title: 'Nhận thiệp sau 2 giờ',
+    detail: 'Hoàn thiện nội dung, ảnh cưới và đường dẫn riêng nhanh chóng trong ngày.',
+  },
+];
 
 export default async function HomePage() {
   const templates = await loadTemplateCatalog();
   const sampleSlug = MOCK_WEDDING_PHUONG_HUAN.slug;
+  const coupleDisplay = `${MOCK_WEDDING_PHUONG_HUAN.groom_info.short_name} & ${MOCK_WEDDING_PHUONG_HUAN.bride_info.short_name}`;
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] px-4 py-12 text-[#2D2426]">
+    <div className="min-h-screen bg-[#FAF8F5] px-4 py-10 text-[#2D2426] sm:py-12">
       <div className="mx-auto max-w-6xl">
-        <header className="text-center">
-          <p className="text-xs uppercase tracking-[0.28em] text-[#8C3B4A]">
-            Kho Mẫu Thiệp Cưới Trực Tuyến
+        {/* Banner & Giới thiệu nhấn mạnh 3 điểm chạm */}
+        <header className="rounded-3xl border border-[#8C3B4A]/15 bg-white px-6 py-10 text-center shadow-sm sm:px-10 sm:py-12">
+          <p className="text-xs font-medium uppercase tracking-[0.28em] text-[#8C3B4A]">
+            Thiệp Cưới Trực Tuyến Cho Cặp Đôi Hiện Đại
           </p>
           <h1
-            className="mt-3 text-3xl font-semibold sm:text-5xl"
+            className="mt-3 text-3xl font-semibold leading-tight sm:text-5xl"
             style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
           >
-            Một Hồ Sơ Đám Cưới - Nhiều Phong Cách Giao Diện
+            Trao Lời Mời Trọn Vẹn Trên Từng Điểm Chạm
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed opacity-75">
-            Toàn bộ các mẫu dưới đây cùng nạp chung một bộ thông tin động của cặp đôi{' '}
-            {MOCK_WEDDING_PHUONG_HUAN.groom_info.short_name} &amp;{' '}
-            {MOCK_WEDDING_PHUONG_HUAN.bride_info.short_name}, minh họa khả năng chuyển đổi mẫu
-            tức thời mà không thay đổi nội dung.
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed opacity-80">
+            Có nhạc – Có QR Code – Nhận thiệp sau 2 giờ. Chỉ cần gửi một bộ thông tin cưới của
+            hai gia đình, bạn có thể xem và đổi qua mọi phong cách thiệp tức thời.
           </p>
+
+          <div className="mx-auto mt-8 grid max-w-4xl gap-4 text-left sm:grid-cols-3">
+            {TOUCHPOINTS.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-2xl border border-[#8C3B4A]/15 bg-[#FAF8F5] p-5"
+              >
+                <h2
+                  className="text-base font-semibold text-[#8C3B4A]"
+                  style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                >
+                  {item.title}
+                </h2>
+                <p className="mt-1.5 text-xs leading-relaxed opacity-75">{item.detail}</p>
+              </div>
+            ))}
+          </div>
         </header>
+
+        {/* Bộ lọc 1 hàng theo Phong cách & Lưới Card Mockup khung điện thoại */}
+        <TemplateCatalogSection
+          templates={templates}
+          sampleWeddingSlug={sampleSlug}
+          coupleDisplay={coupleDisplay}
+          eventDateDisplay={MOCK_WEDDING_PHUONG_HUAN.groom_event.solar_date}
+        />
 
         <TemplateShowcaseActions templates={templates} sampleWeddingSlug={sampleSlug} />
 
-        <section className="mt-10 grid gap-7 md:grid-cols-3">
-          {templates.map((template) => {
-            const demoUrl = `/${sampleSlug}?template=${template.slug}&preview=1&name=Anh%20Tu%E1%BA%A5n`;
+        <section className="mt-16 rounded-2xl border border-black/10 bg-white p-8 shadow-sm">
+          <div className="text-center">
+            <p className="text-xs uppercase tracking-[0.24em] text-[#8C3B4A]">
+              Bảng Giá Đồng Nhất Cho Mọi Mẫu Thiệp
+            </p>
+            <h2
+              className="mt-2 text-2xl font-semibold sm:text-3xl"
+              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+            >
+              Hai Gói Dịch Vụ - Đầy Đủ Toàn Bộ Tính Năng
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed opacity-75">
+              Mọi mẫu giao diện đều tích hợp sẵn toàn bộ tính năng (Nhạc nền, Mừng cưới trực tuyến,
+              Sổ lưu bút, Lịch tháng, Đếm ngược) và giữ nguyên cấu trúc thiết kế ở cả hai gói.
+            </p>
+          </div>
 
-            return (
-              <article
-                key={template.id}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm transition hover:shadow-md"
-              >
-                <div>
-                  <div className="aspect-[16/11] w-full overflow-hidden bg-[#F5F0EB]">
-                    <img
-                      src={template.thumbnail_url}
-                      alt={template.name}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-
-                  <div className="p-6">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="rounded-full px-3 py-0.5 text-xs font-medium"
-                        style={{
-                          backgroundColor: template.default_config.secondary_color ?? '#F8ECEE',
-                          color: template.default_config.primary_color ?? '#8C3B4A',
-                        }}
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {PRICING_PACKAGE_LIST.map((pkg) => {
+              const isPremium = pkg.code === 'premium';
+              return (
+                <div
+                  key={pkg.code}
+                  className={`flex flex-col justify-between rounded-2xl border p-6 ${
+                    isPremium
+                      ? 'border-[#8C3B4A] bg-[#FFF9FA]'
+                      : 'border-black/10 bg-[#FAF8F5]'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <h3
+                        className="text-xl font-semibold"
+                        style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
                       >
-                        {STYLE_LABELS[template.style_category]}
+                        {pkg.name}
+                      </h3>
+                      <span className="text-xl font-bold text-[#8C3B4A]">{pkg.price_display}</span>
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed opacity-75">{pkg.summary}</p>
+
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-[#2D2426] shadow-sm">
+                        {pkg.photo_limit_label}
                       </span>
-                      <span className="text-sm font-semibold text-[#8C3B4A]">
-                        {template.price.toLocaleString('vi-VN')} đ
+                      <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-[#8C3B4A] shadow-sm">
+                        {pkg.retention_label}
                       </span>
                     </div>
 
-                    <h2
-                      className="mt-3 text-xl font-semibold"
-                      style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-                    >
-                      {template.name}
-                    </h2>
-
-                    {template.description && (
-                      <p className="mt-2 text-xs leading-relaxed opacity-75">
-                        {template.description}
-                      </p>
-                    )}
-
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {template.features.map((feat) => (
-                        <span
-                          key={feat}
-                          className="rounded-md bg-[#F7F4F0] px-2 py-1 text-[11px] opacity-80"
-                        >
-                          {FEATURE_LABELS[feat] ?? feat}
-                        </span>
+                    <ul className="mt-5 list-disc space-y-2 pl-5 text-xs leading-relaxed opacity-85">
+                      {pkg.highlights.map((item) => (
+                        <li key={item}>{item}</li>
                       ))}
-                    </div>
+                    </ul>
+                  </div>
+
+                  <div className="mt-6 border-t border-black/5 pt-4">
+                    <Link
+                      href={`/${sampleSlug}`}
+                      className={`inline-flex w-full items-center justify-center rounded-full py-2.5 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90 ${
+                        isPremium
+                          ? 'bg-[#8C3B4A] text-white'
+                          : 'border border-[#8C3B4A] text-[#8C3B4A]'
+                      }`}
+                    >
+                      Trải nghiệm thiệp mẫu với {pkg.name}
+                    </Link>
                   </div>
                 </div>
-
-                <div className="border-t border-black/5 px-6 py-4">
-                  <Link
-                    href={demoUrl}
-                    className="inline-flex w-full items-center justify-center rounded-full py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:opacity-90"
-                    style={{
-                      backgroundColor: template.default_config.primary_color ?? '#8C3B4A',
-                    }}
-                  >
-                    Xem thử mẫu thiệp này
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
+              );
+            })}
+          </div>
         </section>
       </div>
     </div>

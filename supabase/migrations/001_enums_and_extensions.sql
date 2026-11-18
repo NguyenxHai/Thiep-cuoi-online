@@ -52,6 +52,17 @@ BEGIN
   END IF;
 END $$;
 
+-- Hai gói dịch vụ đồng giá áp dụng chung cho mọi mẫu thiệp
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'pricing_package') THEN
+    CREATE TYPE public.pricing_package AS ENUM (
+      'basic',    -- Gói Cơ bản (199k): đầy đủ tính năng, tối đa 10 ảnh, giữ link 3 tháng
+      'premium'   -- Gói Nâng cao (399k): đầy đủ tính năng, không giới hạn ảnh, giữ link vĩnh viễn
+    );
+  END IF;
+END $$;
+
 -- Hàm trigger dùng chung tự động cập nhật trường updated_at khi bản ghi thay đổi
 CREATE OR REPLACE FUNCTION public.update_updated_at_column()
 RETURNS TRIGGER

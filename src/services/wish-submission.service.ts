@@ -1,3 +1,4 @@
+import { isWeddingLinkExpired } from '../config/pricing-packages';
 import { createSupabasePublicClient } from '../config/supabase-client';
 import { MOCK_WEDDING_PHUONG_HUAN } from '../data/mock-weddings';
 import { appendMockWish, listPublicMockWishes } from '../data/mock-wish-store';
@@ -59,7 +60,10 @@ export async function resolveWeddingIdentifier(
       if (result.data) {
         return {
           weddingId: result.data.id,
-          canAcceptWishes: result.data.is_active && result.data.status === 'published',
+          canAcceptWishes:
+            result.data.is_active &&
+            result.data.status === 'published' &&
+            !isWeddingLinkExpired(result.data.expires_at),
         };
       }
     } catch {
@@ -74,7 +78,9 @@ export async function resolveWeddingIdentifier(
     return {
       weddingId: MOCK_WEDDING_PHUONG_HUAN.id,
       canAcceptWishes:
-        MOCK_WEDDING_PHUONG_HUAN.is_active && MOCK_WEDDING_PHUONG_HUAN.status === 'published',
+        MOCK_WEDDING_PHUONG_HUAN.is_active &&
+        MOCK_WEDDING_PHUONG_HUAN.status === 'published' &&
+        !isWeddingLinkExpired(MOCK_WEDDING_PHUONG_HUAN.expires_at),
     };
   }
 

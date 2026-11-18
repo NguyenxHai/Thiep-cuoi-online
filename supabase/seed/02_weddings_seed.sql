@@ -4,6 +4,7 @@ INSERT INTO public.weddings (
   id,
   slug,
   template_id,
+  package_type,
   passcode,
   is_active,
   status,
@@ -25,6 +26,7 @@ VALUES (
   '22222222-2222-4222-8222-222222222201',
   'phuong-huan-wedding',
   '11111111-1111-4111-8111-111111111101',
+  'premium',
   '201226',
   true,
   'published',
@@ -191,6 +193,7 @@ VALUES (
 )
 ON CONFLICT (slug) DO UPDATE SET
   template_id = EXCLUDED.template_id,
+  package_type = EXCLUDED.package_type,
   passcode = EXCLUDED.passcode,
   is_active = EXCLUDED.is_active,
   status = EXCLUDED.status,

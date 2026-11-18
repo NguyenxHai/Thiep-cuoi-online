@@ -1,3 +1,4 @@
+import type { PricingPackageType } from '../config/pricing-packages.js';
 import type { EventSide } from './common.types.js';
 import type {
   TemplateDefaultConfig,
@@ -30,7 +31,6 @@ export interface Database {
           description: string | null;
           thumbnail_url: string;
           demo_url: string;
-          price: number;
           style_category: TemplateStyleCategory;
           features: TemplateFeatureCode[];
           default_config: TemplateDefaultConfig;
@@ -46,7 +46,6 @@ export interface Database {
           description?: string | null;
           thumbnail_url: string;
           demo_url: string;
-          price?: number;
           style_category: TemplateStyleCategory;
           features?: TemplateFeatureCode[];
           default_config?: TemplateDefaultConfig;
@@ -62,7 +61,6 @@ export interface Database {
           description?: string | null;
           thumbnail_url?: string;
           demo_url?: string;
-          price?: number;
           style_category?: TemplateStyleCategory;
           features?: TemplateFeatureCode[];
           default_config?: TemplateDefaultConfig;
@@ -78,6 +76,7 @@ export interface Database {
           id: string;
           slug: string;
           template_id: string;
+          package_type: PricingPackageType;
           passcode: string;
           is_active: boolean;
           status: WeddingStatus;
@@ -102,6 +101,7 @@ export interface Database {
           id?: string;
           slug: string;
           template_id: string;
+          package_type?: PricingPackageType;
           passcode: string;
           is_active?: boolean;
           status?: WeddingStatus;
@@ -126,6 +126,7 @@ export interface Database {
           id?: string;
           slug?: string;
           template_id?: string;
+          package_type?: PricingPackageType;
           passcode?: string;
           is_active?: boolean;
           status?: WeddingStatus;
@@ -208,6 +209,7 @@ export interface Database {
     Functions: Record<string, never>;
     Enums: {
       template_style: TemplateStyleCategory;
+      pricing_package: PricingPackageType;
       wedding_status: WeddingStatus;
       attendance_status: AttendanceStatus;
       event_side: EventSide;

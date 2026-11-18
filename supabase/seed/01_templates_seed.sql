@@ -1,4 +1,4 @@
--- Dữ liệu mẫu: 4 mẫu thiệp đại diện cho 4 phong cách thiết kế chính
+-- Dữ liệu mẫu: 4 mẫu thiệp đồng giá, tất cả mẫu đều sở hữu đầy đủ mọi tính năng
 
 INSERT INTO public.templates (
   id,
@@ -7,7 +7,6 @@ INSERT INTO public.templates (
   description,
   thumbnail_url,
   demo_url,
-  price,
   style_category,
   features,
   default_config,
@@ -19,10 +18,9 @@ VALUES
     '11111111-1111-4111-8111-111111111101',
     'Hiện Đại Thanh Lịch - Rose Gold',
     'modern-elegant-rose',
-    'Phong cách hiện đại sang trọng với bố cục tạp chí, hỗ trợ đầy đủ câu chuyện tình yêu, đếm ngược và bản đồ chỉ đường.',
+    'Phong cách hiện đại sang trọng với bố cục tạp chí, hỗ trợ đầy đủ nhạc nền, mã QR mừng cưới, sổ lưu bút, đếm ngược và bản đồ.',
     'https://cdn.example.com/templates/modern-elegant-rose/thumb.jpg',
     'https://demo.example.com/templates/modern-elegant-rose',
-    299000,
     'modern',
     '["countdown", "album", "love_story", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
     '{
@@ -41,12 +39,11 @@ VALUES
     '11111111-1111-4111-8111-111111111102',
     'Truyền Thống Son Sắc - Sen Đỏ',
     'traditional-crimson-lotus',
-    'Mẫu thiệp mang đậm nét văn hóa truyền thống Việt Nam với họa tiết hoa sen, chữ Hỷ trang trọng và tách rõ nghi lễ Vu Quy - Thành Hôn.',
+    'Mẫu thiệp mang đậm nét văn hóa truyền thống Việt Nam với họa tiết hoa sen, chữ Hỷ trang trọng và đầy đủ tính năng tương tác.',
     'https://cdn.example.com/templates/traditional-crimson-lotus/thumb.jpg',
     'https://demo.example.com/templates/traditional-crimson-lotus',
-    249000,
     'traditional',
-    '["countdown", "album", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
+    '["countdown", "album", "love_story", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
     '{
       "primary_color": "#9E1B24",
       "secondary_color": "#D4AF37",
@@ -63,10 +60,9 @@ VALUES
     '11111111-1111-4111-8111-111111111103',
     'Chibi Ngọt Ngào - Ký Ức Đôi Mình',
     'chibi-sweet-memory',
-    'Thiết kế trẻ trung sinh động với khung ảnh minh họa Chibi, phù hợp với các cặp đôi năng động yêu thích sự vui tươi.',
+    'Thiết kế trẻ trung sinh động với khung ảnh minh họa Chibi, đầy đủ nhạc nền, hộp mừng cưới và sổ lưu bút.',
     'https://cdn.example.com/templates/chibi-sweet-memory/thumb.jpg',
     'https://demo.example.com/templates/chibi-sweet-memory',
-    349000,
     'chibi',
     '["countdown", "album", "love_story", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
     '{
@@ -85,12 +81,11 @@ VALUES
     '11111111-1111-4111-8111-111111111104',
     'Tối Giản Tinh Khôi - Lụa Ngà',
     'minimalist-ivory-silk',
-    'Bố cục tinh giản tập trung vào typography và ảnh chân dung nghệ thuật, mang lại cảm giác nhẹ nhàng, hiện đại.',
+    'Bố cục tinh giản tập trung vào typography và ảnh chân dung nghệ thuật, đầy đủ mọi tính năng thiệp trực tuyến.',
     'https://cdn.example.com/templates/minimalist-ivory-silk/thumb.jpg',
     'https://demo.example.com/templates/minimalist-ivory-silk',
-    199000,
     'minimalist',
-    '["countdown", "album", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
+    '["countdown", "album", "love_story", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
     '{
       "primary_color": "#5C635A",
       "secondary_color": "#EAE7E1",
@@ -108,7 +103,6 @@ ON CONFLICT (slug) DO UPDATE SET
   description = EXCLUDED.description,
   thumbnail_url = EXCLUDED.thumbnail_url,
   demo_url = EXCLUDED.demo_url,
-  price = EXCLUDED.price,
   style_category = EXCLUDED.style_category,
   features = EXCLUDED.features,
   default_config = EXCLUDED.default_config,

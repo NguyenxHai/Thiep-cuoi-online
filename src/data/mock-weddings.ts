@@ -1,3 +1,4 @@
+import { isWeddingLinkExpired } from '../config/pricing-packages.js';
 import { toPublicWishDto } from '../repositories/wish.repository.js';
 import { buildRenderedWeddingPayload, type RenderedWeddingPayload } from '../services/wedding-renderer.service.js';
 import type { TemplateRecord } from '../types/template.types.js';
@@ -18,7 +19,6 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
       'Phong cách biên tập tạp chí đương đại với gam màu hồng tro và kem ngà, bố cục thoáng tinh tế.',
     thumbnail_url: '/assets/weddings/phuong-huan/cover.svg',
     demo_url: '/phuong-huan-wedding?template=modern-elegant-rose',
-    price: 299000,
     style_category: 'modern',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
     default_config: {
@@ -43,9 +43,8 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
       'Mẫu thiệp đậm nét văn hóa cưới Việt Nam với sắc đỏ son, vàng đồng và khung viền trang trọng.',
     thumbnail_url: '/assets/weddings/phuong-huan/album-04.svg',
     demo_url: '/phuong-huan-wedding?template=traditional-crimson-lotus',
-    price: 249000,
     style_category: 'traditional',
-    features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
+    features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
     default_config: {
       primary_color: '#9E1B24',
       secondary_color: '#D4AF37',
@@ -68,9 +67,8 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
       'Bố cục tối giản thanh lịch tập trung vào nghệ thuật chữ và lưới ảnh cân đối trên nền lụa ngà.',
     thumbnail_url: '/assets/weddings/phuong-huan/album-03.svg',
     demo_url: '/phuong-huan-wedding?template=minimalist-ivory-silk',
-    price: 199000,
     style_category: 'minimalist',
-    features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
+    features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
     default_config: {
       primary_color: '#5C635A',
       secondary_color: '#EAE7E1',
@@ -85,12 +83,37 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     created_at: '2026-11-01T00:00:00.000Z',
     updated_at: '2026-11-01T00:00:00.000Z',
   },
+  {
+    id: '11111111-1111-4111-8111-111111111103',
+    name: 'Chibi Ngọt Ngào - Ký Ức Đôi Mình',
+    slug: 'chibi-sweet-memory',
+    description:
+      'Phong cách Chibi trẻ trung tươi sáng với gam màu cam san hô và kem dịu, phù hợp cặp đôi yêu thích sự ngọt ngào, gần gũi.',
+    thumbnail_url: '/assets/templates/chibi-sweet-memory.svg',
+    demo_url: '/phuong-huan-wedding?template=chibi-sweet-memory',
+    style_category: 'chibi',
+    features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
+    default_config: {
+      primary_color: '#E07A5F',
+      secondary_color: '#F4F1DE',
+      background_color: '#FFFDF9',
+      text_color: '#3D405B',
+      heading_font: 'Playfair Display',
+      body_font: 'Be Vietnam Pro',
+      layout_variant: 'story-cards',
+    },
+    is_active: true,
+    sort_order: 4,
+    created_at: '2026-11-01T00:00:00.000Z',
+    updated_at: '2026-11-01T00:00:00.000Z',
+  },
 ];
 
 export const MOCK_WEDDING_PHUONG_HUAN: PublicWeddingRecord = {
   id: '22222222-2222-4222-8222-222222222201',
   slug: 'phuong-huan-wedding',
   template_id: '11111111-1111-4111-8111-111111111101',
+  package_type: 'premium',
   is_active: true,
   status: 'published',
   groom_info: {
@@ -333,7 +356,11 @@ export function getMockRenderedWedding(
   slug: string,
   templateSlugOverride?: string | null,
 ): RenderedWeddingPayload | null {
-  if (slug !== MOCK_WEDDING_PHUONG_HUAN.slug) {
+  if (
+    slug !== MOCK_WEDDING_PHUONG_HUAN.slug ||
+    !MOCK_WEDDING_PHUONG_HUAN.is_active ||
+    isWeddingLinkExpired(MOCK_WEDDING_PHUONG_HUAN.expires_at)
+  ) {
     return null;
   }
 

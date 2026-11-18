@@ -1,3 +1,4 @@
+import type { PricingPackageType } from '../config/pricing-packages.js';
 import type { EventSide, GeoCoordinates } from './common.types.js';
 import type { TemplateRecord } from './template.types.js';
 
@@ -95,6 +96,7 @@ export interface WeddingRecord {
   id: string;
   slug: string;
   template_id: string;
+  package_type: PricingPackageType;
   passcode: string;
   is_active: boolean;
   status: WeddingStatus;
@@ -128,6 +130,7 @@ export type PublicWeddingWithTemplate = Omit<WeddingWithTemplate, 'passcode'>;
 export interface CreateWeddingInput {
   slug: string;
   template_id: string;
+  package_type?: PricingPackageType;
   passcode: string;
   is_active?: boolean;
   status?: WeddingStatus;

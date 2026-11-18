@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { validateAlbumCountForPackage } from '../config/pricing-packages.js';
 import type { CreateWeddingInput, UpdateWeddingInput } from '../types/wedding.types.js';
 
 /**
@@ -130,9 +131,10 @@ export const weddingCustomConfigSchema = z.object({
   show_map: z.boolean().optional(),
 });
 
-export const createWeddingSchema = z.object({
+const baseCreateWeddingSchema = z.object({
   slug: weddingSlugSchema,
   template_id: z.string().uuid('Định danh mẫu thiệp không hợp lệ'),
+  package_type: z.enum(['basic', 'premium']).optional(),
   passcode: weddingPasscodeSchema,
   is_active: z.boolean().optional(),
   status: z.enum(['draft', 'published', 'archived']).optional(),
@@ -150,7 +152,31 @@ export const createWeddingSchema = z.object({
   custom_config: weddingCustomConfigSchema.optional(),
 });
 
-export const updateWeddingSchema = createWeddingSchema.partial();
+export const createWeddingSchema = baseCreateWeddingSchema.superRefine((data, ctx) => {
+  const packageType = data.package_type ?? 'basic';
+  const albumCount = data.album_urls?.length ?? 0;
+  const check = validateAlbumCountForPackage(packageType, albumCount);
+  if (!check.valid) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['album_urls'],
+      message: check.error,
+    });
+  }
+});
+
+export const updateWeddingSchema = baseCreateWeddingSchema.partial().superRefine((data, ctx) => {
+  if (data.package_type && data.album_urls) {
+    const check = validateAlbumCountForPackage(data.package_type, data.album_urls.length);
+    if (!check.valid) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['album_urls'],
+        message: check.error,
+      });
+    }
+  }
+});
 
 /**
  * Kiểm tra nhanh định dạng đường dẫn riêng của đám cưới.

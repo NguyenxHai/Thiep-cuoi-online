@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { isCloudinaryConfigured } from '@/config/env';
+import {
+  PRICING_PACKAGES,
+  type PricingPackageType,
+  validateAlbumCountForPackage,
+} from '@/config/pricing-packages';
 import { uploadWeddingMedia, type WeddingMediaKind } from '@/storage/cloudinary.service';
 
 export const runtime = 'nodejs';
@@ -11,6 +16,7 @@ export async function GET() {
   return NextResponse.json({
     cloudinary_configured: isCloudinaryConfigured(),
     max_file_bytes: 15 * 1024 * 1024,
+    basic_max_album_photos: PRICING_PACKAGES.basic.max_album_photos,
     supported_image_formats: ['jpg', 'png', 'webp', 'heic'],
     supported_audio_formats: ['mp3', 'wav', 'm4a', 'ogg'],
   });
@@ -43,6 +49,21 @@ export async function POST(request: NextRequest) {
   const mediaKind: WeddingMediaKind = rawKind === 'audio' ? 'audio' : 'photo';
   const rawSlug = formData.get('wedding_slug');
   const weddingSlug = typeof rawSlug === 'string' ? rawSlug : undefined;
+
+  if (mediaKind === 'photo') {
+    const rawPackage = formData.get('package_type');
+    const rawCurrentCount = formData.get('current_photo_count');
+    if (rawPackage !== null || rawCurrentCount !== null) {
+      const packageType: PricingPackageType = rawPackage === 'premium' ? 'premium' : 'basic';
+      const parsedCount =
+        typeof rawCurrentCount === 'string' ? Number.parseInt(rawCurrentCount, 10) : 0;
+      const currentCount = Number.isFinite(parsedCount) && parsedCount >= 0 ? parsedCount : 0;
+      const limitCheck = validateAlbumCountForPackage(packageType, currentCount + 1);
+      if (!limitCheck.valid) {
+        return NextResponse.json({ error: limitCheck.error }, { status: 400 });
+      }
+    }
+  }
 
   try {
     const arrayBuffer = await fileEntry.arrayBuffer();

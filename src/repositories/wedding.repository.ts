@@ -1,3 +1,8 @@
+import {
+  calculatePackageExpiresAt,
+  isWeddingLinkExpired,
+  validateAlbumCountForPackage,
+} from '../config/pricing-packages.js';
 import type { TypedSupabaseClient } from '../config/supabase-client.js';
 import type { ServiceResult } from '../types/common.types.js';
 import type { TemplateRecord } from '../types/template.types.js';
@@ -16,7 +21,7 @@ import {
 } from '../validators/wedding.validator.js';
 
 const PUBLIC_WEDDING_COLUMNS =
-  'id, slug, template_id, is_active, status, groom_info, bride_info, groom_event, bride_event, cover_image_url, album_urls, music_url, music_title, love_story, timeline, bank_info, custom_config, published_at, expires_at, created_at, updated_at';
+  'id, slug, template_id, package_type, is_active, status, groom_info, bride_info, groom_event, bride_event, cover_image_url, album_urls, music_url, music_title, love_story, timeline, bank_info, custom_config, published_at, expires_at, created_at, updated_at';
 
 interface RawPublicWeddingWithTemplate extends PublicWeddingRecord {
   template: TemplateRecord | TemplateRecord[] | null;
@@ -91,6 +96,10 @@ export class WeddingRepository {
       return { data: null, error: 'Hồ sơ đám cưới chưa liên kết với mẫu thiệp hợp lệ.' };
     }
 
+    if (onlyActive && isWeddingLinkExpired(normalized.expires_at)) {
+      return { data: null, error: 'Thiệp cưới đã hết thời hạn hiển thị theo gói dịch vụ.' };
+    }
+
     return { data: normalized, error: null };
   }
 
@@ -117,6 +126,10 @@ export class WeddingRepository {
     );
     if (!normalized) {
       return { data: null, error: 'Hồ sơ đám cưới chưa liên kết với mẫu thiệp hợp lệ.' };
+    }
+
+    if (isWeddingLinkExpired(normalized.expires_at)) {
+      return { data: null, error: 'Thiệp cưới đã hết thời hạn hiển thị theo gói dịch vụ.' };
     }
 
     return { data: normalized, error: null };
@@ -162,13 +175,26 @@ export class WeddingRepository {
       };
     }
 
-    const publishedAt = validated.status === 'published' ? new Date().toISOString() : null;
+    const packageType = validated.package_type ?? 'basic';
+    const albumCheck = validateAlbumCountForPackage(
+      packageType,
+      validated.album_urls?.length ?? 0,
+    );
+    if (!albumCheck.valid) {
+      return { data: null, error: albumCheck.error };
+    }
+
+    const now = new Date();
+    const publishedAt = validated.status === 'published' ? now.toISOString() : null;
+    const expiresAt = calculatePackageExpiresAt(packageType, now);
 
     const { data, error } = await this.client
       .from('weddings')
       .insert({
         ...validated,
+        package_type: packageType,
         published_at: publishedAt,
+        expires_at: expiresAt,
       })
       .select('*')
       .single();
@@ -197,7 +223,37 @@ export class WeddingRepository {
       };
     }
 
-    const updatePayload: UpdateWeddingInput & { published_at?: string } = { ...validated };
+    const updatePayload: UpdateWeddingInput & { published_at?: string; expires_at?: string | null } = {
+      ...validated,
+    };
+
+    if (validated.package_type !== undefined || validated.album_urls !== undefined) {
+      const { data: current, error: currentError } = await this.client
+        .from('weddings')
+        .select('package_type, album_urls')
+        .eq('id', id)
+        .maybeSingle();
+
+      if (currentError) {
+        return { data: null, error: `Không thể kiểm tra gói dịch vụ hiện tại: ${currentError.message}` };
+      }
+
+      if (!current) {
+        return { data: null, error: 'Không tìm thấy hồ sơ đám cưới tương ứng.' };
+      }
+
+      const nextPackageType = validated.package_type ?? current.package_type;
+      const nextAlbumUrls = validated.album_urls ?? current.album_urls ?? [];
+      const albumCheck = validateAlbumCountForPackage(nextPackageType, nextAlbumUrls.length);
+      if (!albumCheck.valid) {
+        return { data: null, error: albumCheck.error };
+      }
+
+      if (validated.package_type !== undefined && validated.package_type !== current.package_type) {
+        updatePayload.expires_at = calculatePackageExpiresAt(nextPackageType);
+      }
+    }
+
     if (validated.status === 'published') {
       updatePayload.published_at = new Date().toISOString();
     }

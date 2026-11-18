@@ -6,8 +6,8 @@ Tài liệu tổng quan định nghĩa nền tảng kiến trúc tách biệt ho
 
 Thay vì sao chép toàn bộ mã nguồn giao diện cho từng khách hàng, hệ thống tách làm ba phần độc lập xoay quanh ba phân hệ lưu trữ cốt lõi:
 
-1. **Kho mẫu thiệp**: Lưu trữ danh mục các mẫu thiết kế, hình ảnh xem trước, đường dẫn trình diễn, giá thuê, phân loại phong cách (Hiện đại, Truyền thống, Chibi, Tối giản), danh sách tính năng hỗ trợ và bảng phối màu mặc định.
-2. **Hồ sơ đám cưới**: Lưu trữ thông tin riêng của từng cặp đôi gắn với một đường dẫn riêng duy nhất và liên kết tới mẫu thiệp đã chọn. Bao gồm đầy đủ thông tin hai gia đình Nhà Trai - Nhà Gái, thời gian tổ chức dương lịch và âm lịch, vị trí bản đồ, bộ ảnh cưới, nhạc nền, thông tin mừng cưới kèm mã QR và lịch trình sự kiện.
+1. **Kho mẫu thiệp**: Lưu trữ danh mục các mẫu thiết kế, hình ảnh xem trước, đường dẫn trình diễn, phân loại phong cách (Hiện đại, Truyền thống, Chibi, Tối giản) và bảng phối màu mặc định. Toàn bộ mẫu đều sở hữu đầy đủ mọi tính năng tương tác và áp dụng đồng giá theo hai gói dịch vụ thống nhất.
+2. **Hồ sơ đám cưới**: Lưu trữ thông tin riêng của từng cặp đôi gắn với một đường dẫn riêng duy nhất, gói dịch vụ lựa chọn (Gói Cơ bản giới hạn tối đa 10 ảnh cưới và lưu giữ liên kết 3 tháng; Gói Nâng cao không giới hạn ảnh cưới và lưu giữ liên kết vĩnh viễn) cùng liên kết tới mẫu thiệp đã chọn. Bao gồm đầy đủ thông tin hai gia đình Nhà Trai - Nhà Gái, thời gian tổ chức dương lịch và âm lịch, vị trí bản đồ, bộ ảnh cưới, nhạc nền, thông tin mừng cưới kèm mã chuyển khoản và lịch trình sự kiện.
 3. **Sổ lưu bút và Xác nhận tham dự**: Lưu trữ lời chúc của khách mời kèm trạng thái xác nhận tham dự, số lượng người đi cùng, nhóm khách mời theo bên gia đình và trạng thái kiểm duyệt hiển thị.
 
 ## Sơ đồ cấu trúc dự án

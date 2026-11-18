@@ -9,6 +9,7 @@ Thư mục này bảo vệ hệ thống trước các thông tin nhập sai đ�
    - Mã bảo mật quản lý thiệp phải đạt độ dài tối thiểu quy định.
    - Thông tin sự kiện Nhà Trai và Nhà Gái phải đầy đủ ngày dương lịch, âm lịch, khung giờ, địa điểm, địa chỉ và tọa độ hợp lệ trên bản đồ.
    - Danh sách thông tin mừng cưới tối đa hai tài khoản đại diện cho phía Chú rể và phía Cô dâu, không trùng lặp bên đại diện.
+   - Kiểm tra hạn mức số lượng ảnh cưới theo gói dịch vụ: tối đa 10 ảnh đối với Gói Cơ bản và không giới hạn đối với Gói Nâng cao.
    - Đường dẫn ảnh cưới, nhạc nền và ảnh mã chuyển khoản phải là địa chỉ hợp lệ.
 
 2. **Đối với Sổ lưu bút và Xác nhận tham dự**:

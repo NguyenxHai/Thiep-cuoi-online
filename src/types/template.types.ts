@@ -32,7 +32,6 @@ export interface TemplateRecord {
   description: string | null;
   thumbnail_url: string;
   demo_url: string;
-  price: number;
   style_category: TemplateStyleCategory;
   features: TemplateFeatureCode[];
   default_config: TemplateDefaultConfig;

@@ -1,5 +1,6 @@
 -- Bước 2: Khởi tạo bảng Kho mẫu thiệp (Templates)
 -- Lưu trữ giao diện mẫu độc lập hoàn toàn với dữ liệu đám cưới của từng cặp đôi
+-- Tất cả mẫu bán đồng giá theo 2 gói dịch vụ và hỗ trợ đầy đủ mọi tính năng
 
 CREATE TABLE IF NOT EXISTS public.templates (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -8,9 +9,8 @@ CREATE TABLE IF NOT EXISTS public.templates (
   description TEXT,
   thumbnail_url TEXT NOT NULL,
   demo_url TEXT NOT NULL,
-  price BIGINT NOT NULL DEFAULT 0 CHECK (price >= 0),
   style_category public.template_style NOT NULL,
-  features JSONB NOT NULL DEFAULT '[]'::jsonb,
+  features JSONB NOT NULL DEFAULT '["countdown","album","love_story","timeline","map","music","bank_qr","rsvp"]'::jsonb,
   default_config JSONB NOT NULL DEFAULT '{}'::jsonb,
   is_active BOOLEAN NOT NULL DEFAULT true,
   sort_order INTEGER NOT NULL DEFAULT 0,
@@ -32,4 +32,4 @@ CREATE TRIGGER trg_templates_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION public.update_updated_at_column();
 
-COMMENT ON TABLE public.templates IS 'Kho mẫu thiệp cưới dùng chung cho mô hình 1 Mẫu - Nhiều Đám cưới';
+COMMENT ON TABLE public.templates IS 'Kho mẫu thiệp cưới đồng giá dùng chung cho mô hình 1 Mẫu - Nhiều Đám cưới';

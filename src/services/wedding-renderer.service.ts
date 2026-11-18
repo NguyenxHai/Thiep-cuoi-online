@@ -1,8 +1,9 @@
+import { isWeddingLinkExpired } from '../config/pricing-packages.js';
 import type { TypedSupabaseClient } from '../config/supabase-client.js';
 import { WeddingRepository } from '../repositories/wedding.repository.js';
 import { WishRepository } from '../repositories/wish.repository.js';
 import type { ServiceResult } from '../types/common.types.js';
-import type { TemplateFeatureCode, TemplateRecord } from '../types/template.types.js';
+import type { TemplateRecord } from '../types/template.types.js';
 import type { AlbumPhoto, PublicWeddingRecord, WeddingStatus } from '../types/wedding.types.js';
 import type { PublicWishDto, WishPaginationMeta } from '../types/wish.types.js';
 
@@ -43,10 +44,6 @@ export interface RenderWeddingOptions {
   wishesLimit?: number;
 }
 
-function hasFeature(features: TemplateFeatureCode[], code: TemplateFeatureCode): boolean {
-  return Array.isArray(features) && features.includes(code);
-}
-
 function resolveTheme(wedding: PublicWeddingRecord, template: TemplateRecord): ResolvedWeddingTheme {
   const defaults = template.default_config ?? {};
   const custom = wedding.custom_config ?? {};
@@ -64,9 +61,7 @@ function resolveTheme(wedding: PublicWeddingRecord, template: TemplateRecord): R
 
 function resolveSectionVisibility(
   wedding: PublicWeddingRecord,
-  template: TemplateRecord,
 ): WeddingSectionVisibility {
-  const features = template.features ?? [];
   const custom = wedding.custom_config ?? {};
 
   const hasMapData = Boolean(
@@ -77,24 +72,23 @@ function resolveSectionVisibility(
   );
 
   const hasBankData = Array.isArray(wedding.bank_info) && wedding.bank_info.length > 0;
-  const rsvpVisible = hasFeature(features, 'rsvp') && custom.show_rsvp !== false;
+  const rsvpVisible = custom.show_rsvp !== false;
+  const isActiveAndUnexpired =
+    wedding.is_active &&
+    wedding.status === 'published' &&
+    !isWeddingLinkExpired(wedding.expires_at);
 
+  // Mọi mẫu thiệp và mọi gói dịch vụ đều mở khóa đầy đủ toàn bộ tính năng, không rẽ nhánh ẩn/hiện theo giá
   return {
-    countdown: hasFeature(features, 'countdown'),
-    album: hasFeature(features, 'album') && wedding.album_urls.length > 0,
-    love_story:
-      hasFeature(features, 'love_story') &&
-      custom.show_love_story !== false &&
-      wedding.love_story.length > 0,
-    timeline:
-      hasFeature(features, 'timeline') &&
-      custom.show_timeline !== false &&
-      wedding.timeline.length > 0,
-    map: hasFeature(features, 'map') && custom.show_map !== false && hasMapData,
-    music: hasFeature(features, 'music') && custom.show_music !== false && Boolean(wedding.music_url),
-    bank_qr: hasFeature(features, 'bank_qr') && custom.show_bank_info !== false && hasBankData,
+    countdown: true,
+    album: wedding.album_urls.length > 0,
+    love_story: custom.show_love_story !== false && wedding.love_story.length > 0,
+    timeline: custom.show_timeline !== false && wedding.timeline.length > 0,
+    map: custom.show_map !== false && hasMapData,
+    music: custom.show_music !== false && Boolean(wedding.music_url),
+    bank_qr: custom.show_bank_info !== false && hasBankData,
     rsvp: rsvpVisible,
-    can_submit_rsvp: rsvpVisible && wedding.is_active && wedding.status === 'published',
+    can_submit_rsvp: rsvpVisible && isActiveAndUnexpired,
   };
 }
 
@@ -114,7 +108,7 @@ export function buildRenderedWeddingPayload(
     wedding,
     template,
     theme: resolveTheme(wedding, template),
-    sections: resolveSectionVisibility(wedding, template),
+    sections: resolveSectionVisibility(wedding),
     sorted_album: sortedAlbum,
     wishes,
     wishes_pagination: wishesPagination ?? {

@@ -1,0 +1,228 @@
+'use client';
+
+import { AlbumLightboxGallery } from '@/components/wedding/AlbumLightboxGallery';
+import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
+import { CountdownTimer } from '@/components/wedding/CountdownTimer';
+import { EventsAndMapSection } from '@/components/wedding/EventsAndMapSection';
+import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
+import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
+import { TimelineAndDresscode } from '@/components/wedding/TimelineAndDresscode';
+import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
+import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
+
+interface TemplateProps {
+  payload: RenderedWeddingPayload;
+  guestName: string;
+}
+
+/**
+ * Mẫu 4: Chibi Ngọt Ngào - Ký Ức Đôi Mình.
+ * Phong cách trẻ trung, bo tròn ấm áp với bảng màu san hô và kem dịu.
+ */
+export function ChibiSweetTemplate({ payload, guestName }: TemplateProps) {
+  const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
+
+  return (
+    <WeddingInvitationShell payload={payload} guestName={guestName}>
+      {({ primaryEvent, resolvedGuestName }) => (
+        <div>
+          {/* Phần mở đầu Chibi trẻ trung với khung bo tròn mềm mại */}
+          <header className="relative overflow-hidden px-4 pb-16 pt-12 sm:pt-16">
+            <div
+              className="mx-auto max-w-4xl rounded-[2.25rem] border-2 bg-white p-6 shadow-sm sm:p-10"
+              style={{ borderColor: `${theme.primary_color}33` }}
+            >
+              <div className="grid items-center gap-8 md:grid-cols-12">
+                <div className="text-center md:col-span-6 md:text-left">
+                  <span
+                    className="inline-block rounded-full px-4 py-1 text-xs font-semibold tracking-wider"
+                    style={{
+                      backgroundColor: theme.secondary_color,
+                      color: theme.primary_color,
+                    }}
+                  >
+                    Lời Mời Chung Đôi
+                  </span>
+
+                  <h1
+                    className="mt-4 text-4xl font-bold leading-tight sm:text-5xl"
+                    style={{
+                      color: theme.primary_color,
+                      fontFamily: 'var(--font-playfair), Georgia, serif',
+                    }}
+                  >
+                    {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
+                  </h1>
+
+                  <p className="mt-3 text-sm font-medium opacity-75">
+                    {primaryEvent.solar_date} ({primaryEvent.lunar_date})
+                  </p>
+
+                  <div
+                    className="mt-6 rounded-2xl p-5"
+                    style={{ backgroundColor: theme.secondary_color }}
+                  >
+                    <p className="text-xs uppercase tracking-[0.2em] opacity-70">
+                      Trân trọng kính mời
+                    </p>
+                    <p
+                      className="mt-1.5 break-words text-2xl font-semibold"
+                      style={{ color: theme.primary_color }}
+                    >
+                      {resolvedGuestName}
+                    </p>
+                    {wedding.custom_config.invitation_quote && (
+                      <p className="mt-2.5 text-xs leading-relaxed opacity-80">
+                        {wedding.custom_config.invitation_quote}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="md:col-span-6">
+                  <div
+                    className="overflow-hidden rounded-[2rem] border-4 p-2 shadow-md"
+                    style={{
+                      borderColor: theme.secondary_color,
+                      backgroundColor: '#FFFDF9',
+                    }}
+                  >
+                    <img
+                      src={template.thumbnail_url || wedding.cover_image_url || ''}
+                      alt={`${wedding.groom_info.short_name} và ${wedding.bride_info.short_name}`}
+                      className="aspect-[4/5] w-full rounded-[1.5rem] object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* Giới thiệu hai bên gia đình */}
+          <section className="px-4 py-12">
+            <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+              {[
+                { label: 'Gia đình Nhà Trai', person: wedding.groom_info },
+                { label: 'Gia đình Nhà Gái', person: wedding.bride_info },
+              ].map(({ label, person }) => (
+                <div
+                  key={label}
+                  className="rounded-3xl border bg-white p-7 text-center shadow-sm"
+                  style={{ borderColor: `${theme.primary_color}26` }}
+                >
+                  {person.avatar_url && (
+                    <img
+                      src={person.avatar_url}
+                      alt={person.full_name}
+                      loading="lazy"
+                      decoding="async"
+                      className="mx-auto h-28 w-28 rounded-full border-4 object-cover"
+                      style={{ borderColor: theme.secondary_color }}
+                    />
+                  )}
+                  <p
+                    className="mt-4 text-xs font-semibold uppercase tracking-[0.2em]"
+                    style={{ color: theme.primary_color }}
+                  >
+                    {label}
+                  </p>
+                  <h3
+                    className="mt-1.5 text-2xl font-semibold"
+                    style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                  >
+                    {person.full_name}
+                  </h3>
+                  <div className="mt-3 space-y-1 text-xs opacity-75">
+                    {person.father_name && <p>Ông {person.father_name.replace(/^Ông\s+/i, '')}</p>}
+                    {person.mother_name && <p>Bà {person.mother_name.replace(/^Bà\s+/i, '')}</p>}
+                    {person.family_address && <p className="pt-1">{person.family_address}</p>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Đếm ngược và Lịch tháng */}
+          {sections.countdown && (
+            <div className="bg-white/75">
+              <CountdownTimer
+                solarDate={primaryEvent.solar_date}
+                timeRange={primaryEvent.time_range}
+                ceremonyLabel={`${primaryEvent.ceremony_name} - ${primaryEvent.solar_date}`}
+                theme={theme}
+                styleCategory={template.style_category}
+              />
+              <CalendarHighlight
+                solarDate={primaryEvent.solar_date}
+                lunarDate={primaryEvent.lunar_date}
+                ceremonyTitle={primaryEvent.ceremony_name}
+                theme={theme}
+                styleCategory={template.style_category}
+              />
+            </div>
+          )}
+
+          {/* Nghi lễ & Bản đồ */}
+          <EventsAndMapSection
+            groomEvent={wedding.groom_event}
+            brideEvent={wedding.bride_event}
+            showMap={sections.map}
+            theme={theme}
+            styleCategory={template.style_category}
+          />
+
+          {/* Lịch trình & Trang phục gợi ý */}
+          {sections.timeline && (
+            <div className="bg-white/75">
+              <TimelineAndDresscode
+                timeline={wedding.timeline}
+                dresscode={wedding.custom_config.dresscode}
+                theme={theme}
+                styleCategory={template.style_category}
+              />
+            </div>
+          )}
+
+          {/* Thư viện ảnh cưới Lightbox */}
+          {sections.album && (
+            <AlbumLightboxGallery
+              photos={sorted_album}
+              theme={theme}
+              styleCategory={template.style_category}
+            />
+          )}
+
+          {/* Hộp mừng cưới */}
+          {sections.bank_qr && (
+            <div className="bg-white/75">
+              <GiftBoxModal
+                bankInfo={wedding.bank_info}
+                theme={theme}
+                styleCategory={template.style_category}
+              />
+            </div>
+          )}
+
+          {/* Xác nhận tham dự & Sổ lưu bút */}
+          {sections.rsvp && (
+            <RsvpWishSection
+              weddingId={wedding.id}
+              initialWishes={wishes}
+              initialPagination={wishes_pagination}
+              defaultGuestName={resolvedGuestName}
+              canSubmit={sections.can_submit_rsvp}
+              theme={theme}
+              styleCategory={template.style_category}
+            />
+          )}
+
+          <footer className="border-t border-black/10 py-10 text-center text-xs opacity-65">
+            <p>
+              {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
+            </p>
+          </footer>
+        </div>
+      )}
+    </WeddingInvitationShell>
+  );
+}

@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" width="600" height="750">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFDF9" />
+      <stop offset="100%" stop-color="#F4F1DE" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#FBE9E0" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#FFFDF9" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="600" height="750" fill="url(#bgGrad)" />
+  <circle cx="300" cy="280" r="240" fill="url(#sunGlow)" />
+
+  <!-- Hoa trang trí nhẹ hai góc trên -->
+  <g opacity="0.75">
+    <circle cx="95" cy="95" r="26" fill="#F2B5A5" />
+    <circle cx="132" cy="82" r="20" fill="#E07A5F" />
+    <circle cx="82" cy="134" r="18" fill="#E07A5F" />
+    <ellipse cx="155" cy="112" rx="18" ry="8" transform="rotate(28 155 112)" fill="#81B29A" />
+
+    <circle cx="505" cy="95" r="26" fill="#F2B5A5" />
+    <circle cx="468" cy="82" r="20" fill="#E07A5F" />
+    <circle cx="518" cy="134" r="18" fill="#E07A5F" />
+    <ellipse cx="445" cy="112" rx="18" ry="8" transform="rotate(-28 445 112)" fill="#81B29A" />
+  </g>
+
+  <!-- Khung vòm cưới -->
+  <path d="M100 620 V290 C100 175 190 100 300 100 C410 100 500 175 500 290 V620" fill="none" stroke="#E07A5F" stroke-width="4" stroke-dasharray="10 8" opacity="0.45" />
+
+  <!-- Bóng nền dưới chân -->
+  <ellipse cx="300" cy="612" rx="170" ry="22" fill="#E8DFD1" />
+
+  <!-- CHÚ RỂ CHIBI (bên trái) -->
+  <g transform="translate(155, 210)">
+    <!-- Thân vest xanh than -->
+    <path d="M30 225 C30 205 110 205 110 225 L118 335 C118 345 22 345 22 335 Z" fill="#3D405B" />
+    <!-- Áo sơ mi trắng cổ chữ V -->
+    <polygon points="55,212 85,212 70,262" fill="#FFFFFF" />
+    <!-- Nơ cổ cam san hô -->
+    <polygon points="60,214 70,220 60,226" fill="#E07A5F" />
+    <polygon points="80,214 70,220 80,226" fill="#E07A5F" />
+    <circle cx="70" cy="220" r="4" fill="#C85D43" />
+    <!-- Chân & giày -->
+    <rect x="44" y="332" width="20" height="55" rx="8" fill="#2B2D42" />
+    <rect x="76" y="332" width="20" height="55" rx="8" fill="#2B2D42" />
+    <ellipse cx="52" cy="390" rx="16" ry="9" fill="#1F2130" />
+    <ellipse cx="88" cy="390" rx="16" ry="9" fill="#1F2130" />
+    <!-- Tay vẫy / nắm tay -->
+    <ellipse cx="116" cy="285" rx="15" ry="11" fill="#FCD5CE" />
+    <ellipse cx="24" cy="285" rx="14" ry="11" fill="#FCD5CE" />
+    <!-- Cổ -->
+    <rect x="59" y="185" width="22" height="28" rx="10" fill="#FCD5CE" />
+    <!-- Đầu Chibi tròn to -->
+    <circle cx="70" cy="118" r="78" fill="#FCD5CE" />
+    <!-- Tóc nam -->
+    <path d="M-8 112 C-8 42 148 42 148 112 C132 82 95 70 70 84 C45 70 10 82 -8 112 Z" fill="#2D2426" />
+    <!-- Má hồng -->
+    <ellipse cx="32" cy="138" rx="13" ry="8" fill="#F4A29E" opacity="0.65" />
+    <ellipse cx="108" cy="138" rx="13" ry="8" fill="#F4A29E" opacity="0.65" />
+    <!-- Mắt cười -->
+    <circle cx="44" cy="122" r="8" fill="#2D2426" />
+    <circle cx="47" cy="119" r="2.8" fill="#FFFFFF" />
+    <circle cx="96" cy="122" r="8" fill="#2D2426" />
+    <circle cx="99" cy="119" r="2.8" fill="#FFFFFF" />
+    <!-- Miệng cười -->
+    <path d="M58 145 Q70 158 82 145" fill="none" stroke="#C85D43" stroke-width="4" stroke-linecap="round" />
+  </g>
+
+  <!-- CÔ DÂU CHIBI (bên phải) -->
+  <g transform="translate(305, 222)">
+    <!-- Voan cài tóc phía sau -->
+    <path d="M5 105 C-15 190 -20 270 -5 320 L145 320 C160 270 155 190 135 105 Z" fill="#FFFFFF" opacity="0.65" />
+    <!-- Váy cưới xòe màu kem trắng -->
+    <path d="M40 205 L100 205 L142 355 C142 372 -2 372 -2 355 Z" fill="#FFFFFF" stroke="#EEDFD3" stroke-width="3" />
+    <!-- Dải ruy băng eo cam san hô -->
+    <path d="M36 226 Q70 236 104 226" fill="none" stroke="#E07A5F" stroke-width="8" stroke-linecap="round" />
+    <!-- Giày nhỏ -->
+    <ellipse cx="52" cy="370" rx="13" ry="8" fill="#E07A5F" />
+    <ellipse cx="88" cy="370" rx="13" ry="8" fill="#E07A5F" />
+    <!-- Tay cầm bó hoa & nắm tay chú rể -->
+    <ellipse cx="18" cy="272" rx="14" ry="10" fill="#FCD5CE" />
+    <ellipse cx="106" cy="264" rx="14" ry="10" fill="#FCD5CE" />
+    <!-- Bó hoa cưới nhỏ -->
+    <g transform="translate(80, 248)">
+      <circle cx="15" cy="18" r="14" fill="#F2B5A5" />
+      <circle cx="30" cy="12" r="13" fill="#E07A5F" />
+      <circle cx="28" cy="28" r="12" fill="#F7D6C4" />
+      <ellipse cx="8" cy="28" rx="10" ry="5" fill="#81B29A" />
+    </g>
+    <!-- Cổ -->
+    <rect x="59" y="176" width="22" height="28" rx="10" fill="#FCD5CE" />
+    <!-- Đầu Chibi -->
+    <circle cx="70" cy="112" r="76" fill="#FCD5CE" />
+    <!-- Tóc búi & mái -->
+    <circle cx="70" cy="34" r="24" fill="#3B2B29" />
+    <path d="M-6 112 C-6 36 146 36 146 112 C126 78 96 68 70 80 C44 68 14 78 -6 112 Z" fill="#3B2B29" />
+    <!-- Cài hoa nhỏ trên tóc -->
+    <circle cx="102" cy="52" r="10" fill="#E07A5F" />
+    <circle cx="114" cy="60" r="8" fill="#F2B5A5" />
+    <!-- Má hồng -->
+    <ellipse cx="34" cy="132" rx="13" ry="8" fill="#F4A29E" opacity="0.7" />
+    <ellipse cx="106" cy="132" rx="13" ry="8" fill="#F4A29E" opacity="0.7" />
+    <!-- Mắt long lanh -->
+    <circle cx="44" cy="116" r="8" fill="#2D2426" />
+    <circle cx="47" cy="113" r="3" fill="#FFFFFF" />
+    <circle cx="96" cy="116" r="8" fill="#2D2426" />
+    <circle cx="99" cy="113" r="3" fill="#FFFFFF" />
+    <!-- Miệng cười -->
+    <path d="M59 138 Q70 150 81 138" fill="none" stroke="#E07A5F" stroke-width="4" stroke-linecap="round" />
+  </g>
+
+  <!-- Trái tim nhỏ bay ở giữa phía trên cặp đôi -->
+  <path d="M300 228 C293 216 276 218 276 232 C276 244 300 260 300 260 C300 260 324 244 324 232 C324 218 307 216 300 228 Z" fill="#E07A5F" />
+</svg>

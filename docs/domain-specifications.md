@@ -61,3 +61,10 @@ Ngoài ra, cặp đôi có thể bật hoặc tắt tính năng hộp mừng cư
 - **Số người đi cùng**: Số lượng người tham dự tổng cộng hoặc đi kèm, đảm bảo không âm; riêng khi khách chọn không thể tham dự thì hệ thống chuẩn hóa số người tham dự về không.
 - **Nội dung lời chúc (cho phép để trống)**: Khách mời chỉ muốn xác nhận tham dự mà không viết lời chúc vẫn gửi biểu mẫu bình thường; các phản hồi có viết lời chúc và được duyệt sẽ hiển thị trên sổ lưu bút công khai.
 - **Trạng thái kiểm duyệt hiển thị**: Mặc định là hiển thị; chủ thiệp có thể chuyển sang ẩn nhằm loại bỏ các lời chúc rác hoặc trêu đùa quá trớn khỏi giao diện thiệp mà không ảnh hưởng tới thống kê tham dự.
+
+## 8. Chính sách Gói dịch vụ Đồng giá và Toàn vẹn Thiết kế
+
+Hệ thống áp dụng chính sách đồng giá toàn bộ Kho mẫu thiệp theo hai gói dịch vụ thống nhất nhằm giữ trọn vẹn vẻ đẹp thiết kế và trải nghiệm khách mời, không chia giá riêng theo từng mẫu hay cắt giảm tính năng ở gói tiết kiệm:
+
+- **Gói Cơ bản (199.000 đ)**: Bao gồm đầy đủ 100 phần trăm tính năng tương tác (Nhạc nền, Hộp mừng cưới chuyển khoản, Sổ lưu bút, Lịch tháng cưới, Đếm ngược, Bản đồ hai họ, Lịch trình sự kiện), giới hạn tối đa 10 ảnh cưới trong thư viện ảnh và duy trì liên kết hoạt động trong 3 tháng.
+- **Gói Nâng cao (399.000 đ)**: Bao gồm đầy đủ 100 phần trăm tính năng tương tác, không giới hạn số lượng ảnh cưới tải lên và duy trì liên kết hoạt động vĩnh viễn để cặp đôi lưu giữ kỷ niệm lâu dài.

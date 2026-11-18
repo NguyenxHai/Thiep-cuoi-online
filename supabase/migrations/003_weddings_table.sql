@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS public.weddings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   slug TEXT NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'),
   template_id UUID NOT NULL REFERENCES public.templates(id) ON DELETE RESTRICT,
+  package_type public.pricing_package NOT NULL DEFAULT 'basic',
   passcode TEXT NOT NULL CHECK (char_length(trim(passcode)) >= 4),
   is_active BOOLEAN NOT NULL DEFAULT true,
   status public.wedding_status NOT NULL DEFAULT 'draft',
@@ -28,7 +29,7 @@ CREATE TABLE IF NOT EXISTS public.weddings (
   -- Thông tin chuyển khoản và mã QR mừng cưới dạng mảng chứa 2 phần tử (Chú rể và Cô dâu)
   bank_info JSONB NOT NULL DEFAULT '[]'::jsonb,
 
-  -- Tùy chỉnh giao diện và công tắc ẩn/hiện từng khối của cặp đôi
+  -- Tùy chỉnh giao diện của cặp đôi
   custom_config JSONB NOT NULL DEFAULT '{}'::jsonb,
 
   published_at TIMESTAMPTZ,
@@ -36,15 +37,28 @@ CREATE TABLE IF NOT EXISTS public.weddings (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
 
-  CONSTRAINT chk_weddings_bank_info_array CHECK (jsonb_typeof(bank_info) = 'array')
+  CONSTRAINT chk_weddings_bank_info_array CHECK (jsonb_typeof(bank_info) = 'array'),
+  CONSTRAINT chk_weddings_album_array CHECK (jsonb_typeof(album_urls) = 'array'),
+  -- Gói Cơ bản chỉ được phép tối đa 10 ảnh cưới
+  CONSTRAINT chk_weddings_basic_max_10_photos CHECK (
+    package_type <> 'basic' OR jsonb_array_length(album_urls) <= 10
+  ),
+  -- Gói Nâng cao giữ link sống vĩnh viễn (expires_at IS NULL)
+  CONSTRAINT chk_weddings_premium_no_expiry CHECK (
+    package_type <> 'premium' OR expires_at IS NULL
+  )
 );
 
--- Chỉ mục tối ưu tra cứu thiệp cưới theo mẫu thiệp và trạng thái hoạt động
+-- Chỉ mục tối ưu tra cứu thiệp cưới theo mẫu thiệp, gói dịch vụ và trạng thái hoạt động
 CREATE INDEX IF NOT EXISTS idx_weddings_template_id
   ON public.weddings (template_id);
 
 CREATE INDEX IF NOT EXISTS idx_weddings_is_active_status
   ON public.weddings (is_active, status);
+
+CREATE INDEX IF NOT EXISTS idx_weddings_expires_at
+  ON public.weddings (expires_at)
+  WHERE expires_at IS NOT NULL;
 
 -- Trigger tự động cập nhật thời gian chỉnh sửa hồ sơ đám cưới
 DROP TRIGGER IF EXISTS trg_weddings_updated_at ON public.weddings;
