@@ -12,7 +12,7 @@ import {
   toggleMockWeddingActive,
 } from '@/data/mock-admin-store';
 import { WeddingRepository } from '@/repositories/wedding.repository';
-import { isAdminAuthenticated } from '@/security/admin-session';
+import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateWeddingCache } from '@/services/cache-revalidation';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
 import { cleanupWeddingStorageFolder } from '@/storage/supabase-storage.service';
@@ -98,8 +98,9 @@ function toOptionalUrl(raw?: string): string | null {
  * - Kiểm soát hạn mức ảnh cưới theo gói 199k / 399k và lưu thứ tự ảnh bìa / ảnh giữa.
  */
 export async function POST(request: NextRequest) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: 'Vui lòng đăng nhập Quản trị viên.' }, { status: 401 });
+  const deniedResponse = await requireAdminApiAccess(request);
+  if (deniedResponse) {
+    return deniedResponse;
   }
 
   let rawBody: unknown;
@@ -301,8 +302,9 @@ const toggleWeddingSchema = z.object({
  * Bật hoặc tắt nhanh trạng thái hiển thị của thiệp cưới đã xuất bản.
  */
 export async function PATCH(request: NextRequest) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: 'Vui lòng đăng nhập Quản trị viên.' }, { status: 401 });
+  const deniedResponse = await requireAdminApiAccess(request);
+  if (deniedResponse) {
+    return deniedResponse;
   }
 
   let rawBody: unknown;
@@ -347,8 +349,9 @@ const cleanupFolderSchema = z.object({
  * Dọn sạch toàn bộ tệp ảnh/nhạc của một đám cưới trong thư mục weddings/<slug> trên Supabase Storage.
  */
 export async function DELETE(request: NextRequest) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: 'Vui lòng đăng nhập Quản trị viên.' }, { status: 401 });
+  const deniedResponse = await requireAdminApiAccess(request);
+  if (deniedResponse) {
+    return deniedResponse;
   }
 
   let rawBody: unknown;

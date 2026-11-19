@@ -506,7 +506,7 @@ export function AdminDashboardClient({
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-black/10 bg-white px-6 py-5 shadow-xs">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#8C3B4A]">
-              Khu Vực Quản Trị Nội Bộ (Chỉ Chạy Tại Localhost)
+              Khu Vực Quản Trị Hệ Thống
             </p>
             <h1
               className="mt-1 text-2xl font-semibold sm:text-3xl"

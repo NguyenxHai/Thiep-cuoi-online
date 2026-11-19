@@ -6,7 +6,7 @@ import {
   updateMockTemplateRecord,
 } from '@/data/mock-admin-store';
 import { TemplateRepository } from '@/repositories/template.repository';
-import { isAdminAuthenticated } from '@/security/admin-session';
+import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateCatalogAndPricingCache } from '@/services/cache-revalidation';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
 import { toVietnameseSlug } from '@/utils/wedding-generator';
@@ -48,8 +48,9 @@ const patchTemplateSchema = z.object({
  * Khai báo thông tin mẫu thiệp đã hoàn thiện (tuyệt đối không dùng giá lẻ theo mẫu).
  */
 export async function POST(request: NextRequest) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: 'Vui lòng đăng nhập Quản trị viên.' }, { status: 401 });
+  const deniedResponse = await requireAdminApiAccess(request);
+  if (deniedResponse) {
+    return deniedResponse;
   }
 
   let rawBody: unknown;
@@ -128,8 +129,9 @@ export async function POST(request: NextRequest) {
  * Không cung cấp thao tác xóa vĩnh viễn để bảo toàn các thiệp cũ của khách hàng.
  */
 export async function PATCH(request: NextRequest) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: 'Vui lòng đăng nhập Quản trị viên.' }, { status: 401 });
+  const deniedResponse = await requireAdminApiAccess(request);
+  if (deniedResponse) {
+    return deniedResponse;
   }
 
   let rawBody: unknown;

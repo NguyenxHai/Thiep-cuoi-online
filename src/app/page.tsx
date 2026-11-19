@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { SiteFooter } from '@/components/gallery/SiteFooter';
 import { TemplateCatalogSection } from '@/components/gallery/TemplateCatalogSection';
 import { TemplateShowcaseActions } from '@/components/gallery/TemplateShowcaseActions';
+import { AdminAccessTrigger } from '@/components/shared/AdminAccessTrigger';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
+import { SITE_CONTACT_INFO } from '@/config/site-contact';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
 import {
   loadEffectivePricingPackageList,
@@ -35,8 +37,25 @@ export default async function HomePage() {
   const coupleDisplay = `${MOCK_WEDDING_PHUONG_HUAN.groom_info.short_name} & ${MOCK_WEDDING_PHUONG_HUAN.bride_info.short_name}`;
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] px-4 py-10 text-[#2D2426] sm:py-12">
+    <div className="min-h-screen bg-[#FAF8F5] px-4 py-6 text-[#2D2426] sm:py-10">
       <div className="mx-auto max-w-6xl">
+        {/* Thanh đầu trang tích hợp nút đăng nhập riêng cho quản trị viên */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white px-4 py-3 shadow-xs sm:px-6">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span
+              className="text-sm font-semibold text-[#2D2426]"
+              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+            >
+              {SITE_CONTACT_INFO.brandName}
+            </span>
+            <span className="text-[11px] text-[#2D2426]/65">
+              Khách hàng tự do xem mẫu và đặt thiệp không cần đăng nhập
+            </span>
+          </div>
+
+          <AdminAccessTrigger variant="header" label="Đăng nhập quản trị" />
+        </div>
+
         {/* Banner & Giới thiệu nhấn mạnh 3 điểm chạm */}
         <header className="rounded-3xl border border-[#8C3B4A]/15 bg-white px-6 py-10 text-center shadow-sm sm:px-10 sm:py-12">
           <p className="text-xs font-medium uppercase tracking-[0.28em] text-[#8C3B4A]">

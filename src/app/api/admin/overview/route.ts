@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import {
   listMockPublishedWeddingsForAdmin,
@@ -6,7 +6,7 @@ import {
 } from '@/data/mock-admin-store';
 import { listMockOrders } from '@/data/mock-order-store';
 import { TemplateRepository } from '@/repositories/template.repository';
-import { isAdminAuthenticated } from '@/security/admin-session';
+import { requireAdminApiAccess } from '@/security/admin-session';
 import {
   isSupabaseConfigured,
   loadEffectivePricingPackageList,
@@ -26,9 +26,10 @@ function hasAdminSupabase(): boolean {
  * Cổng tổng hợp dữ liệu dành riêng cho Trang Admin (chỉ hoạt động cục bộ trên localhost):
  * Kho mẫu đầy đủ (cả ẩn và hiện), Bảng giá chung, Thiệp đã xuất bản và Đơn đặt hàng mới.
  */
-export async function GET() {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: 'Vui lòng đăng nhập Quản trị viên.' }, { status: 401 });
+export async function GET(request: NextRequest) {
+  const deniedResponse = await requireAdminApiAccess(request);
+  if (deniedResponse) {
+    return deniedResponse;
   }
 
   const pricingPackages = await loadEffectivePricingPackageList();

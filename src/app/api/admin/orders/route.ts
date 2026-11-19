@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
-import { isAdminAuthenticated } from '@/security/admin-session';
+import { requireAdminApiAccess } from '@/security/admin-session';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
 
 function hasAdminSupabase(): boolean {
@@ -20,8 +20,9 @@ const updateOrderStatusSchema = z.object({
  * Cập nhật trạng thái xử lý đơn đặt làm thiệp trên Trang Admin.
  */
 export async function PATCH(request: NextRequest) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: 'Vui lòng đăng nhập Quản trị viên.' }, { status: 401 });
+  const deniedResponse = await requireAdminApiAccess(request);
+  if (deniedResponse) {
+    return deniedResponse;
   }
 
   let rawBody: unknown;

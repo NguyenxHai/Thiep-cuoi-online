@@ -35,8 +35,13 @@ function hasAdminSupabase(): boolean {
 export default async function AdminPage() {
   const authenticated = await isAdminAuthenticated();
   if (!authenticated) {
-    const { isUsingDefaultDevPassword } = getAdminAccessConfig();
-    return <AdminLoginScreen isUsingDefaultDevPassword={isUsingDefaultDevPassword} />;
+    const { isUsingDefaultDevPassword, isAdminLoginReady } = getAdminAccessConfig();
+    return (
+      <AdminLoginScreen
+        isUsingDefaultDevPassword={isUsingDefaultDevPassword}
+        isAdminLoginReady={isAdminLoginReady}
+      />
+    );
   }
 
   const pricingPackages = await loadEffectivePricingPackageList();

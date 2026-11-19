@@ -5,7 +5,7 @@ import {
   updateRuntimePricingPackage,
 } from '@/config/pricing-packages';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
-import { isAdminAuthenticated } from '@/security/admin-session';
+import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateCatalogAndPricingCache } from '@/services/cache-revalidation';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
 
@@ -30,8 +30,9 @@ const updatePricingSchema = z.object({
  * Cập nhật cấu hình Bảng giá chung cho Gói Cơ bản hoặc Gói Nâng cao.
  */
 export async function PUT(request: NextRequest) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: 'Vui lòng đăng nhập Quản trị viên.' }, { status: 401 });
+  const deniedResponse = await requireAdminApiAccess(request);
+  if (deniedResponse) {
+    return deniedResponse;
   }
 
   let rawBody: unknown;

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AdminAccessTrigger } from '@/components/shared/AdminAccessTrigger';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import { SITE_CONTACT_INFO } from '@/config/site-contact';
 
@@ -92,8 +93,9 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-8 border-t border-black/10 pt-5 text-center text-[11px] text-[#2D2426]/60">
+        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-black/10 pt-5 text-[11px] text-[#2D2426]/60 sm:flex-row">
           <p>{SITE_CONTACT_INFO.brandName} — Đồng hành cùng ngày trọng đại của hai bạn.</p>
+          <AdminAccessTrigger variant="footer" label="Đăng nhập quản trị" />
         </div>
       </div>
     </footer>
