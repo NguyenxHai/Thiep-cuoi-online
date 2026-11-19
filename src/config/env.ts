@@ -3,7 +3,44 @@
  * Không lưu trữ khóa bí mật trực tiếp trong mã nguồn.
  */
 
+import crypto from 'node:crypto';
 import { SITE_CONTACT_INFO } from './site-contact';
+
+const globalForAdminFallbackSecret = globalThis as unknown as {
+  __weddingAdminRuntimeSecret?: string;
+};
+
+function getEphemeralRuntimeSecret(): string {
+  if (!globalForAdminFallbackSecret.__weddingAdminRuntimeSecret) {
+    globalForAdminFallbackSecret.__weddingAdminRuntimeSecret = crypto
+      .randomBytes(32)
+      .toString('hex');
+  }
+  return globalForAdminFallbackSecret.__weddingAdminRuntimeSecret;
+}
+
+function isLocalRuntimeEnv(customEnv?: Record<string, string | undefined>): boolean {
+  const isCloudPlatform = Boolean(
+    readEnvValue('VERCEL', customEnv) ||
+      readEnvValue('RAILWAY_ENVIRONMENT', customEnv) ||
+      readEnvValue('RENDER', customEnv) ||
+      readEnvValue('FLY_APP_NAME', customEnv),
+  );
+  if (isCloudPlatform) {
+    return false;
+  }
+
+  const baseUrl = readEnvValue('APP_BASE_URL', customEnv) || '';
+  if (!baseUrl) {
+    return true;
+  }
+
+  return (
+    baseUrl.includes('localhost') ||
+    baseUrl.includes('127.0.0.1') ||
+    baseUrl.includes('192.168.')
+  );
+}
 
 export interface SupabasePublicEnv {
   supabaseUrl: string;
@@ -143,17 +180,60 @@ export function getZaloConsultUrl(customEnv?: Record<string, string | undefined>
   return configured;
 }
 
+export interface AdminAccessConfig {
+  accessPassword: string;
+  accessPin: string;
+  accessPasswordHash: string;
+  accessPinHash: string;
+  sessionSecret: string;
+  isUsingDefaultDevPassword: boolean;
+  hasConfiguredCredentials: boolean;
+  isAdminLoginReady: boolean;
+}
+
+function sha256Hex(value: string): string {
+  return crypto.createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
 /**
- * Đọc mật khẩu quản trị và khóa ký phiên đăng nhập Trang Admin từ biến môi trường.
+ * Đọc mật khẩu quản trị, mã PIN quản trị và khóa ký phiên đăng nhập Trang Admin từ biến môi trường.
+ * Khi triển khai lên mạng thực tế, bắt buộc phải thiết lập ít nhất mật khẩu hoặc mã PIN riêng.
  */
 export function getAdminAccessConfig(
   customEnv?: Record<string, string | undefined>,
-): { accessPassword: string; sessionSecret: string; isUsingDefaultDevPassword: boolean } {
+): AdminAccessConfig {
   const rawPassword = readEnvValue('ADMIN_ACCESS_PASSWORD', customEnv);
+  const rawPasswordHash = readEnvValue('ADMIN_ACCESS_PASSWORD_HASH', customEnv)?.toLowerCase();
   const hasRealPassword = Boolean(
     rawPassword && !rawPassword.includes('change-this-admin-password'),
   );
-  const accessPassword = hasRealPassword ? rawPassword! : 'admin123456';
+  const hasPasswordHash = Boolean(rawPasswordHash && /^[a-f0-9]{64}$/.test(rawPasswordHash));
+
+  const rawPin = readEnvValue('ADMIN_ACCESS_PIN', customEnv);
+  const rawPinHash = readEnvValue('ADMIN_ACCESS_PIN_HASH', customEnv)?.toLowerCase();
+  const hasRealPin = Boolean(rawPin && !rawPin.includes('change-this-admin-pin'));
+  const hasPinHash = Boolean(rawPinHash && /^[a-f0-9]{64}$/.test(rawPinHash));
+
+  const hasConfiguredCredentials = hasRealPassword || hasPasswordHash || hasRealPin || hasPinHash;
+  const isLocal = isLocalRuntimeEnv(customEnv);
+
+  const accessPassword = hasRealPassword
+    ? rawPassword!
+    : !hasConfiguredCredentials && isLocal
+      ? 'admin123456'
+      : '';
+  const accessPin = hasRealPin ? rawPin! : '';
+
+  const accessPasswordHash = hasPasswordHash
+    ? rawPasswordHash!
+    : accessPassword
+      ? sha256Hex(accessPassword)
+      : '';
+  const accessPinHash = hasPinHash
+    ? rawPinHash!
+    : accessPin
+      ? sha256Hex(accessPin)
+      : '';
 
   const rawSecret = readEnvValue('ADMIN_SESSION_SECRET', customEnv);
   const hasRealSecret = Boolean(
@@ -161,11 +241,18 @@ export function getAdminAccessConfig(
   );
   const sessionSecret = hasRealSecret
     ? rawSecret!
-    : `local-admin-secret::${accessPassword}`;
+    : isLocal && (accessPassword || accessPin)
+      ? `local-admin-secret::${accessPasswordHash || accessPinHash}`
+      : getEphemeralRuntimeSecret();
 
   return {
     accessPassword,
+    accessPin,
+    accessPasswordHash,
+    accessPinHash,
     sessionSecret,
-    isUsingDefaultDevPassword: !hasRealPassword,
+    isUsingDefaultDevPassword: !hasConfiguredCredentials && isLocal,
+    hasConfiguredCredentials,
+    isAdminLoginReady: Boolean(accessPasswordHash || accessPinHash),
   };
 }

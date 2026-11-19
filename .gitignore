@@ -28,7 +28,4 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Trang quản trị Admin chỉ hoạt động trên localhost, không đẩy lên kho lưu trữ/deploy
-src/app/admin/
-src/app/api/admin/
-src/components/admin/
+# Trang quản trị Admin đã được tích hợp bảo mật xác thực trực tiếp trên web (giới hạn truy cập bằng mật khẩu/mã PIN và khóa chống dò)

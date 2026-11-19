@@ -1,0 +1,371 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { z } from 'zod';
+import { validateAlbumCountForPackage } from '@/config/pricing-packages';
+import {
+  DEFAULT_WEDDING_MUSIC_TRACK,
+  sanitizeMediaPathOrUrl,
+} from '@/config/wedding-music-library';
+import { createSupabaseAdminClient } from '@/config/supabase-client';
+import {
+  createMockWeddingRecord,
+  listMockWeddingSlugs,
+  toggleMockWeddingActive,
+} from '@/data/mock-admin-store';
+import { WeddingRepository } from '@/repositories/wedding.repository';
+import { isAdminAuthenticated } from '@/security/admin-session';
+import { revalidateWeddingCache } from '@/services/cache-revalidation';
+import { isSupabaseConfigured } from '@/services/wedding-data-loader';
+import { cleanupWeddingStorageFolder } from '@/storage/supabase-storage.service';
+import type { AlbumPhoto, CreateWeddingInput, WeddingBankInfo } from '@/types/wedding.types';
+import {
+  generateSixDigitPasscode,
+  generateUniqueWeddingSlug,
+} from '@/utils/wedding-generator';
+
+function hasAdminSupabase(): boolean {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  return Boolean(
+    isSupabaseConfigured() && serviceKey && !serviceKey.includes('your-supabase'),
+  );
+}
+
+const adminCreateWeddingPayloadSchema = z.object({
+  template_id: z.string().min(1, 'Vui lòng chọn mẫu thiệp'),
+  package_type: z.enum(['basic', 'premium']).default('basic'),
+  groom_full_name: z.string().trim().min(2, 'Vui lòng nhập họ tên chú rể').max(120),
+  groom_short_name: z.string().trim().min(1, 'Vui lòng nhập tên gọi ngắn chú rể').max(60),
+  groom_father_name: z.string().trim().max(120).optional(),
+  groom_mother_name: z.string().trim().max(120).optional(),
+  groom_family_address: z.string().trim().max(255).optional(),
+  bride_full_name: z.string().trim().min(2, 'Vui lòng nhập họ tên cô dâu').max(120),
+  bride_short_name: z.string().trim().min(1, 'Vui lòng nhập tên gọi ngắn cô dâu').max(60),
+  bride_father_name: z.string().trim().max(120).optional(),
+  bride_mother_name: z.string().trim().max(120).optional(),
+  bride_family_address: z.string().trim().max(255).optional(),
+  groom_solar_date: z.string().trim().min(4, 'Vui lòng nhập ngày cưới Nhà Trai').max(40),
+  groom_lunar_date: z.string().trim().min(4, 'Vui lòng nhập ngày âm lịch Nhà Trai').max(100),
+  groom_time_range: z.string().trim().min(2, 'Vui lòng nhập giờ lễ Nhà Trai').max(60),
+  groom_venue_name: z.string().trim().min(2, 'Vui lòng nhập địa điểm Nhà Trai').max(160),
+  groom_address: z.string().trim().min(4, 'Vui lòng nhập địa chỉ Nhà Trai').max(300),
+  groom_map_url: z.string().trim().optional(),
+  bride_solar_date: z.string().trim().min(4, 'Vui lòng nhập ngày cưới Nhà Gái').max(40),
+  bride_lunar_date: z.string().trim().min(4, 'Vui lòng nhập ngày âm lịch Nhà Gái').max(100),
+  bride_time_range: z.string().trim().min(2, 'Vui lòng nhập giờ lễ Nhà Gái').max(60),
+  bride_venue_name: z.string().trim().min(2, 'Vui lòng nhập địa điểm Nhà Gái').max(160),
+  bride_address: z.string().trim().min(4, 'Vui lòng nhập địa chỉ Nhà Gái').max(300),
+  bride_map_url: z.string().trim().optional(),
+  music_url: z.string().trim().optional(),
+  music_title: z.string().trim().max(120).optional(),
+  invitation_quote: z.string().trim().max(500).optional(),
+  groom_bank_name: z.string().trim().max(100).optional(),
+  groom_account_number: z.string().trim().max(40).optional(),
+  groom_account_holder: z.string().trim().max(120).optional(),
+  groom_qr_url: z.string().trim().optional(),
+  bride_bank_name: z.string().trim().max(100).optional(),
+  bride_account_number: z.string().trim().max(40).optional(),
+  bride_account_holder: z.string().trim().max(120).optional(),
+  bride_qr_url: z.string().trim().optional(),
+  og_image_url: z.string().trim().max(500).nullable().optional(),
+  album_urls: z
+    .array(
+      z.object({
+        url: z.string().trim().min(1).optional(),
+        thumb_url: z.string().trim().min(1).optional(),
+        full_url: z.string().trim().min(1).optional(),
+        caption: z.string().trim().max(200).nullable().optional(),
+        order: z.number().int().min(0),
+        type: z.enum(['cover', 'gallery']).optional(),
+      }),
+    )
+    .default([]),
+});
+
+function toOptionalUrl(raw?: string): string | null {
+  const val = raw?.trim();
+  if (!val) {
+    return null;
+  }
+  if (/^https?:\/\/.+/i.test(val) || val.startsWith('/')) {
+    return val;
+  }
+  return null;
+}
+
+/**
+ * Xuất bản hồ sơ thiệp cưới mới từ Trang Admin:
+ * - Tự sinh đường dẫn riêng (slug) không trùng (tự nối ngày cưới hoặc số nếu trùng tên cặp đôi).
+ * - Tự sinh mã PIN bảo mật 6 chữ số ngẫu nhiên.
+ * - Kiểm soát hạn mức ảnh cưới theo gói 199k / 399k và lưu thứ tự ảnh bìa / ảnh giữa.
+ */
+export async function POST(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Vui lòng đăng nhập Quản trị viên.' }, { status: 401 });
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Dữ liệu gửi lên không đúng định dạng.' }, { status: 400 });
+  }
+
+  const parsed = adminCreateWeddingPayloadSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || 'Thông tin khởi tạo thiệp chưa đầy đủ.' },
+      { status: 400 },
+    );
+  }
+
+  const data = parsed.data;
+  const albumLimitCheck = validateAlbumCountForPackage(data.package_type, data.album_urls.length);
+  if (!albumLimitCheck.valid) {
+    return NextResponse.json({ error: albumLimitCheck.error }, { status: 400 });
+  }
+
+  const normalizedAlbum: AlbumPhoto[] = [...data.album_urls]
+    .sort((a, b) => a.order - b.order)
+    .map((photo, index) => ({
+      url: photo.url || photo.full_url || photo.thumb_url,
+      thumb_url: photo.thumb_url || photo.url || photo.full_url,
+      full_url: photo.full_url || photo.url || photo.thumb_url,
+      caption: photo.caption || null,
+      order: index,
+      type: photo.type ?? (index === 0 ? 'cover' : 'gallery'),
+    }));
+
+  const coverPhoto =
+    normalizedAlbum.find((item) => item.type === 'cover') ?? normalizedAlbum[0] ?? null;
+  const coverImageUrl = coverPhoto?.full_url || coverPhoto?.url || '/assets/weddings/phuong-huan/cover.svg';
+
+  const bankInfo: WeddingBankInfo = [];
+  if (data.groom_bank_name && data.groom_account_number && data.groom_account_holder) {
+    bankInfo.push({
+      side: 'groom',
+      bank_name: data.groom_bank_name,
+      account_number: data.groom_account_number,
+      account_holder: data.groom_account_holder,
+      qr_image_url: toOptionalUrl(data.groom_qr_url) ?? '/assets/weddings/phuong-huan/qr-groom.svg',
+    });
+  }
+  if (data.bride_bank_name && data.bride_account_number && data.bride_account_holder) {
+    bankInfo.push({
+      side: 'bride',
+      bank_name: data.bride_bank_name,
+      account_number: data.bride_account_number,
+      account_holder: data.bride_account_holder,
+      qr_image_url: toOptionalUrl(data.bride_qr_url) ?? '/assets/weddings/phuong-huan/qr-bride.svg',
+    });
+  }
+
+  const generatedPasscode = generateSixDigitPasscode();
+
+  let existingSlugs: string[] = listMockWeddingSlugs();
+  if (hasAdminSupabase()) {
+    try {
+      const client = createSupabaseAdminClient();
+      const { data: slugRows } = await client.from('weddings').select('slug');
+      if (Array.isArray(slugRows)) {
+        existingSlugs = slugRows.map((row) => row.slug);
+      }
+    } catch {
+      // Dùng danh sách cục bộ
+    }
+  }
+
+  const uniqueSlug = generateUniqueWeddingSlug(
+    data.groom_short_name,
+    data.bride_short_name,
+    data.groom_solar_date,
+    existingSlugs,
+  );
+
+  const weddingInput: CreateWeddingInput = {
+    slug: uniqueSlug,
+    template_id: data.template_id,
+    package_type: data.package_type,
+    passcode: generatedPasscode,
+    is_active: true,
+    status: 'published',
+    groom_info: {
+      full_name: data.groom_full_name,
+      short_name: data.groom_short_name,
+      father_name: data.groom_father_name || null,
+      mother_name: data.groom_mother_name || null,
+      family_address: data.groom_family_address || null,
+    },
+    bride_info: {
+      full_name: data.bride_full_name,
+      short_name: data.bride_short_name,
+      father_name: data.bride_father_name || null,
+      mother_name: data.bride_mother_name || null,
+      family_address: data.bride_family_address || null,
+    },
+    groom_event: {
+      ceremony_name: 'Lễ Thành Hôn (Nhà Trai)',
+      solar_date: data.groom_solar_date,
+      lunar_date: data.groom_lunar_date,
+      time_range: data.groom_time_range,
+      venue_name: data.groom_venue_name,
+      address: data.groom_address,
+      address_text: data.groom_address,
+      map_url: /^https?:\/\/.+/i.test(data.groom_map_url || '') ? data.groom_map_url! : null,
+    },
+    bride_event: {
+      ceremony_name: 'Lễ Vu Quy (Nhà Gái)',
+      solar_date: data.bride_solar_date,
+      lunar_date: data.bride_lunar_date,
+      time_range: data.bride_time_range,
+      venue_name: data.bride_venue_name,
+      address: data.bride_address,
+      address_text: data.bride_address,
+      map_url: /^https?:\/\/.+/i.test(data.bride_map_url || '') ? data.bride_map_url! : null,
+    },
+    cover_image_url: /^https?:\/\/.+/i.test(coverImageUrl) ? coverImageUrl : null,
+    og_image_url: sanitizeMediaPathOrUrl(data.og_image_url),
+    album_urls: normalizedAlbum,
+    music_url:
+      data.music_url === undefined
+        ? DEFAULT_WEDDING_MUSIC_TRACK.url
+        : sanitizeMediaPathOrUrl(data.music_url),
+    music_title: data.music_title || DEFAULT_WEDDING_MUSIC_TRACK.title,
+    bank_info: bankInfo,
+    custom_config: {
+      invitation_quote:
+        data.invitation_quote ||
+        'Sự hiện diện của Quý khách là niềm vinh hạnh lớn lao đối với gia đình chúng tôi.',
+      countdown_target_side: 'groom',
+      show_love_story: true,
+      show_timeline: true,
+      show_bank_info: bankInfo.length > 0,
+      show_rsvp: true,
+      show_music: true,
+      show_map: true,
+    },
+  };
+
+  if (hasAdminSupabase()) {
+    try {
+      const client = createSupabaseAdminClient();
+      const repo = new WeddingRepository(client);
+      const saved = await repo.createWedding(weddingInput);
+      if (saved.error || !saved.data) {
+        return NextResponse.json(
+          { error: saved.error || 'Không thể xuất bản hồ sơ đám cưới.' },
+          { status: 400 },
+        );
+      }
+
+      return NextResponse.json(
+        {
+          wedding: saved.data,
+          slug: saved.data.slug,
+          passcode: generatedPasscode,
+          wedding_url: `/${saved.data.slug}`,
+        },
+        { status: 201 },
+      );
+    } catch {
+      // Rút về lưu trữ cục bộ
+    }
+  }
+
+  // Ở môi trường cục bộ, giữ nguyên cả ảnh nội bộ (/uploads/...) làm ảnh bìa & nhạc nền mặc định
+  const localRecord = createMockWeddingRecord({
+    ...weddingInput,
+    package_type: data.package_type,
+    cover_image_url: coverImageUrl,
+    music_url:
+      data.music_url === undefined
+        ? DEFAULT_WEDDING_MUSIC_TRACK.url
+        : sanitizeMediaPathOrUrl(data.music_url),
+  });
+
+  return NextResponse.json(
+    {
+      wedding: localRecord,
+      slug: localRecord.slug,
+      passcode: generatedPasscode,
+      wedding_url: `/${localRecord.slug}`,
+    },
+    { status: 201 },
+  );
+}
+
+const toggleWeddingSchema = z.object({
+  id: z.string().min(1),
+  is_active: z.boolean(),
+});
+
+/**
+ * Bật hoặc tắt nhanh trạng thái hiển thị của thiệp cưới đã xuất bản.
+ */
+export async function PATCH(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Vui lòng đăng nhập Quản trị viên.' }, { status: 401 });
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Dữ liệu không hợp lệ.' }, { status: 400 });
+  }
+
+  const parsed = toggleWeddingSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Thiếu thông tin cập nhật trạng thái thiệp.' }, { status: 400 });
+  }
+
+  if (hasAdminSupabase()) {
+    try {
+      const client = createSupabaseAdminClient();
+      const repo = new WeddingRepository(client);
+      const res = await repo.updateWedding(parsed.data.id, { is_active: parsed.data.is_active });
+      if (res.data) {
+        revalidateWeddingCache({ slug: res.data.slug, weddingId: res.data.id });
+        return NextResponse.json({ wedding: res.data });
+      }
+    } catch {
+      // Rút về cục bộ
+    }
+  }
+
+  const updated = toggleMockWeddingActive(parsed.data.id, parsed.data.is_active);
+  if (!updated) {
+    return NextResponse.json({ error: 'Không tìm thấy thiệp cưới.' }, { status: 404 });
+  }
+
+  return NextResponse.json({ wedding: updated });
+}
+
+const cleanupFolderSchema = z.object({
+  slug: z.string().trim().min(1),
+});
+
+/**
+ * Dọn sạch toàn bộ tệp ảnh/nhạc của một đám cưới trong thư mục weddings/<slug> trên Supabase Storage.
+ */
+export async function DELETE(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Vui lòng đăng nhập Quản trị viên.' }, { status: 401 });
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Dữ liệu không hợp lệ.' }, { status: 400 });
+  }
+
+  const parsed = cleanupFolderSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Thiếu đường dẫn thiệp cần dọn lưu trữ.' }, { status: 400 });
+  }
+
+  const deletedFiles = await cleanupWeddingStorageFolder(parsed.data.slug);
+  return NextResponse.json({
+    slug: parsed.data.slug,
+    deleted_files: deletedFiles,
+  });
+}
