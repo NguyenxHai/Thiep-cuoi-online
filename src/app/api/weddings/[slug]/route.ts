@@ -14,6 +14,7 @@ import {
   hasAdminSupabaseConfigured,
   recordPinFailure,
 } from '@/security/portal-passcode-guard';
+import { revalidateWeddingCache } from '@/services/cache-revalidation';
 import { loadRenderedWedding } from '@/services/wedding-data-loader';
 import {
   cleanupRemovedWeddingMedia,
@@ -36,6 +37,7 @@ const ownerUpdateWeddingSchema = z.object({
   music_title: z.string().trim().max(120).nullable().optional(),
   music_url: z.string().trim().max(500).nullable().optional(),
   bank_info: weddingBankInfoSchema.optional(),
+  og_image_url: z.string().trim().max(500).nullable().optional(),
   album_urls: z.array(albumPhotoSchema),
   custom_config: weddingCustomConfigSchema.optional(),
 });
@@ -181,6 +183,9 @@ export async function PUT(
       bank_info: input.bank_info ?? found.wedding.bank_info,
       album_urls: reindexedAlbum,
       ...(nextCoverUrl ? { cover_image_url: nextCoverUrl } : {}),
+      ...(input.og_image_url !== undefined
+        ? { og_image_url: sanitizeMediaPathOrUrl(input.og_image_url) }
+        : {}),
       custom_config: {
         ...found.wedding.custom_config,
         ...(input.custom_config ?? {}),
@@ -197,12 +202,15 @@ export async function PUT(
     const previousMediaUrls = collectWeddingMediaUrls(
       found.wedding.cover_image_url,
       found.wedding.album_urls,
+      found.wedding.og_image_url,
     );
     const currentMediaUrls = collectWeddingMediaUrls(
       updatedRes.data.cover_image_url,
       updatedRes.data.album_urls,
+      updatedRes.data.og_image_url,
     );
     await cleanupRemovedWeddingMedia(previousMediaUrls, currentMediaUrls);
+    revalidateWeddingCache({ slug: updatedRes.data.slug, weddingId: updatedRes.data.id });
 
     return NextResponse.json({ source: 'supabase', wedding: updatedRes.data });
   }
@@ -210,6 +218,7 @@ export async function PUT(
   const previousLocalMedia = collectWeddingMediaUrls(
     found.wedding.cover_image_url,
     found.wedding.album_urls,
+    found.wedding.og_image_url,
   );
 
   const nextCoverLocal =
@@ -228,6 +237,9 @@ export async function PUT(
     bank_info: input.bank_info ?? found.wedding.bank_info,
     album_urls: reindexedAlbum,
     cover_image_url: nextCoverLocal,
+    ...(input.og_image_url !== undefined
+      ? { og_image_url: sanitizeMediaPathOrUrl(input.og_image_url) }
+      : {}),
     custom_config: {
       ...found.wedding.custom_config,
       ...(input.custom_config ?? {}),
@@ -241,6 +253,7 @@ export async function PUT(
   const currentLocalMedia = collectWeddingMediaUrls(
     updatedLocal.data.cover_image_url,
     updatedLocal.data.album_urls,
+    updatedLocal.data.og_image_url,
   );
   await cleanupRemovedWeddingMedia(previousLocalMedia, currentLocalMedia);
 

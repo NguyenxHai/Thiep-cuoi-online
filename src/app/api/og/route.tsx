@@ -146,6 +146,9 @@ async function resolveCoverImageDataUrl(wedding?: PublicWeddingRecord): Promise<
   }
 
   const candidates: string[] = [];
+  if (wedding.og_image_url) {
+    candidates.push(wedding.og_image_url);
+  }
   if (wedding.cover_image_url) {
     const matchingAlbumItem = (wedding.album_urls ?? []).find(
       (item) =>
@@ -218,6 +221,23 @@ export async function GET(request: NextRequest) {
   const guestName = resolveGuestNameFromQuery(searchParams.get('name'), 'Quý khách');
 
   const result = await loadRenderedWedding(slug, templateOverride);
+
+  if (!result.payload) {
+    try {
+      const defaultPath = path.join(process.cwd(), 'public', 'assets', 'og-default.png');
+      const fallbackBuf = await fsp.readFile(defaultPath);
+      return new Response(fallbackBuf, {
+        status: 200,
+        headers: {
+          'Content-Type': 'image/png',
+          'Content-Length': String(fallbackBuf.byteLength),
+          'Cache-Control': 'public, max-age=3600',
+        },
+      });
+    } catch {
+      // Tiếp tục dựng khung mặc định bằng chữ nếu chưa có tệp ảnh tĩnh dự phòng
+    }
+  }
 
   const isTraditional = result.payload?.template.style_category === 'traditional';
   const isMinimalist = result.payload?.template.style_category === 'minimalist';

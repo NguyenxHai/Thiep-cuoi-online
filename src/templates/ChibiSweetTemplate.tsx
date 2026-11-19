@@ -100,6 +100,7 @@ export function ChibiSweetTemplate({
                     <img
                       src={template.thumbnail_url || wedding.cover_image_url || ''}
                       alt={`${wedding.groom_info.short_name} và ${wedding.bride_info.short_name}`}
+                      decoding="async"
                       className="aspect-[4/5] w-full rounded-[1.5rem] object-cover"
                     />
                   </div>

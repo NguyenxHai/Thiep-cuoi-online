@@ -21,7 +21,7 @@ import {
 } from '../validators/wedding.validator.js';
 
 const PUBLIC_WEDDING_COLUMNS =
-  'id, slug, template_id, package_type, is_active, status, groom_info, bride_info, groom_event, bride_event, cover_image_url, album_urls, music_url, music_title, love_story, timeline, bank_info, custom_config, published_at, expires_at, created_at, updated_at';
+  'id, slug, template_id, package_type, is_active, status, groom_info, bride_info, groom_event, bride_event, cover_image_url, og_image_url, album_urls, music_url, music_title, love_story, timeline, bank_info, custom_config, published_at, expires_at, created_at, updated_at';
 
 interface RawPublicWeddingWithTemplate extends PublicWeddingRecord {
   template: TemplateRecord | TemplateRecord[] | null;

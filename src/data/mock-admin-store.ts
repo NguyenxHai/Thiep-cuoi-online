@@ -168,6 +168,7 @@ export function createMockWeddingRecord(
     groom_event: input.groom_event,
     bride_event: input.bride_event,
     cover_image_url: input.cover_image_url ?? input.album_urls?.[0]?.full_url ?? null,
+    og_image_url: input.og_image_url ?? null,
     album_urls: input.album_urls ?? [],
     music_url: input.music_url ?? '/assets/audio/wedding-melody.wav',
     music_title: input.music_title ?? 'Bản tình ca ngày cưới',
@@ -226,6 +227,7 @@ export function updateMockWeddingForOwner(
       | 'groom_event'
       | 'bride_event'
       | 'cover_image_url'
+      | 'og_image_url'
       | 'album_urls'
       | 'music_url'
       | 'music_title'

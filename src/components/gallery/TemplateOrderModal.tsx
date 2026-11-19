@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import {
   PRICING_PACKAGE_LIST,
   type PricingPackageSpec,
@@ -286,15 +287,11 @@ export function TemplateOrderModal({
               </p>
             </div>
 
-            <a
+            <ZaloConsultButton
               href={submittedState.zaloUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-sm transition hover:opacity-90"
-              style={{ backgroundColor: '#0068FF' }}
-            >
-              Mở Zalo nhận tư vấn ngay
-            </a>
+              label="Nhắn Zalo ngay"
+              className="w-full py-3.5"
+            />
 
             <button
               type="button"

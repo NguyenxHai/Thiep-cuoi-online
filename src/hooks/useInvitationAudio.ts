@@ -66,14 +66,15 @@ export function useInvitationAudio({ musicUrl, enabled }: UseInvitationAudioOpti
   }, []);
 
   const openInvitation = useCallback(() => {
+    // Gọi audio.play() đồng bộ ngay lập tức trong sự kiện onClick để hợp lệ chính sách phát âm thanh của iOS Zalo / Messenger WebView
+    if (enabled && musicUrl) {
+      attemptPlayAudio();
+    }
+
     setIsOpened(true);
     window.setTimeout(() => {
       setIsSplashMounted(false);
     }, 650);
-
-    if (enabled && musicUrl) {
-      attemptPlayAudio();
-    }
   }, [enabled, musicUrl, attemptPlayAudio]);
 
   const toggleMusic = useCallback(() => {

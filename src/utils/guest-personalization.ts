@@ -75,7 +75,7 @@ export function sanitizeGuestName(rawText: string): string {
     .replace(/<[^>]*>/g, '');
 
   const cleaned = withoutScripts
-    .replace(/[<>`"\\{}\u0000-\u001F\u007F]/g, '')
+    .replace(/[<>"'`\\{}\u0000-\u001F\u007F]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -89,6 +89,23 @@ export function sanitizeGuestName(rawText: string): string {
   }
 
   return `${chars.slice(0, MAX_GUEST_NAME_LENGTH - 3).join('').trimEnd()}...`;
+}
+
+/**
+ * Loại bỏ các ký tự đặc biệt (", ', <, >, `) và ký tự điều khiển trước khi đưa vào thẻ siêu dữ liệu OpenGraph.
+ */
+export function sanitizeMetaAttributeText(rawText: string, maxLength = 220): string {
+  const cleaned = rawText
+    .replace(/[<>"'`\r\n\t\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const chars = Array.from(cleaned);
+  if (chars.length <= maxLength) {
+    return cleaned;
+  }
+
+  return `${chars.slice(0, maxLength - 3).join('').trimEnd()}...`;
 }
 
 /**

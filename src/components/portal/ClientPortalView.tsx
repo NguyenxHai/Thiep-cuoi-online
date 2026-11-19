@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { AlbumManagerField } from '@/components/shared/AlbumManagerField';
 import { MusicLibrarySelector } from '@/components/shared/MusicLibrarySelector';
+import { OgImageUploaderField } from '@/components/shared/OgImageUploaderField';
+import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import type { PricingPackageSpec } from '@/config/pricing-packages';
 import type { AlbumPhoto, BankAccountDetail, PublicWeddingRecord } from '@/types/wedding.types';
 import type { RsvpAnalyticsSummary, WishRecord } from '@/types/wish.types';
@@ -102,6 +104,7 @@ export function ClientPortalView({
   const [musicUrl, setMusicUrl] = useState('');
   const [musicTitle, setMusicTitle] = useState('');
   const [invitationQuote, setInvitationQuote] = useState('');
+  const [ogImageUrl, setOgImageUrl] = useState('');
   const [albumPhotos, setAlbumPhotos] = useState<AlbumPhoto[]>([]);
 
   const [isSaving, setIsSaving] = useState(false);
@@ -151,6 +154,7 @@ export function ClientPortalView({
     setMusicUrl(record.music_url || '');
     setMusicTitle(record.music_title || '');
     setInvitationQuote(record.custom_config?.invitation_quote || '');
+    setOgImageUrl(record.og_image_url || '');
     setAlbumPhotos([...(record.album_urls ?? [])].sort((a, b) => a.order - b.order));
   }
 
@@ -293,6 +297,7 @@ export function ClientPortalView({
           music_url: musicUrl.trim() || null,
           music_title: musicTitle || null,
           bank_info: bankInfo,
+          og_image_url: ogImageUrl.trim() || null,
           album_urls: albumPhotos,
           custom_config: {
             ...wedding.custom_config,
@@ -409,13 +414,17 @@ export function ClientPortalView({
             </form>
           )}
 
-          <div className="mt-6 border-t border-black/10 pt-4 text-center">
+          <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-black/10 pt-4 sm:flex-row">
             <Link
               href={`/${slug}`}
               className="text-xs font-medium text-[#8C3B4A] underline hover:opacity-80"
             >
               Quay lại xem trang thiệp cưới
             </Link>
+            <ZaloConsultButton
+              variant="outline"
+              className="px-4 py-2 text-[11px] normal-case tracking-normal"
+            />
           </div>
         </div>
       </div>
@@ -444,6 +453,10 @@ export function ClientPortalView({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <ZaloConsultButton
+              variant="outline"
+              className="px-4 py-2.5 text-xs normal-case tracking-normal"
+            />
             <Link
               href={`/${slug}`}
               target="_blank"
@@ -894,6 +907,14 @@ export function ClientPortalView({
                 />
               </div>
             </div>
+
+            {/* Ảnh bìa chia sẻ OpenGraph 1200x630 (.jpg < 300KB) khi gửi link qua Zalo / Messenger */}
+            <OgImageUploaderField
+              ogImageUrl={ogImageUrl}
+              onChange={setOgImageUrl}
+              weddingSlugHint={slug}
+              coupleLabelHint={`${groomShortName} ${brideShortName}`.trim() || slug}
+            />
 
             {/* Album ảnh - Tự động khóa giới hạn tối đa theo Gói 199k / 399k */}
             <AlbumManagerField

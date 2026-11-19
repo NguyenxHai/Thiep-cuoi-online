@@ -12,6 +12,7 @@ import {
   hasAdminSupabaseConfigured,
   recordPinFailure,
 } from '@/security/portal-passcode-guard';
+import { revalidateWeddingCache } from '@/services/cache-revalidation';
 
 const patchWishApprovalSchema = z.object({
   is_approved: z.boolean(),
@@ -97,6 +98,7 @@ export async function PATCH(
             { status: 400 },
           );
         }
+        revalidateWeddingCache({ slug: portalWedding.wedding.slug, weddingId: wishRow.wedding_id });
         return NextResponse.json({ source: 'supabase', wish: updated.data });
       }
     } catch {

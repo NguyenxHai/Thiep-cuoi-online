@@ -53,9 +53,15 @@ export async function POST(request: NextRequest) {
   }
 
   const rawKind = formData.get('media_kind');
-  const mediaKind: WeddingMediaKind = rawKind === 'audio' ? 'audio' : 'photo';
+  const mediaKind: WeddingMediaKind =
+    rawKind === 'audio' ? 'audio' : rawKind === 'og' ? 'og' : 'photo';
   const rawSlug = formData.get('wedding_slug');
   const weddingSlug = typeof rawSlug === 'string' ? rawSlug : undefined;
+  const rawCustomName = formData.get('custom_filename');
+  const customFilename =
+    typeof rawCustomName === 'string' && rawCustomName.trim()
+      ? rawCustomName.trim()
+      : fileEntry.name || undefined;
 
   if (mediaKind === 'photo') {
     const rawPackage = formData.get('package_type');
@@ -80,6 +86,7 @@ export async function POST(request: NextRequest) {
       mimeType: fileEntry.type || 'application/octet-stream',
       mediaKind,
       weddingSlug,
+      customFilename,
     });
 
     return NextResponse.json(uploaded, { status: 201 });

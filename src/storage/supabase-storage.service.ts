@@ -4,7 +4,7 @@ import path from 'node:path';
 import { getSupabaseStorageBucket, isSupabaseStorageConfigured } from '../config/env';
 import { createSupabaseAdminClient } from '../config/supabase-client';
 
-export type WeddingMediaKind = 'photo' | 'audio';
+export type WeddingMediaKind = 'photo' | 'audio' | 'og';
 
 export interface UploadedWeddingMediaResult {
   source: 'supabase-storage' | 'local';
@@ -18,6 +18,7 @@ export interface UploadedWeddingMediaResult {
 }
 
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB tối đa cho mỗi ảnh cưới
+export const MAX_OG_BYTES = 300 * 1024; // 300 KB tối đa cho ảnh bìa chia sẻ Zalo / Messenger (1200x630 JPG)
 export const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB tối đa cho tệp nhạc nền
 
 const ALLOWED_IMAGE_TYPES: Record<string, string> = {
@@ -26,6 +27,11 @@ const ALLOWED_IMAGE_TYPES: Record<string, string> = {
   'image/png': 'png',
   'image/webp': 'webp',
   'image/heic': 'heic',
+};
+
+const ALLOWED_OG_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
 };
 
 const ALLOWED_AUDIO_TYPES: Record<string, string> = {
@@ -39,6 +45,26 @@ const ALLOWED_AUDIO_TYPES: Record<string, string> = {
 };
 
 /**
+ * Chuẩn hóa tên tệp sang chữ thường không dấu tiếng Việt, thay khoảng trắng bằng dấu gạch ngang
+ * (ví dụ: "OG Tuấn & Linh.jpg" -> "og-tuan-linh.jpg") để bot Zalo / Facebook đọc URL ổn định.
+ */
+export function normalizeSeoMediaFileName(rawName: string, extension = 'jpg'): string {
+  const withoutExt = rawName.replace(/\.[a-z0-9]{1,8}$/i, '');
+  const slugified = withoutExt
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 72);
+
+  const safeBase = slugified || 'og-cover';
+  const cleanExt = extension.replace(/[^a-z0-9]/gi, '').toLowerCase() || 'jpg';
+  return `${safeBase}.${cleanExt}`;
+}
+
+/**
  * Kiểm tra tính hợp lệ về loại tệp và dung lượng trước khi lưu trữ.
  */
 export function validateMediaFile(
@@ -50,18 +76,31 @@ export function validateMediaFile(
     return { ok: false, error: 'Tệp tải lên bị rỗng.' };
   }
 
-  const maxBytes = mediaKind === 'audio' ? MAX_AUDIO_BYTES : MAX_PHOTO_BYTES;
+  const maxBytes =
+    mediaKind === 'audio'
+      ? MAX_AUDIO_BYTES
+      : mediaKind === 'og'
+        ? MAX_OG_BYTES
+        : MAX_PHOTO_BYTES;
+
   if (sizeBytes > maxBytes) {
     return {
       ok: false,
       error:
         mediaKind === 'audio'
           ? 'Dung lượng nhạc nền vượt quá giới hạn tối đa 15 MB.'
-          : 'Dung lượng ảnh cưới vượt quá giới hạn tối đa 5 MB mỗi tấm. Vui lòng nén nhẹ ảnh trước khi tải lên.',
+          : mediaKind === 'og'
+            ? 'Ảnh bìa chia sẻ OpenGraph phải nhỏ hơn 300 KB để bot Zalo và Messenger quét kịp.'
+            : 'Dung lượng ảnh cưới vượt quá giới hạn tối đa 5 MB mỗi tấm. Vui lòng nén nhẹ ảnh trước khi tải lên.',
     };
   }
 
-  const allowedMap = mediaKind === 'audio' ? ALLOWED_AUDIO_TYPES : ALLOWED_IMAGE_TYPES;
+  const allowedMap =
+    mediaKind === 'audio'
+      ? ALLOWED_AUDIO_TYPES
+      : mediaKind === 'og'
+        ? ALLOWED_OG_TYPES
+        : ALLOWED_IMAGE_TYPES;
   const extension = allowedMap[mimeType.toLowerCase()];
 
   if (!extension) {
@@ -70,7 +109,9 @@ export function validateMediaFile(
       error:
         mediaKind === 'audio'
           ? 'Định dạng nhạc nền chưa hỗ trợ (chấp nhận MP3, WAV, M4A, OGG).'
-          : 'Định dạng ảnh chưa hỗ trợ (chấp nhận JPG, PNG, WebP, HEIC).',
+          : mediaKind === 'og'
+            ? 'Ảnh bìa chia sẻ Zalo / Messenger bắt buộc sử dụng định dạng JPG.'
+            : 'Định dạng ảnh chưa hỗ trợ (chấp nhận JPG, PNG, WebP, HEIC).',
     };
   }
 
@@ -105,6 +146,7 @@ export async function uploadWeddingMedia(
     mimeType: string;
     mediaKind: WeddingMediaKind;
     weddingSlug?: string;
+    customFilename?: string;
   },
 ): Promise<UploadedWeddingMediaResult> {
   const validation = validateMediaFile(options.mimeType, fileBuffer.byteLength, options.mediaKind);
@@ -113,8 +155,12 @@ export async function uploadWeddingMedia(
   }
 
   const safeSlug = options.weddingSlug?.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60) || 'general';
-  const fileName = `${crypto.randomUUID()}.${validation.extension}`;
-  const subFolder = options.mediaKind === 'audio' ? 'audio' : 'photos';
+  const fileName =
+    options.mediaKind === 'og'
+      ? normalizeSeoMediaFileName(options.customFilename || `og-${safeSlug}`, validation.extension)
+      : `${crypto.randomUUID()}.${validation.extension}`;
+  const subFolder =
+    options.mediaKind === 'audio' ? 'audio' : options.mediaKind === 'og' ? 'og' : 'photos';
   // Gom toàn bộ tệp của từng đám cưới vào thư mục riêng weddings/<slug>/... để dễ dàng dọn dẹp khi xóa ảnh hoặc đóng thiệp
   const objectPath = `weddings/${safeSlug}/${subFolder}/${fileName}`;
 
@@ -122,17 +168,17 @@ export async function uploadWeddingMedia(
     const client = createSupabaseAdminClient();
     const bucketName = getSupabaseStorageBucket();
 
-    let uploadRes = await client.storage.from(bucketName).upload(objectPath, fileBuffer, {
+    const uploadOptions = {
       contentType: options.mimeType || 'application/octet-stream',
-      upsert: false,
-    });
+      cacheControl: '31536000',
+      upsert: options.mediaKind === 'og',
+    };
+
+    let uploadRes = await client.storage.from(bucketName).upload(objectPath, fileBuffer, uploadOptions);
 
     if (uploadRes.error && /bucket/i.test(uploadRes.error.message)) {
       await ensurePublicStorageBucket(client, bucketName);
-      uploadRes = await client.storage.from(bucketName).upload(objectPath, fileBuffer, {
-        contentType: options.mimeType || 'application/octet-stream',
-        upsert: false,
-      });
+      uploadRes = await client.storage.from(bucketName).upload(objectPath, fileBuffer, uploadOptions);
     }
 
     if (uploadRes.error) {
@@ -142,10 +188,10 @@ export async function uploadWeddingMedia(
     const { data: urlData } = client.storage.from(bucketName).getPublicUrl(objectPath);
     const publicUrl = urlData.publicUrl;
 
-    if (options.mediaKind === 'photo') {
+    if (options.mediaKind === 'photo' || options.mediaKind === 'og') {
       return {
         source: 'supabase-storage',
-        media_kind: 'photo',
+        media_kind: options.mediaKind,
         storage_path: objectPath,
         url: publicUrl,
         thumb_url: publicUrl,
@@ -172,10 +218,10 @@ export async function uploadWeddingMedia(
 
   const localServeUrl = `/api/media/local/weddings/${safeSlug}/${fileName}`;
 
-  if (options.mediaKind === 'photo') {
+  if (options.mediaKind === 'photo' || options.mediaKind === 'og') {
     return {
       source: 'local',
-      media_kind: 'photo',
+      media_kind: options.mediaKind,
       storage_path: `weddings/${safeSlug}/${fileName}`,
       url: localServeUrl,
       thumb_url: localServeUrl,
@@ -201,10 +247,14 @@ export async function uploadWeddingMedia(
 export function collectWeddingMediaUrls(
   coverImageUrl: string | null | undefined,
   albumPhotos: Array<{ url?: string | null; thumb_url?: string | null; full_url?: string | null }>,
+  ogImageUrl?: string | null,
 ): string[] {
   const urls = new Set<string>();
   if (coverImageUrl?.trim()) {
     urls.add(coverImageUrl.trim());
+  }
+  if (ogImageUrl?.trim()) {
+    urls.add(ogImageUrl.trim());
   }
   for (const photo of albumPhotos) {
     if (photo.url?.trim()) urls.add(photo.url.trim());
@@ -332,6 +382,7 @@ export async function cleanupWeddingStorageFolder(slug: string): Promise<number>
       const candidatePrefixes = [
         `weddings/${safeSlug}/photos`,
         `weddings/${safeSlug}/audio`,
+        `weddings/${safeSlug}/og`,
         `weddings/${safeSlug}`,
         `${safeSlug}/photos`,
         `${safeSlug}/audio`,

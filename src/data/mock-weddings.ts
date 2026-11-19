@@ -157,6 +157,7 @@ export const MOCK_WEDDING_PHUONG_HUAN: PublicWeddingRecord = {
     map_url: 'https://maps.google.com/?q=20.2647,105.9718',
   },
   cover_image_url: '/assets/weddings/phuong-huan/cover.svg',
+  og_image_url: null,
   album_urls: [
     {
       thumb_url: '/assets/weddings/phuong-huan/cover.svg',

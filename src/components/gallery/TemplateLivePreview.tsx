@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import type { TemplateRecord, TemplateStyleCategory } from '@/types/template.types';
 
 const STYLE_LABELS: Record<TemplateStyleCategory, string> = {
@@ -144,6 +145,10 @@ export function TemplateLivePreview({
               </button>
             </div>
           )}
+
+          <div className="mt-3">
+            <ZaloConsultButton className="w-full py-3.5" />
+          </div>
         </div>
 
         {/* Danh sách tính năng tích hợp đầy đủ trên mẫu */}

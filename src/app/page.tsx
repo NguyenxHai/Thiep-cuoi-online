@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { SiteFooter } from '@/components/gallery/SiteFooter';
 import { TemplateCatalogSection } from '@/components/gallery/TemplateCatalogSection';
 import { TemplateShowcaseActions } from '@/components/gallery/TemplateShowcaseActions';
+import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
 import {
   loadEffectivePricingPackageList,
@@ -67,6 +68,16 @@ export default async function HomePage() {
                 <p className="mt-1.5 text-xs leading-relaxed opacity-75">{item.detail}</p>
               </div>
             ))}
+          </div>
+
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              href={`/${sampleSlug}`}
+              className="inline-flex w-full items-center justify-center rounded-full bg-[#8C3B4A] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:opacity-90 sm:w-auto"
+            >
+              Xem thiệp mẫu thực tế
+            </Link>
+            <ZaloConsultButton className="w-full sm:w-auto" />
           </div>
         </header>
 

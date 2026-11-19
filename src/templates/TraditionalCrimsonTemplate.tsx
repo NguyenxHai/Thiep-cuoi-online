@@ -85,7 +85,7 @@ export function TraditionalCrimsonTemplate({
 
                 {/* Tên cô dâu chú rể */}
                 <h1
-                  className="mt-8 text-4xl font-semibold text-[#7A131A] sm:text-5xl"
+                  className="mt-8 break-words text-4xl font-semibold leading-[1.2] text-[#7A131A] sm:text-5xl"
                   style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
                 >
                   {wedding.groom_info.full_name}
@@ -119,6 +119,7 @@ export function TraditionalCrimsonTemplate({
                     <img
                       src={wedding.cover_image_url}
                       alt="Ảnh cưới truyền thống"
+                      decoding="async"
                       className="aspect-[16/10] w-full object-cover"
                     />
                   </div>

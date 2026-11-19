@@ -118,13 +118,13 @@ export function GiftBoxModal({
 
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/70 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
           role="dialog"
           aria-modal="true"
           aria-label="Thông tin chuyển khoản mừng cưới"
         >
           <div
-            className={`relative max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6 sm:p-8 ${
+            className={`relative max-h-[88dvh] w-full max-w-2xl overflow-y-auto overscroll-contain p-6 sm:p-8 ${
               isTraditional
                 ? 'border-2 border-[#D4AF37] bg-[#FFFDF8]'
                 : isMinimalist
@@ -220,6 +220,7 @@ export function GiftBoxModal({
                           <img
                             src={account.qr_image_url}
                             alt={`Mã chuyển khoản ${sideTitle}`}
+                            data-qr-image="true"
                             loading="lazy"
                             decoding="async"
                             className="h-48 w-40 object-contain"

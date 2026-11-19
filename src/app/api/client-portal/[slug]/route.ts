@@ -21,6 +21,7 @@ import {
   recordFailedAttempt,
 } from '@/security/rate-limiter';
 import { computeRsvpAnalytics } from '@/services/rsvp-analytics.service';
+import { revalidateWeddingCache } from '@/services/cache-revalidation';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
 import {
   cleanupRemovedWeddingMedia,
@@ -57,6 +58,7 @@ const portalUpdateSchema = z.object({
   music_title: z.string().trim().max(120).nullable().optional(),
   music_url: z.string().trim().max(500).nullable().optional(),
   bank_info: weddingBankInfoSchema.optional(),
+  og_image_url: z.string().trim().max(500).nullable().optional(),
   album_urls: z.array(albumPhotoSchema),
   custom_config: weddingCustomConfigSchema.optional(),
 });
@@ -335,6 +337,9 @@ export async function PUT(
             bank_info: input.bank_info ?? currentWedding.bank_info,
             album_urls: reindexedAlbum,
             ...(nextCoverUrl ? { cover_image_url: nextCoverUrl } : {}),
+            ...(input.og_image_url !== undefined
+              ? { og_image_url: sanitizeMediaPathOrUrl(input.og_image_url) }
+              : {}),
             custom_config: {
               ...currentWedding.custom_config,
               ...(input.custom_config ?? {}),
@@ -352,12 +357,15 @@ export async function PUT(
         const previousMediaUrls = collectWeddingMediaUrls(
           currentWedding.cover_image_url,
           Array.isArray(currentWedding.album_urls) ? currentWedding.album_urls : [],
+          currentWedding.og_image_url,
         );
         const currentMediaUrls = collectWeddingMediaUrls(
           updatedRes.data.cover_image_url,
           updatedRes.data.album_urls,
+          updatedRes.data.og_image_url,
         );
         await cleanupRemovedWeddingMedia(previousMediaUrls, currentMediaUrls);
+        revalidateWeddingCache({ slug, weddingId: updatedRes.data.id });
 
         return NextResponse.json({
           source: 'supabase',
@@ -377,6 +385,7 @@ export async function PUT(
   const previousLocalMedia = collectWeddingMediaUrls(
     localCurrent.cover_image_url,
     localCurrent.album_urls,
+    localCurrent.og_image_url,
   );
 
   const nextCoverLocal =
@@ -395,6 +404,9 @@ export async function PUT(
     bank_info: input.bank_info ?? localCurrent.bank_info,
     album_urls: reindexedAlbum,
     cover_image_url: nextCoverLocal,
+    ...(input.og_image_url !== undefined
+      ? { og_image_url: sanitizeMediaPathOrUrl(input.og_image_url) }
+      : {}),
     custom_config: {
       ...localCurrent.custom_config,
       ...(input.custom_config ?? {}),
@@ -415,6 +427,7 @@ export async function PUT(
   const currentLocalMedia = collectWeddingMediaUrls(
     updatedLocal.data.cover_image_url,
     updatedLocal.data.album_urls,
+    updatedLocal.data.og_image_url,
   );
   await cleanupRemovedWeddingMedia(previousLocalMedia, currentLocalMedia);
 
@@ -480,6 +493,7 @@ export async function PATCH(
             { status: res.error?.includes('chính xác') ? 401 : 400 },
           );
         }
+        revalidateWeddingCache({ slug, weddingId: weddingRow.id });
         return NextResponse.json({ wish: res.data });
       }
     } catch {

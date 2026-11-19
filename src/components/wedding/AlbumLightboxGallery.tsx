@@ -1,5 +1,6 @@
 'use client';
 
+import { ViewportAnimationPause } from '@/components/shared/ViewportAnimationPause';
 import {
   resolveAlbumThumbUrl,
   useAlbumLightbox,
@@ -50,7 +51,7 @@ export function AlbumLightboxGallery({
 
   return (
     <section className="py-14 px-4">
-      <div className="mx-auto max-w-5xl">
+      <ViewportAnimationPause className="mx-auto max-w-5xl">
         <div className="text-center">
           <p
             className="text-xs uppercase tracking-[0.26em]"
@@ -111,11 +112,11 @@ export function AlbumLightboxGallery({
             );
           })}
         </div>
-      </div>
+      </ViewportAnimationPause>
 
       {activePhoto && activeIndex !== null && (
         <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center overscroll-contain bg-black/92 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
           role="dialog"
           aria-modal="true"
           aria-label="Trình xem ảnh cưới phóng to"
@@ -136,27 +137,28 @@ export function AlbumLightboxGallery({
             </button>
           </div>
 
-          <div className="relative flex w-full max-w-5xl flex-1 items-center justify-center">
+          <div className="relative flex w-full max-w-5xl flex-1 items-center justify-center px-10 sm:px-14">
             <button
               type="button"
               onClick={showPrev}
-              className="absolute left-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/75 focus:outline-none sm:left-4"
+              className="absolute left-1 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-black/80 focus:outline-none sm:left-3"
               aria-label="Xem ảnh trước"
             >
               <ChevronLeftIcon className="h-6 w-6" />
             </button>
 
-            <div className="relative flex max-h-[75vh] max-w-full items-center justify-center">
+            <div className="relative flex max-h-[75dvh] max-w-full items-center justify-center">
               <img
                 key={useThumbFallback ? activeThumbUrl : activeFullUrl}
                 src={useThumbFallback ? activeThumbUrl : activeFullUrl}
                 alt={activePhoto.caption ?? `Ảnh cưới ${activeIndex + 1}`}
+                decoding="async"
                 onLoad={() => setIsLoadingFull(false)}
                 onError={() => {
                   setUseThumbFallback(true);
                   setIsLoadingFull(false);
                 }}
-                className="max-h-[75vh] max-w-full rounded-lg object-contain select-none"
+                className="max-h-[75dvh] max-w-full rounded-lg object-contain select-none"
               />
               {isLoadingFull && (
                 <span className="pointer-events-none absolute bottom-3 rounded-full bg-black/70 px-3.5 py-1 text-xs text-white">

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import { SITE_CONTACT_INFO } from '@/config/site-contact';
 
 /**
@@ -6,7 +7,8 @@ import { SITE_CONTACT_INFO } from '@/config/site-contact';
  */
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-black/10 bg-white">
+    <>
+      <footer className="mt-16 border-t border-black/10 bg-white pb-24 sm:pb-12">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:py-12">
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-5">
@@ -78,13 +80,14 @@ export function SiteFooter() {
             <p className="leading-relaxed text-[#2D2426]/70">
               {SITE_CONTACT_INFO.workingHours}
             </p>
-            <div className="pt-2">
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <Link
                 href="/phuong-huan-wedding"
                 className="inline-flex rounded-full border border-[#8C3B4A] px-4 py-1.5 text-[11px] font-semibold text-[#8C3B4A] transition hover:bg-[#FFF9FA]"
               >
                 Xem thiệp mẫu thực tế
               </Link>
+              <ZaloConsultButton className="px-4 py-1.5 text-[11px] normal-case tracking-normal" />
             </div>
           </div>
         </div>
@@ -94,5 +97,11 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
+
+      {/* Nút nhắn Zalo nổi giúp khách hàng liên hệ tư vấn nhanh từ mọi vị trí trên trang giới thiệu */}
+      <div className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6">
+        <ZaloConsultButton variant="floating" />
+      </div>
+    </>
   );
 }

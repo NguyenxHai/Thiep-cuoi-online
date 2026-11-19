@@ -81,12 +81,12 @@ export function CalendarHighlight({
           {calendar.cells.map((cell, index) => (
             <div
               key={`${index}-${cell.day ?? 'empty'}`}
-              className="flex aspect-square items-center justify-center text-sm"
+              className="flex min-h-[2.625rem] items-center justify-center py-0.5 text-sm"
             >
               {cell.day !== null ? (
                 cell.isWeddingDay ? (
                   <span
-                    className="relative flex h-9 w-9 items-center justify-center rounded-full font-semibold text-white shadow-sm"
+                    className="relative flex min-h-[2.25rem] min-w-[2.25rem] items-center justify-center rounded-full px-1.5 font-semibold text-white shadow-sm"
                     style={{ backgroundColor: theme.primary_color }}
                     aria-label={`Ngày cưới ${cell.day}`}
                   >

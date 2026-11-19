@@ -47,7 +47,7 @@ export function MinimalistIvoryTemplate({
               </p>
 
               <h1
-                className="mt-5 text-4xl font-medium tracking-tight sm:text-6xl"
+                className="mt-5 break-words text-4xl font-medium leading-[1.2] tracking-tight sm:text-6xl"
                 style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
               >
                 {wedding.groom_info.short_name} — {wedding.bride_info.short_name}
@@ -62,6 +62,7 @@ export function MinimalistIvoryTemplate({
                   <img
                     src={wedding.cover_image_url}
                     alt={`${wedding.groom_info.short_name} và ${wedding.bride_info.short_name}`}
+                    decoding="async"
                     className="aspect-[16/11] w-full object-cover"
                   />
                 </div>

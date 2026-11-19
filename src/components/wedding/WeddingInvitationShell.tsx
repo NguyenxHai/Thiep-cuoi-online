@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { ViewportAnimationPause } from '@/components/shared/ViewportAnimationPause';
 import { useGuestPersonalization } from '@/hooks/useGuestPersonalization';
 import { useInvitationAudio } from '@/hooks/useInvitationAudio';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
@@ -36,6 +37,7 @@ export function WeddingInvitationShell({
   const { wedding, template, theme, sections } = payload;
   const resolvedGuestName = useGuestPersonalization(guestName);
   const [resolvedSide, setResolvedSide] = useState<PreferredGuestSide>(preferredSide);
+  const [isTypingOrKeyboardOpen, setIsTypingOrKeyboardOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.search) {
@@ -44,6 +46,39 @@ export function WeddingInvitationShell({
         setResolvedSide(sideFromUrl);
       }
     }
+  }, []);
+
+  // Ẩn nút nổi điều khiển nhạc khi bàn phím ảo trên Android / iOS mở ra để tránh che ô nhập liệu RSVP
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return undefined;
+    }
+
+    const isTextControl = (target: EventTarget | null) =>
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement;
+
+    const handleFocusIn = (event: FocusEvent) => {
+      if (isTextControl(event.target)) {
+        setIsTypingOrKeyboardOpen(true);
+      }
+    };
+
+    const handleFocusOut = () => {
+      window.setTimeout(() => {
+        if (!isTextControl(document.activeElement)) {
+          setIsTypingOrKeyboardOpen(false);
+        }
+      }, 120);
+    };
+
+    document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('focusout', handleFocusOut);
+    return () => {
+      document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('focusout', handleFocusOut);
+    };
   }, []);
 
   const {
@@ -65,7 +100,7 @@ export function WeddingInvitationShell({
 
   return (
     <div
-      className="min-h-screen transition-colors duration-300"
+      className="min-h-[100dvh] overflow-x-clip transition-colors duration-300"
       style={{
         backgroundColor: theme.background_color,
         color: theme.text_color,
@@ -77,7 +112,8 @@ export function WeddingInvitationShell({
           ref={audioRef}
           src={wedding.music_url}
           loop
-          preload="metadata"
+          preload="auto"
+          playsInline
           onEnded={handleAudioInactive}
           onPause={handleAudioInactive}
           onError={handleAudioInactive}
@@ -97,8 +133,10 @@ export function WeddingInvitationShell({
         />
       )}
 
-      <main className={isOpened ? 'animate-fade-in-up' : 'h-screen overflow-hidden'}>
-        {children({ primaryEvent, resolvedGuestName, resolvedSide })}
+      <main className={isOpened ? 'animate-fade-in-up' : 'h-[100dvh] overflow-hidden'}>
+        <ViewportAnimationPause>
+          {children({ primaryEvent, resolvedGuestName, resolvedSide })}
+        </ViewportAnimationPause>
       </main>
 
       {isOpened && sections.music && wedding.music_url && (
@@ -107,6 +145,7 @@ export function WeddingInvitationShell({
           musicTitle={wedding.music_title}
           theme={theme}
           onToggle={toggleMusic}
+          hidden={isTypingOrKeyboardOpen}
         />
       )}
     </div>

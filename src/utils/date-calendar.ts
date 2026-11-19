@@ -149,6 +149,15 @@ export function formatCeremonyTimeRange(startTime: string, endTime?: string): st
 }
 
 /**
+ * Chuẩn hóa hiển thị ngày cưới dương lịch (DD/MM/YYYY) luôn cố định theo múi giờ Việt Nam (Asia/Ho_Chi_Minh),
+ * tránh lệch 7 tiếng khi máy chủ SSR chạy múi giờ UTC.
+ */
+export function formatVietnamSolarDateDisplay(solarDate: string): string {
+  const { year, month, day } = parseVietnamDateParts(solarDate);
+  return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${String(year).padStart(4, '0')}`;
+}
+
+/**
  * Tạo mốc thời gian chuẩn UTC tương ứng với giờ Việt Nam (+07:00) để đồng hồ đếm ngược
  * chạy đồng nhất dù khách mở thiệp ở bất kỳ quốc gia nào.
  */

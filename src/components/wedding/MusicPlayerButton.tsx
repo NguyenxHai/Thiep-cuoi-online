@@ -8,6 +8,7 @@ interface MusicPlayerButtonProps {
   musicTitle?: string | null;
   theme: ResolvedWeddingTheme;
   onToggle: () => void;
+  hidden?: boolean;
 }
 
 /**
@@ -18,16 +19,21 @@ export function MusicPlayerButton({
   musicTitle,
   theme,
   onToggle,
+  hidden = false,
 }: MusicPlayerButtonProps) {
+  if (hidden) {
+    return null;
+  }
+
   return (
-    <div className="fixed bottom-4 right-4 z-40 sm:bottom-5 sm:right-5">
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 sm:bottom-5 sm:right-5">
       <button
         type="button"
         onClick={onToggle}
         aria-pressed={isPlaying}
-        className="flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium shadow-lg backdrop-blur-md transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 sm:gap-2.5 sm:px-4 sm:py-2.5"
+        className="flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium shadow-lg transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 sm:gap-2.5 sm:px-4 sm:py-2.5"
         style={{
-          backgroundColor: `${theme.background_color}F0`,
+          backgroundColor: theme.background_color,
           borderColor: `${theme.primary_color}55`,
           color: theme.text_color,
         }}

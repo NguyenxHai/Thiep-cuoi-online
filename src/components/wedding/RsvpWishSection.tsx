@@ -140,7 +140,7 @@ export function RsvpWishSection({
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
                     placeholder={`Ví dụ: Anh Tuấn, Chị Lan (tối đa ${maxGuestNameLength} ký tự)...`}
-                    className="mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-black/40"
+                    className="mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-base sm:text-sm outline-none transition focus:border-black/40"
                   />
                 </div>
 
@@ -154,7 +154,7 @@ export function RsvpWishSection({
                     value={guestPhone}
                     onChange={(e) => setGuestPhone(e.target.value)}
                     placeholder="Giúp gia đình phân biệt khi trùng tên"
-                    className="mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-black/40"
+                    className="mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-base sm:text-sm outline-none transition focus:border-black/40"
                   />
                 </div>
 
@@ -220,7 +220,7 @@ export function RsvpWishSection({
                     <select
                       value={numberOfGuests}
                       onChange={(e) => setNumberOfGuests(Number(e.target.value))}
-                      className="mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none"
+                      className="mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-base sm:text-sm outline-none"
                     >
                       {[1, 2, 3, 4, 5, 6].map((n) => (
                         <option key={n} value={n}>
@@ -246,7 +246,7 @@ export function RsvpWishSection({
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Viết lời chúc tốt đẹp hoặc bỏ trống nếu bạn chỉ xác nhận tham dự..."
-                    className="mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-black/40"
+                    className="mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-base sm:text-sm outline-none transition focus:border-black/40"
                   />
                 </div>
 

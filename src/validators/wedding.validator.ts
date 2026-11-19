@@ -174,6 +174,7 @@ const baseCreateWeddingSchema = z.object({
   groom_event: weddingEventDetailSchema,
   bride_event: weddingEventDetailSchema,
   cover_image_url: mediaPathOrUrlSchema.nullable().optional(),
+  og_image_url: mediaPathOrUrlSchema.nullable().optional(),
   album_urls: z.array(albumPhotoSchema).optional(),
   music_url: mediaPathOrUrlSchema.nullable().optional(),
   music_title: z.string().trim().max(120).nullable().optional(),

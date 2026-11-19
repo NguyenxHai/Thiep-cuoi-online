@@ -86,6 +86,7 @@ export interface Database {
           groom_event: WeddingEventDetail;
           bride_event: WeddingEventDetail;
           cover_image_url: string | null;
+          og_image_url: string | null;
           album_urls: AlbumPhoto[];
           music_url: string | null;
           music_title: string | null;
@@ -111,6 +112,7 @@ export interface Database {
           groom_event: WeddingEventDetail;
           bride_event: WeddingEventDetail;
           cover_image_url?: string | null;
+          og_image_url?: string | null;
           album_urls?: AlbumPhoto[];
           music_url?: string | null;
           music_title?: string | null;
@@ -136,6 +138,7 @@ export interface Database {
           groom_event?: WeddingEventDetail;
           bride_event?: WeddingEventDetail;
           cover_image_url?: string | null;
+          og_image_url?: string | null;
           album_urls?: AlbumPhoto[];
           music_url?: string | null;
           music_title?: string | null;

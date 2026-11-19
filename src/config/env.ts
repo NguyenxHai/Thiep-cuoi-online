@@ -3,6 +3,8 @@
  * Không lưu trữ khóa bí mật trực tiếp trong mã nguồn.
  */
 
+import { SITE_CONTACT_INFO } from './site-contact';
+
 export interface SupabasePublicEnv {
   supabaseUrl: string;
   supabaseAnonKey: string;
@@ -136,7 +138,7 @@ export function getTelegramBotEnv(
 export function getZaloConsultUrl(customEnv?: Record<string, string | undefined>): string {
   const configured = readEnvValue('NEXT_PUBLIC_ZALO_URL', customEnv);
   if (!configured || configured.includes('0900000000')) {
-    return 'https://zalo.me';
+    return SITE_CONTACT_INFO.zaloHref;
   }
   return configured;
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ViewportAnimationPause } from '@/components/shared/ViewportAnimationPause';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import { SealCrestIcon } from './ButtonIcons';
@@ -46,7 +47,7 @@ export function SplashEnvelope({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-700 ${
+      className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] transition-all duration-700 ${
         isOpening ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
       }`}
       style={{
@@ -125,11 +126,11 @@ export function SplashEnvelope({
           <p>{lunarDate}</p>
         </div>
 
-        <div className="mt-8 flex flex-col items-center">
+        <ViewportAnimationPause className="mt-8 flex flex-col items-center">
           <button
             type="button"
             onClick={handleOpenClick}
-            className="group relative flex h-24 w-24 animate-seal-pulse flex-col items-center justify-center rounded-full shadow-lg transition-transform duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2"
+            className="group relative flex h-24 w-24 animate-seal-pulse select-none flex-col items-center justify-center rounded-full shadow-lg transition-transform duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2"
             style={{
               backgroundColor: isTraditional ? '#B8860B' : theme.primary_color,
               color: '#FFFFFF',
@@ -145,10 +146,10 @@ export function SplashEnvelope({
               Mở thiệp
             </span>
           </button>
-          <p className="mt-4 text-xs opacity-70">
+          <p className="mt-4 select-none text-xs opacity-70">
             Chạm vào con dấu để mở thiệp và thưởng thức âm nhạc
           </p>
-        </div>
+        </ViewportAnimationPause>
       </div>
     </div>
   );

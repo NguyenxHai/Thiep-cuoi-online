@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { EventSide } from '@/types/common.types';
 import type { AttendanceStatus, RsvpAnalyticsSummary, WishRecord } from '@/types/wish.types';
 
@@ -46,6 +46,14 @@ export function RsvpWishesManager({
   const [sideFilter, setSideFilter] = useState<SideFilter>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [togglingWishId, setTogglingWishId] = useState<string | null>(null);
+  const [isInAppBrowser, setIsInAppBrowser] = useState(false);
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined') {
+      const ua = navigator.userAgent || '';
+      setIsInAppBrowser(/(Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram)/i.test(ua));
+    }
+  }, []);
 
   const totalWishesWithText = wishes.filter((w) => Boolean(w.message?.trim())).length;
 
@@ -219,6 +227,14 @@ export function RsvpWishesManager({
             Xuất file Excel (.csv)
           </button>
         </div>
+
+        {isInAppBrowser && (
+          <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900">
+            Bạn đang mở trang bằng trình duyệt tích hợp trong Zalo hoặc Messenger. Nếu bấm tải file
+            danh sách Excel chưa tự lưu về máy, vui lòng bấm biểu tượng dấu ba chấm ở góc màn hình
+            và chọn <strong>Mở bằng trình duyệt Chrome / Safari</strong>.
+          </p>
+        )}
 
         {/* Lọc theo Bên */}
         <div className="flex flex-wrap items-center gap-2">

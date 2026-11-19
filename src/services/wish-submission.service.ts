@@ -17,6 +17,7 @@ import type {
   WishPaginationMeta,
 } from '../types/wish.types';
 import { validateCreateWishInput } from '../validators/wish.validator';
+import { revalidateWeddingCache } from './cache-revalidation';
 import { isSupabaseConfigured } from './wedding-data-loader';
 
 export interface WishSubmissionOutcome {
@@ -52,7 +53,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-
  */
 export async function resolveWeddingIdentifier(
   idOrSlug: string,
-): Promise<{ weddingId: string; canAcceptWishes: boolean } | null> {
+): Promise<{ weddingId: string; slug: string; canAcceptWishes: boolean } | null> {
   if (isSupabaseConfigured()) {
     try {
       const client = createSupabaseAdminClient();
@@ -64,6 +65,7 @@ export async function resolveWeddingIdentifier(
       if (result.data) {
         return {
           weddingId: result.data.id,
+          slug: result.data.slug,
           canAcceptWishes:
             result.data.is_active &&
             result.data.status === 'published' &&
@@ -81,6 +83,7 @@ export async function resolveWeddingIdentifier(
   ) {
     return {
       weddingId: MOCK_WEDDING_PHUONG_HUAN.id,
+      slug: MOCK_WEDDING_PHUONG_HUAN.slug,
       canAcceptWishes:
         MOCK_WEDDING_PHUONG_HUAN.is_active &&
         MOCK_WEDDING_PHUONG_HUAN.status === 'published' &&
@@ -229,6 +232,7 @@ export async function submitWishPipeline(
       }
 
       publishWishRealtimeEvent(result.data, 'INSERT');
+      revalidateWeddingCache({ slug: target.slug, weddingId: target.weddingId });
 
       return {
         status: 201,

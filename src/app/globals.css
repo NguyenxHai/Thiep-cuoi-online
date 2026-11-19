@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light only;
   --font-be-vietnam: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
     sans-serif;
   --font-playfair: 'Playfair Display', Georgia, 'Times New Roman', serif;
@@ -11,11 +12,44 @@
 }
 
 html {
+  color-scheme: light only;
   scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   font-family: var(--font-be-vietnam);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+[role='button'],
+label {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Chống bôi đen hoặc giữ nhầm ảnh trang trí; riêng ảnh mã QR vẫn giữ nguyên để khách nhấn giữ lưu về máy */
+img:not([data-qr-image='true']) {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+img[data-qr-image='true'] {
+  -webkit-user-select: auto;
+  user-select: auto;
+  -webkit-touch-callout: default;
+}
+
+[data-motion-paused='true'],
+[data-motion-paused='true'] * {
+  animation-play-state: paused !important;
 }

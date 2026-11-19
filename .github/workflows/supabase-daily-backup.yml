@@ -1,0 +1,57 @@
+name: Supabase Daily Backup
+
+on:
+  schedule:
+    # Chạy tự động mỗi ngày lúc 20:00 UTC (tức 03:00 sáng giờ Việt Nam +07:00)
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    name: Sao lưu định kỳ Supabase
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kiểm tra cấu hình chuỗi kết nối sao lưu
+        id: check_secret
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "Thiếu Secret SUPABASE_DB_URL trong GitHub Repository Settings -> Secrets."
+            exit 1
+          fi
+
+      - name: Cài đặt công cụ pg_dump
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+
+      - name: Trích xuất và nén bản sao lưu dữ liệu
+        id: dump
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          STAMP=$(TZ='Asia/Ho_Chi_Minh' date +%Y%m%d-%H%M%S)
+          FILE="supabase-backup-${STAMP}.sql.gz"
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-acl | gzip -9 > "$FILE"
+          echo "backup_file=$FILE" >> "$GITHUB_OUTPUT"
+          ls -lh "$FILE"
+
+      - name: Lưu trữ bản sao lưu trên GitHub Actions (30 ngày)
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-backup-${{ github.run_id }}
+          path: ${{ steps.dump.outputs.backup_file }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Gửi cảnh báo Telegram nếu sao lưu thất bại
+        if: failure() && secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != ''
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            -H "Content-Type: application/json" \
+            -d "{\"chat_id\":\"${CHAT_ID}\",\"text\":\"CANH BAO: Tac vu sao luu tu dong Supabase ngay $(TZ='Asia/Ho_Chi_Minh' date '+%d/%m/%Y %H:%M') da that bai. Vui long kiem tra GitHub Actions.\"}"
