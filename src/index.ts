@@ -12,11 +12,13 @@ export {
 export {
   getAdminAccessConfig,
   getAdminEnv,
+  getGmailNotifierEnv,
   getPublicEnv,
   getSupabaseStorageBucket,
   getTelegramBotEnv,
   getZaloConsultUrl,
   isSupabaseStorageConfigured,
+  type GmailNotifierEnv,
   type SupabaseAdminEnv,
   type SupabasePublicEnv,
   type TelegramBotEnv,

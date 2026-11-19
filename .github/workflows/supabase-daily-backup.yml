@@ -46,7 +46,21 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      - name: Gửi cảnh báo Telegram nếu sao lưu thất bại
+      - name: Gửi cảnh báo Gmail nếu sao lưu thất bại
+        if: failure() && secrets.GMAIL_USER != '' && secrets.GMAIL_APP_PASSWORD != ''
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.GMAIL_USER }}
+          password: ${{ secrets.GMAIL_APP_PASSWORD }}
+          subject: "CẢNH BÁO: Tác vụ sao lưu tự động Supabase bị lỗi"
+          to: ${{ secrets.ALERT_RECEIVER_EMAIL || secrets.GMAIL_USER }}
+          from: ${{ secrets.GMAIL_USER }}
+          body: "Tác vụ sao lưu tự động dữ liệu Supabase trên GitHub Actions đã thất bại. Vui lòng kiểm tra mục Actions trong kho mã nguồn."
+
+      - name: Gửi cảnh báo Telegram nếu sao lưu thất bại (tùy chọn)
         if: failure() && secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != ''
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

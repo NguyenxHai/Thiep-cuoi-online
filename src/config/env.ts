@@ -57,6 +57,12 @@ export interface TelegramBotEnv {
   chatId: string;
 }
 
+export interface GmailNotifierEnv {
+  gmailUser: string;
+  gmailAppPassword: string;
+  receiverEmail: string;
+}
+
 function readEnvValue(key: string, customEnv?: Record<string, string | undefined>): string | undefined {
   if (customEnv && key in customEnv) {
     return customEnv[key]?.trim();
@@ -167,6 +173,38 @@ export function getTelegramBotEnv(
   }
 
   return { botToken, chatId };
+}
+
+/**
+ * Lấy cấu hình Gmail (Mật khẩu ứng dụng Google) để gửi thông báo đơn hàng và cảnh báo hệ thống.
+ */
+export function getGmailNotifierEnv(
+  customEnv?: Record<string, string | undefined>,
+): GmailNotifierEnv | null {
+  const gmailUser = readEnvValue('GMAIL_USER', customEnv);
+  const rawAppPassword = readEnvValue('GMAIL_APP_PASSWORD', customEnv);
+  const receiverInput = readEnvValue('ALERT_RECEIVER_EMAIL', customEnv);
+
+  if (!gmailUser || !rawAppPassword) {
+    return null;
+  }
+
+  if (
+    gmailUser.includes('your-email') ||
+    rawAppPassword.includes('your-gmail-app-password')
+  ) {
+    return null;
+  }
+
+  const gmailAppPassword = rawAppPassword.replace(/\s+/g, '');
+  if (!gmailAppPassword) {
+    return null;
+  }
+
+  const receiverEmail =
+    receiverInput && !receiverInput.includes('your-email') ? receiverInput : gmailUser;
+
+  return { gmailUser, gmailAppPassword, receiverEmail };
 }
 
 /**
