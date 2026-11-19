@@ -113,8 +113,6 @@ export function updateRuntimePricingPackage(
   const nextPrice = patch.price_vnd ?? current.price_vnd;
   const nextMaxPhotos =
     patch.max_album_photos !== undefined ? patch.max_album_photos : current.max_album_photos;
-  const nextRetention =
-    patch.retention_months !== undefined ? patch.retention_months : current.retention_months;
 
   const updated: PricingPackageSpec = {
     ...current,
@@ -122,13 +120,10 @@ export function updateRuntimePricingPackage(
     price_vnd: nextPrice,
     price_display: formatVndPriceDisplay(nextPrice),
     max_album_photos: nextMaxPhotos,
-    retention_months: nextRetention,
+    retention_months: null,
     photo_limit_label:
       nextMaxPhotos === null ? 'Không giới hạn ảnh cưới' : `Tối đa ${nextMaxPhotos} ảnh cưới`,
-    retention_label:
-      nextRetention === null
-        ? 'Giữ liên kết hoạt động vĩnh viễn'
-        : `Giữ liên kết hoạt động trong ${nextRetention} tháng`,
+    retention_label: 'Giữ liên kết hoạt động vĩnh viễn',
     summary: patch.summary?.trim() || current.summary,
     highlights:
       patch.highlights && patch.highlights.length > 0 ? patch.highlights : current.highlights,
@@ -147,22 +142,13 @@ export function getPricingPackageSpec(packageType: PricingPackageType = 'basic')
 }
 
 /**
- * Tính thời điểm hết hạn liên kết thiệp dựa trên gói dịch vụ:
- * - Gói Cơ bản: +3 tháng kể từ ngày phát hành/khởi tạo.
- * - Gói Nâng cao: null (vĩnh viễn).
+ * Thời hạn lưu giữ liên kết được cố định vĩnh viễn cho mọi gói dịch vụ.
  */
 export function calculatePackageExpiresAt(
-  packageType: PricingPackageType,
-  referenceDate: Date = new Date(),
+  _packageType: PricingPackageType,
+  _referenceDate: Date = new Date(),
 ): string | null {
-  const spec = getPricingPackageSpec(packageType);
-  if (spec.retention_months === null) {
-    return null;
-  }
-
-  const expires = new Date(referenceDate.getTime());
-  expires.setUTCMonth(expires.getUTCMonth() + spec.retention_months);
-  return expires.toISOString();
+  return null;
 }
 
 /**
@@ -187,15 +173,8 @@ export function validateAlbumCountForPackage(
 }
 
 /**
- * Kiểm tra liên kết thiệp đã quá thời hạn lưu trữ hay chưa.
+ * Liên kết thiệp cưới luôn hoạt động vĩnh viễn trừ khi Quản trị viên chủ động tạm đóng thiệp.
  */
-export function isWeddingLinkExpired(expiresAt: string | null | undefined, nowMs: number = Date.now()): boolean {
-  if (!expiresAt) {
-    return false;
-  }
-  const parsed = Date.parse(expiresAt);
-  if (Number.isNaN(parsed)) {
-    return false;
-  }
-  return parsed <= nowMs;
+export function isWeddingLinkExpired(_expiresAt: string | null | undefined, _nowMs: number = Date.now()): boolean {
+  return false;
 }

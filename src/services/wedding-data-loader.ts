@@ -124,7 +124,7 @@ export async function loadEffectivePricingPackageList(): Promise<PricingPackageS
             name: row.name,
             price_vnd: row.price_vnd,
             max_album_photos: row.max_album_photos,
-            retention_months: row.retention_months,
+            retention_months: null,
             summary: row.summary,
             highlights: Array.isArray(row.highlights) ? row.highlights : undefined,
           });

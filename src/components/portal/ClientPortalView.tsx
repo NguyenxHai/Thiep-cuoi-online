@@ -471,11 +471,10 @@ export function ClientPortalView({
             type="button"
             onClick={() => setActiveTab('edit-info')}
             aria-pressed={activeTab === 'edit-info'}
-            className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${
-              activeTab === 'edit-info'
-                ? 'bg-[#8C3B4A] text-white'
-                : 'border border-black/15 bg-white text-[#2D2426]'
-            }`}
+            className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${activeTab === 'edit-info'
+              ? 'bg-[#8C3B4A] text-white'
+              : 'border border-black/15 bg-white text-[#2D2426]'
+              }`}
           >
             Tự sửa thông tin &amp; Album ảnh
           </button>
@@ -483,11 +482,10 @@ export function ClientPortalView({
             type="button"
             onClick={() => setActiveTab('invite-links')}
             aria-pressed={activeTab === 'invite-links'}
-            className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${
-              activeTab === 'invite-links'
-                ? 'bg-[#8C3B4A] text-white'
-                : 'border border-black/15 bg-white text-[#2D2426]'
-            }`}
+            className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${activeTab === 'invite-links'
+              ? 'bg-[#8C3B4A] text-white'
+              : 'border border-black/15 bg-white text-[#2D2426]'
+              }`}
           >
             Tạo link mời cá nhân hóa
           </button>
@@ -495,11 +493,10 @@ export function ClientPortalView({
             type="button"
             onClick={() => setActiveTab('wishes-rsvp')}
             aria-pressed={activeTab === 'wishes-rsvp'}
-            className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${
-              activeTab === 'wishes-rsvp'
-                ? 'bg-[#8C3B4A] text-white'
-                : 'border border-black/15 bg-white text-[#2D2426]'
-            }`}
+            className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${activeTab === 'wishes-rsvp'
+              ? 'bg-[#8C3B4A] text-white'
+              : 'border border-black/15 bg-white text-[#2D2426]'
+              }`}
           >
             Khách xác nhận tham dự &amp; Lời chúc ({wishes.length})
           </button>
@@ -527,11 +524,10 @@ export function ClientPortalView({
               <button
                 type="button"
                 onClick={() => setIsActive((prev) => !prev)}
-                className={`rounded-full px-5 py-2 text-xs font-semibold transition ${
-                  isActive
-                    ? 'bg-emerald-700 text-white'
-                    : 'border border-black/20 bg-white text-[#2D2426]'
-                }`}
+                className={`rounded-full px-5 py-2 text-xs font-semibold transition ${isActive
+                  ? 'bg-emerald-700 text-white'
+                  : 'border border-black/20 bg-white text-[#2D2426]'
+                  }`}
               >
                 {isActive ? 'Đang bật (Bấm để đóng thiệp)' : 'Đang đóng (Bấm để mở lại)'}
               </button>
