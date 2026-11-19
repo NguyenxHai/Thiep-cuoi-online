@@ -267,7 +267,13 @@ export async function POST(request: NextRequest) {
         { status: 201 },
       );
     } catch {
-      // Rút về lưu trữ cục bộ
+      return NextResponse.json(
+        {
+          error:
+            'Chưa lưu được hồ sơ thiệp lên Supabase. Vui lòng kiểm tra cấu trúc lưu trữ Supabase đã được khởi tạo chưa.',
+        },
+        { status: 500 },
+      );
     }
   }
 
@@ -324,12 +330,19 @@ export async function PATCH(request: NextRequest) {
       const client = createSupabaseAdminClient();
       const repo = new WeddingRepository(client);
       const res = await repo.updateWedding(parsed.data.id, { is_active: parsed.data.is_active });
-      if (res.data) {
-        revalidateWeddingCache({ slug: res.data.slug, weddingId: res.data.id });
-        return NextResponse.json({ wedding: res.data });
+      if (res.error || !res.data) {
+        return NextResponse.json(
+          { error: res.error || 'Chưa cập nhật được trạng thái thiệp trên Supabase.' },
+          { status: 400 },
+        );
       }
+      revalidateWeddingCache({ slug: res.data.slug, weddingId: res.data.id });
+      return NextResponse.json({ wedding: res.data });
     } catch {
-      // Rút về cục bộ
+      return NextResponse.json(
+        { error: 'Lỗi kết nối khi cập nhật trạng thái thiệp lên Supabase.' },
+        { status: 500 },
+      );
     }
   }
 

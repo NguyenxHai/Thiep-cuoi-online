@@ -46,11 +46,18 @@ export async function PATCH(request: NextRequest) {
         .eq('id', parsed.data.id)
         .select('*')
         .single();
-      if (!error && data) {
-        return NextResponse.json({ order: data });
+      if (error || !data) {
+        return NextResponse.json(
+          { error: 'Chưa cập nhật được trạng thái đơn hàng trên Supabase.' },
+          { status: 400 },
+        );
       }
+      return NextResponse.json({ order: data });
     } catch {
-      // Rút về cục bộ
+      return NextResponse.json(
+        { error: 'Lỗi kết nối khi cập nhật đơn hàng lên Supabase.' },
+        { status: 500 },
+      );
     }
   }
 

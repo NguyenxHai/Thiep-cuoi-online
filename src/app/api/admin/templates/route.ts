@@ -101,7 +101,13 @@ export async function POST(request: NextRequest) {
       revalidateCatalogAndPricingCache();
       return NextResponse.json({ template: res.data }, { status: 201 });
     } catch {
-      // Rút về cục bộ khi không kết nối được Supabase
+      return NextResponse.json(
+        {
+          error:
+            'Chưa lưu được mẫu thiệp lên Supabase. Vui lòng kiểm tra bạn đã chạy tệp khởi tạo cấu trúc Supabase chưa.',
+        },
+        { status: 500 },
+      );
     }
   }
 
@@ -186,7 +192,13 @@ export async function PATCH(request: NextRequest) {
       revalidateCatalogAndPricingCache();
       return NextResponse.json({ template: res.data }, { status: 200 });
     } catch {
-      // Rút về cục bộ
+      return NextResponse.json(
+        {
+          error:
+            'Chưa lưu được cập nhật mẫu lên Supabase. Vui lòng kiểm tra kết nối và cấu trúc Supabase.',
+        },
+        { status: 500 },
+      );
     }
   }
 

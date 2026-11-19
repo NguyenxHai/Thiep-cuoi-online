@@ -1,13 +1,17 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import {
+  buildPricingPackageSpec,
   getEffectivePricingPackageList,
   updateRuntimePricingPackage,
 } from '@/config/pricing-packages';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateCatalogAndPricingCache } from '@/services/cache-revalidation';
-import { isSupabaseConfigured } from '@/services/wedding-data-loader';
+import {
+  isSupabaseConfigured,
+  loadEffectivePricingPackageList,
+} from '@/services/wedding-data-loader';
 
 function hasAdminSupabase(): boolean {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -51,32 +55,59 @@ export async function PUT(request: NextRequest) {
   }
 
   const input = parsed.data;
-  const updatedSpec = updateRuntimePricingPackage(input.package_type, {
+  const patch = {
     name: input.name,
     price_vnd: input.price_vnd,
     max_album_photos: input.max_album_photos,
     retention_months: null,
     summary: input.summary,
     highlights: input.highlights,
-  });
+  };
+  const nextSpec = buildPricingPackageSpec(input.package_type, patch);
 
   if (hasAdminSupabase()) {
     try {
       const client = createSupabaseAdminClient();
-      await client.from('pricing_settings').upsert({
+      const { error } = await client.from('pricing_settings').upsert({
         package_type: input.package_type,
-        name: updatedSpec.name,
-        price_vnd: updatedSpec.price_vnd,
-        max_album_photos: updatedSpec.max_album_photos,
-        retention_months: updatedSpec.retention_months,
-        summary: updatedSpec.summary,
-        highlights: updatedSpec.highlights,
+        name: nextSpec.name,
+        price_vnd: nextSpec.price_vnd,
+        max_album_photos: nextSpec.max_album_photos,
+        retention_months: nextSpec.retention_months,
+        summary: nextSpec.summary,
+        highlights: nextSpec.highlights,
       });
+
+      if (error) {
+        return NextResponse.json(
+          {
+            error:
+              'Chưa lưu được bảng giá lên Supabase. Hãy chạy tệp khởi tạo cấu trúc (supabase/setup_all.sql) trong Supabase SQL Editor trước rồi thử lại.',
+          },
+          { status: 500 },
+        );
+      }
     } catch {
-      // Đã cập nhật cấu hình cục bộ
+      return NextResponse.json(
+        {
+          error:
+            'Lỗi kết nối khi lưu bảng giá lên Supabase. Vui lòng kiểm tra kết nối và thử lại.',
+        },
+        { status: 500 },
+      );
     }
+
+    const updatedSpec = updateRuntimePricingPackage(input.package_type, patch);
+    revalidateCatalogAndPricingCache();
+    const freshPackages = await loadEffectivePricingPackageList({ bypassCache: true });
+
+    return NextResponse.json({
+      updated: updatedSpec,
+      pricing_packages: freshPackages,
+    });
   }
 
+  const updatedSpec = updateRuntimePricingPackage(input.package_type, patch);
   revalidateCatalogAndPricingCache();
 
   return NextResponse.json({

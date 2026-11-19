@@ -41,6 +41,8 @@ interface AdminDashboardClientProps {
   initialWeddings: WeddingRecord[];
   initialOrders: OrderRecord[];
   storageSource: 'supabase' | 'local';
+  supabaseConfigured?: boolean;
+  supabaseSchemaReady?: boolean;
 }
 
 interface PublishedWeddingOutcome {
@@ -60,6 +62,8 @@ export function AdminDashboardClient({
   initialWeddings,
   initialOrders,
   storageSource,
+  supabaseConfigured = false,
+  supabaseSchemaReady = true,
 }: AdminDashboardClientProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<AdminTabKey>('create-wedding');
@@ -557,6 +561,13 @@ export function AdminDashboardClient({
             );
           })}
         </nav>
+
+        {supabaseConfigured && !supabaseSchemaReady && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-xs leading-relaxed text-red-800">
+            Cảnh báo: Dự án Supabase mới của bạn chưa chạy tệp khởi tạo cấu trúc lưu trữ nên các chỉnh sửa hiện tại chưa thể lưu vĩnh viễn khi tải lại trang. Hãy mở mục SQL Editor trên trang quản trị Supabase, chạy tệp{' '}
+            <span className="font-semibold">supabase/setup_all.sql</span> một lần rồi tải lại trang này.
+          </div>
+        )}
 
         {globalNotice && (
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-xs font-medium text-emerald-900">

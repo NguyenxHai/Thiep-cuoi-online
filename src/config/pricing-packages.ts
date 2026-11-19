@@ -97,7 +97,7 @@ export function getEffectivePricingPackageList(): PricingPackageSpec[] {
   return [store.basic, store.premium];
 }
 
-export function updateRuntimePricingPackage(
+export function buildPricingPackageSpec(
   packageType: PricingPackageType,
   patch: {
     name?: string;
@@ -107,14 +107,14 @@ export function updateRuntimePricingPackage(
     summary?: string;
     highlights?: string[];
   },
+  base?: PricingPackageSpec,
 ): PricingPackageSpec {
-  const store = getPricingRuntimeStore().packages;
-  const current = store[packageType] ?? PRICING_PACKAGES[packageType];
+  const current = base ?? PRICING_PACKAGES[packageType];
   const nextPrice = patch.price_vnd ?? current.price_vnd;
   const nextMaxPhotos =
     patch.max_album_photos !== undefined ? patch.max_album_photos : current.max_album_photos;
 
-  const updated: PricingPackageSpec = {
+  return {
     ...current,
     name: patch.name?.trim() || current.name,
     price_vnd: nextPrice,
@@ -128,7 +128,22 @@ export function updateRuntimePricingPackage(
     highlights:
       patch.highlights && patch.highlights.length > 0 ? patch.highlights : current.highlights,
   };
+}
 
+export function updateRuntimePricingPackage(
+  packageType: PricingPackageType,
+  patch: {
+    name?: string;
+    price_vnd?: number;
+    max_album_photos?: number | null;
+    retention_months?: number | null;
+    summary?: string;
+    highlights?: string[];
+  },
+): PricingPackageSpec {
+  const store = getPricingRuntimeStore().packages;
+  const current = store[packageType] ?? PRICING_PACKAGES[packageType];
+  const updated = buildPricingPackageSpec(packageType, patch, current);
   store[packageType] = updated;
   return updated;
 }

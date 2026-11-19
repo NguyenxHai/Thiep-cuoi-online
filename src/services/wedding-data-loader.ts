@@ -1,7 +1,10 @@
 import { unstable_cache } from 'next/cache';
 import {
+  buildPricingPackageSpec,
   getEffectivePricingPackageList,
+  PRICING_PACKAGES,
   type PricingPackageSpec,
+  type PricingPackageType,
   updateRuntimePricingPackage,
 } from '../config/pricing-packages';
 import { createSupabaseAdminClient } from '../config/supabase-client';
@@ -129,40 +132,56 @@ export async function loadTemplateBySlug(slug: string): Promise<TemplateRecord |
   return getCachedTemplate();
 }
 
+async function fetchPricingSettingsFromSupabase() {
+  try {
+    const client = createSupabaseAdminClient();
+    const { data, error } = await client.from('pricing_settings').select('*');
+    if (!error && Array.isArray(data) && data.length > 0) {
+      return data;
+    }
+  } catch {
+    // Giữ cấu hình mặc định nếu chưa khởi tạo bảng cấu hình giá
+  }
+  return null;
+}
+
 /**
  * Tải cấu hình bảng giá chung hai gói dịch vụ từ máy chủ (kèm bộ nhớ đệm 60 giây).
  */
 const getCachedPricingSettings = unstable_cache(
-  async () => {
-    try {
-      const client = createSupabaseAdminClient();
-      const { data, error } = await client.from('pricing_settings').select('*');
-      if (!error && Array.isArray(data) && data.length > 0) {
-        return data;
-      }
-    } catch {
-      // Giữ cấu hình mặc định nếu chưa khởi tạo bảng cấu hình giá
-    }
-    return null;
-  },
+  async () => fetchPricingSettingsFromSupabase(),
   ['pricing-settings'],
   { revalidate: 60, tags: ['pricing'] },
 );
 
-export async function loadEffectivePricingPackageList(): Promise<PricingPackageSpec[]> {
+export async function loadEffectivePricingPackageList(
+  options: { bypassCache?: boolean } = {},
+): Promise<PricingPackageSpec[]> {
   if (isSupabaseConfigured()) {
-    const data = await getCachedPricingSettings();
-    if (Array.isArray(data)) {
+    const data = options.bypassCache
+      ? await fetchPricingSettingsFromSupabase()
+      : await getCachedPricingSettings();
+
+    if (Array.isArray(data) && data.length > 0) {
+      const byCode: Record<PricingPackageType, PricingPackageSpec> = {
+        basic: PRICING_PACKAGES.basic,
+        premium: PRICING_PACKAGES.premium,
+      };
+
       for (const row of data) {
-        updateRuntimePricingPackage(row.package_type, {
+        const patch = {
           name: row.name,
           price_vnd: row.price_vnd,
           max_album_photos: row.max_album_photos,
           retention_months: null,
           summary: row.summary,
           highlights: Array.isArray(row.highlights) ? row.highlights : undefined,
-        });
+        };
+        const updated = updateRuntimePricingPackage(row.package_type, patch);
+        byCode[row.package_type] = buildPricingPackageSpec(row.package_type, patch, updated);
       }
+
+      return [byCode.basic, byCode.premium];
     }
   }
 
