@@ -1,5 +1,6 @@
 'use client';
 
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { ViewportAnimationPause } from '@/components/shared/ViewportAnimationPause';
 import {
   resolveAlbumThumbUrl,
@@ -14,6 +15,8 @@ interface AlbumLightboxGalleryProps {
   photos: AlbumPhoto[];
   theme: ResolvedWeddingTheme;
   styleCategory: TemplateStyleCategory;
+  revealOnScroll?: boolean;
+  revealReady?: boolean;
 }
 
 /**
@@ -24,6 +27,8 @@ export function AlbumLightboxGallery({
   photos,
   theme,
   styleCategory,
+  revealOnScroll = false,
+  revealReady = true,
 }: AlbumLightboxGalleryProps) {
   const {
     activeIndex,
@@ -49,42 +54,50 @@ export function AlbumLightboxGallery({
   const isTraditional = styleCategory === 'traditional';
   const isMinimalist = styleCategory === 'minimalist';
 
+  const headingContent = (
+    <div className="text-center">
+      <p
+        className="text-xs uppercase tracking-[0.26em]"
+        style={{ color: theme.primary_color }}
+      >
+        Khoảnh khắc lưu giữ
+      </p>
+      <h2
+        className="mt-2 text-2xl font-semibold sm:text-3xl"
+        style={{
+          fontFamily: isTraditional
+            ? 'var(--font-cormorant), Georgia, serif'
+            : isMinimalist
+              ? 'var(--font-lora), Georgia, serif'
+              : 'var(--font-playfair), Georgia, serif',
+        }}
+      >
+        Album Ảnh Cưới
+      </h2>
+      <p className="mt-2 text-xs opacity-70">Chạm vào từng ảnh để xem phóng to độ nét cao</p>
+    </div>
+  );
+
   return (
     <section className="py-14 px-4">
       <ViewportAnimationPause className="mx-auto max-w-5xl">
-        <div className="text-center">
-          <p
-            className="text-xs uppercase tracking-[0.26em]"
-            style={{ color: theme.primary_color }}
-          >
-            Khoảnh khắc lưu giữ
-          </p>
-          <h2
-            className="mt-2 text-2xl font-semibold sm:text-3xl"
-            style={{
-              fontFamily: isTraditional
-                ? 'var(--font-cormorant), Georgia, serif'
-                : isMinimalist
-                  ? 'var(--font-lora), Georgia, serif'
-                  : 'var(--font-playfair), Georgia, serif',
-            }}
-          >
-            Album Ảnh Cưới
-          </h2>
-          <p className="mt-2 text-xs opacity-70">Chạm vào từng ảnh để xem phóng to độ nét cao</p>
-        </div>
+        {revealOnScroll ? <ScrollReveal ready={revealReady}>{headingContent}</ScrollReveal> : headingContent}
 
         <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
           {photos.map((photo, index) => {
             const thumbUrl = resolveAlbumThumbUrl(photo);
             const isFeaturedModern = styleCategory === 'modern' && index === 0;
-            return (
+            const photoButton = (
               <button
                 key={`${thumbUrl}-${index}`}
                 type="button"
                 onClick={() => openAt(index)}
-                className={`group relative overflow-hidden text-left focus:outline-none focus:ring-2 ${
-                  isFeaturedModern ? 'col-span-2 aspect-[16/10] sm:col-span-2' : 'aspect-[4/5]'
+                className={`group relative w-full overflow-hidden text-left focus:outline-none focus:ring-2 ${
+                  isFeaturedModern && !revealOnScroll
+                    ? 'col-span-2 aspect-[16/10] sm:col-span-2'
+                    : isFeaturedModern
+                      ? 'aspect-[16/10]'
+                      : 'aspect-[4/5]'
                 } ${
                   isTraditional
                     ? 'border-2 border-[#D4AF37]/60 bg-white p-1.5'
@@ -109,6 +122,22 @@ export function AlbumLightboxGallery({
                   </span>
                 )}
               </button>
+            );
+
+            if (!revealOnScroll) {
+              return photoButton;
+            }
+
+            return (
+              <ScrollReveal
+                key={`${thumbUrl}-${index}`}
+                ready={revealReady}
+                delayMs={(index % 3) * 90}
+                variant="pop"
+                className={isFeaturedModern ? 'col-span-2 sm:col-span-2' : ''}
+              >
+                {photoButton}
+              </ScrollReveal>
             );
           })}
         </div>

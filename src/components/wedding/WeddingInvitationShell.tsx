@@ -21,6 +21,7 @@ interface WeddingInvitationShellProps {
     primaryEvent: WeddingEventDetail;
     resolvedGuestName: string;
     resolvedSide: PreferredGuestSide;
+    isOpened: boolean;
   }) => ReactNode;
 }
 
@@ -135,7 +136,7 @@ export function WeddingInvitationShell({
 
       <main className={isOpened ? 'animate-fade-in-up' : 'h-[100dvh] overflow-hidden'}>
         <ViewportAnimationPause>
-          {children({ primaryEvent, resolvedGuestName, resolvedSide })}
+          {children({ primaryEvent, resolvedGuestName, resolvedSide, isOpened })}
         </ViewportAnimationPause>
       </main>
 
