@@ -1,3 +1,4 @@
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import type { WeddingEventDetail } from '@/types/wedding.types';
@@ -10,6 +11,8 @@ interface EventsAndMapSectionProps {
   theme: ResolvedWeddingTheme;
   styleCategory: TemplateStyleCategory;
   preferredSide?: PreferredGuestSide;
+  revealOnScroll?: boolean;
+  revealReady?: boolean;
 }
 
 function resolveGoogleMapsLink(event: WeddingEventDetail): string | null {
@@ -33,6 +36,8 @@ export function EventsAndMapSection({
   theme,
   styleCategory,
   preferredSide = null,
+  revealOnScroll = false,
+  revealReady = true,
 }: EventsAndMapSectionProps) {
   const isTraditional = styleCategory === 'traditional';
   const isMinimalist = styleCategory === 'minimalist';
@@ -43,49 +48,57 @@ export function EventsAndMapSection({
   return (
     <section className="py-14 px-4">
       <div className="mx-auto max-w-5xl">
-        <div className="text-center">
-          <p
-            className="text-xs uppercase tracking-[0.26em]"
-            style={{ color: theme.primary_color }}
-          >
-            Thời gian &amp; Địa điểm
-          </p>
-          <h2
-            className="mt-2 text-2xl font-semibold sm:text-3xl"
-            style={{
-              fontFamily: isTraditional
-                ? 'var(--font-cormorant), Georgia, serif'
-                : isMinimalist
-                  ? 'var(--font-lora), Georgia, serif'
-                  : 'var(--font-playfair), Georgia, serif',
-            }}
-          >
-            Nghi Lễ Thành Hôn &amp; Vu Quy
-          </h2>
-        </div>
+        <ScrollReveal disabled={!revealOnScroll} ready={revealReady}>
+          <div className="text-center">
+            <p
+              className="text-xs uppercase tracking-[0.26em]"
+              style={{ color: theme.primary_color }}
+            >
+              Thời gian &amp; Địa điểm
+            </p>
+            <h2
+              className="mt-2 text-2xl font-semibold sm:text-3xl"
+              style={{
+                fontFamily: isTraditional
+                  ? 'var(--font-cormorant), Georgia, serif'
+                  : isMinimalist
+                    ? 'var(--font-lora), Georgia, serif'
+                    : 'var(--font-playfair), Georgia, serif',
+              }}
+            >
+              Nghi Lễ Thành Hôn &amp; Vu Quy
+            </h2>
+          </div>
+        </ScrollReveal>
 
         <div className="mt-9 grid gap-6 md:grid-cols-2">
-          {events.map(({ key, sideLabel, event }) => {
+          {events.map(({ key, sideLabel, event }, idx) => {
             const mapLink = showMap ? resolveGoogleMapsLink(event) : null;
 
             return (
-              <div
+              <ScrollReveal
                 key={key}
-                className={`flex flex-col justify-between p-6 sm:p-8 ${
-                  isTraditional
-                    ? 'border-2 border-[#D4AF37]/70 bg-[#FFFDF8]'
-                    : isMinimalist
-                      ? 'border border-[#DCD8CF] bg-white'
-                      : 'rounded-2xl border bg-white shadow-sm'
-                }`}
-                style={{
-                  borderColor: isTraditional
-                    ? '#D4AF37'
-                    : isMinimalist
-                      ? '#DCD8CF'
-                      : `${theme.primary_color}28`,
-                }}
+                disabled={!revealOnScroll}
+                ready={revealReady}
+                delayMs={idx * 120}
+                variant="pop"
               >
+                <div
+                  className={`flex h-full flex-col justify-between p-6 sm:p-8 ${
+                    isTraditional
+                      ? 'border-2 border-[#D4AF37]/70 bg-[#FFFDF8]'
+                      : isMinimalist
+                        ? 'border border-[#DCD8CF] bg-white'
+                        : 'rounded-2xl border bg-white shadow-sm'
+                  }`}
+                  style={{
+                    borderColor: isTraditional
+                      ? '#D4AF37'
+                      : isMinimalist
+                        ? '#DCD8CF'
+                        : `${theme.primary_color}28`,
+                  }}
+                >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
@@ -162,6 +175,7 @@ export function EventsAndMapSection({
                   </div>
                 )}
               </div>
+              </ScrollReveal>
             );
           })}
         </div>

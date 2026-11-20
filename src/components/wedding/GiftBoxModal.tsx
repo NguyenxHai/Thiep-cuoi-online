@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { useClipboardCopy } from '@/hooks/useClipboardCopy';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
@@ -14,6 +15,8 @@ interface GiftBoxModalProps {
   theme: ResolvedWeddingTheme;
   styleCategory: TemplateStyleCategory;
   preferredSide?: PreferredGuestSide;
+  revealOnScroll?: boolean;
+  revealReady?: boolean;
 }
 
 /**
@@ -25,6 +28,8 @@ export function GiftBoxModal({
   theme,
   styleCategory,
   preferredSide = null,
+  revealOnScroll = false,
+  revealReady = true,
 }: GiftBoxModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [downloadingSide, setDownloadingSide] = useState<string | null>(null);
@@ -64,6 +69,7 @@ export function GiftBoxModal({
 
   return (
     <section className="py-12 px-4">
+      <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="pop">
       <div
         className={`mx-auto max-w-3xl p-8 text-center ${
           isTraditional
@@ -115,6 +121,7 @@ export function GiftBoxModal({
           </button>
         </div>
       </div>
+      </ScrollReveal>
 
       {isOpen && (
         <div

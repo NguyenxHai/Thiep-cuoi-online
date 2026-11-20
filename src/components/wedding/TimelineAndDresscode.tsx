@@ -1,3 +1,4 @@
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import type { DresscodeConfig, TimelineItem } from '@/types/wedding.types';
@@ -9,6 +10,8 @@ interface TimelineAndDresscodeProps {
   theme: ResolvedWeddingTheme;
   styleCategory: TemplateStyleCategory;
   preferredSide?: PreferredGuestSide;
+  revealOnScroll?: boolean;
+  revealReady?: boolean;
 }
 
 const SIDE_LABELS: Record<'groom' | 'bride' | 'both', string> = {
@@ -26,6 +29,8 @@ export function TimelineAndDresscode({
   theme,
   styleCategory,
   preferredSide = null,
+  revealOnScroll = false,
+  revealReady = true,
 }: TimelineAndDresscodeProps) {
   const isTraditional = styleCategory === 'traditional';
   const isMinimalist = styleCategory === 'minimalist';
@@ -47,26 +52,28 @@ export function TimelineAndDresscode({
   return (
     <section className="py-14 px-4">
       <div className="mx-auto max-w-4xl">
-        <div className="text-center">
-          <p
-            className="text-xs uppercase tracking-[0.26em]"
-            style={{ color: theme.primary_color }}
-          >
-            Chương trình buổi lễ
-          </p>
-          <h2
-            className="mt-2 text-2xl font-semibold sm:text-3xl"
-            style={{
-              fontFamily: isTraditional
-                ? 'var(--font-cormorant), Georgia, serif'
-                : isMinimalist
-                  ? 'var(--font-lora), Georgia, serif'
-                  : 'var(--font-playfair), Georgia, serif',
-            }}
-          >
-            Lịch trình &amp; Trang phục gợi ý
-          </h2>
-        </div>
+        <ScrollReveal disabled={!revealOnScroll} ready={revealReady}>
+          <div className="text-center">
+            <p
+              className="text-xs uppercase tracking-[0.26em]"
+              style={{ color: theme.primary_color }}
+            >
+              Chương trình buổi lễ
+            </p>
+            <h2
+              className="mt-2 text-2xl font-semibold sm:text-3xl"
+              style={{
+                fontFamily: isTraditional
+                  ? 'var(--font-cormorant), Georgia, serif'
+                  : isMinimalist
+                    ? 'var(--font-lora), Georgia, serif'
+                    : 'var(--font-playfair), Georgia, serif',
+              }}
+            >
+              Lịch trình &amp; Trang phục gợi ý
+            </h2>
+          </div>
+        </ScrollReveal>
 
         <div className="mt-10 grid gap-8 md:grid-cols-12">
           {hasTimeline && (
@@ -86,90 +93,107 @@ export function TimelineAndDresscode({
                     : `${theme.primary_color}28`,
               }}
             >
-              <h3 className="text-sm font-semibold uppercase tracking-[0.18em] opacity-80">
-                Các mốc thời gian
-              </h3>
+              <ScrollReveal disabled={!revealOnScroll} ready={revealReady}>
+                <h3 className="text-sm font-semibold uppercase tracking-[0.18em] opacity-80">
+                  Các mốc thời gian
+                </h3>
+              </ScrollReveal>
 
               <div className="mt-6 space-y-6 border-l pl-6" style={{ borderColor: `${theme.primary_color}45` }}>
                 {orderedTimeline.map((item, idx) => (
-                  <div key={`${item.time}-${idx}`} className="relative">
-                    <span
-                      className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 bg-white"
-                      style={{ borderColor: theme.primary_color }}
-                      aria-hidden="true"
-                    />
-                    <div className="flex flex-wrap items-center gap-2.5">
+                  <ScrollReveal
+                    key={`${item.time}-${idx}`}
+                    disabled={!revealOnScroll}
+                    ready={revealReady}
+                    delayMs={idx * 70}
+                  >
+                    <div className="relative">
                       <span
-                        className="text-sm font-semibold tabular-nums"
-                        style={{ color: theme.primary_color }}
-                      >
-                        {item.time}
-                      </span>
-                      {item.side && (
+                        className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 bg-white"
+                        style={{ borderColor: theme.primary_color }}
+                        aria-hidden="true"
+                      />
+                      <div className="flex flex-wrap items-center gap-2.5">
                         <span
-                          className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
-                          style={{
-                            backgroundColor: theme.secondary_color,
-                            color: theme.text_color,
-                          }}
+                          className="text-sm font-semibold tabular-nums"
+                          style={{ color: theme.primary_color }}
                         >
-                          {SIDE_LABELS[item.side]}
+                          {item.time}
                         </span>
+                        {item.side && (
+                          <span
+                            className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                            style={{
+                              backgroundColor: theme.secondary_color,
+                              color: theme.text_color,
+                            }}
+                          >
+                            {SIDE_LABELS[item.side]}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-base font-medium">{item.title}</p>
+                      {item.description && (
+                        <p className="mt-1 text-sm leading-relaxed opacity-75">{item.description}</p>
                       )}
                     </div>
-                    <p className="mt-1 text-base font-medium">{item.title}</p>
-                    {item.description && (
-                      <p className="mt-1 text-sm leading-relaxed opacity-75">{item.description}</p>
-                    )}
-                  </div>
+                  </ScrollReveal>
                 ))}
               </div>
             </div>
           )}
 
           {hasDresscode && dresscode && (
-            <div
-              className={`${hasTimeline ? 'md:col-span-5' : 'md:col-span-12'} flex flex-col justify-between p-6 sm:p-8 ${
-                isTraditional
-                  ? 'border border-[#D4AF37]/60 bg-[#FFFDF8]'
-                  : isMinimalist
-                    ? 'border border-[#DCD8CF] bg-white'
-                    : 'rounded-2xl border bg-white shadow-sm'
-              }`}
-              style={{
-                borderColor: isTraditional
-                  ? '#D4AF37'
-                  : isMinimalist
-                    ? '#DCD8CF'
-                    : `${theme.primary_color}28`,
-              }}
+            <ScrollReveal
+              disabled={!revealOnScroll}
+              ready={revealReady}
+              variant="pop"
+              delayMs={100}
+              className={hasTimeline ? 'md:col-span-5' : 'md:col-span-12'}
             >
-              <div>
-                <h3 className="text-sm font-semibold uppercase tracking-[0.18em] opacity-80">
-                  {dresscode.title || 'Trang phục gợi ý'}
-                </h3>
-                {dresscode.note && (
-                  <p className="mt-3 text-sm leading-relaxed opacity-80">{dresscode.note}</p>
-                )}
-              </div>
+              <div
+                className={`flex h-full flex-col justify-between p-6 sm:p-8 ${
+                  isTraditional
+                    ? 'border border-[#D4AF37]/60 bg-[#FFFDF8]'
+                    : isMinimalist
+                      ? 'border border-[#DCD8CF] bg-white'
+                      : 'rounded-2xl border bg-white shadow-sm'
+                }`}
+                style={{
+                  borderColor: isTraditional
+                    ? '#D4AF37'
+                    : isMinimalist
+                      ? '#DCD8CF'
+                      : `${theme.primary_color}28`,
+                }}
+              >
+                <div>
+                  <h3 className="text-sm font-semibold uppercase tracking-[0.18em] opacity-80">
+                    {dresscode.title || 'Trang phục gợi ý'}
+                  </h3>
+                  {dresscode.note && (
+                    <p className="mt-3 text-sm leading-relaxed opacity-80">{dresscode.note}</p>
+                  )}
+                </div>
 
-              <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-2">
-                {dresscode.colors.map((swatch) => (
-                  <div
-                    key={`${swatch.name}-${swatch.hex}`}
-                    className="flex flex-col items-center rounded-xl border border-black/5 p-3 text-center"
-                    style={{ backgroundColor: `${theme.secondary_color}55` }}
-                  >
-                    <span
-                      className="h-11 w-11 rounded-full border border-black/15 shadow-inner"
-                      style={{ backgroundColor: swatch.hex }}
-                      aria-label={`Màu ${swatch.name}`}
-                    />
-                    <span className="mt-2.5 text-xs font-medium">{swatch.name}</span>
-                  </div>
-                ))}
+                <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-2">
+                  {dresscode.colors.map((swatch) => (
+                    <div
+                      key={`${swatch.name}-${swatch.hex}`}
+                      className="flex flex-col items-center rounded-xl border border-black/5 p-3 text-center"
+                      style={{ backgroundColor: `${theme.secondary_color}55` }}
+                    >
+                      <span
+                        className="h-11 w-11 rounded-full border border-black/15 shadow-inner"
+                        style={{ backgroundColor: swatch.hex }}
+                        aria-label={`Màu ${swatch.name}`}
+                      />
+                      <span className="mt-2.5 text-xs font-medium">{swatch.name}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            </ScrollReveal>
           )}
         </div>
       </div>

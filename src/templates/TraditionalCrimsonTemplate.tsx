@@ -43,97 +43,87 @@ export function TraditionalCrimsonTemplate({
               <div className="pointer-events-none absolute inset-2.5 border border-[#9E1B24]/35" />
 
               <div className="relative text-center">
-                <ScrollReveal ready={isOpened} delayMs={0}>
-                  <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#9E1B24]">
-                    Trân Trọng Báo Tin Lễ Thành Hôn
-                  </p>
-                </ScrollReveal>
+                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#9E1B24]">
+                  Trân Trọng Báo Tin Lễ Thành Hôn
+                </p>
 
                 {/* Song thân hai họ trang trọng */}
-                <ScrollReveal ready={isOpened} delayMs={100}>
-                  <div className="mt-8 grid gap-6 border-y border-[#D4AF37]/50 py-6 text-sm sm:grid-cols-2">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1B24]">
-                        Nhà Trai
+                <div className="mt-8 grid gap-6 border-y border-[#D4AF37]/50 py-6 text-sm sm:grid-cols-2">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1B24]">
+                      Nhà Trai
+                    </p>
+                    {wedding.groom_info.father_name && (
+                      <p className="mt-2 font-medium">{wedding.groom_info.father_name}</p>
+                    )}
+                    {wedding.groom_info.mother_name && (
+                      <p className="mt-0.5 font-medium">{wedding.groom_info.mother_name}</p>
+                    )}
+                    {wedding.groom_info.family_address && (
+                      <p className="mt-1.5 text-xs opacity-75">
+                        {wedding.groom_info.family_address}
                       </p>
-                      {wedding.groom_info.father_name && (
-                        <p className="mt-2 font-medium">{wedding.groom_info.father_name}</p>
-                      )}
-                      {wedding.groom_info.mother_name && (
-                        <p className="mt-0.5 font-medium">{wedding.groom_info.mother_name}</p>
-                      )}
-                      {wedding.groom_info.family_address && (
-                        <p className="mt-1.5 text-xs opacity-75">
-                          {wedding.groom_info.family_address}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1B24]">
-                        Nhà Gái
-                      </p>
-                      {wedding.bride_info.father_name && (
-                        <p className="mt-2 font-medium">{wedding.bride_info.father_name}</p>
-                      )}
-                      {wedding.bride_info.mother_name && (
-                        <p className="mt-0.5 font-medium">{wedding.bride_info.mother_name}</p>
-                      )}
-                      {wedding.bride_info.family_address && (
-                        <p className="mt-1.5 text-xs opacity-75">
-                          {wedding.bride_info.family_address}
-                        </p>
-                      )}
-                    </div>
+                    )}
                   </div>
-                </ScrollReveal>
+
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1B24]">
+                      Nhà Gái
+                    </p>
+                    {wedding.bride_info.father_name && (
+                      <p className="mt-2 font-medium">{wedding.bride_info.father_name}</p>
+                    )}
+                    {wedding.bride_info.mother_name && (
+                      <p className="mt-0.5 font-medium">{wedding.bride_info.mother_name}</p>
+                    )}
+                    {wedding.bride_info.family_address && (
+                      <p className="mt-1.5 text-xs opacity-75">
+                        {wedding.bride_info.family_address}
+                      </p>
+                    )}
+                  </div>
+                </div>
 
                 {/* Tên cô dâu chú rể */}
-                <ScrollReveal ready={isOpened} delayMs={180} variant="pop">
-                  <h1
-                    className="mt-8 break-words text-4xl font-semibold leading-[1.2] text-[#7A131A] sm:text-5xl"
-                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
-                  >
-                    {wedding.groom_info.full_name}
-                    <span className="my-2 block text-2xl font-normal italic text-[#B8860B]">
-                      &amp;
-                    </span>
-                    {wedding.bride_info.full_name}
-                  </h1>
+                <h1
+                  className="mt-8 break-words text-4xl font-semibold leading-[1.2] text-[#7A131A] sm:text-5xl"
+                  style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                >
+                  {wedding.groom_info.full_name}
+                  <span className="my-2 block text-2xl font-normal italic text-[#B8860B]">
+                    &amp;
+                  </span>
+                  {wedding.bride_info.full_name}
+                </h1>
 
-                  <p className="mt-3 text-xs uppercase tracking-[0.22em] opacity-75">
-                    {wedding.groom_info.birth_order || 'Chú rể'} &amp;{' '}
-                    {wedding.bride_info.birth_order || 'Cô dâu'}
-                  </p>
-                </ScrollReveal>
+                <p className="mt-3 text-xs uppercase tracking-[0.22em] opacity-75">
+                  {wedding.groom_info.birth_order || 'Chú rể'} &amp;{' '}
+                  {wedding.bride_info.birth_order || 'Cô dâu'}
+                </p>
 
                 {/* Kính mời cá nhân hóa */}
-                <ScrollReveal ready={isOpened} delayMs={260}>
-                  <div className="mx-auto mt-8 max-w-lg border border-[#D4AF37]/70 bg-[#FFF8EE] px-6 py-5">
-                    <p className="text-xs uppercase tracking-[0.22em] text-[#9E1B24]">
-                      Trân trọng kính mời
-                    </p>
-                    <p className="mt-1.5 break-words text-2xl font-semibold text-[#5E0E14]">
-                      {resolvedGuestName}
-                    </p>
-                    <p className="mt-2 text-xs leading-relaxed opacity-80">
-                      Đến dự bữa cơm thân mật chung vui cùng gia đình chúng tôi vào ngày{' '}
-                      {primaryEvent.solar_date} ({primaryEvent.lunar_date})
-                    </p>
-                  </div>
-                </ScrollReveal>
+                <div className="mx-auto mt-8 max-w-lg border border-[#D4AF37]/70 bg-[#FFF8EE] px-6 py-5">
+                  <p className="text-xs uppercase tracking-[0.22em] text-[#9E1B24]">
+                    Trân trọng kính mời
+                  </p>
+                  <p className="mt-1.5 break-words text-2xl font-semibold text-[#5E0E14]">
+                    {resolvedGuestName}
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed opacity-80">
+                    Đến dự bữa cơm thân mật chung vui cùng gia đình chúng tôi vào ngày{' '}
+                    {primaryEvent.solar_date} ({primaryEvent.lunar_date})
+                  </p>
+                </div>
 
                 {wedding.cover_image_url && (
-                  <ScrollReveal ready={isOpened} delayMs={320} variant="pop">
-                    <div className="mx-auto mt-9 max-w-2xl border-2 border-[#D4AF37]/70 bg-white p-2">
-                      <img
-                        src={wedding.cover_image_url}
-                        alt="Ảnh cưới truyền thống"
-                        decoding="async"
-                        className="aspect-[16/10] w-full object-cover"
-                      />
-                    </div>
-                  </ScrollReveal>
+                  <div className="mx-auto mt-9 max-w-2xl border-2 border-[#D4AF37]/70 bg-white p-2">
+                    <img
+                      src={wedding.cover_image_url}
+                      alt="Ảnh cưới truyền thống"
+                      decoding="async"
+                      className="aspect-[16/10] w-full object-cover"
+                    />
+                  </div>
                 )}
               </div>
             </div>
@@ -178,16 +168,16 @@ export function TraditionalCrimsonTemplate({
           {/* Đếm ngược & Lịch tháng */}
           {sections.countdown && (
             <div className="bg-[#FFF9F2]">
-              <ScrollReveal ready={isOpened}>
-                <CountdownTimer
-                  solarDate={primaryEvent.solar_date}
-                  timeRange={primaryEvent.time_range}
-                  ceremonyLabel={`${primaryEvent.ceremony_name} (${primaryEvent.lunar_date})`}
-                  theme={theme}
-                  styleCategory={template.style_category}
-                />
-              </ScrollReveal>
-              <ScrollReveal ready={isOpened} delayMs={90}>
+              <CountdownTimer
+                solarDate={primaryEvent.solar_date}
+                timeRange={primaryEvent.time_range}
+                ceremonyLabel={`${primaryEvent.ceremony_name} (${primaryEvent.lunar_date})`}
+                theme={theme}
+                styleCategory={template.style_category}
+                revealOnScroll
+                revealReady={isOpened}
+              />
+              <ScrollReveal ready={isOpened} variant="pop">
                 <CalendarHighlight
                   solarDate={primaryEvent.solar_date}
                   lunarDate={primaryEvent.lunar_date}
@@ -201,29 +191,29 @@ export function TraditionalCrimsonTemplate({
 
           {/* Chi tiết Nhà Trai & Nhà Gái */}
           <div className="bg-[#FDF4E7]">
-            <ScrollReveal ready={isOpened}>
-              <EventsAndMapSection
-                groomEvent={wedding.groom_event}
-                brideEvent={wedding.bride_event}
-                showMap={sections.map}
-                theme={theme}
-                styleCategory={template.style_category}
-                preferredSide={resolvedSide}
-              />
-            </ScrollReveal>
+            <EventsAndMapSection
+              groomEvent={wedding.groom_event}
+              brideEvent={wedding.bride_event}
+              showMap={sections.map}
+              theme={theme}
+              styleCategory={template.style_category}
+              preferredSide={resolvedSide}
+              revealOnScroll
+              revealReady={isOpened}
+            />
           </div>
 
           {/* Lịch trình & Trang phục gợi ý */}
           {sections.timeline && (
-            <ScrollReveal ready={isOpened}>
-              <TimelineAndDresscode
-                timeline={wedding.timeline}
-                dresscode={wedding.custom_config.dresscode}
-                theme={theme}
-                styleCategory={template.style_category}
-                preferredSide={resolvedSide}
-              />
-            </ScrollReveal>
+            <TimelineAndDresscode
+              timeline={wedding.timeline}
+              dresscode={wedding.custom_config.dresscode}
+              theme={theme}
+              styleCategory={template.style_category}
+              preferredSide={resolvedSide}
+              revealOnScroll
+              revealReady={isOpened}
+            />
           )}
 
           {/* Album Lightbox */}
@@ -241,14 +231,14 @@ export function TraditionalCrimsonTemplate({
 
           {/* Hộp mừng cưới */}
           {sections.bank_qr && (
-            <ScrollReveal ready={isOpened} variant="pop">
-              <GiftBoxModal
-                bankInfo={wedding.bank_info}
-                theme={theme}
-                styleCategory={template.style_category}
-                preferredSide={resolvedSide}
-              />
-            </ScrollReveal>
+            <GiftBoxModal
+              bankInfo={wedding.bank_info}
+              theme={theme}
+              styleCategory={template.style_category}
+              preferredSide={resolvedSide}
+              revealOnScroll
+              revealReady={isOpened}
+            />
           )}
 
           {/* Sổ lưu bút & Xác nhận tham dự */}
