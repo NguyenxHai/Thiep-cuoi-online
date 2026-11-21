@@ -40,7 +40,7 @@ export function TraditionalCrimsonTemplate({
       guestName={guestName}
       preferredSide={preferredSide}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide, isOpened }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isOpened, isIntroReady }) => {
         const tocSections: QuickTocSectionItem[] = [
           { id: 'mo-dau', label: 'Bìa thiệp mời' },
           ...(sections.countdown ? [{ id: 'save-the-date', label: 'Save the Date & Đếm ngược' }] : []),
@@ -75,7 +75,7 @@ export function TraditionalCrimsonTemplate({
                   <div className="pointer-events-none absolute inset-2.5 border border-[#9E1B24]/35" />
 
                   <div className="relative text-center">
-                    <ScrollReveal ready={isOpened} requireScroll={false} variant="text-reveal">
+                    <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal">
                       <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#9E1B24]">
                         Trân Trọng Báo Tin Lễ Thành Hôn
                       </p>
@@ -100,9 +100,9 @@ export function TraditionalCrimsonTemplate({
 
                     {/* Kính mời cá nhân hóa */}
                     <ScrollReveal
-                      ready={isOpened}
+                      ready={isIntroReady}
                       requireScroll={false}
-                      delayMs={150}
+                      delayMs={180}
                       variant="slide-up"
                     >
                       <div className="mx-auto mt-6 max-w-md border border-[#D4AF37]/70 bg-[#FFF8EE] px-5 py-4">
@@ -121,9 +121,9 @@ export function TraditionalCrimsonTemplate({
 
                     {wedding.cover_image_url && (
                       <ScrollReveal
-                        ready={isOpened}
+                        ready={isIntroReady}
                         requireScroll={false}
-                        delayMs={240}
+                        delayMs={320}
                         variant="scale-pop"
                       >
                         <div className="mx-auto mt-7 max-w-xl border-2 border-[#D4AF37]/70 bg-white p-1.5">
@@ -163,15 +163,15 @@ export function TraditionalCrimsonTemplate({
                     revealOnScroll
                     revealReady={isOpened}
                   />
-                  <ScrollReveal ready={isOpened} variant="slide-up">
-                    <CalendarHighlight
-                      solarDate={primaryEvent.solar_date}
-                      lunarDate={primaryEvent.lunar_date}
-                      ceremonyTitle={primaryEvent.ceremony_name}
-                      theme={theme}
-                      styleCategory={template.style_category}
-                    />
-                  </ScrollReveal>
+                  <CalendarHighlight
+                    solarDate={primaryEvent.solar_date}
+                    lunarDate={primaryEvent.lunar_date}
+                    ceremonyTitle={primaryEvent.ceremony_name}
+                    theme={theme}
+                    styleCategory={template.style_category}
+                    revealOnScroll
+                    revealReady={isOpened}
+                  />
                 </section>
               )}
 
@@ -206,8 +206,11 @@ export function TraditionalCrimsonTemplate({
                       slideVariant: 'slide-right' as const,
                     },
                   ].map(({ title, roleLabel, profile, slideVariant }) => (
-                    <ScrollReveal key={title} ready={isOpened} variant={slideVariant}>
-                      <div className="border-2 border-[#D4AF37]/70 bg-[#FFFDF8] p-6 text-center">
+                    <div
+                      key={title}
+                      className="border-2 border-[#D4AF37]/70 bg-[#FFFDF8] p-6 text-center"
+                    >
+                      <ScrollReveal ready={isOpened} variant={slideVariant}>
                         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9E1B24]">
                           {title}
                         </p>
@@ -220,25 +223,27 @@ export function TraditionalCrimsonTemplate({
                         {profile.family_address && (
                           <p className="mt-1.5 text-xs opacity-75">{profile.family_address}</p>
                         )}
+                      </ScrollReveal>
 
-                        <div className="my-5 border-t border-[#D4AF37]/40" />
+                      <div className="my-5 border-t border-[#D4AF37]/40" />
 
-                        {profile.avatar_url && (
-                          <ScrollReveal ready={isOpened} variant="scale-pop">
-                            <div className="mx-auto h-44 w-36 overflow-hidden border-2 border-[#D4AF37] bg-[#F3E5D5]/55 p-1">
-                              <img
-                                src={profile.avatar_url}
-                                alt={profile.full_name}
-                                width={144}
-                                height={176}
-                                loading="lazy"
-                                decoding="async"
-                                className="h-full w-full object-cover"
-                              />
-                            </div>
-                          </ScrollReveal>
-                        )}
+                      {profile.avatar_url && (
+                        <ScrollReveal ready={isOpened} variant="scale-pop">
+                          <div className="mx-auto h-44 w-36 overflow-hidden border-2 border-[#D4AF37] bg-[#F3E5D5]/55 p-1">
+                            <img
+                              src={profile.avatar_url}
+                              alt={profile.full_name}
+                              width={144}
+                              height={176}
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                        </ScrollReveal>
+                      )}
 
+                      <ScrollReveal ready={isOpened} variant="text-reveal" delayMs={80}>
                         <p className="mt-4 text-xs uppercase tracking-[0.22em] text-[#9E1B24]">
                           {roleLabel}
                         </p>
@@ -251,8 +256,8 @@ export function TraditionalCrimsonTemplate({
                         {profile.bio && (
                           <p className="mt-2 text-sm leading-relaxed opacity-80">{profile.bio}</p>
                         )}
-                      </div>
-                    </ScrollReveal>
+                      </ScrollReveal>
+                    </div>
                   ))}
                 </div>
               </section>
@@ -306,18 +311,19 @@ export function TraditionalCrimsonTemplate({
               <div id="so-luu-but-mung-cuoi" className="scroll-mt-6">
                 {sections.rsvp && (
                   <div className="bg-[#FFF9F2]">
-                    <ScrollReveal ready={isOpened} variant="slide-up">
-                      <RsvpWishSection
-                        weddingId={wedding.id}
-                        initialWishes={wishes}
-                        initialPagination={wishes_pagination}
-                        defaultGuestName={resolvedGuestName}
-                        defaultEventSide={resolvedSide ?? 'both'}
-                        canSubmit={sections.can_submit_rsvp}
-                        theme={theme}
-                        styleCategory={template.style_category}
-                      />
-                    </ScrollReveal>
+                    <RsvpWishSection
+                      weddingId={wedding.id}
+                      initialWishes={wishes}
+                      initialPagination={wishes_pagination}
+                      defaultGuestName={resolvedGuestName}
+                      defaultEventSide={resolvedSide ?? 'both'}
+                      canSubmit={sections.can_submit_rsvp}
+                      theme={theme}
+                      styleCategory={template.style_category}
+                      revealOnScroll
+                      revealReady={isOpened}
+                      singleColumn
+                    />
                   </div>
                 )}
 

@@ -22,6 +22,7 @@ interface WeddingInvitationShellProps {
     resolvedGuestName: string;
     resolvedSide: PreferredGuestSide;
     isOpened: boolean;
+    isIntroReady: boolean;
   }) => ReactNode;
 }
 
@@ -95,6 +96,22 @@ export function WeddingInvitationShell({
     enabled: sections.music,
   });
 
+  // Chỉ cho phép hiệu ứng phần mở đầu bắt đầu chạy sau khi phong bì đã mở (tránh chạy ngầm phía sau lớp phủ)
+  const [isIntroReady, setIsIntroReady] = useState(false);
+
+  useEffect(() => {
+    if (!isOpened) {
+      setIsIntroReady(false);
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      setIsIntroReady(true);
+    }, 360);
+
+    return () => window.clearTimeout(timer);
+  }, [isOpened]);
+
   // Khóa thanh cuộn toàn trang khi màn hình bìa phong bì chưa mở (tương thích iOS/Android WebView)
   useEffect(() => {
     if (typeof document === 'undefined') {
@@ -165,9 +182,9 @@ export function WeddingInvitationShell({
         />
       )}
 
-      <main className={isOpened ? 'overflow-x-clip animate-fade-in-up' : 'h-[100dvh] overflow-hidden'}>
+      <main className={isOpened ? 'overflow-x-clip' : 'h-[100dvh] overflow-hidden'}>
         <ViewportAnimationPause>
-          {children({ primaryEvent, resolvedGuestName, resolvedSide, isOpened })}
+          {children({ primaryEvent, resolvedGuestName, resolvedSide, isOpened, isIntroReady })}
         </ViewportAnimationPause>
       </main>
 

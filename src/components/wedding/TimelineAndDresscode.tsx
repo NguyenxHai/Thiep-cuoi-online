@@ -1,8 +1,4 @@
-import {
-  ScrollReveal,
-  StaggerRevealGroup,
-  StaggerRevealItem,
-} from '@/components/shared/ScrollReveal';
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import type { DresscodeConfig, TimelineItem } from '@/types/wedding.types';
@@ -111,16 +107,16 @@ export function TimelineAndDresscode({
                 </h3>
               </ScrollReveal>
 
-              <StaggerRevealGroup
-                disabled={!revealOnScroll}
-                ready={revealReady}
-                staggerSec={0.09}
+              <div
                 className="mt-6 space-y-6 border-l pl-6"
+                style={{ borderColor: `${theme.primary_color}45` }}
               >
                 {orderedTimeline.map((item, idx) => (
-                  <StaggerRevealItem
+                  <ScrollReveal
                     key={`${item.time}-${idx}`}
                     disabled={!revealOnScroll}
+                    ready={revealReady}
+                    delayMs={60}
                     variant="slide-up"
                   >
                     <div className="relative">
@@ -153,9 +149,9 @@ export function TimelineAndDresscode({
                         <p className="mt-1 text-sm leading-relaxed opacity-75">{item.description}</p>
                       )}
                     </div>
-                  </StaggerRevealItem>
+                  </ScrollReveal>
                 ))}
-              </StaggerRevealGroup>
+              </div>
             </div>
           )}
 

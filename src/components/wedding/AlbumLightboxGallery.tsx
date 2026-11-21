@@ -1,10 +1,6 @@
 'use client';
 
-import {
-  ScrollReveal,
-  StaggerRevealGroup,
-  StaggerRevealItem,
-} from '@/components/shared/ScrollReveal';
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { ViewportAnimationPause } from '@/components/shared/ViewportAnimationPause';
 import {
   resolveAlbumThumbUrl,
@@ -91,19 +87,18 @@ export function AlbumLightboxGallery({
           {headingContent}
         </ScrollReveal>
 
-        <StaggerRevealGroup
-          disabled={!revealOnScroll}
-          ready={revealReady}
-          staggerSec={0.1}
+        <div
           className={`mt-9 grid grid-cols-2 gap-3 ${twoColumnsOnly ? 'sm:gap-4' : 'sm:grid-cols-3 sm:gap-5'}`}
         >
           {photos.map((photo, index) => {
             const thumbUrl = resolveAlbumThumbUrl(photo);
             const isFeaturedModern = styleCategory === 'modern' && index === 0;
             return (
-              <StaggerRevealItem
+              <ScrollReveal
                 key={`${thumbUrl}-${index}`}
                 disabled={!revealOnScroll}
+                ready={revealReady}
+                delayMs={(index % (twoColumnsOnly ? 2 : 3)) * 100}
                 variant="scale-pop"
                 className={isFeaturedModern ? 'col-span-2 sm:col-span-2' : ''}
               >
@@ -138,10 +133,10 @@ export function AlbumLightboxGallery({
                     </span>
                   )}
                 </button>
-              </StaggerRevealItem>
+              </ScrollReveal>
             );
           })}
-        </StaggerRevealGroup>
+        </div>
       </ViewportAnimationPause>
 
       {activePhoto && activeIndex !== null && (

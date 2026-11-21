@@ -93,7 +93,7 @@ function useScrollGate(disabled: boolean, ready: boolean, requireScroll: boolean
     }
 
     const checkScrolled = () => {
-      if (window.scrollY > 20) {
+      if (window.scrollY > 8) {
         setHasScrolled(true);
       }
     };
@@ -128,6 +128,21 @@ export function ScrollReveal({
 
   const variants = resolveRevealVariants(variant, delayMs / 1000);
 
+  if (!requireScroll) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <motion.div
+          className={className}
+          variants={variants}
+          initial="hidden"
+          animate={ready ? 'visible' : 'hidden'}
+        >
+          {children}
+        </motion.div>
+      </MotionConfig>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <motion.div
@@ -136,7 +151,7 @@ export function ScrollReveal({
         initial="hidden"
         whileInView={canAnimateInView ? 'visible' : undefined}
         animate={!canAnimateInView ? 'hidden' : undefined}
-        viewport={{ once: true, amount: 0.18 }}
+        viewport={{ once: true, amount: 0.1 }}
       >
         {children}
       </motion.div>
@@ -190,7 +205,7 @@ export function StaggerRevealGroup({
         initial="hidden"
         whileInView={canAnimateInView ? 'visible' : undefined}
         animate={!canAnimateInView ? 'hidden' : undefined}
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 0.1 }}
       >
         {children}
       </motion.div>

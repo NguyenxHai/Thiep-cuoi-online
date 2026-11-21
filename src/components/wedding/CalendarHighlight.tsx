@@ -1,5 +1,6 @@
 'use client';
 
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { useWeddingCalendar } from '@/hooks/useWeddingCalendar';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
@@ -10,6 +11,8 @@ interface CalendarHighlightProps {
   ceremonyTitle: string;
   theme: ResolvedWeddingTheme;
   styleCategory: TemplateStyleCategory;
+  revealOnScroll?: boolean;
+  revealReady?: boolean;
 }
 
 /**
@@ -21,6 +24,8 @@ export function CalendarHighlight({
   ceremonyTitle,
   theme,
   styleCategory,
+  revealOnScroll = false,
+  revealReady = true,
 }: CalendarHighlightProps) {
   const calendar = useWeddingCalendar(solarDate);
   const isTraditional = styleCategory === 'traditional';
@@ -44,31 +49,39 @@ export function CalendarHighlight({
               : `${theme.primary_color}30`,
         }}
       >
-        <div className="text-center">
-          <p
-            className="text-xs uppercase tracking-[0.24em]"
-            style={{ color: theme.primary_color }}
-          >
-            Lưu giữ ngày trọng đại
-          </p>
-          <h3
-            className="mt-2 text-2xl font-semibold"
-            style={{
-              fontFamily: isTraditional
-                ? 'var(--font-cormorant), Georgia, serif'
-                : isMinimalist
-                  ? 'var(--font-lora), Georgia, serif'
-                  : 'var(--font-playfair), Georgia, serif',
-            }}
-          >
-            {calendar.monthLabel}
-          </h3>
-          <p className="mt-1 text-xs opacity-75">
-            {ceremonyTitle} - {lunarDate}
-          </p>
-        </div>
+        <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
+          <div className="text-center">
+            <p
+              className="text-xs uppercase tracking-[0.24em]"
+              style={{ color: theme.primary_color }}
+            >
+              Lưu giữ ngày trọng đại
+            </p>
+            <h3
+              className="mt-2 text-2xl font-semibold"
+              style={{
+                fontFamily: isTraditional
+                  ? 'var(--font-cormorant), Georgia, serif'
+                  : isMinimalist
+                    ? 'var(--font-lora), Georgia, serif'
+                    : 'var(--font-playfair), Georgia, serif',
+              }}
+            >
+              {calendar.monthLabel}
+            </h3>
+            <p className="mt-1 text-xs opacity-75">
+              {ceremonyTitle} - {lunarDate}
+            </p>
+          </div>
+        </ScrollReveal>
 
-        <div className="mt-6 grid grid-cols-7 gap-1.5 text-center">
+        <ScrollReveal
+          disabled={!revealOnScroll}
+          ready={revealReady}
+          delayMs={90}
+          variant="scale-pop"
+        >
+          <div className="mt-6 grid grid-cols-7 gap-1.5 text-center">
           {calendar.weekdayHeaders.map((dayName) => (
             <div
               key={dayName}
@@ -103,7 +116,8 @@ export function CalendarHighlight({
               ) : null}
             </div>
           ))}
-        </div>
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

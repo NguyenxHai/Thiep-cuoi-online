@@ -1,5 +1,6 @@
 'use client';
 
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { useRsvpForm } from '@/hooks/useRsvpForm';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { EventSide } from '@/types/common.types';
@@ -19,6 +20,9 @@ interface RsvpWishSectionProps {
   canSubmit: boolean;
   theme: ResolvedWeddingTheme;
   styleCategory: TemplateStyleCategory;
+  revealOnScroll?: boolean;
+  revealReady?: boolean;
+  singleColumn?: boolean;
 }
 
 const SIDE_LABELS: Record<EventSide, string> = {
@@ -45,6 +49,9 @@ export function RsvpWishSection({
   canSubmit,
   theme,
   styleCategory,
+  revealOnScroll = false,
+  revealReady = true,
+  singleColumn = false,
 }: RsvpWishSectionProps) {
   const {
     wishes,
@@ -84,30 +91,38 @@ export function RsvpWishSection({
   return (
     <section className="py-14 px-4">
       <div className="mx-auto max-w-5xl">
-        <div className="text-center">
-          <p
-            className="text-xs uppercase tracking-[0.26em]"
-            style={{ color: theme.primary_color }}
-          >
-            Phản hồi &amp; Chúc phúc
-          </p>
-          <h2
-            className="mt-2 text-2xl font-semibold sm:text-3xl"
-            style={{
-              fontFamily: isTraditional
-                ? 'var(--font-cormorant), Georgia, serif'
-                : isMinimalist
-                  ? 'var(--font-lora), Georgia, serif'
-                  : 'var(--font-playfair), Georgia, serif',
-            }}
-          >
-            Xác Nhận Tham Dự &amp; Sổ Lưu Bút
-          </h2>
-        </div>
+        <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
+          <div className="text-center">
+            <p
+              className="text-xs uppercase tracking-[0.26em]"
+              style={{ color: theme.primary_color }}
+            >
+              Phản hồi &amp; Chúc phúc
+            </p>
+            <h2
+              className="mt-2 text-2xl font-semibold sm:text-3xl"
+              style={{
+                fontFamily: isTraditional
+                  ? 'var(--font-cormorant), Georgia, serif'
+                  : isMinimalist
+                    ? 'var(--font-lora), Georgia, serif'
+                    : 'var(--font-playfair), Georgia, serif',
+              }}
+            >
+              Xác Nhận Tham Dự &amp; Sổ Lưu Bút
+            </h2>
+          </div>
+        </ScrollReveal>
 
-        <div className="mt-10 grid gap-8 md:grid-cols-12">
+        <div className={`mt-10 grid gap-8 ${singleColumn ? 'grid-cols-1' : 'md:grid-cols-12'}`}>
+          <ScrollReveal
+            disabled={!revealOnScroll}
+            ready={revealReady}
+            variant="slide-up"
+            className={singleColumn ? 'col-span-1' : 'md:col-span-6'}
+          >
           <div
-            className={`md:col-span-6 p-6 sm:p-8 ${
+            className={`p-6 sm:p-8 ${
               isTraditional
                 ? 'border-2 border-[#D4AF37]/70 bg-[#FFFDF8]'
                 : isMinimalist
@@ -273,9 +288,11 @@ export function RsvpWishSection({
               </form>
             )}
           </div>
+          </ScrollReveal>
 
-          <div className="md:col-span-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-black/10 pb-3">
+          <div className={`${singleColumn ? 'col-span-1' : 'md:col-span-6'} space-y-4`}>
+            <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
+              <div className="flex items-center justify-between border-b border-black/10 pb-3">
               <div className="flex items-center gap-2.5">
                 <h3 className="text-sm font-semibold uppercase tracking-[0.18em] opacity-80">
                   Lời chúc từ khách mời
@@ -296,6 +313,7 @@ export function RsvpWishSection({
                 {pagination.total} lời chúc
               </span>
             </div>
+            </ScrollReveal>
 
             {wishes.length === 0 ? (
               <p className="py-6 text-sm opacity-70">
@@ -303,39 +321,52 @@ export function RsvpWishSection({
               </p>
             ) : (
               <div className="space-y-4">
-                <div className="max-h-[480px] space-y-3.5 overflow-y-auto pr-1">
-                  {wishes.map((wish) => (
-                    <article
+                <div
+                  className={
+                    revealOnScroll
+                      ? 'space-y-3.5'
+                      : 'max-h-[480px] space-y-3.5 overflow-y-auto pr-1'
+                  }
+                >
+                  {wishes.map((wish, idx) => (
+                    <ScrollReveal
                       key={wish.id}
-                      className={`p-4 sm:p-5 ${
-                        isTraditional
-                          ? 'border border-[#D4AF37]/50 bg-[#FFFDF8]'
-                          : isMinimalist
-                            ? 'border border-[#DCD8CF] bg-white'
-                            : 'rounded-xl border bg-white shadow-sm'
-                      }`}
-                      style={{
-                        borderColor: isTraditional
-                          ? '#D4AF37'
-                          : isMinimalist
-                            ? '#DCD8CF'
-                            : `${theme.primary_color}20`,
-                      }}
+                      disabled={!revealOnScroll}
+                      ready={revealReady}
+                      delayMs={(idx % 3) * 70}
+                      variant="slide-up"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="text-sm font-semibold">{wish.guest_name}</h4>
-                        <span
-                          className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
-                          style={{
-                            backgroundColor: theme.secondary_color,
-                            color: theme.primary_color,
-                          }}
-                        >
-                          {SIDE_LABELS[wish.event_side]}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-sm leading-relaxed opacity-85">{wish.message}</p>
-                    </article>
+                      <article
+                        className={`p-4 sm:p-5 ${
+                          isTraditional
+                            ? 'border border-[#D4AF37]/50 bg-[#FFFDF8]'
+                            : isMinimalist
+                              ? 'border border-[#DCD8CF] bg-white'
+                              : 'rounded-xl border bg-white shadow-sm'
+                        }`}
+                        style={{
+                          borderColor: isTraditional
+                            ? '#D4AF37'
+                            : isMinimalist
+                              ? '#DCD8CF'
+                              : `${theme.primary_color}20`,
+                        }}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h4 className="text-sm font-semibold">{wish.guest_name}</h4>
+                          <span
+                            className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                            style={{
+                              backgroundColor: theme.secondary_color,
+                              color: theme.primary_color,
+                            }}
+                          >
+                            {SIDE_LABELS[wish.event_side]}
+                          </span>
+                        </div>
+                        <p className="mt-2 text-sm leading-relaxed opacity-85">{wish.message}</p>
+                      </article>
+                    </ScrollReveal>
                   ))}
                 </div>
 
