@@ -1,4 +1,8 @@
-import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import {
+  ScrollReveal,
+  StaggerRevealGroup,
+  StaggerRevealItem,
+} from '@/components/shared/ScrollReveal';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import type { DresscodeConfig, TimelineItem } from '@/types/wedding.types';
@@ -12,6 +16,7 @@ interface TimelineAndDresscodeProps {
   preferredSide?: PreferredGuestSide;
   revealOnScroll?: boolean;
   revealReady?: boolean;
+  singleColumn?: boolean;
 }
 
 const SIDE_LABELS: Record<'groom' | 'bride' | 'both', string> = {
@@ -31,6 +36,7 @@ export function TimelineAndDresscode({
   preferredSide = null,
   revealOnScroll = false,
   revealReady = true,
+  singleColumn = false,
 }: TimelineAndDresscodeProps) {
   const isTraditional = styleCategory === 'traditional';
   const isMinimalist = styleCategory === 'minimalist';
@@ -52,7 +58,7 @@ export function TimelineAndDresscode({
   return (
     <section className="py-14 px-4">
       <div className="mx-auto max-w-4xl">
-        <ScrollReveal disabled={!revealOnScroll} ready={revealReady}>
+        <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
           <div className="text-center">
             <p
               className="text-xs uppercase tracking-[0.26em]"
@@ -75,10 +81,16 @@ export function TimelineAndDresscode({
           </div>
         </ScrollReveal>
 
-        <div className="mt-10 grid gap-8 md:grid-cols-12">
+        <div className={`mt-10 grid gap-8 ${singleColumn ? 'grid-cols-1' : 'md:grid-cols-12'}`}>
           {hasTimeline && (
             <div
-              className={`${hasDresscode ? 'md:col-span-7' : 'md:col-span-12'} p-6 sm:p-8 ${
+              className={`${
+                singleColumn
+                  ? 'col-span-1'
+                  : hasDresscode
+                    ? 'md:col-span-7'
+                    : 'md:col-span-12'
+              } p-6 sm:p-8 ${
                 isTraditional
                   ? 'border border-[#D4AF37]/60 bg-[#FFFDF8]'
                   : isMinimalist
@@ -93,19 +105,23 @@ export function TimelineAndDresscode({
                     : `${theme.primary_color}28`,
               }}
             >
-              <ScrollReveal disabled={!revealOnScroll} ready={revealReady}>
+              <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
                 <h3 className="text-sm font-semibold uppercase tracking-[0.18em] opacity-80">
                   Các mốc thời gian
                 </h3>
               </ScrollReveal>
 
-              <div className="mt-6 space-y-6 border-l pl-6" style={{ borderColor: `${theme.primary_color}45` }}>
+              <StaggerRevealGroup
+                disabled={!revealOnScroll}
+                ready={revealReady}
+                staggerSec={0.09}
+                className="mt-6 space-y-6 border-l pl-6"
+              >
                 {orderedTimeline.map((item, idx) => (
-                  <ScrollReveal
+                  <StaggerRevealItem
                     key={`${item.time}-${idx}`}
                     disabled={!revealOnScroll}
-                    ready={revealReady}
-                    delayMs={idx * 70}
+                    variant="slide-up"
                   >
                     <div className="relative">
                       <span
@@ -137,9 +153,9 @@ export function TimelineAndDresscode({
                         <p className="mt-1 text-sm leading-relaxed opacity-75">{item.description}</p>
                       )}
                     </div>
-                  </ScrollReveal>
+                  </StaggerRevealItem>
                 ))}
-              </div>
+              </StaggerRevealGroup>
             </div>
           )}
 
@@ -147,9 +163,15 @@ export function TimelineAndDresscode({
             <ScrollReveal
               disabled={!revealOnScroll}
               ready={revealReady}
-              variant="pop"
+              variant="slide-up"
               delayMs={100}
-              className={hasTimeline ? 'md:col-span-5' : 'md:col-span-12'}
+              className={
+                singleColumn
+                  ? 'col-span-1'
+                  : hasTimeline
+                    ? 'md:col-span-5'
+                    : 'md:col-span-12'
+              }
             >
               <div
                 className={`flex h-full flex-col justify-between p-6 sm:p-8 ${

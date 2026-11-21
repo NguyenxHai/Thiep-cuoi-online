@@ -69,7 +69,7 @@ export function GiftBoxModal({
 
   return (
     <section className="py-12 px-4">
-      <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="pop">
+      <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="scale-pop">
       <div
         className={`mx-auto max-w-3xl p-8 text-center ${
           isTraditional

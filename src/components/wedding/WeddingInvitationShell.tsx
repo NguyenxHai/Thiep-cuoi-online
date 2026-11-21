@@ -95,6 +95,37 @@ export function WeddingInvitationShell({
     enabled: sections.music,
   });
 
+  // Khóa thanh cuộn toàn trang khi màn hình bìa phong bì chưa mở (tương thích iOS/Android WebView)
+  useEffect(() => {
+    if (typeof document === 'undefined') {
+      return undefined;
+    }
+
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+
+    if (!isOpened) {
+      const prevHtmlOverflow = htmlEl.style.overflow;
+      const prevBodyOverflow = bodyEl.style.overflow;
+      const prevBodyTouchAction = bodyEl.style.touchAction;
+
+      htmlEl.style.overflow = 'hidden';
+      bodyEl.style.overflow = 'hidden';
+      bodyEl.style.touchAction = 'none';
+
+      return () => {
+        htmlEl.style.overflow = prevHtmlOverflow;
+        bodyEl.style.overflow = prevBodyOverflow;
+        bodyEl.style.touchAction = prevBodyTouchAction;
+      };
+    }
+
+    htmlEl.style.overflow = '';
+    bodyEl.style.overflow = '';
+    bodyEl.style.touchAction = '';
+    return undefined;
+  }, [isOpened]);
+
   const effectiveSide = resolvedSide ?? wedding.custom_config?.countdown_target_side ?? 'groom';
   const primaryEvent =
     effectiveSide === 'bride' ? wedding.bride_event : wedding.groom_event;
@@ -134,7 +165,7 @@ export function WeddingInvitationShell({
         />
       )}
 
-      <main className={isOpened ? 'animate-fade-in-up' : 'h-[100dvh] overflow-hidden'}>
+      <main className={isOpened ? 'overflow-x-clip animate-fade-in-up' : 'h-[100dvh] overflow-hidden'}>
         <ViewportAnimationPause>
           {children({ primaryEvent, resolvedGuestName, resolvedSide, isOpened })}
         </ViewportAnimationPause>

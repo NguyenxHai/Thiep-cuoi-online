@@ -1,8 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { MotionConfig, motion, useReducedMotion, type Variants } from 'framer-motion';
+import { useEffect, useState, type ReactNode } from 'react';
 
-export type ScrollRevealVariant = 'rise' | 'pop';
+export type ScrollRevealVariant =
+  | 'text-reveal'
+  | 'slide-up'
+  | 'slide-left'
+  | 'slide-right'
+  | 'scale-pop'
+  | 'rise'
+  | 'pop';
 
 interface ScrollRevealProps {
   children: ReactNode;
@@ -14,22 +22,70 @@ interface ScrollRevealProps {
   className?: string;
 }
 
+const ROMANTIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 /**
- * Hiệu ứng hiện và bật nhảy rõ rệt khi người xem thực sự cuộn tới từng phần ảnh hoặc chữ.
- * Không tự chạy hiệu ứng lúc mới mở thiệp; chỉ kích hoạt sau khi người xem bắt đầu cuộn trang.
+ * Bộ hiệu ứng quy chuẩn tối ưu cho thiệp cưới:
+ * - Chỉ biến đổi opacity và transform (tận dụng GPU, không dùng blur/clipPath gây lag máy yếu).
+ * - Nhịp chậm rãi, trang trọng (0.72s - 0.85s), không giật nảy gắt.
+ * - Tự tắt hoàn toàn nếu thiết bị bật chế độ giảm chuyển động.
  */
-export function ScrollReveal({
-  children,
-  ready = true,
-  disabled = false,
-  requireScroll = true,
-  delayMs = 0,
-  variant = 'rise',
-  className = '',
-}: ScrollRevealProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [isVisible, setIsVisible] = useState(disabled);
-  const [hasScrolled, setHasScrolled] = useState(!requireScroll);
+function resolveRevealVariants(variant: ScrollRevealVariant, delaySec: number): Variants {
+  switch (variant) {
+    case 'text-reveal':
+      return {
+        hidden: { opacity: 0, y: 16 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.85, delay: delaySec, ease: ROMANTIC_EASE },
+        },
+      };
+    case 'slide-left':
+      return {
+        hidden: { opacity: 0, x: -22 },
+        visible: {
+          opacity: 1,
+          x: 0,
+          transition: { duration: 0.78, delay: delaySec, ease: ROMANTIC_EASE },
+        },
+      };
+    case 'slide-right':
+      return {
+        hidden: { opacity: 0, x: 22 },
+        visible: {
+          opacity: 1,
+          x: 0,
+          transition: { duration: 0.78, delay: delaySec, ease: ROMANTIC_EASE },
+        },
+      };
+    case 'scale-pop':
+    case 'pop':
+      return {
+        hidden: { opacity: 0, scale: 0.95, y: 20 },
+        visible: {
+          opacity: 1,
+          scale: 1,
+          y: 0,
+          transition: { duration: 0.82, delay: delaySec, ease: ROMANTIC_EASE },
+        },
+      };
+    case 'slide-up':
+    case 'rise':
+    default:
+      return {
+        hidden: { opacity: 0, y: 26 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.75, delay: delaySec, ease: ROMANTIC_EASE },
+        },
+      };
+  }
+}
+
+function useScrollGate(disabled: boolean, ready: boolean, requireScroll: boolean): boolean {
+  const [hasScrolled, setHasScrolled] = useState(!requireScroll || disabled);
 
   useEffect(() => {
     if (disabled || !ready || !requireScroll || hasScrolled) {
@@ -47,94 +103,147 @@ export function ScrollReveal({
     return () => window.removeEventListener('scroll', checkScrolled);
   }, [disabled, ready, requireScroll, hasScrolled]);
 
-  useEffect(() => {
-    if (disabled || !ready || !hasScrolled || isVisible) {
-      return;
-    }
+  return !disabled && ready && hasScrolled;
+}
 
-    const element = containerRef.current;
-    if (!element) {
-      return;
-    }
+/**
+ * Hiệu ứng hiện mượt khi cuộn tới từng khối trên thiệp cưới (chạy duy nhất 1 lần).
+ */
+export function ScrollReveal({
+  children,
+  ready = true,
+  disabled = false,
+  requireScroll = true,
+  delayMs = 0,
+  variant = 'slide-up',
+  className = '',
+}: ScrollRevealProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const isBypassed = disabled || Boolean(prefersReducedMotion);
+  const canAnimateInView = useScrollGate(isBypassed, ready, requireScroll);
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
-      setIsVisible(true);
-      return;
-    }
-
-    let rafOuter = 0;
-    let rafInner = 0;
-
-    const revealAfterPaint = () => {
-      rafOuter = window.requestAnimationFrame(() => {
-        rafInner = window.requestAnimationFrame(() => {
-          setIsVisible(true);
-        });
-      });
-    };
-
-    const rect = element.getBoundingClientRect();
-    if (rect.top <= window.innerHeight * 0.84 && rect.bottom >= 0) {
-      revealAfterPaint();
-      return () => {
-        window.cancelAnimationFrame(rafOuter);
-        window.cancelAnimationFrame(rafInner);
-      };
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            revealAfterPaint();
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      {
-        threshold: 0.14,
-        rootMargin: '0px 0px -16% 0px',
-      },
-    );
-
-    observer.observe(element);
-    return () => {
-      window.cancelAnimationFrame(rafOuter);
-      window.cancelAnimationFrame(rafInner);
-      observer.disconnect();
-    };
-  }, [disabled, ready, hasScrolled, isVisible]);
-
-  if (disabled) {
+  if (isBypassed) {
     return className ? <div className={className}>{children}</div> : <>{children}</>;
   }
 
-  const hiddenTransform =
-    variant === 'pop'
-      ? 'translate3d(0, 72px, 0) scale(0.84)'
-      : 'translate3d(0, 56px, 0)';
+  const variants = resolveRevealVariants(variant, delayMs / 1000);
 
   return (
-    <div
-      ref={containerRef}
+    <MotionConfig reducedMotion="user">
+      <motion.div
+        className={className}
+        variants={variants}
+        initial="hidden"
+        whileInView={canAnimateInView ? 'visible' : undefined}
+        animate={!canAnimateInView ? 'hidden' : undefined}
+        viewport={{ once: true, amount: 0.18 }}
+      >
+        {children}
+      </motion.div>
+    </MotionConfig>
+  );
+}
+
+interface StaggerRevealGroupProps {
+  children: ReactNode;
+  ready?: boolean;
+  disabled?: boolean;
+  requireScroll?: boolean;
+  staggerSec?: number;
+  className?: string;
+}
+
+/**
+ * Nhóm chứa các phần tử hiện nối tiếp nhau nhẹ nhàng theo nhịp (Stagger) dùng Framer Motion.
+ */
+export function StaggerRevealGroup({
+  children,
+  ready = true,
+  disabled = false,
+  requireScroll = true,
+  staggerSec = 0.12,
+  className = '',
+}: StaggerRevealGroupProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const isBypassed = disabled || Boolean(prefersReducedMotion);
+  const canAnimateInView = useScrollGate(isBypassed, ready, requireScroll);
+
+  if (isBypassed) {
+    return className ? <div className={className}>{children}</div> : <>{children}</>;
+  }
+
+  const groupVariants: Variants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: staggerSec,
+        delayChildren: 0.05,
+      },
+    },
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <motion.div
+        className={className}
+        variants={groupVariants}
+        initial="hidden"
+        whileInView={canAnimateInView ? 'visible' : undefined}
+        animate={!canAnimateInView ? 'hidden' : undefined}
+        viewport={{ once: true, amount: 0.15 }}
+      >
+        {children}
+      </motion.div>
+    </MotionConfig>
+  );
+}
+
+interface StaggerRevealItemProps {
+  children: ReactNode;
+  disabled?: boolean;
+  variant?: 'scale-pop' | 'slide-up';
+  className?: string;
+}
+
+const STAGGER_POP_ITEM: Variants = {
+  hidden: { opacity: 0, y: 18, scale: 0.95 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.72, ease: ROMANTIC_EASE },
+  },
+};
+
+const STAGGER_SLIDE_ITEM: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.68, ease: ROMANTIC_EASE },
+  },
+};
+
+/**
+ * Phần tử con nằm trong StaggerRevealGroup để lần lượt hiện mượt theo nhịp.
+ */
+export function StaggerRevealItem({
+  children,
+  disabled = false,
+  variant = 'scale-pop',
+  className = '',
+}: StaggerRevealItemProps) {
+  const prefersReducedMotion = useReducedMotion();
+  if (disabled || prefersReducedMotion) {
+    return className ? <div className={className}>{children}</div> : <>{children}</>;
+  }
+
+  return (
+    <motion.div
       className={className}
-      style={{
-        opacity: isVisible ? 1 : 0,
-        transform: isVisible ? 'translate3d(0, 0, 0) scale(1)' : hiddenTransform,
-        transitionProperty: 'transform, opacity',
-        transitionDuration: '720ms',
-        transitionTimingFunction: 'cubic-bezier(0.18, 1.38, 0.32, 1)',
-        transitionDelay: `${isVisible ? delayMs : 0}ms`,
-        willChange: isVisible ? 'auto' : 'transform, opacity',
-      }}
+      variants={variant === 'slide-up' ? STAGGER_SLIDE_ITEM : STAGGER_POP_ITEM}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }

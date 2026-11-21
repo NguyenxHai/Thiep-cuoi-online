@@ -59,7 +59,9 @@ export function SplashEnvelope({
       aria-label="Màn hình chờ mở thiệp cưới"
     >
       <div
-        className={`relative w-full max-w-md px-7 py-10 text-center shadow-2xl transition-transform duration-700 ${
+        className={`relative w-full max-w-md px-7 py-10 text-center shadow-2xl transition-all duration-700 ${
+          isOpening ? '-translate-y-4 scale-[1.03]' : 'translate-y-0 scale-100'
+        } ${
           isTraditional
             ? 'border-2 border-[#D4AF37]/70 bg-[#72141D]'
             : isMinimalist

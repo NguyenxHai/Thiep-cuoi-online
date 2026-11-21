@@ -1,6 +1,10 @@
 'use client';
 
-import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import {
+  ScrollReveal,
+  StaggerRevealGroup,
+  StaggerRevealItem,
+} from '@/components/shared/ScrollReveal';
 import { useCountdownTimer } from '@/hooks/useCountdownTimer';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
@@ -44,7 +48,7 @@ export function CountdownTimer({
   return (
     <section className="py-12 px-4">
       <div className="mx-auto max-w-2xl text-center">
-        <ScrollReveal disabled={!revealOnScroll} ready={revealReady}>
+        <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
           <p
             className="text-xs uppercase tracking-[0.26em]"
             style={{ color: theme.primary_color }}
@@ -54,14 +58,17 @@ export function CountdownTimer({
           <p className="mt-2 text-sm opacity-75">{ceremonyLabel} - Giờ Việt Nam (GMT+7)</p>
         </ScrollReveal>
 
-        <div className="mt-7 grid grid-cols-4 gap-3 sm:gap-5">
-          {items.map((unit, idx) => (
-            <ScrollReveal
+        <StaggerRevealGroup
+          disabled={!revealOnScroll}
+          ready={revealReady}
+          staggerSec={0.09}
+          className="mt-7 grid grid-cols-4 gap-3 sm:gap-5"
+        >
+          {items.map((unit) => (
+            <StaggerRevealItem
               key={unit.label}
               disabled={!revealOnScroll}
-              ready={revealReady}
-              delayMs={idx * 80}
-              variant="pop"
+              variant="scale-pop"
             >
               <div
                 className={`flex flex-col items-center justify-center py-4 sm:py-6 ${
@@ -94,9 +101,9 @@ export function CountdownTimer({
                   {unit.label}
                 </span>
               </div>
-            </ScrollReveal>
+            </StaggerRevealItem>
           ))}
-        </div>
+        </StaggerRevealGroup>
 
         {isOngoingOrDone && (
           <div

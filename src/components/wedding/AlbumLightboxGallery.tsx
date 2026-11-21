@@ -1,6 +1,10 @@
 'use client';
 
-import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import {
+  ScrollReveal,
+  StaggerRevealGroup,
+  StaggerRevealItem,
+} from '@/components/shared/ScrollReveal';
 import { ViewportAnimationPause } from '@/components/shared/ViewportAnimationPause';
 import {
   resolveAlbumThumbUrl,
@@ -17,6 +21,7 @@ interface AlbumLightboxGalleryProps {
   styleCategory: TemplateStyleCategory;
   revealOnScroll?: boolean;
   revealReady?: boolean;
+  twoColumnsOnly?: boolean;
 }
 
 /**
@@ -29,6 +34,7 @@ export function AlbumLightboxGallery({
   styleCategory,
   revealOnScroll = false,
   revealReady = true,
+  twoColumnsOnly = false,
 }: AlbumLightboxGalleryProps) {
   const {
     activeIndex,
@@ -81,66 +87,61 @@ export function AlbumLightboxGallery({
   return (
     <section className="py-14 px-4">
       <ViewportAnimationPause className="mx-auto max-w-5xl">
-        {revealOnScroll ? <ScrollReveal ready={revealReady}>{headingContent}</ScrollReveal> : headingContent}
+        <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
+          {headingContent}
+        </ScrollReveal>
 
-        <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
+        <StaggerRevealGroup
+          disabled={!revealOnScroll}
+          ready={revealReady}
+          staggerSec={0.1}
+          className={`mt-9 grid grid-cols-2 gap-3 ${twoColumnsOnly ? 'sm:gap-4' : 'sm:grid-cols-3 sm:gap-5'}`}
+        >
           {photos.map((photo, index) => {
             const thumbUrl = resolveAlbumThumbUrl(photo);
             const isFeaturedModern = styleCategory === 'modern' && index === 0;
-            const photoButton = (
-              <button
-                key={`${thumbUrl}-${index}`}
-                type="button"
-                onClick={() => openAt(index)}
-                className={`group relative w-full overflow-hidden text-left focus:outline-none focus:ring-2 ${
-                  isFeaturedModern && !revealOnScroll
-                    ? 'col-span-2 aspect-[16/10] sm:col-span-2'
-                    : isFeaturedModern
-                      ? 'aspect-[16/10]'
-                      : 'aspect-[4/5]'
-                } ${
-                  isTraditional
-                    ? 'border-2 border-[#D4AF37]/60 bg-white p-1.5'
-                    : isMinimalist
-                      ? 'border border-[#DCD8CF] bg-white'
-                      : 'rounded-2xl shadow-sm'
-                }`}
-                aria-label={
-                  photo.caption ? `Phóng to ảnh: ${photo.caption}` : `Phóng to ảnh ${index + 1}`
-                }
-              >
-                <img
-                  src={thumbUrl}
-                  alt={photo.caption ?? `Ảnh cưới ${index + 1}`}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                {photo.caption && (
-                  <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-3.5 pb-3 pt-8 text-xs text-white opacity-95">
-                    {photo.caption}
-                  </span>
-                )}
-              </button>
-            );
-
-            if (!revealOnScroll) {
-              return photoButton;
-            }
-
             return (
-              <ScrollReveal
+              <StaggerRevealItem
                 key={`${thumbUrl}-${index}`}
-                ready={revealReady}
-                delayMs={(index % 3) * 90}
-                variant="pop"
+                disabled={!revealOnScroll}
+                variant="scale-pop"
                 className={isFeaturedModern ? 'col-span-2 sm:col-span-2' : ''}
               >
-                {photoButton}
-              </ScrollReveal>
+                <button
+                  type="button"
+                  onClick={() => openAt(index)}
+                  className={`group relative w-full overflow-hidden bg-[#F3E5D5]/55 text-left focus:outline-none focus:ring-2 ${
+                    isFeaturedModern ? 'aspect-[16/10]' : 'aspect-[4/5]'
+                  } ${
+                    isTraditional
+                      ? 'border-2 border-[#D4AF37]/60 bg-white p-1.5'
+                      : isMinimalist
+                        ? 'border border-[#DCD8CF] bg-white'
+                        : 'rounded-2xl shadow-sm'
+                  }`}
+                  aria-label={
+                    photo.caption ? `Phóng to ảnh: ${photo.caption}` : `Phóng to ảnh ${index + 1}`
+                  }
+                >
+                  <img
+                    src={thumbUrl}
+                    alt={photo.caption ?? `Ảnh cưới ${index + 1}`}
+                    width={isFeaturedModern ? 800 : 480}
+                    height={isFeaturedModern ? 500 : 600}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  {photo.caption && (
+                    <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-3.5 pb-3 pt-8 text-xs text-white opacity-95">
+                      {photo.caption}
+                    </span>
+                  )}
+                </button>
+              </StaggerRevealItem>
             );
           })}
-        </div>
+        </StaggerRevealGroup>
       </ViewportAnimationPause>
 
       {activePhoto && activeIndex !== null && (

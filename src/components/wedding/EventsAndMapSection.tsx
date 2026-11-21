@@ -13,6 +13,7 @@ interface EventsAndMapSectionProps {
   preferredSide?: PreferredGuestSide;
   revealOnScroll?: boolean;
   revealReady?: boolean;
+  singleColumn?: boolean;
 }
 
 function resolveGoogleMapsLink(event: WeddingEventDetail): string | null {
@@ -38,6 +39,7 @@ export function EventsAndMapSection({
   preferredSide = null,
   revealOnScroll = false,
   revealReady = true,
+  singleColumn = false,
 }: EventsAndMapSectionProps) {
   const isTraditional = styleCategory === 'traditional';
   const isMinimalist = styleCategory === 'minimalist';
@@ -48,7 +50,7 @@ export function EventsAndMapSection({
   return (
     <section className="py-14 px-4">
       <div className="mx-auto max-w-5xl">
-        <ScrollReveal disabled={!revealOnScroll} ready={revealReady}>
+        <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
           <div className="text-center">
             <p
               className="text-xs uppercase tracking-[0.26em]"
@@ -71,7 +73,7 @@ export function EventsAndMapSection({
           </div>
         </ScrollReveal>
 
-        <div className="mt-9 grid gap-6 md:grid-cols-2">
+        <div className={`mt-9 grid gap-6 ${singleColumn ? 'grid-cols-1' : 'md:grid-cols-2'}`}>
           {events.map(({ key, sideLabel, event }, idx) => {
             const mapLink = showMap ? resolveGoogleMapsLink(event) : null;
 
@@ -80,8 +82,8 @@ export function EventsAndMapSection({
                 key={key}
                 disabled={!revealOnScroll}
                 ready={revealReady}
-                delayMs={idx * 120}
-                variant="pop"
+                delayMs={idx * 100}
+                variant={idx % 2 === 0 ? 'slide-left' : 'slide-right'}
               >
                 <div
                   className={`flex h-full flex-col justify-between p-6 sm:p-8 ${

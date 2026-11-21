@@ -4,6 +4,10 @@ import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { AlbumLightboxGallery } from '@/components/wedding/AlbumLightboxGallery';
 import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
 import { CountdownTimer } from '@/components/wedding/CountdownTimer';
+import {
+  DesktopSplitInvitationLayout,
+  type QuickTocSectionItem,
+} from '@/components/wedding/DesktopSplitInvitationLayout';
 import { EventsAndMapSection } from '@/components/wedding/EventsAndMapSection';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
@@ -20,7 +24,8 @@ interface TemplateProps {
 
 /**
  * Mẫu 2: Truyền thống Son sắc (Sen Đỏ - Vàng Đồng).
- * Bố cục khung viền cổ điển Việt Nam, tôn vinh song thân hai họ và nghi lễ Vu Quy - Thành Hôn.
+ * Bố cục theo chuẩn 8 bước: Bìa -> Save the date & Đếm ngược -> Thông tin hai họ & Chân dung ->
+ * Địa điểm & Bản đồ -> Lịch cưới -> Album ảnh -> Sổ lưu bút & Mừng cưới -> Lời cảm ơn.
  */
 export function TraditionalCrimsonTemplate({
   payload,
@@ -35,240 +40,323 @@ export function TraditionalCrimsonTemplate({
       guestName={guestName}
       preferredSide={preferredSide}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide, isOpened }) => (
-        <div>
-          {/* Phần mở đầu khung viền cổ điển */}
-          <header className="px-4 py-12 sm:py-16">
-            <div className="relative mx-auto max-w-4xl border-2 border-[#D4AF37] bg-[#FFFDF8] p-6 shadow-xl sm:p-12">
-              <div className="pointer-events-none absolute inset-2.5 border border-[#9E1B24]/35" />
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isOpened }) => {
+        const tocSections: QuickTocSectionItem[] = [
+          { id: 'mo-dau', label: 'Bìa thiệp mời' },
+          ...(sections.countdown ? [{ id: 'save-the-date', label: 'Save the Date & Đếm ngược' }] : []),
+          { id: 'hai-ho', label: 'Thông tin hai họ' },
+          { id: 'dia-diem', label: 'Địa điểm & Bản đồ' },
+          ...(sections.timeline ? [{ id: 'lich-cuoi', label: 'Lịch cưới & Trang phục' }] : []),
+          ...(sections.album && sorted_album.length > 0
+            ? [{ id: 'album-anh', label: 'Album ảnh cưới' }]
+            : []),
+          ...(sections.rsvp || (sections.bank_qr && wedding.bank_info.length > 0)
+            ? [{ id: 'so-luu-but-mung-cuoi', label: 'Sổ lưu bút & Mừng cưới' }]
+            : []),
+          { id: 'loi-cam-on', label: 'Lời cảm ơn' },
+        ];
 
-              <div className="relative text-center">
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#9E1B24]">
-                  Trân Trọng Báo Tin Lễ Thành Hôn
-                </p>
+        return (
+          <DesktopSplitInvitationLayout
+            groomShortName={wedding.groom_info.short_name}
+            brideShortName={wedding.bride_info.short_name}
+            solarDate={primaryEvent.solar_date}
+            lunarDate={primaryEvent.lunar_date}
+            timeRange={primaryEvent.time_range}
+            ceremonyName={primaryEvent.ceremony_name}
+            sections={tocSections}
+            theme={theme}
+            isTraditional
+          >
+            <div className="overflow-x-clip">
+              {/* 1. BÌA THIỆP (Khởi chạy ngay sau khi chạm mở phong bì) */}
+              <header id="mo-dau" className="scroll-mt-6 px-4 py-10 sm:py-12">
+                <div className="relative mx-auto max-w-4xl border-2 border-[#D4AF37] bg-[#FFFDF8] p-5 shadow-md sm:p-8">
+                  <div className="pointer-events-none absolute inset-2.5 border border-[#9E1B24]/35" />
 
-                {/* Song thân hai họ trang trọng */}
-                <div className="mt-8 grid gap-6 border-y border-[#D4AF37]/50 py-6 text-sm sm:grid-cols-2">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1B24]">
-                      Nhà Trai
-                    </p>
-                    {wedding.groom_info.father_name && (
-                      <p className="mt-2 font-medium">{wedding.groom_info.father_name}</p>
-                    )}
-                    {wedding.groom_info.mother_name && (
-                      <p className="mt-0.5 font-medium">{wedding.groom_info.mother_name}</p>
-                    )}
-                    {wedding.groom_info.family_address && (
-                      <p className="mt-1.5 text-xs opacity-75">
-                        {wedding.groom_info.family_address}
+                  <div className="relative text-center">
+                    <ScrollReveal ready={isOpened} requireScroll={false} variant="text-reveal">
+                      <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#9E1B24]">
+                        Trân Trọng Báo Tin Lễ Thành Hôn
                       </p>
-                    )}
-                  </div>
 
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-widest text-[#9E1B24]">
-                      Nhà Gái
-                    </p>
-                    {wedding.bride_info.father_name && (
-                      <p className="mt-2 font-medium">{wedding.bride_info.father_name}</p>
-                    )}
-                    {wedding.bride_info.mother_name && (
-                      <p className="mt-0.5 font-medium">{wedding.bride_info.mother_name}</p>
-                    )}
-                    {wedding.bride_info.family_address && (
-                      <p className="mt-1.5 text-xs opacity-75">
-                        {wedding.bride_info.family_address}
+                      {/* Tên cô dâu chú rể */}
+                      <h1
+                        className="mt-6 break-words text-3xl font-semibold leading-[1.2] text-[#7A131A] sm:text-4xl"
+                        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      >
+                        {wedding.groom_info.full_name}
+                        <span className="my-1.5 block text-xl font-normal italic text-[#B8860B]">
+                          &amp;
+                        </span>
+                        {wedding.bride_info.full_name}
+                      </h1>
+
+                      <p className="mt-2.5 text-[11px] uppercase tracking-[0.22em] opacity-75">
+                        {wedding.groom_info.birth_order || 'Chú rể'} &amp;{' '}
+                        {wedding.bride_info.birth_order || 'Cô dâu'}
                       </p>
+                    </ScrollReveal>
+
+                    {/* Kính mời cá nhân hóa */}
+                    <ScrollReveal
+                      ready={isOpened}
+                      requireScroll={false}
+                      delayMs={150}
+                      variant="slide-up"
+                    >
+                      <div className="mx-auto mt-6 max-w-md border border-[#D4AF37]/70 bg-[#FFF8EE] px-5 py-4">
+                        <p className="text-[11px] uppercase tracking-[0.22em] text-[#9E1B24]">
+                          Trân trọng kính mời
+                        </p>
+                        <p className="mt-1 break-words text-xl font-semibold text-[#5E0E14]">
+                          {resolvedGuestName}
+                        </p>
+                        <p className="mt-1.5 text-xs leading-relaxed opacity-80">
+                          Đến dự bữa cơm thân mật chung vui cùng gia đình chúng tôi vào ngày{' '}
+                          {primaryEvent.solar_date} ({primaryEvent.lunar_date})
+                        </p>
+                      </div>
+                    </ScrollReveal>
+
+                    {wedding.cover_image_url && (
+                      <ScrollReveal
+                        ready={isOpened}
+                        requireScroll={false}
+                        delayMs={240}
+                        variant="scale-pop"
+                      >
+                        <div className="mx-auto mt-7 max-w-xl border-2 border-[#D4AF37]/70 bg-white p-1.5">
+                          <div className="aspect-[16/10] w-full overflow-hidden bg-[#F3E5D5]/55">
+                            <img
+                              src={wedding.cover_image_url}
+                              alt="Ảnh cưới truyền thống"
+                              width={1200}
+                              height={750}
+                              fetchPriority="high"
+                              decoding="async"
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                        </div>
+                      </ScrollReveal>
                     )}
                   </div>
                 </div>
+              </header>
 
-                {/* Tên cô dâu chú rể */}
-                <h1
-                  className="mt-8 break-words text-4xl font-semibold leading-[1.2] text-[#7A131A] sm:text-5xl"
-                  style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
-                >
-                  {wedding.groom_info.full_name}
-                  <span className="my-2 block text-2xl font-normal italic text-[#B8860B]">
-                    &amp;
-                  </span>
-                  {wedding.bride_info.full_name}
-                </h1>
+              {/* 2. SAVE THE DATE & ĐẾM NGƯỢC */}
+              {sections.countdown && (
+                <section id="save-the-date" className="scroll-mt-6 bg-[#FDF4E7] pt-4">
+                  <ScrollReveal ready={isOpened} variant="text-reveal" className="px-4 pt-6 text-center">
+                    <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#9E1B24]">
+                      Save The Date
+                    </p>
+                  </ScrollReveal>
 
-                <p className="mt-3 text-xs uppercase tracking-[0.22em] opacity-75">
-                  {wedding.groom_info.birth_order || 'Chú rể'} &amp;{' '}
-                  {wedding.bride_info.birth_order || 'Cô dâu'}
-                </p>
+                  <CountdownTimer
+                    solarDate={primaryEvent.solar_date}
+                    timeRange={primaryEvent.time_range}
+                    ceremonyLabel={`${primaryEvent.ceremony_name} (${primaryEvent.lunar_date})`}
+                    theme={theme}
+                    styleCategory={template.style_category}
+                    revealOnScroll
+                    revealReady={isOpened}
+                  />
+                  <ScrollReveal ready={isOpened} variant="slide-up">
+                    <CalendarHighlight
+                      solarDate={primaryEvent.solar_date}
+                      lunarDate={primaryEvent.lunar_date}
+                      ceremonyTitle={primaryEvent.ceremony_name}
+                      theme={theme}
+                      styleCategory={template.style_category}
+                    />
+                  </ScrollReveal>
+                </section>
+              )}
 
-                {/* Kính mời cá nhân hóa */}
-                <div className="mx-auto mt-8 max-w-lg border border-[#D4AF37]/70 bg-[#FFF8EE] px-6 py-5">
-                  <p className="text-xs uppercase tracking-[0.22em] text-[#9E1B24]">
-                    Trân trọng kính mời
-                  </p>
-                  <p className="mt-1.5 break-words text-2xl font-semibold text-[#5E0E14]">
-                    {resolvedGuestName}
-                  </p>
-                  <p className="mt-2 text-xs leading-relaxed opacity-80">
-                    Đến dự bữa cơm thân mật chung vui cùng gia đình chúng tôi vào ngày{' '}
-                    {primaryEvent.solar_date} ({primaryEvent.lunar_date})
-                  </p>
+              {/* 3. THÔNG TIN HAI HỌ & CHÂN DUNG CÔ DÂU CHÚ RỂ */}
+              <section id="hai-ho" className="scroll-mt-6 overflow-x-clip bg-[#FFF9F2] px-4 py-12">
+                <ScrollReveal ready={isOpened} variant="text-reveal">
+                  <div className="text-center">
+                    <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#9E1B24]">
+                      Gia Đình Hai Họ
+                    </p>
+                    <h2
+                      className="mt-2 text-2xl font-semibold sm:text-3xl"
+                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                    >
+                      Thông Tin Song Thân &amp; Đôi Uyên Ương
+                    </h2>
+                  </div>
+                </ScrollReveal>
+
+                <div className="mx-auto mt-8 grid max-w-xl gap-6">
+                  {[
+                    {
+                      title: 'Nhà Trai',
+                      roleLabel: 'Chú rể',
+                      profile: wedding.groom_info,
+                      slideVariant: 'slide-left' as const,
+                    },
+                    {
+                      title: 'Nhà Gái',
+                      roleLabel: 'Cô dâu',
+                      profile: wedding.bride_info,
+                      slideVariant: 'slide-right' as const,
+                    },
+                  ].map(({ title, roleLabel, profile, slideVariant }) => (
+                    <ScrollReveal key={title} ready={isOpened} variant={slideVariant}>
+                      <div className="border-2 border-[#D4AF37]/70 bg-[#FFFDF8] p-6 text-center">
+                        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#9E1B24]">
+                          {title}
+                        </p>
+                        {(profile.father_name || profile.mother_name) && (
+                          <div className="mt-3 space-y-0.5 text-sm font-medium">
+                            {profile.father_name && <p>{profile.father_name}</p>}
+                            {profile.mother_name && <p>{profile.mother_name}</p>}
+                          </div>
+                        )}
+                        {profile.family_address && (
+                          <p className="mt-1.5 text-xs opacity-75">{profile.family_address}</p>
+                        )}
+
+                        <div className="my-5 border-t border-[#D4AF37]/40" />
+
+                        {profile.avatar_url && (
+                          <ScrollReveal ready={isOpened} variant="scale-pop">
+                            <div className="mx-auto h-44 w-36 overflow-hidden border-2 border-[#D4AF37] bg-[#F3E5D5]/55 p-1">
+                              <img
+                                src={profile.avatar_url}
+                                alt={profile.full_name}
+                                width={144}
+                                height={176}
+                                loading="lazy"
+                                decoding="async"
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                          </ScrollReveal>
+                        )}
+
+                        <p className="mt-4 text-xs uppercase tracking-[0.22em] text-[#9E1B24]">
+                          {roleLabel}
+                        </p>
+                        <h3
+                          className="mt-1 text-2xl font-semibold"
+                          style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                        >
+                          {profile.full_name}
+                        </h3>
+                        {profile.bio && (
+                          <p className="mt-2 text-sm leading-relaxed opacity-80">{profile.bio}</p>
+                        )}
+                      </div>
+                    </ScrollReveal>
+                  ))}
                 </div>
+              </section>
 
-                {wedding.cover_image_url && (
-                  <div className="mx-auto mt-9 max-w-2xl border-2 border-[#D4AF37]/70 bg-white p-2">
-                    <img
-                      src={wedding.cover_image_url}
-                      alt="Ảnh cưới truyền thống"
-                      decoding="async"
-                      className="aspect-[16/10] w-full object-cover"
+              {/* 4. ĐỊA ĐIỂM & BẢN ĐỒ */}
+              <div id="dia-diem" className="scroll-mt-6 overflow-x-clip bg-[#FDF4E7]">
+                <EventsAndMapSection
+                  groomEvent={wedding.groom_event}
+                  brideEvent={wedding.bride_event}
+                  showMap={sections.map}
+                  theme={theme}
+                  styleCategory={template.style_category}
+                  preferredSide={resolvedSide}
+                  revealOnScroll
+                  revealReady={isOpened}
+                  singleColumn
+                />
+              </div>
+
+              {/* 5. LỊCH CƯỚI & TRANG PHỤC GỢI Ý */}
+              {sections.timeline && (
+                <div id="lich-cuoi" className="scroll-mt-6">
+                  <TimelineAndDresscode
+                    timeline={wedding.timeline}
+                    dresscode={wedding.custom_config.dresscode}
+                    theme={theme}
+                    styleCategory={template.style_category}
+                    preferredSide={resolvedSide}
+                    revealOnScroll
+                    revealReady={isOpened}
+                    singleColumn
+                  />
+                </div>
+              )}
+
+              {/* 6. ALBUM ẢNH */}
+              {sections.album && (
+                <div id="album-anh" className="scroll-mt-6 bg-[#FDF4E7]">
+                  <AlbumLightboxGallery
+                    photos={sorted_album}
+                    theme={theme}
+                    styleCategory={template.style_category}
+                    revealOnScroll
+                    revealReady={isOpened}
+                    twoColumnsOnly
+                  />
+                </div>
+              )}
+
+              {/* 7. SỔ LƯU BÚT & MỪNG CƯỚI */}
+              <div id="so-luu-but-mung-cuoi" className="scroll-mt-6">
+                {sections.rsvp && (
+                  <div className="bg-[#FFF9F2]">
+                    <ScrollReveal ready={isOpened} variant="slide-up">
+                      <RsvpWishSection
+                        weddingId={wedding.id}
+                        initialWishes={wishes}
+                        initialPagination={wishes_pagination}
+                        defaultGuestName={resolvedGuestName}
+                        defaultEventSide={resolvedSide ?? 'both'}
+                        canSubmit={sections.can_submit_rsvp}
+                        theme={theme}
+                        styleCategory={template.style_category}
+                      />
+                    </ScrollReveal>
+                  </div>
+                )}
+
+                {sections.bank_qr && (
+                  <div id="hop-mung-cuoi" className="scroll-mt-6 bg-[#FDF4E7]">
+                    <GiftBoxModal
+                      bankInfo={wedding.bank_info}
+                      theme={theme}
+                      styleCategory={template.style_category}
+                      preferredSide={resolvedSide}
+                      revealOnScroll
+                      revealReady={isOpened}
                     />
                   </div>
                 )}
               </div>
-            </div>
-          </header>
 
-          {/* Chân dung cô dâu chú rể */}
-          <section className="bg-[#FDF4E7] py-12 px-4">
-            <div className="mx-auto grid max-w-4xl gap-8 sm:grid-cols-2">
-              {[
-                { title: 'Chú rể', profile: wedding.groom_info },
-                { title: 'Cô dâu', profile: wedding.bride_info },
-              ].map(({ title, profile }, index) => (
-                <ScrollReveal key={title} ready={isOpened} delayMs={index * 120} variant="pop">
-                  <div className="border border-[#D4AF37]/70 bg-[#FFFDF8] p-6 text-center">
-                    {profile.avatar_url && (
-                      <div className="mx-auto h-44 w-36 border-2 border-[#D4AF37] bg-white p-1">
-                        <img
-                          src={profile.avatar_url}
-                          alt={profile.full_name}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    )}
-                    <p className="mt-4 text-xs uppercase tracking-[0.22em] text-[#9E1B24]">{title}</p>
-                    <h3
-                      className="mt-1 text-2xl font-semibold"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
-                    >
-                      {profile.full_name}
-                    </h3>
-                    {profile.bio && (
-                      <p className="mt-2 text-sm leading-relaxed opacity-80">{profile.bio}</p>
-                    )}
-                  </div>
+              {/* 8. LỜI CẢM ƠN */}
+              <footer
+                id="loi-cam-on"
+                className="scroll-mt-6 border-t border-[#D4AF37]/50 bg-[#72141D] px-5 py-10 text-center text-[#FFF3DC]"
+              >
+                <ScrollReveal ready={isOpened} variant="text-reveal">
+                  <p className="text-[11px] uppercase tracking-[0.28em] text-[#F2D28B]">
+                    Lời Cảm Ơn
+                  </p>
+                  <p className="mx-auto mt-2.5 max-w-md text-xs leading-relaxed opacity-90">
+                    Sự hiện diện và lời chúc phúc của Quý khách là niềm vinh hạnh lớn lao của gia
+                    đình hai họ trong ngày trọng đại.
+                  </p>
+                  <p className="mt-4 text-xs font-semibold">
+                    {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
+                  </p>
                 </ScrollReveal>
-              ))}
+              </footer>
             </div>
-          </section>
-
-          {/* Đếm ngược & Lịch tháng */}
-          {sections.countdown && (
-            <div className="bg-[#FFF9F2]">
-              <CountdownTimer
-                solarDate={primaryEvent.solar_date}
-                timeRange={primaryEvent.time_range}
-                ceremonyLabel={`${primaryEvent.ceremony_name} (${primaryEvent.lunar_date})`}
-                theme={theme}
-                styleCategory={template.style_category}
-                revealOnScroll
-                revealReady={isOpened}
-              />
-              <ScrollReveal ready={isOpened} variant="pop">
-                <CalendarHighlight
-                  solarDate={primaryEvent.solar_date}
-                  lunarDate={primaryEvent.lunar_date}
-                  ceremonyTitle={primaryEvent.ceremony_name}
-                  theme={theme}
-                  styleCategory={template.style_category}
-                />
-              </ScrollReveal>
-            </div>
-          )}
-
-          {/* Chi tiết Nhà Trai & Nhà Gái */}
-          <div className="bg-[#FDF4E7]">
-            <EventsAndMapSection
-              groomEvent={wedding.groom_event}
-              brideEvent={wedding.bride_event}
-              showMap={sections.map}
-              theme={theme}
-              styleCategory={template.style_category}
-              preferredSide={resolvedSide}
-              revealOnScroll
-              revealReady={isOpened}
-            />
-          </div>
-
-          {/* Lịch trình & Trang phục gợi ý */}
-          {sections.timeline && (
-            <TimelineAndDresscode
-              timeline={wedding.timeline}
-              dresscode={wedding.custom_config.dresscode}
-              theme={theme}
-              styleCategory={template.style_category}
-              preferredSide={resolvedSide}
-              revealOnScroll
-              revealReady={isOpened}
-            />
-          )}
-
-          {/* Album Lightbox */}
-          {sections.album && (
-            <div className="bg-[#FDF4E7]">
-              <AlbumLightboxGallery
-                photos={sorted_album}
-                theme={theme}
-                styleCategory={template.style_category}
-                revealOnScroll
-                revealReady={isOpened}
-              />
-            </div>
-          )}
-
-          {/* Hộp mừng cưới */}
-          {sections.bank_qr && (
-            <GiftBoxModal
-              bankInfo={wedding.bank_info}
-              theme={theme}
-              styleCategory={template.style_category}
-              preferredSide={resolvedSide}
-              revealOnScroll
-              revealReady={isOpened}
-            />
-          )}
-
-          {/* Sổ lưu bút & Xác nhận tham dự */}
-          {sections.rsvp && (
-            <div className="bg-[#FDF4E7]">
-              <ScrollReveal ready={isOpened}>
-                <RsvpWishSection
-                  weddingId={wedding.id}
-                  initialWishes={wishes}
-                  initialPagination={wishes_pagination}
-                  defaultGuestName={resolvedGuestName}
-                  defaultEventSide={resolvedSide ?? 'both'}
-                  canSubmit={sections.can_submit_rsvp}
-                  theme={theme}
-                  styleCategory={template.style_category}
-                />
-              </ScrollReveal>
-            </div>
-          )}
-
-          <footer className="border-t border-[#D4AF37]/50 bg-[#72141D] py-9 text-center text-xs text-[#FFF3DC]">
-            <ScrollReveal ready={isOpened}>
-              <p>
-                Gia đình hai họ trân trọng đón tiếp - {wedding.groom_info.short_name} &amp;{' '}
-                {wedding.bride_info.short_name}
-              </p>
-            </ScrollReveal>
-          </footer>
-        </div>
-      )}
+          </DesktopSplitInvitationLayout>
+        );
+      }}
     </WeddingInvitationShell>
   );
 }
