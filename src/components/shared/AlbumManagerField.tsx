@@ -10,6 +10,7 @@ interface AlbumManagerFieldProps {
   packageType: PricingPackageType;
   maxAlbumPhotos: number | null;
   weddingSlugHint?: string;
+  portalPasscode?: string;
 }
 
 const MAX_CLIENT_PHOTO_BYTES = 5 * 1024 * 1024; // Chặn ngay ở trình duyệt nếu ảnh vượt quá 5 MB
@@ -27,6 +28,7 @@ export function AlbumManagerField({
   packageType,
   maxAlbumPhotos,
   weddingSlugHint = 'wedding-album',
+  portalPasscode,
 }: AlbumManagerFieldProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadStatusText, setUploadStatusText] = useState<string | null>(null);
@@ -81,6 +83,9 @@ export function AlbumManagerField({
         formData.append('file', file);
         formData.append('media_kind', 'photo');
         formData.append('wedding_slug', weddingSlugHint);
+        if (portalPasscode) {
+          formData.append('portal_passcode', portalPasscode);
+        }
         formData.append('package_type', packageType);
         formData.append('current_photo_count', String(workingList.length));
 

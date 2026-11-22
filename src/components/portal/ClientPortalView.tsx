@@ -914,6 +914,7 @@ export function ClientPortalView({
               onChange={setOgImageUrl}
               weddingSlugHint={slug}
               coupleLabelHint={`${groomShortName} ${brideShortName}`.trim() || slug}
+              portalPasscode={verifiedPasscode ?? undefined}
             />
 
             {/* Album ảnh - Tự động khóa giới hạn tối đa theo Gói 199k / 399k */}
@@ -923,6 +924,7 @@ export function ClientPortalView({
               packageType={wedding.package_type}
               maxAlbumPhotos={packageSpec.max_album_photos}
               weddingSlugHint={slug}
+              portalPasscode={verifiedPasscode ?? undefined}
             />
 
             {saveError && (

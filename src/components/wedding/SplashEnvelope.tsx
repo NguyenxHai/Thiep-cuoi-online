@@ -12,6 +12,7 @@ interface SplashEnvelopeProps {
   guestName: string;
   solarDate: string;
   lunarDate: string;
+  openingEyebrow?: string;
   theme: ResolvedWeddingTheme;
   styleCategory: TemplateStyleCategory;
   onOpen: () => void;
@@ -19,7 +20,7 @@ interface SplashEnvelopeProps {
 
 /**
  * Màn hình chờ dạng phong bì và con dấu sáp.
- * Không chờ tệp âm thanh tải xong mới cho mở thiệp để tránh treo hiệu ứng trên trình duyệt In-App.
+ * Đọc bảng màu, viền, bo góc và phông chữ từ biến CSS dùng chung (--t-*).
  */
 export function SplashEnvelope({
   groomName,
@@ -27,6 +28,7 @@ export function SplashEnvelope({
   guestName,
   solarDate,
   lunarDate,
+  openingEyebrow = 'Thiệp Mời Hôn Lễ',
   theme,
   styleCategory,
   onOpen,
@@ -43,7 +45,6 @@ export function SplashEnvelope({
   };
 
   const isTraditional = styleCategory === 'traditional';
-  const isMinimalist = styleCategory === 'minimalist';
 
   return (
     <div
@@ -51,8 +52,8 @@ export function SplashEnvelope({
         isOpening ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
       }`}
       style={{
-        backgroundColor: isTraditional ? '#5A1016' : theme.background_color,
-        color: isTraditional ? '#FFF7EC' : theme.text_color,
+        backgroundColor: `var(--t-splash-backdrop, ${theme.background_color})`,
+        color: `var(--t-splash-text, ${theme.text_color})`,
       }}
       role="dialog"
       aria-modal="true"
@@ -61,45 +62,41 @@ export function SplashEnvelope({
       <div
         className={`relative w-full max-w-md px-7 py-10 text-center shadow-2xl transition-all duration-700 ${
           isOpening ? '-translate-y-4 scale-[1.03]' : 'translate-y-0 scale-100'
-        } ${
-          isTraditional
-            ? 'border-2 border-[#D4AF37]/70 bg-[#72141D]'
-            : isMinimalist
-              ? 'border border-[#D8D4CB] bg-[#FAFAF8]'
-              : 'rounded-2xl border bg-white/95'
         }`}
         style={{
-          borderColor: isTraditional ? '#D4AF37' : `${theme.primary_color}45`,
+          backgroundColor: 'var(--t-splash-card, #FFFFFF)',
+          borderColor: 'var(--t-border-color)',
+          borderStyle: 'solid',
+          borderWidth: 'var(--t-border-width, 1px)',
+          borderRadius: 'var(--t-radius-card, 16px)',
         }}
       >
         {isTraditional && (
-          <div className="pointer-events-none absolute inset-3 border border-[#D4AF37]/40" />
+          <div
+            className="pointer-events-none absolute inset-3 border"
+            style={{ borderColor: 'var(--t-border-color)' }}
+          />
         )}
 
         <p
           className="text-xs uppercase tracking-[0.28em]"
           style={{
-            color: isTraditional ? '#F2D28B' : theme.primary_color,
+            color: `var(--t-splash-accent, ${theme.primary_color})`,
           }}
         >
-          Thiệp Mời Hôn Lễ
+          {openingEyebrow}
         </p>
 
         <h1
-          className="mt-5 text-3xl font-semibold tracking-wide sm:text-4xl"
+          className="mt-5 py-1 text-3xl font-semibold leading-[1.35] tracking-wide sm:text-4xl"
           style={{
-            fontFamily:
-              isTraditional
-                ? 'var(--font-cormorant), Georgia, serif'
-                : isMinimalist
-                  ? 'var(--font-lora), Georgia, serif'
-                  : 'var(--font-playfair), Georgia, serif',
+            fontFamily: 'var(--t-font-heading)',
           }}
         >
           {groomName}
           <span
             className="mx-3 inline-block text-xl font-normal italic"
-            style={{ color: isTraditional ? '#F2D28B' : theme.primary_color }}
+            style={{ color: `var(--t-splash-accent, ${theme.primary_color})` }}
           >
             &amp;
           </span>
@@ -107,8 +104,8 @@ export function SplashEnvelope({
         </h1>
 
         <div
-          className="mx-auto my-6 h-px w-24"
-          style={{ backgroundColor: isTraditional ? '#D4AF37' : `${theme.primary_color}55` }}
+          className="mx-auto my-6 h-px w-24 opacity-60"
+          style={{ backgroundColor: `var(--t-splash-accent, ${theme.primary_color})` }}
         />
 
         <div className="space-y-1.5">
@@ -116,7 +113,7 @@ export function SplashEnvelope({
           <p
             className="break-words text-xl font-medium"
             style={{
-              color: isTraditional ? '#FFF3DC' : theme.text_color,
+              color: `var(--t-splash-text, ${theme.text_color})`,
             }}
           >
             {guestName}
@@ -134,13 +131,13 @@ export function SplashEnvelope({
             onClick={handleOpenClick}
             className="group relative flex h-24 w-24 animate-seal-pulse select-none flex-col items-center justify-center rounded-full shadow-lg transition-transform duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2"
             style={{
-              backgroundColor: isTraditional ? '#B8860B' : theme.primary_color,
-              color: '#FFFFFF',
+              backgroundColor: `var(--t-splash-button-bg, ${theme.primary_color})`,
+              color: 'var(--t-splash-button-text, #FFFFFF)',
             }}
             aria-label="Chạm vào con dấu để mở thiệp và phát nhạc"
           >
             <span
-              className="pointer-events-none absolute inset-1.5 rounded-full border border-white/45"
+              className="pointer-events-none absolute inset-1.5 rounded-full border border-current opacity-45"
               aria-hidden="true"
             />
             <SealCrestIcon className="h-6 w-6 transition-transform duration-300 group-hover:-translate-y-0.5" />

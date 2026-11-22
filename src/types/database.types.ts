@@ -3,7 +3,10 @@ import type { EventSide } from './common.types.js';
 import type { OrderStatus } from './order.types.js';
 import type {
   TemplateDefaultConfig,
+  TemplateDynamicConfig,
   TemplateFeatureCode,
+  TemplateRenderMode,
+  TemplateStatus,
   TemplateStyleCategory,
 } from './template.types.js';
 import type {
@@ -35,7 +38,11 @@ export interface Database {
           style_category: TemplateStyleCategory;
           features: TemplateFeatureCode[];
           default_config: TemplateDefaultConfig;
-          is_active: boolean;
+          status: TemplateStatus;
+          render_mode: TemplateRenderMode;
+          schema_version: number;
+          config: TemplateDynamicConfig;
+          background_path: string | null;
           sort_order: number;
           created_at: string;
           updated_at: string;
@@ -50,7 +57,11 @@ export interface Database {
           style_category: TemplateStyleCategory;
           features?: TemplateFeatureCode[];
           default_config?: TemplateDefaultConfig;
-          is_active?: boolean;
+          status?: TemplateStatus;
+          render_mode?: TemplateRenderMode;
+          schema_version?: number;
+          config?: TemplateDynamicConfig;
+          background_path?: string | null;
           sort_order?: number;
           created_at?: string;
           updated_at?: string;
@@ -65,7 +76,11 @@ export interface Database {
           style_category?: TemplateStyleCategory;
           features?: TemplateFeatureCode[];
           default_config?: TemplateDefaultConfig;
-          is_active?: boolean;
+          status?: TemplateStatus;
+          render_mode?: TemplateRenderMode;
+          schema_version?: number;
+          config?: TemplateDynamicConfig;
+          background_path?: string | null;
           sort_order?: number;
           created_at?: string;
           updated_at?: string;
@@ -94,6 +109,7 @@ export interface Database {
           timeline: TimelineItem[];
           bank_info: WeddingBankInfo;
           custom_config: WeddingCustomConfig;
+          template_config_snapshot: TemplateDynamicConfig | null;
           published_at: string | null;
           expires_at: string | null;
           created_at: string;
@@ -120,6 +136,7 @@ export interface Database {
           timeline?: TimelineItem[];
           bank_info?: WeddingBankInfo;
           custom_config?: WeddingCustomConfig;
+          template_config_snapshot?: TemplateDynamicConfig | null;
           published_at?: string | null;
           expires_at?: string | null;
           created_at?: string;
@@ -146,6 +163,7 @@ export interface Database {
           timeline?: TimelineItem[];
           bank_info?: WeddingBankInfo;
           custom_config?: WeddingCustomConfig;
+          template_config_snapshot?: TemplateDynamicConfig | null;
           published_at?: string | null;
           expires_at?: string | null;
           created_at?: string;

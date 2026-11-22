@@ -14,20 +14,19 @@ interface CountdownTimerProps {
   timeRange?: string | null;
   ceremonyLabel: string;
   theme: ResolvedWeddingTheme;
-  styleCategory: TemplateStyleCategory;
+  styleCategory?: TemplateStyleCategory;
   revealOnScroll?: boolean;
   revealReady?: boolean;
 }
 
 /**
- * Khối giao diện hiển thị đồng hồ đếm ngược lấy kết quả từ Hook useCountdownTimer.
+ * Khối giao diện hiển thị đồng hồ đếm ngược đọc biến CSS dùng chung (--t-*).
  */
 export function CountdownTimer({
   solarDate,
   timeRange,
   ceremonyLabel,
   theme,
-  styleCategory,
   revealOnScroll = false,
   revealReady = true,
 }: CountdownTimerProps) {
@@ -40,22 +39,25 @@ export function CountdownTimer({
     { label: 'Giây', value: countdown.seconds },
   ];
 
-  const isTraditional = styleCategory === 'traditional';
-  const isMinimalist = styleCategory === 'minimalist';
   const isOngoingOrDone =
     hasMounted && (countdown.status === 'today_or_ongoing' || countdown.status === 'completed');
 
   return (
-    <section className="py-12 px-4">
+    <section className="px-4 py-12">
       <div className="mx-auto max-w-2xl text-center">
         <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
           <p
             className="text-xs uppercase tracking-[0.26em]"
-            style={{ color: theme.primary_color }}
+            style={{ color: `var(--t-accent, ${theme.primary_color})` }}
           >
             Đếm ngược tới ngày chung đôi
           </p>
-          <p className="mt-2 text-sm opacity-75">{ceremonyLabel} - Giờ Việt Nam (GMT+7)</p>
+          <p
+            className="mt-2 text-sm"
+            style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.78 }}
+          >
+            {ceremonyLabel} - Giờ Việt Nam (GMT+7)
+          </p>
         </ScrollReveal>
 
         <StaggerRevealGroup
@@ -71,33 +73,29 @@ export function CountdownTimer({
               variant="scale-pop"
             >
               <div
-                className={`flex flex-col items-center justify-center py-4 sm:py-6 ${
-                  isTraditional
-                    ? 'border border-[#D4AF37]/60 bg-[#FFFDF8]'
-                    : isMinimalist
-                      ? 'border border-[#D8D4CB] bg-white'
-                      : 'rounded-2xl border bg-white shadow-sm'
-                }`}
+                className="flex flex-col items-center justify-center py-4 sm:py-6"
                 style={{
-                  borderColor: isTraditional
-                    ? '#D4AF37'
-                    : isMinimalist
-                      ? '#D8D4CB'
-                      : `${theme.primary_color}30`,
+                  backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
+                  borderColor: 'var(--t-border-color)',
+                  borderStyle: 'solid',
+                  borderWidth: '1px',
+                  borderRadius: 'var(--t-radius-card, 16px)',
+                  boxShadow: 'var(--t-card-shadow, 0 1px 3px rgba(0,0,0,0.06))',
                 }}
               >
                 <span
                   className="text-2xl font-semibold tabular-nums sm:text-4xl"
                   style={{
-                    color: theme.primary_color,
-                    fontFamily: isTraditional
-                      ? 'var(--font-cormorant), Georgia, serif'
-                      : 'var(--font-playfair), Georgia, serif',
+                    color: `var(--t-accent, ${theme.primary_color})`,
+                    fontFamily: 'var(--t-font-heading)',
                   }}
                 >
                   {hasMounted ? String(unit.value).padStart(2, '0') : '--'}
                 </span>
-                <span className="mt-1.5 text-[11px] uppercase tracking-[0.18em] opacity-70">
+                <span
+                  className="mt-1.5 text-[11px] uppercase tracking-[0.18em]"
+                  style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.75 }}
+                >
                   {unit.label}
                 </span>
               </div>
@@ -107,10 +105,11 @@ export function CountdownTimer({
 
         {isOngoingOrDone && (
           <div
-            className="mt-5 rounded-xl border px-5 py-3.5 text-sm font-medium"
+            className="mt-5 border px-5 py-3.5 text-sm font-medium"
             style={{
-              borderColor: `${theme.primary_color}45`,
-              backgroundColor: theme.secondary_color,
+              borderColor: 'var(--t-border-color)',
+              backgroundColor: `var(--t-accent-soft, ${theme.secondary_color})`,
+              borderRadius: 'calc(var(--t-radius-card, 16px) * 0.75)',
             }}
           >
             {countdown.status === 'today_or_ongoing'

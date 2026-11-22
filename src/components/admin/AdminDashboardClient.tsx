@@ -77,7 +77,7 @@ export function AdminDashboardClient({
   const [globalError, setGlobalError] = useState<string | null>(null);
 
   // ---------------- STATE TAB 1: KHỞI TẠO THIỆP MỚI ----------------
-  const activeTemplates = templates.filter((t) => t.is_active);
+  const activeTemplates = templates.filter((t) => t.status === 'published');
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
     activeTemplates[0]?.id ?? templates[0]?.id ?? '',
   );
@@ -301,7 +301,7 @@ export function AdminDashboardClient({
           secondary_color: tplSecondaryColor,
           background_color: tplBgColor,
           text_color: tplTextColor,
-          is_active: true,
+          status: 'published',
         }),
       });
 
@@ -323,9 +323,11 @@ export function AdminDashboardClient({
     }
   }
 
-  async function handleToggleTemplateActive(template: TemplateRecord) {
+  async function handleToggleTemplateStatus(template: TemplateRecord) {
     setGlobalError(null);
     setGlobalNotice(null);
+
+    const nextStatus = template.status === 'published' ? 'archived' : 'published';
 
     try {
       const res = await fetch('/api/admin/templates', {
@@ -333,7 +335,7 @@ export function AdminDashboardClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           id: template.id,
-          is_active: !template.is_active,
+          status: nextStatus,
         }),
       });
       const body = (await res.json()) as { template?: TemplateRecord; error?: string };
@@ -346,12 +348,38 @@ export function AdminDashboardClient({
         prev.map((item) => (item.id === template.id ? body.template! : item)),
       );
       setGlobalNotice(
-        body.template.is_active
+        body.template.status === 'published'
           ? `Đã bật hiển thị mẫu "${body.template.name}" trên trang chủ.`
           : `Đã ẩn mẫu "${body.template.name}" khỏi trang chủ (thiệp của khách cũ vẫn hoạt động bình thường).`,
       );
     } catch {
       setGlobalError('Không thể cập nhật trạng thái mẫu.');
+    }
+  }
+
+  async function handleCloneTemplate(template: TemplateRecord) {
+    setGlobalError(null);
+    setGlobalNotice(null);
+
+    try {
+      const res = await fetch('/api/admin/templates', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: template.id,
+          action: 'clone',
+        }),
+      });
+      const body = (await res.json()) as { template?: TemplateRecord; error?: string };
+      if (!res.ok || !body.template) {
+        setGlobalError(body.error || 'Không thể nhân bản mẫu thiệp.');
+        return;
+      }
+
+      setTemplates((prev) => [...prev, body.template!]);
+      setGlobalNotice(`Đã nhân bản thành bản nháp mới "${body.template.name}".`);
+    } catch {
+      setGlobalError('Không thể kết nối máy chủ khi nhân bản mẫu.');
     }
   }
 
@@ -672,7 +700,11 @@ export function AdminDashboardClient({
                   {templates.map((tpl) => (
                     <option key={tpl.id} value={tpl.id}>
                       {tpl.name} ({STYLE_LABELS[tpl.style_category]}
-                      {!tpl.is_active ? ' - Đang ẩn' : ''})
+                      {tpl.status === 'draft'
+                        ? ' - Bản nháp'
+                        : tpl.status === 'archived'
+                          ? ' - Đang ẩn'
+                          : ''})
                     </option>
                   ))}
                 </select>
@@ -1213,25 +1245,41 @@ export function AdminDashboardClient({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${tpl.is_active
-                          ? 'bg-emerald-50 text-emerald-800'
-                          : 'bg-neutral-100 text-neutral-600'
-                          }`}
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                          tpl.status === 'published'
+                            ? 'bg-emerald-50 text-emerald-800'
+                            : tpl.status === 'draft'
+                              ? 'bg-amber-50 text-amber-800'
+                              : 'bg-neutral-100 text-neutral-600'
+                        }`}
                       >
-                        {tpl.is_active ? 'Đang mở bán' : 'Đã ẩn khỏi trang chủ'}
+                        {tpl.status === 'published'
+                          ? 'Đang mở bán'
+                          : tpl.status === 'draft'
+                            ? 'Bản nháp'
+                            : 'Đã lưu trữ'}
                       </span>
 
                       <button
                         type="button"
-                        onClick={() => handleToggleTemplateActive(tpl)}
-                        className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${tpl.is_active
-                          ? 'border-black/20 bg-white text-[#2D2426] hover:bg-neutral-100'
-                          : 'border-[#8C3B4A] bg-[#8C3B4A] text-white hover:opacity-90'
-                          }`}
+                        onClick={() => handleCloneTemplate(tpl)}
+                        className="rounded-full border border-black/15 bg-white px-4 py-2 text-xs font-semibold text-[#2D2426] transition hover:border-[#8C3B4A] hover:text-[#8C3B4A]"
                       >
-                        {tpl.is_active ? 'Gạt sang Ẩn' : 'Gạt sang Hiện'}
+                        Nhân bản bản nháp
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleToggleTemplateStatus(tpl)}
+                        className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                          tpl.status === 'published'
+                            ? 'border-black/20 bg-white text-[#2D2426] hover:bg-neutral-100'
+                            : 'border-[#8C3B4A] bg-[#8C3B4A] text-white hover:opacity-90'
+                        }`}
+                      >
+                        {tpl.status === 'published' ? 'Lưu trữ (Ẩn)' : 'Mở bán công khai'}
                       </button>
                     </div>
                   </div>

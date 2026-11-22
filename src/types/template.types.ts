@@ -2,7 +2,15 @@
  * Định nghĩa cấu trúc dữ liệu cho Kho mẫu thiệp (Templates).
  */
 
+import type { AiDynamicTemplateConfig } from './ai-template.types.js';
+
 export type TemplateStyleCategory = 'modern' | 'traditional' | 'chibi' | 'minimalist';
+
+export type TemplateStatus = 'draft' | 'published' | 'archived';
+
+export type TemplateRenderMode = 'static' | 'ai_dynamic';
+
+export type TemplateDynamicConfig = AiDynamicTemplateConfig | Record<string, never>;
 
 export type TemplateFeatureCode =
   | 'countdown'
@@ -35,7 +43,11 @@ export interface TemplateRecord {
   style_category: TemplateStyleCategory;
   features: TemplateFeatureCode[];
   default_config: TemplateDefaultConfig;
-  is_active: boolean;
+  status: TemplateStatus;
+  render_mode: TemplateRenderMode;
+  schema_version: number;
+  config: TemplateDynamicConfig;
+  background_path: string | null;
   sort_order: number;
   created_at: string;
   updated_at: string;
@@ -43,5 +55,6 @@ export interface TemplateRecord {
 
 export interface TemplateFilterOptions {
   style_category?: TemplateStyleCategory;
-  only_active?: boolean;
+  status?: TemplateStatus;
+  only_published?: boolean;
 }

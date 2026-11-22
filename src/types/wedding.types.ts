@@ -1,6 +1,6 @@
 import type { PricingPackageType } from '../config/pricing-packages.js';
 import type { EventSide, GeoCoordinates } from './common.types.js';
-import type { TemplateRecord } from './template.types.js';
+import type { TemplateDynamicConfig, TemplateRecord } from './template.types.js';
 
 /**
  * Định nghĩa cấu trúc dữ liệu cho Hồ sơ đám cưới (Weddings).
@@ -116,6 +116,7 @@ export interface WeddingRecord {
   timeline: TimelineItem[];
   bank_info: WeddingBankInfo;
   custom_config: WeddingCustomConfig;
+  template_config_snapshot?: TemplateDynamicConfig | null;
   published_at: string | null;
   expires_at: string | null;
   created_at: string;
@@ -151,6 +152,7 @@ export interface CreateWeddingInput {
   timeline?: TimelineItem[];
   bank_info?: WeddingBankInfo;
   custom_config?: WeddingCustomConfig;
+  template_config_snapshot?: TemplateDynamicConfig | null;
 }
 
 export type UpdateWeddingInput = Partial<CreateWeddingInput>;

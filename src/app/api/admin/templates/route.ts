@@ -1,15 +1,19 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
-import {
-  createMockTemplateRecord,
-  updateMockTemplateRecord,
-} from '@/data/mock-admin-store';
+import { createMockTemplateRecord } from '@/data/mock-admin-store';
 import { TemplateRepository } from '@/repositories/template.repository';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateCatalogAndPricingCache } from '@/services/cache-revalidation';
+import { TemplateLifecycleService } from '@/services/template-lifecycle.service';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
+import { promoteTemplateAssetsOnPublish } from '@/storage/supabase-storage.service';
+import type { TemplateDynamicConfig } from '@/types/template.types';
 import { toVietnameseSlug } from '@/utils/wedding-generator';
+import {
+  type ContrastWarning,
+  validateStrictAiConfig,
+} from '@/validators/ai-template.validator';
 
 function hasAdminSupabase(): boolean {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -28,12 +32,17 @@ const createTemplateSchema = z.object({
   secondary_color: z.string().trim().max(30).optional(),
   background_color: z.string().trim().max(30).optional(),
   text_color: z.string().trim().max(30).optional(),
-  is_active: z.boolean().optional(),
+  status: z.enum(['draft', 'published', 'archived']).optional(),
+  render_mode: z.enum(['static', 'ai_dynamic']).optional(),
+  schema_version: z.number().int().min(1).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
+  background_path: z.string().trim().max(500).nullable().optional(),
 });
 
 const patchTemplateSchema = z.object({
   id: z.string().min(1, 'Thiếu định danh mẫu thiệp'),
-  is_active: z.boolean().optional(),
+  action: z.enum(['update', 'clone']).optional(),
+  status: z.enum(['draft', 'published', 'archived']).optional(),
   name: z.string().trim().min(2).max(150).optional(),
   description: z.string().trim().max(500).nullable().optional(),
   thumbnail_url: z.string().trim().min(1).optional(),
@@ -42,6 +51,10 @@ const patchTemplateSchema = z.object({
   secondary_color: z.string().trim().max(30).optional(),
   background_color: z.string().trim().max(30).optional(),
   text_color: z.string().trim().max(30).optional(),
+  render_mode: z.enum(['static', 'ai_dynamic']).optional(),
+  schema_version: z.number().int().min(1).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
+  background_path: z.string().trim().max(500).nullable().optional(),
 });
 
 /**
@@ -77,6 +90,59 @@ export async function POST(request: NextRequest) {
     text_color: input.text_color || '#2D2426',
   };
 
+  const nextRenderMode = input.render_mode ?? 'static';
+  const nextStatus = input.status ?? 'draft';
+  let nextConfig = (input.config ?? {}) as TemplateDynamicConfig;
+  let nextBackgroundPath = input.background_path ?? null;
+  let contrastWarnings: ContrastWarning[] = [];
+
+  if (nextRenderMode === 'ai_dynamic') {
+    const hasConfigPayload = Object.keys(nextConfig).length > 0;
+    if (nextStatus === 'published' && !hasConfigPayload) {
+      return NextResponse.json(
+        { error: 'Mẫu cấu hình động cần có cấu hình hợp lệ trước khi xuất bản.' },
+        { status: 400 },
+      );
+    }
+
+    if (nextStatus === 'published' || hasConfigPayload) {
+      const strictCheck = validateStrictAiConfig(nextConfig);
+      if (!strictCheck.success || !strictCheck.data) {
+        return NextResponse.json(
+          {
+            error: strictCheck.error || 'Cấu hình mẫu động không hợp lệ.',
+            issues: strictCheck.issues,
+          },
+          { status: 400 },
+        );
+      }
+      nextConfig = strictCheck.data;
+      contrastWarnings = strictCheck.warnings;
+    }
+  }
+
+  if (nextStatus === 'published') {
+    try {
+      const promoted = await promoteTemplateAssetsOnPublish(
+        normalizedSlug,
+        nextBackgroundPath,
+        nextConfig,
+      );
+      nextBackgroundPath = promoted.background_path;
+      nextConfig = promoted.config;
+    } catch (err) {
+      return NextResponse.json(
+        {
+          error:
+            err instanceof Error
+              ? err.message
+              : 'Không thể di chuyển tệp nền mẫu sang thư mục xuất bản.',
+        },
+        { status: 400 },
+      );
+    }
+  }
+
   if (hasAdminSupabase()) {
     try {
       const client = createSupabaseAdminClient();
@@ -88,7 +154,11 @@ export async function POST(request: NextRequest) {
         thumbnail_url: input.thumbnail_url,
         style_category: input.style_category,
         default_config: defaultConfig,
-        is_active: input.is_active ?? true,
+        status: nextStatus,
+        render_mode: nextRenderMode,
+        schema_version: input.schema_version ?? 1,
+        config: nextConfig,
+        background_path: nextBackgroundPath,
       });
 
       if (res.error || !res.data) {
@@ -99,7 +169,10 @@ export async function POST(request: NextRequest) {
       }
 
       revalidateCatalogAndPricingCache();
-      return NextResponse.json({ template: res.data }, { status: 201 });
+      return NextResponse.json(
+        { template: res.data, warnings: contrastWarnings },
+        { status: 201 },
+      );
     } catch {
       return NextResponse.json(
         {
@@ -119,9 +192,16 @@ export async function POST(request: NextRequest) {
       thumbnail_url: input.thumbnail_url,
       style_category: input.style_category,
       default_config: defaultConfig,
-      is_active: input.is_active ?? true,
+      status: nextStatus,
+      render_mode: nextRenderMode,
+      schema_version: input.schema_version ?? 1,
+      config: nextConfig,
+      background_path: nextBackgroundPath,
     });
-    return NextResponse.json({ template: created }, { status: 201 });
+    return NextResponse.json(
+      { template: created, warnings: contrastWarnings },
+      { status: 201 },
+    );
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Không thể khai báo mẫu thiệp.' },
@@ -131,8 +211,8 @@ export async function POST(request: NextRequest) {
 }
 
 /**
- * Cập nhật khai báo hoặc gạt trạng thái Ẩn/Hiện của mẫu thiệp.
- * Không cung cấp thao tác xóa vĩnh viễn để bảo toàn các thiệp cũ của khách hàng.
+ * Cập nhật mẫu thiệp (hoặc nhân bản sang bản nháp mới).
+ * Khóa sửa trực tiếp cấu hình nếu mẫu động đã có thiệp cưới khách hàng tham chiếu.
  */
 export async function PATCH(request: NextRequest) {
   const deniedResponse = await requireAdminApiAccess(request);
@@ -156,6 +236,23 @@ export async function PATCH(request: NextRequest) {
   }
 
   const input = parsed.data;
+  const supabaseClient = hasAdminSupabase() ? createSupabaseAdminClient() : null;
+  const lifecycle = new TemplateLifecycleService(supabaseClient);
+
+  if (input.action === 'clone') {
+    const clonedRes = await lifecycle.cloneTemplateAsDraft(input.id);
+    if (clonedRes.error || !clonedRes.data) {
+      return NextResponse.json(
+        { error: clonedRes.error || 'Không thể nhân bản mẫu thiệp.' },
+        { status: 400 },
+      );
+    }
+    if (supabaseClient) {
+      revalidateCatalogAndPricingCache();
+    }
+    return NextResponse.json({ template: clonedRes.data }, { status: 201 });
+  }
+
   const hasColors =
     input.primary_color ||
     input.secondary_color ||
@@ -171,49 +268,32 @@ export async function PATCH(request: NextRequest) {
       }
     : undefined;
 
-  if (hasAdminSupabase()) {
-    try {
-      const client = createSupabaseAdminClient();
-      const repo = new TemplateRepository(client);
-      const res = await repo.updateTemplate(input.id, {
-        is_active: input.is_active,
-        name: input.name,
-        description: input.description,
-        thumbnail_url: input.thumbnail_url,
-        style_category: input.style_category,
-        ...(defaultConfigPatch ? { default_config: defaultConfigPatch } : {}),
-      });
-      if (res.error || !res.data) {
-        return NextResponse.json(
-          { error: res.error || 'Không thể cập nhật trạng thái mẫu.' },
-          { status: 400 },
-        );
-      }
-      revalidateCatalogAndPricingCache();
-      return NextResponse.json({ template: res.data }, { status: 200 });
-    } catch {
-      return NextResponse.json(
-        {
-          error:
-            'Chưa lưu được cập nhật mẫu lên Supabase. Vui lòng kiểm tra kết nối và cấu trúc Supabase.',
-        },
-        { status: 500 },
-      );
-    }
-  }
-
-  const updated = updateMockTemplateRecord(input.id, {
-    ...(input.is_active !== undefined ? { is_active: input.is_active } : {}),
+  const updateRes = await lifecycle.updateTemplateSafely(input.id, {
+    ...(input.status !== undefined ? { status: input.status } : {}),
     ...(input.name !== undefined ? { name: input.name } : {}),
     ...(input.description !== undefined ? { description: input.description } : {}),
     ...(input.thumbnail_url !== undefined ? { thumbnail_url: input.thumbnail_url } : {}),
     ...(input.style_category !== undefined ? { style_category: input.style_category } : {}),
     ...(defaultConfigPatch ? { default_config: defaultConfigPatch } : {}),
+    ...(input.render_mode !== undefined ? { render_mode: input.render_mode } : {}),
+    ...(input.schema_version !== undefined ? { schema_version: input.schema_version } : {}),
+    ...(input.config !== undefined ? { config: input.config as TemplateDynamicConfig } : {}),
+    ...(input.background_path !== undefined ? { background_path: input.background_path } : {}),
   });
 
-  if (!updated) {
-    return NextResponse.json({ error: 'Không tìm thấy mẫu thiệp cần cập nhật.' }, { status: 404 });
+  if (updateRes.error || !updateRes.data) {
+    return NextResponse.json(
+      { error: updateRes.error || 'Không thể cập nhật trạng thái mẫu.' },
+      { status: 400 },
+    );
   }
 
-  return NextResponse.json({ template: updated }, { status: 200 });
+  if (supabaseClient) {
+    revalidateCatalogAndPricingCache();
+  }
+
+  return NextResponse.json(
+    { template: updateRes.data, warnings: updateRes.warnings ?? [] },
+    { status: 200 },
+  );
 }

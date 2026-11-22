@@ -10,7 +10,11 @@ INSERT INTO public.templates (
   style_category,
   features,
   default_config,
-  is_active,
+  status,
+  render_mode,
+  schema_version,
+  config,
+  background_path,
   sort_order
 )
 VALUES
@@ -32,7 +36,11 @@ VALUES
       "body_font": "Be Vietnam Pro",
       "layout_variant": "editorial"
     }'::jsonb,
-    true,
+    'published',
+    'static',
+    1,
+    '{}'::jsonb,
+    NULL,
     1
   ),
   (
@@ -53,7 +61,11 @@ VALUES
       "body_font": "Be Vietnam Pro",
       "layout_variant": "classic-framed"
     }'::jsonb,
-    true,
+    'published',
+    'static',
+    1,
+    '{}'::jsonb,
+    NULL,
     2
   ),
   (
@@ -74,7 +86,11 @@ VALUES
       "body_font": "Nunito",
       "layout_variant": "story-cards"
     }'::jsonb,
-    true,
+    'published',
+    'static',
+    1,
+    '{}'::jsonb,
+    NULL,
     3
   ),
   (
@@ -95,7 +111,11 @@ VALUES
       "body_font": "Be Vietnam Pro",
       "layout_variant": "clean-grid"
     }'::jsonb,
-    true,
+    'published',
+    'static',
+    1,
+    '{}'::jsonb,
+    NULL,
     4
   )
 ON CONFLICT (slug) DO UPDATE SET
@@ -106,5 +126,9 @@ ON CONFLICT (slug) DO UPDATE SET
   style_category = EXCLUDED.style_category,
   features = EXCLUDED.features,
   default_config = EXCLUDED.default_config,
-  is_active = EXCLUDED.is_active,
+  status = EXCLUDED.status,
+  render_mode = EXCLUDED.render_mode,
+  schema_version = EXCLUDED.schema_version,
+  config = EXCLUDED.config,
+  background_path = EXCLUDED.background_path,
   sort_order = EXCLUDED.sort_order;

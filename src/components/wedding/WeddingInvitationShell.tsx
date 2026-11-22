@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { ViewportAnimationPause } from '@/components/shared/ViewportAnimationPause';
+import { AnimationProfileProvider } from '@/components/shared/ScrollReveal';
 import { useGuestPersonalization } from '@/hooks/useGuestPersonalization';
 import { useInvitationAudio } from '@/hooks/useInvitationAudio';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
+import type { AiDynamicTemplateConfig } from '@/types/ai-template.types';
 import type { WeddingEventDetail } from '@/types/wedding.types';
 import {
   parseGuestSideFromSearchString,
@@ -12,11 +13,18 @@ import {
 } from '@/utils/guest-personalization';
 import { MusicPlayerButton } from './MusicPlayerButton';
 import { SplashEnvelope } from './SplashEnvelope';
+import {
+  buildWeddingThemeCssVars,
+  WeddingThemeCssVarsProvider,
+} from './theme-css-vars';
 
 interface WeddingInvitationShellProps {
   payload: RenderedWeddingPayload;
   guestName: string;
   preferredSide?: PreferredGuestSide;
+  aiConfig?: AiDynamicTemplateConfig | null;
+  showEnvelope?: boolean;
+  ambientOverlay?: ReactNode;
   children: (helpers: {
     primaryEvent: WeddingEventDetail;
     resolvedGuestName: string;
@@ -27,13 +35,17 @@ interface WeddingInvitationShellProps {
 }
 
 /**
- * Khung bao bọc dùng chung cho cả 4 mẫu thiệp: kết nối Hook cá nhân hóa URL (?name=...&side=...)
- * và Hook nhạc nền/màn hình chờ.
+ * Khung bao bọc dùng chung cho cả 4 mẫu tĩnh và mẫu cấu hình động:
+ * - Gắn tập biến CSS (--t-*) và AnimationProfileProvider ở cấp khung gốc.
+ * - Kết nối Hook cá nhân hóa URL (?name=...&side=...) và Hook nhạc nền/màn hình chờ.
  */
 export function WeddingInvitationShell({
   payload,
   guestName,
   preferredSide = null,
+  aiConfig = null,
+  showEnvelope = true,
+  ambientOverlay = null,
   children,
 }: WeddingInvitationShellProps) {
   const { wedding, template, theme, sections } = payload;
@@ -112,6 +124,10 @@ export function WeddingInvitationShell({
     return () => window.clearTimeout(timer);
   }, [isOpened]);
 
+  const effectiveOpened = showEnvelope ? isOpened : true;
+  const effectiveIntroReady = showEnvelope ? isIntroReady : true;
+  const shouldLockScroll = showEnvelope && !isOpened;
+
   // Khóa thanh cuộn toàn trang khi màn hình bìa phong bì chưa mở (tương thích iOS/Android WebView)
   useEffect(() => {
     if (typeof document === 'undefined') {
@@ -121,7 +137,7 @@ export function WeddingInvitationShell({
     const htmlEl = document.documentElement;
     const bodyEl = document.body;
 
-    if (!isOpened) {
+    if (shouldLockScroll) {
       const prevHtmlOverflow = htmlEl.style.overflow;
       const prevBodyOverflow = bodyEl.style.overflow;
       const prevBodyTouchAction = bodyEl.style.touchAction;
@@ -141,62 +157,79 @@ export function WeddingInvitationShell({
     bodyEl.style.overflow = '';
     bodyEl.style.touchAction = '';
     return undefined;
-  }, [isOpened]);
+  }, [shouldLockScroll]);
 
   const effectiveSide = resolvedSide ?? wedding.custom_config?.countdown_target_side ?? 'groom';
   const primaryEvent =
     effectiveSide === 'bride' ? wedding.bride_event : wedding.groom_event;
+  const cssVars = buildWeddingThemeCssVars({
+    theme,
+    styleCategory: template.style_category,
+    aiConfig,
+  });
 
   return (
-    <div
-      className="min-h-[100dvh] overflow-x-clip transition-colors duration-300"
-      style={{
-        backgroundColor: theme.background_color,
-        color: theme.text_color,
-        fontFamily: 'var(--font-be-vietnam), system-ui, sans-serif',
-      }}
-    >
-      {sections.music && wedding.music_url && (
-        <audio
-          ref={audioRef}
-          src={wedding.music_url}
-          loop
-          preload="auto"
-          playsInline
-          onEnded={handleAudioInactive}
-          onPause={handleAudioInactive}
-          onError={handleAudioInactive}
-        />
-      )}
+    <WeddingThemeCssVarsProvider cssVars={cssVars}>
+      <AnimationProfileProvider profile={aiConfig?.animationProfile ?? 'editorial-slide'}>
+        <div
+          className="relative min-h-[100dvh] overflow-x-clip transition-colors duration-300"
+          style={{
+            ...cssVars,
+            backgroundColor: 'var(--t-bg-primary)',
+            color: 'var(--t-text-primary)',
+            fontFamily: 'var(--t-font-body)',
+          }}
+        >
+          {ambientOverlay}
 
-      {isSplashMounted && (
-        <SplashEnvelope
-          groomName={wedding.groom_info.short_name}
-          brideName={wedding.bride_info.short_name}
-          guestName={resolvedGuestName}
-          solarDate={primaryEvent.solar_date}
-          lunarDate={primaryEvent.lunar_date}
-          theme={theme}
-          styleCategory={template.style_category}
-          onOpen={openInvitation}
-        />
-      )}
+          {sections.music && wedding.music_url && (
+            <audio
+              ref={audioRef}
+              src={wedding.music_url}
+              loop
+              preload="auto"
+              playsInline
+              onEnded={handleAudioInactive}
+              onPause={handleAudioInactive}
+              onError={handleAudioInactive}
+            />
+          )}
 
-      <main className={isOpened ? 'overflow-x-clip' : 'h-[100dvh] overflow-hidden'}>
-        <ViewportAnimationPause>
-          {children({ primaryEvent, resolvedGuestName, resolvedSide, isOpened, isIntroReady })}
-        </ViewportAnimationPause>
-      </main>
+          {showEnvelope && isSplashMounted && (
+            <SplashEnvelope
+              groomName={wedding.groom_info.short_name}
+              brideName={wedding.bride_info.short_name}
+              guestName={resolvedGuestName}
+              solarDate={primaryEvent.solar_date}
+              lunarDate={primaryEvent.lunar_date}
+              openingEyebrow={aiConfig?.styleCopy.openingEyebrow}
+              theme={theme}
+              styleCategory={template.style_category}
+              onOpen={openInvitation}
+            />
+          )}
 
-      {isOpened && sections.music && wedding.music_url && (
-        <MusicPlayerButton
-          isPlaying={isPlaying}
-          musicTitle={wedding.music_title}
-          theme={theme}
-          onToggle={toggleMusic}
-          hidden={isTypingOrKeyboardOpen}
-        />
-      )}
-    </div>
+          <main className={!shouldLockScroll ? 'overflow-x-clip' : 'h-[100dvh] overflow-hidden'}>
+            {children({
+              primaryEvent,
+              resolvedGuestName,
+              resolvedSide,
+              isOpened: effectiveOpened,
+              isIntroReady: effectiveIntroReady,
+            })}
+          </main>
+
+          {effectiveOpened && sections.music && wedding.music_url && (
+            <MusicPlayerButton
+              isPlaying={isPlaying}
+              musicTitle={wedding.music_title}
+              theme={theme}
+              onToggle={toggleMusic}
+              hidden={isTypingOrKeyboardOpen}
+            />
+          )}
+        </div>
+      </AnimationProfileProvider>
+    </WeddingThemeCssVarsProvider>
   );
 }

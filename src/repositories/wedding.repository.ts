@@ -21,7 +21,7 @@ import {
 } from '../validators/wedding.validator.js';
 
 const PUBLIC_WEDDING_COLUMNS =
-  'id, slug, template_id, package_type, is_active, status, groom_info, bride_info, groom_event, bride_event, cover_image_url, og_image_url, album_urls, music_url, music_title, love_story, timeline, bank_info, custom_config, published_at, expires_at, created_at, updated_at';
+  'id, slug, template_id, package_type, is_active, status, groom_info, bride_info, groom_event, bride_event, cover_image_url, og_image_url, album_urls, music_url, music_title, love_story, timeline, bank_info, custom_config, template_config_snapshot, published_at, expires_at, created_at, updated_at';
 
 interface RawPublicWeddingWithTemplate extends PublicWeddingRecord {
   template: TemplateRecord | TemplateRecord[] | null;
@@ -32,6 +32,11 @@ function normalizeWeddingWithTemplate(
 ): PublicWeddingWithTemplate | null {
   const template = Array.isArray(raw.template) ? raw.template[0] : raw.template;
   if (!template) {
+    return null;
+  }
+
+  // Cho phép render thiệp với cả mẫu đang mở bán (published) và mẫu đã ngừng bán (archived), chặn mẫu nháp (draft)
+  if (template.status !== 'published' && template.status !== 'archived') {
     return null;
   }
 
@@ -311,7 +316,7 @@ export class WeddingRepository {
   ): Promise<ServiceResult<PublicWeddingRecord>> {
     const { data: template, error: templateError } = await this.client
       .from('templates')
-      .select('id, is_active')
+      .select('id, status, render_mode, config')
       .eq('id', newTemplateId)
       .maybeSingle();
 
@@ -319,13 +324,21 @@ export class WeddingRepository {
       return { data: null, error: `Không thể kiểm tra mẫu thiệp mới: ${templateError.message}` };
     }
 
-    if (!template || !template.is_active) {
+    if (!template || template.status !== 'published') {
       return { data: null, error: 'Mẫu thiệp được chọn không tồn tại hoặc đã ngừng cung cấp.' };
     }
 
+    const nextSnapshot =
+      template.render_mode === 'ai_dynamic'
+        ? JSON.parse(JSON.stringify(template.config ?? {}))
+        : null;
+
     const { data, error } = await this.client
       .from('weddings')
-      .update({ template_id: newTemplateId })
+      .update({
+        template_id: newTemplateId,
+        template_config_snapshot: nextSnapshot,
+      })
       .eq('id', weddingId)
       .select('*')
       .single();

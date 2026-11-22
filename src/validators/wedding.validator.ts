@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { validateAlbumCountForPackage } from '../config/pricing-packages.js';
+import type { TemplateDynamicConfig } from '../types/template.types.js';
 import type { CreateWeddingInput, UpdateWeddingInput } from '../types/wedding.types.js';
 
 /**
@@ -184,6 +185,7 @@ const baseCreateWeddingSchema = z.object({
   timeline: z.array(timelineItemSchema).optional(),
   bank_info: weddingBankInfoSchema.optional(),
   custom_config: weddingCustomConfigSchema.optional(),
+  template_config_snapshot: z.custom<TemplateDynamicConfig>().nullable().optional(),
 });
 
 export const createWeddingSchema = baseCreateWeddingSchema.superRefine((data, ctx) => {

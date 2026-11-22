@@ -67,14 +67,67 @@ CREATE TABLE IF NOT EXISTS public.templates (
   style_category public.template_style NOT NULL,
   features JSONB NOT NULL DEFAULT '["countdown","album","love_story","timeline","map","music","bank_qr","rsvp"]'::jsonb,
   default_config JSONB NOT NULL DEFAULT '{}'::jsonb,
-  is_active BOOLEAN NOT NULL DEFAULT true,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'archived')),
+  render_mode TEXT NOT NULL DEFAULT 'static' CHECK (render_mode IN ('static', 'ai_dynamic')),
+  schema_version INTEGER NOT NULL DEFAULT 1,
+  config JSONB NOT NULL DEFAULT '{}'::jsonb,
+  background_path TEXT NULL,
   sort_order INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT chk_templates_ai_dynamic_published_config CHECK (
+    render_mode <> 'ai_dynamic'
+    OR status <> 'published'
+    OR (jsonb_typeof(config) = 'object' AND config <> '{}'::jsonb)
+  )
 );
 
+-- Nâng cấp đồng bộ nếu bảng templates cũ đã tồn tại với cột is_active
+DROP POLICY IF EXISTS "Public can view active templates" ON public.templates;
+DROP POLICY IF EXISTS "Public can read active templates" ON public.templates;
+
+ALTER TABLE public.templates
+  ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'draft',
+  ADD COLUMN IF NOT EXISTS render_mode TEXT NOT NULL DEFAULT 'static',
+  ADD COLUMN IF NOT EXISTS schema_version INTEGER NOT NULL DEFAULT 1,
+  ADD COLUMN IF NOT EXISTS config JSONB NOT NULL DEFAULT '{}'::jsonb,
+  ADD COLUMN IF NOT EXISTS background_path TEXT NULL;
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'templates'
+      AND column_name = 'is_active'
+  ) THEN
+    UPDATE public.templates
+    SET status = CASE WHEN is_active THEN 'published' ELSE 'archived' END;
+  END IF;
+END $$;
+
+DROP INDEX IF EXISTS public.idx_templates_active_sort;
+ALTER TABLE public.templates DROP COLUMN IF EXISTS is_active;
+
+ALTER TABLE public.templates DROP CONSTRAINT IF EXISTS chk_templates_status;
+ALTER TABLE public.templates
+  ADD CONSTRAINT chk_templates_status CHECK (status IN ('draft', 'published', 'archived'));
+
+ALTER TABLE public.templates DROP CONSTRAINT IF EXISTS chk_templates_render_mode;
+ALTER TABLE public.templates
+  ADD CONSTRAINT chk_templates_render_mode CHECK (render_mode IN ('static', 'ai_dynamic'));
+
+ALTER TABLE public.templates DROP CONSTRAINT IF EXISTS chk_templates_ai_dynamic_published_config;
+ALTER TABLE public.templates
+  ADD CONSTRAINT chk_templates_ai_dynamic_published_config CHECK (
+    render_mode <> 'ai_dynamic'
+    OR status <> 'published'
+    OR (jsonb_typeof(config) = 'object' AND config <> '{}'::jsonb)
+  );
+
 CREATE INDEX IF NOT EXISTS idx_templates_style_category ON public.templates (style_category);
-CREATE INDEX IF NOT EXISTS idx_templates_active_sort ON public.templates (is_active, sort_order ASC, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_templates_status_sort ON public.templates (status, sort_order ASC, created_at DESC);
 
 DROP TRIGGER IF EXISTS trg_templates_updated_at ON public.templates;
 CREATE TRIGGER trg_templates_updated_at
@@ -104,6 +157,7 @@ CREATE TABLE IF NOT EXISTS public.weddings (
   timeline JSONB NOT NULL DEFAULT '[]'::jsonb,
   bank_info JSONB NOT NULL DEFAULT '[]'::jsonb,
   custom_config JSONB NOT NULL DEFAULT '{}'::jsonb,
+  template_config_snapshot JSONB NULL,
   published_at TIMESTAMPTZ,
   expires_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -116,6 +170,7 @@ CREATE TABLE IF NOT EXISTS public.weddings (
 );
 
 ALTER TABLE public.weddings ADD COLUMN IF NOT EXISTS og_image_url TEXT NULL;
+ALTER TABLE public.weddings ADD COLUMN IF NOT EXISTS template_config_snapshot JSONB NULL;
 
 CREATE INDEX IF NOT EXISTS idx_weddings_template_id ON public.weddings (template_id);
 CREATE INDEX IF NOT EXISTS idx_weddings_is_active_status ON public.weddings (is_active, status);
@@ -245,6 +300,40 @@ CREATE POLICY "Public can view wedding media"
   TO anon, authenticated
   USING (bucket_id = 'wedding-media');
 
+DROP POLICY IF EXISTS "Admin can insert wedding media" ON storage.objects;
+CREATE POLICY "Admin can insert wedding media"
+  ON storage.objects
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    bucket_id = 'wedding-media'
+    AND (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
+
+DROP POLICY IF EXISTS "Admin can update wedding media" ON storage.objects;
+CREATE POLICY "Admin can update wedding media"
+  ON storage.objects
+  FOR UPDATE
+  TO authenticated
+  USING (
+    bucket_id = 'wedding-media'
+    AND (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  )
+  WITH CHECK (
+    bucket_id = 'wedding-media'
+    AND (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
+
+DROP POLICY IF EXISTS "Admin can delete wedding media" ON storage.objects;
+CREATE POLICY "Admin can delete wedding media"
+  ON storage.objects
+  FOR DELETE
+  TO authenticated
+  USING (
+    bucket_id = 'wedding-media'
+    AND (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
+
 -- 8. Khóa quyền truy cập bảng dữ liệu chỉ qua máy chủ (Service Role)
 ALTER TABLE public.templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.weddings ENABLE ROW LEVEL SECURITY;
@@ -264,8 +353,42 @@ DROP POLICY IF EXISTS "Public can submit new wishes" ON public.wishes;
 DROP POLICY IF EXISTS "Public can create new template orders" ON public.orders;
 DROP POLICY IF EXISTS "Public can view pricing settings" ON public.pricing_settings;
 
+-- Chính sách RLS riêng cho bảng templates:
+-- - anon và người dùng thường chỉ đọc được status IN ('published', 'archived') (chặn draft)
+-- - Chỉ tài khoản Admin mới đọc được draft và có quyền INSERT, UPDATE, DELETE
+DROP POLICY IF EXISTS "Anon can view published or archived templates" ON public.templates;
+DROP POLICY IF EXISTS "Authenticated can view published or archived templates" ON public.templates;
+DROP POLICY IF EXISTS "Admin has full access to templates" ON public.templates;
+DROP POLICY IF EXISTS "Service role has full access to templates" ON public.templates;
+
+CREATE POLICY "Anon can view published or archived templates"
+  ON public.templates
+  FOR SELECT
+  TO anon
+  USING (status IN ('published', 'archived'));
+
+CREATE POLICY "Authenticated can view published or archived templates"
+  ON public.templates
+  FOR SELECT
+  TO authenticated
+  USING (status IN ('published', 'archived'));
+
+CREATE POLICY "Admin has full access to templates"
+  ON public.templates
+  FOR ALL
+  TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  WITH CHECK ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+CREATE POLICY "Service role has full access to templates"
+  ON public.templates
+  FOR ALL
+  TO service_role
+  USING (true)
+  WITH CHECK (true);
+
 -- 9. Nạp 4 mẫu thiệp chuẩn ban đầu (không ghi đè nếu đã tồn tại)
-INSERT INTO public.templates (id, name, slug, description, thumbnail_url, demo_url, style_category, features, default_config, is_active, sort_order)
+INSERT INTO public.templates (id, name, slug, description, thumbnail_url, demo_url, style_category, features, default_config, status, render_mode, schema_version, config, background_path, sort_order)
 VALUES
   (
     '11111111-1111-4111-8111-111111111101',
@@ -277,7 +400,11 @@ VALUES
     'modern',
     '["countdown","album","love_story","timeline","map","music","bank_qr","rsvp"]'::jsonb,
     '{"primary_color":"#B76E79","secondary_color":"#F8ECEE","background_color":"#FFFDFD","text_color":"#2D2426","heading_font":"Playfair Display","body_font":"Be Vietnam Pro","layout_variant":"editorial"}'::jsonb,
-    true,
+    'published',
+    'static',
+    1,
+    '{}'::jsonb,
+    NULL,
     1
   ),
   (
@@ -290,7 +417,11 @@ VALUES
     'traditional',
     '["countdown","album","love_story","timeline","map","music","bank_qr","rsvp"]'::jsonb,
     '{"primary_color":"#9E1B24","secondary_color":"#D4AF37","background_color":"#FFF9F2","text_color":"#3A1C1A","heading_font":"Cormorant Garamond","body_font":"Be Vietnam Pro","layout_variant":"classic-framed"}'::jsonb,
-    true,
+    'published',
+    'static',
+    1,
+    '{}'::jsonb,
+    NULL,
     2
   ),
   (
@@ -303,7 +434,11 @@ VALUES
     'minimalist',
     '["countdown","album","love_story","timeline","map","music","bank_qr","rsvp"]'::jsonb,
     '{"primary_color":"#5C635A","secondary_color":"#EAE7E1","background_color":"#FAFAF8","text_color":"#222522","heading_font":"Lora","body_font":"Be Vietnam Pro","layout_variant":"clean-grid"}'::jsonb,
-    true,
+    'published',
+    'static',
+    1,
+    '{}'::jsonb,
+    NULL,
     3
   ),
   (
@@ -316,7 +451,11 @@ VALUES
     'chibi',
     '["countdown","album","love_story","timeline","map","music","bank_qr","rsvp"]'::jsonb,
     '{"primary_color":"#E07A5F","secondary_color":"#F4F1DE","background_color":"#FFFDF9","text_color":"#3D405B","heading_font":"Playfair Display","body_font":"Be Vietnam Pro","layout_variant":"story-cards"}'::jsonb,
-    true,
+    'published',
+    'static',
+    1,
+    '{}'::jsonb,
+    NULL,
     4
   )
 ON CONFLICT (slug) DO NOTHING;

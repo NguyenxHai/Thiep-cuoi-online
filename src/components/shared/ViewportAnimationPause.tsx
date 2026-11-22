@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 interface ViewportAnimationPauseProps {
   children: ReactNode;
+  disabled?: boolean;
   className?: string;
 }
 
@@ -13,12 +14,18 @@ interface ViewportAnimationPauseProps {
  */
 export function ViewportAnimationPause({
   children,
+  disabled = false,
   className = '',
 }: ViewportAnimationPauseProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
+    if (disabled) {
+      setIsVisible(true);
+      return undefined;
+    }
+
     const node = containerRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') {
       return undefined;
@@ -36,12 +43,12 @@ export function ViewportAnimationPause({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [disabled]);
 
   return (
     <div
       ref={containerRef}
-      data-motion-paused={isVisible ? 'false' : 'true'}
+      data-motion-paused={!disabled && !isVisible ? 'true' : 'false'}
       className={className}
     >
       {children}

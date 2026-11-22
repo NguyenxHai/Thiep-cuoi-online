@@ -12,7 +12,7 @@ interface MusicPlayerButtonProps {
 }
 
 /**
- * Nút điều khiển bật hoặc tắt bản nhạc nền cố định tại góc màn hình.
+ * Nút điều khiển bật hoặc tắt bản nhạc nền cố định tại góc màn hình (đọc biến CSS --t-*).
  */
 export function MusicPlayerButton({
   isPlaying,
@@ -33,16 +33,19 @@ export function MusicPlayerButton({
         aria-pressed={isPlaying}
         className="flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium shadow-lg transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 sm:gap-2.5 sm:px-4 sm:py-2.5"
         style={{
-          backgroundColor: theme.background_color,
-          borderColor: `${theme.primary_color}55`,
-          color: theme.text_color,
+          backgroundColor: `var(--t-bg-surface, ${theme.background_color})`,
+          borderColor: 'var(--t-border-color)',
+          color: `var(--t-text-primary, ${theme.text_color})`,
         }}
         aria-label={isPlaying ? 'Tạm dừng nhạc nền' : 'Phát nhạc nền'}
         title={musicTitle ?? 'Nhạc nền thiệp cưới'}
       >
         <span
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"
-          style={{ backgroundColor: theme.primary_color }}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+          style={{
+            backgroundColor: `var(--t-accent, ${theme.primary_color})`,
+            color: 'var(--t-accent-text, #FFFFFF)',
+          }}
         >
           {isPlaying ? <PauseIcon className="h-3.5 w-3.5" /> : <PlayIcon className="h-3.5 w-3.5" />}
         </span>

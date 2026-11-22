@@ -57,9 +57,9 @@ function getAdminRuntimeState(): GlobalAdminRuntimeState {
   return globalForAdminStore.__weddingAdminRuntimeState;
 }
 
-export function listMockTemplates(onlyActive = false): TemplateRecord[] {
+export function listMockTemplates(onlyPublished = false): TemplateRecord[] {
   const all = getAdminRuntimeState().templates;
-  const filtered = onlyActive ? all.filter((tpl) => tpl.is_active) : all;
+  const filtered = onlyPublished ? all.filter((tpl) => tpl.status === 'published') : all;
   return [...filtered].sort((a, b) => a.sort_order - b.sort_order);
 }
 
@@ -71,6 +71,10 @@ export function getMockTemplateById(id: string): TemplateRecord | null {
   return getAdminRuntimeState().templates.find((tpl) => tpl.id === id) ?? null;
 }
 
+export function countMockWeddingsByTemplateId(templateId: string): number {
+  return getAdminRuntimeState().weddings.filter((w) => w.template_id === templateId).length;
+}
+
 export function createMockTemplateRecord(input: {
   name: string;
   slug: string;
@@ -78,7 +82,11 @@ export function createMockTemplateRecord(input: {
   thumbnail_url: string;
   style_category: TemplateRecord['style_category'];
   default_config?: TemplateRecord['default_config'];
-  is_active?: boolean;
+  status?: TemplateRecord['status'];
+  render_mode?: TemplateRecord['render_mode'];
+  schema_version?: number;
+  config?: TemplateRecord['config'];
+  background_path?: string | null;
 }): TemplateRecord {
   const state = getAdminRuntimeState();
   const cleanSlug = input.slug.trim().toLowerCase();
@@ -102,7 +110,11 @@ export function createMockTemplateRecord(input: {
       background_color: '#FFFDFD',
       text_color: '#2D2426',
     },
-    is_active: input.is_active ?? true,
+    status: input.status ?? 'draft',
+    render_mode: input.render_mode ?? 'static',
+    schema_version: input.schema_version ?? 1,
+    config: input.config ?? {},
+    background_path: input.background_path ?? null,
     sort_order: state.templates.length + 1,
     created_at: now,
     updated_at: now,
@@ -117,7 +129,17 @@ export function updateMockTemplateRecord(
   patch: Partial<
     Pick<
       TemplateRecord,
-      'name' | 'slug' | 'description' | 'thumbnail_url' | 'style_category' | 'default_config' | 'is_active'
+      | 'name'
+      | 'slug'
+      | 'description'
+      | 'thumbnail_url'
+      | 'style_category'
+      | 'default_config'
+      | 'status'
+      | 'render_mode'
+      | 'schema_version'
+      | 'config'
+      | 'background_path'
     >
   >,
 ): TemplateRecord | null {
@@ -132,6 +154,37 @@ export function updateMockTemplateRecord(
     updated_at: new Date().toISOString(),
   });
   return target;
+}
+
+export function cloneMockTemplateAsDraft(
+  sourceId: string,
+  nextSlug: string,
+  nextName: string,
+): TemplateRecord | null {
+  const state = getAdminRuntimeState();
+  const source = state.templates.find((tpl) => tpl.id === sourceId);
+  if (!source) {
+    return null;
+  }
+
+  const now = new Date().toISOString();
+  const cloned: TemplateRecord = {
+    ...source,
+    id: randomUUID(),
+    name: nextName,
+    slug: nextSlug,
+    demo_url: `/phuong-huan-wedding?template=${nextSlug}`,
+    features: [...source.features],
+    default_config: { ...source.default_config },
+    config: JSON.parse(JSON.stringify(source.config ?? {})),
+    status: 'draft',
+    sort_order: state.templates.length + 1,
+    created_at: now,
+    updated_at: now,
+  };
+
+  state.templates.push(cloned);
+  return cloned;
 }
 
 export function listMockPublishedWeddingsForAdmin(): WeddingRecord[] {
@@ -184,6 +237,7 @@ export function createMockWeddingRecord(
       show_music: true,
       show_map: true,
     },
+    template_config_snapshot: input.template_config_snapshot ?? null,
     published_at: nowIso,
     expires_at: calculatePackageExpiresAt(input.package_type, now),
     created_at: nowIso,
@@ -278,13 +332,21 @@ export function getMockRenderedWeddingFromStore(
     return null;
   }
 
-  // Luôn tra cứu mẫu kể cả khi mẫu đó vừa được gạt Ẩn khỏi trang chủ, giúp thiệp cũ không bị lỗi
+  // Giữ nguyên quyền đọc cả mẫu published và archived để thiệp cũ không bị lỗi; chặn tuyệt đối bản draft
   const matchedTemplate =
     (templateSlugOverride
-      ? state.templates.find((t) => t.slug === templateSlugOverride)
+      ? state.templates.find(
+          (t) =>
+            t.slug === templateSlugOverride &&
+            (t.status === 'published' || t.status === 'archived'),
+        )
       : undefined) ??
-    state.templates.find((t) => t.id === weddingRecord.template_id) ??
-    state.templates[0];
+    state.templates.find(
+      (t) =>
+        t.id === weddingRecord.template_id &&
+        (t.status === 'published' || t.status === 'archived'),
+    ) ??
+    state.templates.find((t) => t.status === 'published' || t.status === 'archived');
 
   if (!matchedTemplate) {
     return null;

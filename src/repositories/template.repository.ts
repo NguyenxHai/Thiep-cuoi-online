@@ -2,9 +2,12 @@ import type { TypedSupabaseClient } from '../config/supabase-client.js';
 import type { ServiceResult } from '../types/common.types.js';
 import type {
   TemplateDefaultConfig,
+  TemplateDynamicConfig,
   TemplateFeatureCode,
   TemplateFilterOptions,
   TemplateRecord,
+  TemplateRenderMode,
+  TemplateStatus,
   TemplateStyleCategory,
 } from '../types/template.types.js';
 
@@ -16,7 +19,11 @@ export interface CreateTemplateInput {
   demo_url?: string;
   style_category: TemplateStyleCategory;
   default_config?: TemplateDefaultConfig;
-  is_active?: boolean;
+  status?: TemplateStatus;
+  render_mode?: TemplateRenderMode;
+  schema_version?: number;
+  config?: TemplateDynamicConfig;
+  background_path?: string | null;
   sort_order?: number;
 }
 
@@ -40,12 +47,39 @@ export class TemplateRepository {
   constructor(private readonly client: TypedSupabaseClient) {}
 
   /**
-   * Lấy danh sách mẫu thiệp, hỗ trợ lọc theo phong cách và trạng thái hoạt động.
+   * Lấy danh sách mẫu thiệp cho trang cửa hàng và trang kho mẫu công khai.
+   * Luôn gắn điều kiện lọc cứng status = 'published' (ẩn cả draft lẫn archived).
+   */
+  async listCatalogTemplates(
+    filters: Pick<TemplateFilterOptions, 'style_category'> = {},
+  ): Promise<ServiceResult<TemplateRecord[]>> {
+    let query = this.client
+      .from('templates')
+      .select('*')
+      .eq('status', 'published')
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: false });
+
+    if (filters.style_category) {
+      query = query.eq('style_category', filters.style_category);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      return { data: null, error: `Không thể tải danh sách mẫu thiệp: ${error.message}` };
+    }
+
+    return { data: data ?? [], error: null };
+  }
+
+  /**
+   * Lấy danh sách mẫu thiệp cho quản trị hoặc bộ lọc tổng quát.
    */
   async listTemplates(
     filters: TemplateFilterOptions = {},
   ): Promise<ServiceResult<TemplateRecord[]>> {
-    const onlyActive = filters.only_active ?? true;
+    const onlyPublished = filters.only_published ?? true;
 
     let query = this.client
       .from('templates')
@@ -53,8 +87,10 @@ export class TemplateRepository {
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: false });
 
-    if (onlyActive) {
-      query = query.eq('is_active', true);
+    if (filters.status) {
+      query = query.eq('status', filters.status);
+    } else if (onlyPublished) {
+      query = query.eq('status', 'published');
     }
 
     if (filters.style_category) {
@@ -68,6 +104,73 @@ export class TemplateRepository {
     }
 
     return { data: data ?? [], error: null };
+  }
+
+  /**
+   * Lấy chi tiết mẫu thiệp đang mở bán cho trang cửa hàng / trang kho mẫu (lọc cứng status = 'published').
+   */
+  async getPublishedTemplateBySlug(slug: string): Promise<ServiceResult<TemplateRecord>> {
+    const { data, error } = await this.client
+      .from('templates')
+      .select('*')
+      .eq('slug', slug)
+      .eq('status', 'published')
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, error: `Không thể tra cứu mẫu thiệp: ${error.message}` };
+    }
+
+    if (!data) {
+      return { data: null, error: `Không tìm thấy mẫu thiệp đang mở bán với đường dẫn "${slug}".` };
+    }
+
+    return { data, error: null };
+  }
+
+  /**
+   * Lấy mẫu thiệp để render link thiệp của khách:
+   * giữ nguyên quyền đọc cả 'published' và 'archived', chặn tuyệt đối 'draft'.
+   */
+  async getTemplateForWeddingRenderBySlug(slug: string): Promise<ServiceResult<TemplateRecord>> {
+    const { data, error } = await this.client
+      .from('templates')
+      .select('*')
+      .eq('slug', slug)
+      .in('status', ['published', 'archived'])
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, error: `Không thể tra cứu mẫu thiệp: ${error.message}` };
+    }
+
+    if (!data) {
+      return { data: null, error: `Không tìm thấy mẫu thiệp hợp lệ với đường dẫn "${slug}".` };
+    }
+
+    return { data, error: null };
+  }
+
+  /**
+   * Lấy mẫu thiệp theo mã định danh để render link thiệp của khách (cho phép 'published' và 'archived').
+   */
+  async getTemplateForWeddingRenderById(id: string): Promise<ServiceResult<TemplateRecord>> {
+    const { data, error } = await this.client
+      .from('templates')
+      .select('*')
+      .eq('id', id)
+      .in('status', ['published', 'archived'])
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, error: `Không thể tra cứu mẫu thiệp: ${error.message}` };
+    }
+
+    if (!data) {
+      return { data: null, error: 'Không tìm thấy mẫu thiệp hợp lệ tương ứng.' };
+    }
+
+    return { data, error: null };
   }
 
   /**
@@ -129,7 +232,11 @@ export class TemplateRepository {
         style_category: input.style_category,
         features: FULL_TEMPLATE_FEATURES,
         default_config: input.default_config ?? {},
-        is_active: input.is_active ?? true,
+        status: input.status ?? 'draft',
+        render_mode: input.render_mode ?? 'static',
+        schema_version: input.schema_version ?? 1,
+        config: input.config ?? {},
+        background_path: input.background_path ?? null,
         sort_order: input.sort_order ?? 10,
       })
       .select('*')
@@ -143,7 +250,7 @@ export class TemplateRepository {
   }
 
   /**
-   * Cập nhật thông tin khai báo hoặc màu sắc mặc định của một mẫu thiệp hiện có.
+   * Cập nhật thông tin khai báo hoặc cấu hình của một mẫu thiệp hiện có.
    */
   async updateTemplate(
     id: string,
@@ -159,7 +266,11 @@ export class TemplateRepository {
         ...(input.demo_url !== undefined ? { demo_url: input.demo_url?.trim() } : {}),
         ...(input.style_category !== undefined ? { style_category: input.style_category } : {}),
         ...(input.default_config !== undefined ? { default_config: input.default_config } : {}),
-        ...(input.is_active !== undefined ? { is_active: input.is_active } : {}),
+        ...(input.status !== undefined ? { status: input.status } : {}),
+        ...(input.render_mode !== undefined ? { render_mode: input.render_mode } : {}),
+        ...(input.schema_version !== undefined ? { schema_version: input.schema_version } : {}),
+        ...(input.config !== undefined ? { config: input.config } : {}),
+        ...(input.background_path !== undefined ? { background_path: input.background_path } : {}),
         ...(input.sort_order !== undefined ? { sort_order: input.sort_order } : {}),
       })
       .eq('id', id)
@@ -174,10 +285,29 @@ export class TemplateRepository {
   }
 
   /**
-   * Bật hoặc ẩn một mẫu thiệp khỏi danh mục bán công khai mà không xóa dữ liệu,
-   * đảm bảo các thiệp cũ của khách hàng đang gắn với mẫu này không bị lỗi.
+   * Đếm số lượng thiệp cưới hiện đang gắn với một mẫu thiệp.
    */
-  async toggleTemplateActive(id: string, isActive: boolean): Promise<ServiceResult<TemplateRecord>> {
-    return this.updateTemplate(id, { is_active: isActive });
+  async countReferencedWeddings(templateId: string): Promise<ServiceResult<number>> {
+    const { count, error } = await this.client
+      .from('weddings')
+      .select('id', { count: 'exact', head: true })
+      .eq('template_id', templateId);
+
+    if (error) {
+      return { data: null, error: `Không thể kiểm tra danh sách thiệp đang sử dụng mẫu: ${error.message}` };
+    }
+
+    return { data: count ?? 0, error: null };
+  }
+
+  /**
+   * Chuyển trạng thái mẫu thiệp (draft / published / archived) mà không xóa dữ liệu,
+   * đảm bảo các thiệp cũ của khách hàng đang gắn với mẫu này không bị ảnh hưởng.
+   */
+  async updateTemplateStatus(
+    id: string,
+    status: TemplateStatus,
+  ): Promise<ServiceResult<TemplateRecord>> {
+    return this.updateTemplate(id, { status });
   }
 }

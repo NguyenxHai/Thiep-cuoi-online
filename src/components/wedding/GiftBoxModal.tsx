@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { useClipboardCopy } from '@/hooks/useClipboardCopy';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
@@ -9,24 +10,26 @@ import type { WeddingBankInfo } from '@/types/wedding.types';
 import { downloadQrImage } from '@/utils/download-qr';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { CheckIcon, CloseIcon, CopyIcon, DownloadIcon, GiftIcon } from './ButtonIcons';
+import { buildWeddingThemeCssVars, useWeddingThemeCssVars } from './theme-css-vars';
 
 interface GiftBoxModalProps {
   bankInfo: WeddingBankInfo;
   theme: ResolvedWeddingTheme;
-  styleCategory: TemplateStyleCategory;
+  styleCategory?: TemplateStyleCategory;
+  sectionTitle?: string;
   preferredSide?: PreferredGuestSide;
   revealOnScroll?: boolean;
   revealReady?: boolean;
 }
 
 /**
- * Hộp mừng cưới hiển thị ảnh mã QR thuần và thông tin ngân hàng Nhà Trai - Nhà Gái,
- * kèm nút sao chép số tài khoản tương thích Webview và nút tải ảnh mã QR về điện thoại.
+ * Hộp mừng cưới đọc màu sắc, bo góc, kiểu viền và phông chữ từ biến CSS dùng chung (--t-*).
  */
 export function GiftBoxModal({
   bankInfo,
   theme,
-  styleCategory,
+  styleCategory = 'modern',
+  sectionTitle = 'Hộp Mừng Cưới',
   preferredSide = null,
   revealOnScroll = false,
   revealReady = true,
@@ -35,6 +38,8 @@ export function GiftBoxModal({
   const [downloadingSide, setDownloadingSide] = useState<string | null>(null);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
   const { copiedKey, notice: copyNotice, copy } = useClipboardCopy();
+  const contextCssVars = useWeddingThemeCssVars();
+  const portalCssVars = contextCssVars ?? buildWeddingThemeCssVars({ theme, styleCategory });
 
   if (!bankInfo || bankInfo.length === 0) {
     return null;
@@ -64,99 +69,96 @@ export function GiftBoxModal({
     }
   };
 
-  const isTraditional = styleCategory === 'traditional';
-  const isMinimalist = styleCategory === 'minimalist';
-
   return (
-    <section className="py-12 px-4">
+    <section className="px-4 py-12">
       <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="scale-pop">
-      <div
-        className={`mx-auto max-w-3xl p-8 text-center ${
-          isTraditional
-            ? 'border-2 border-[#D4AF37]/70 bg-[#FFFDF8]'
-            : isMinimalist
-              ? 'border border-[#DCD8CF] bg-white'
-              : 'rounded-2xl border bg-white shadow-sm'
-        }`}
-        style={{
-          borderColor: isTraditional
-            ? '#D4AF37'
-            : isMinimalist
-              ? '#DCD8CF'
-              : `${theme.primary_color}30`,
-        }}
-      >
-        <p
-          className="text-xs uppercase tracking-[0.26em]"
-          style={{ color: theme.primary_color }}
-        >
-          Gửi trao tấm lòng
-        </p>
-        <h2
-          className="mt-2 text-2xl font-semibold sm:text-3xl"
+        <div
+          className="mx-auto max-w-3xl p-8 text-center"
           style={{
-            fontFamily: isTraditional
-              ? 'var(--font-cormorant), Georgia, serif'
-              : isMinimalist
-                ? 'var(--font-lora), Georgia, serif'
-                : 'var(--font-playfair), Georgia, serif',
+            backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
+            borderColor: 'var(--t-border-color)',
+            borderStyle: 'solid',
+            borderWidth: 'var(--t-border-width, 1px)',
+            borderRadius: 'var(--t-radius-card, 16px)',
+            boxShadow: 'var(--t-card-shadow, 0 1px 3px rgba(0,0,0,0.06))',
           }}
         >
-          Hộp Mừng Cưới
-        </h2>
-        <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed opacity-80">
-          Sự hiện diện của quý khách là niềm vinh hạnh lớn nhất của gia đình. Nếu ở xa không thể
-          tham dự trực tiếp, quý khách có thể gửi lời chúc và quà mừng qua thông tin bên dưới.
-        </p>
-
-        <div className="mt-6">
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            className="inline-flex items-center gap-2.5 rounded-full px-7 py-3 text-sm font-medium text-white shadow-md transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2"
-            style={{ backgroundColor: theme.primary_color }}
+          <p
+            className="text-xs uppercase tracking-[0.26em]"
+            style={{ color: `var(--t-accent, ${theme.primary_color})` }}
           >
-            <GiftIcon className="h-4 w-4" />
-            <span>Mở hộp mừng cưới</span>
-          </button>
+            Gửi trao tấm lòng
+          </p>
+          <h2
+            className="mt-2 py-0.5 text-2xl font-semibold leading-[1.35] sm:text-3xl"
+            style={{ fontFamily: 'var(--t-font-heading)' }}
+          >
+            {sectionTitle}
+          </h2>
+          <p
+            className="mx-auto mt-3 max-w-lg text-sm leading-relaxed"
+            style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.8 }}
+          >
+            Sự hiện diện của quý khách là niềm vinh hạnh lớn nhất của gia đình. Nếu ở xa không thể
+            tham dự trực tiếp, quý khách có thể gửi lời chúc và quà mừng qua thông tin bên dưới.
+          </p>
+
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              className="inline-flex items-center gap-2.5 px-7 py-3 text-sm font-medium shadow-md transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2"
+              style={{
+                backgroundColor: `var(--t-accent, ${theme.primary_color})`,
+                color: 'var(--t-accent-text, #FFFFFF)',
+                borderRadius: 'var(--t-radius-button, 9999px)',
+              }}
+            >
+              <GiftIcon className="h-4 w-4" />
+              <span>Mở hộp mừng cưới</span>
+            </button>
+          </div>
         </div>
-      </div>
       </ScrollReveal>
 
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/70 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Thông tin chuyển khoản mừng cưới"
-        >
+      {isOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className={`relative max-h-[88dvh] w-full max-w-2xl overflow-y-auto overscroll-contain p-6 sm:p-8 ${
-              isTraditional
-                ? 'border-2 border-[#D4AF37] bg-[#FFFDF8]'
-                : isMinimalist
-                  ? 'border border-[#DCD8CF] bg-[#FAFAF8]'
-                  : 'rounded-2xl bg-white shadow-2xl'
-            }`}
-            style={{ color: theme.text_color }}
+            className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/70 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Thông tin chuyển khoản mừng cưới"
+            style={{
+              ...portalCssVars,
+              fontFamily: 'var(--t-font-body)',
+            }}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-black/10 pb-4">
+            <div
+              className="relative max-h-[88dvh] w-full max-w-2xl overflow-y-auto overscroll-contain p-6 shadow-2xl sm:p-8"
+              style={{
+                backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
+                borderColor: 'var(--t-border-color)',
+                borderStyle: 'solid',
+                borderWidth: 'var(--t-border-width, 1px)',
+                borderRadius: 'var(--t-radius-card, 16px)',
+                color: `var(--t-text-primary, ${theme.text_color})`,
+              }}
+            >
+            <div
+              className="flex items-start justify-between gap-4 border-b pb-4"
+              style={{ borderColor: 'var(--t-border-muted)' }}
+            >
               <div>
                 <p
                   className="text-[11px] uppercase tracking-[0.24em]"
-                  style={{ color: theme.primary_color }}
+                  style={{ color: `var(--t-accent, ${theme.primary_color})` }}
                 >
                   Quà mừng trực tuyến
                 </p>
                 <h3
-                  className="mt-1 text-2xl font-semibold"
-                  style={{
-                    fontFamily: isTraditional
-                      ? 'var(--font-cormorant), Georgia, serif'
-                      : isMinimalist
-                        ? 'var(--font-lora), Georgia, serif'
-                        : 'var(--font-playfair), Georgia, serif',
-                  }}
+                  className="mt-1 py-0.5 text-2xl font-semibold leading-[1.35]"
+                  style={{ fontFamily: 'var(--t-font-heading)' }}
                 >
                   Thông Tin Mừng Cưới Hai Bên
                 </h3>
@@ -165,7 +167,8 @@ export function GiftBoxModal({
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-black/15 transition hover:bg-black/5 focus:outline-none"
+                className="flex h-9 w-9 items-center justify-center rounded-full border transition hover:bg-black/5 focus:outline-none"
+                style={{ borderColor: 'var(--t-border-muted)' }}
                 aria-label="Đóng hộp mừng cưới"
               >
                 <CloseIcon className="h-4 w-4" />
@@ -205,17 +208,20 @@ export function GiftBoxModal({
                 return (
                   <div
                     key={accountKey}
-                    className={`flex flex-col items-center p-5 text-center ${
-                      isTraditional
-                        ? 'border border-[#D4AF37]/60 bg-white'
-                        : 'rounded-xl border border-black/10 bg-white'
-                    }`}
+                    className="flex flex-col items-center p-5 text-center"
+                    style={{
+                      backgroundColor: `var(--t-bg-primary, ${theme.background_color})`,
+                      borderColor: 'var(--t-border-color)',
+                      borderStyle: 'solid',
+                      borderWidth: '1px',
+                      borderRadius: 'calc(var(--t-radius-card, 16px) * 0.75)',
+                    }}
                   >
                     <span
                       className="rounded-full px-3 py-1 text-xs font-semibold"
                       style={{
-                        backgroundColor: theme.secondary_color,
-                        color: theme.primary_color,
+                        backgroundColor: `var(--t-accent-soft, ${theme.secondary_color})`,
+                        color: `var(--t-accent, ${theme.primary_color})`,
                       }}
                     >
                       {sideTitle}
@@ -244,8 +250,8 @@ export function GiftBoxModal({
                       <p className="text-xs opacity-75">{account.account_holder}</p>
                       {account.branch && <p className="text-xs opacity-65">{account.branch}</p>}
                       <p
-                        className="pt-1 font-mono text-base font-semibold tracking-wider select-all"
-                        style={{ color: theme.primary_color }}
+                        className="select-all pt-1 font-mono text-base font-semibold tracking-wider"
+                        style={{ color: `var(--t-accent, ${theme.primary_color})` }}
                       >
                         {account.account_number}
                       </p>
@@ -257,11 +263,16 @@ export function GiftBoxModal({
                         onClick={() =>
                           copy(account.account_number, accountKey, 'số tài khoản')
                         }
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition hover:opacity-90 focus:outline-none"
+                        className="inline-flex w-full items-center justify-center gap-2 border px-4 py-2 text-xs font-medium transition hover:opacity-90 focus:outline-none"
                         style={{
-                          borderColor: theme.primary_color,
-                          backgroundColor: isCopied ? theme.primary_color : 'transparent',
-                          color: isCopied ? '#FFFFFF' : theme.primary_color,
+                          borderColor: `var(--t-accent, ${theme.primary_color})`,
+                          backgroundColor: isCopied
+                            ? `var(--t-accent, ${theme.primary_color})`
+                            : 'transparent',
+                          color: isCopied
+                            ? 'var(--t-accent-text, #FFFFFF)'
+                            : `var(--t-accent, ${theme.primary_color})`,
+                          borderRadius: 'var(--t-radius-button, 9999px)',
                         }}
                       >
                         {isCopied ? (
@@ -288,7 +299,11 @@ export function GiftBoxModal({
                               account.account_number,
                             )
                           }
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-black/15 bg-black/[0.03] px-4 py-2 text-xs font-medium transition hover:bg-black/[0.07] focus:outline-none disabled:opacity-60"
+                          className="inline-flex w-full items-center justify-center gap-2 border bg-black/[0.03] px-4 py-2 text-xs font-medium transition hover:bg-black/[0.07] focus:outline-none disabled:opacity-60"
+                          style={{
+                            borderColor: 'var(--t-border-muted)',
+                            borderRadius: 'var(--t-radius-button, 9999px)',
+                          }}
                         >
                           <DownloadIcon className="h-3.5 w-3.5" />
                           <span>{isDownloading ? 'Đang tạo tệp ảnh...' : 'Tải mã QR'}</span>
@@ -299,9 +314,10 @@ export function GiftBoxModal({
                 );
               })}
             </div>
-          </div>
-        </div>
-      )}
+            </div>
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }

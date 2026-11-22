@@ -76,7 +76,7 @@ async function fetchSupabaseTemplateCatalogUncached(): Promise<TemplateRecord[]>
   try {
     const client = createSupabaseAdminClient();
     const repo = new TemplateRepository(client);
-    const result = await repo.listTemplates({ only_active: true });
+    const result = await repo.listCatalogTemplates();
 
     if (result.data && result.data.length > 0) {
       return result.data;
@@ -107,7 +107,7 @@ export async function loadTemplateCatalog(): Promise<TemplateRecord[]> {
 export async function loadTemplateBySlug(slug: string): Promise<TemplateRecord | null> {
   if (!isSupabaseConfigured()) {
     const local = getMockTemplateBySlug(slug);
-    return local && local.is_active ? local : null;
+    return local && local.status === 'published' ? local : null;
   }
 
   const getCachedTemplate = unstable_cache(
@@ -115,15 +115,15 @@ export async function loadTemplateBySlug(slug: string): Promise<TemplateRecord |
       try {
         const client = createSupabaseAdminClient();
         const repo = new TemplateRepository(client);
-        const result = await repo.getTemplateBySlug(slug);
-        if (result.data && result.data.is_active) {
+        const result = await repo.getPublishedTemplateBySlug(slug);
+        if (result.data) {
           return result.data;
         }
       } catch {
         // Rút về nguồn mẫu cục bộ khi chưa kết nối được máy chủ
       }
       const local = getMockTemplateBySlug(slug);
-      return local && local.is_active ? local : null;
+      return local && local.status === 'published' ? local : null;
     },
     ['template-by-slug', slug],
     { revalidate: 60, tags: ['templates'] },
@@ -202,9 +202,11 @@ async function fetchRenderedWeddingFromSupabase(
 
       if (templateSlugOverride && templateSlugOverride !== result.data.template.slug) {
         const templateRepo = new TemplateRepository(client);
-        const overrideRes = await templateRepo.getTemplateBySlug(templateSlugOverride);
+        const overrideRes = await templateRepo.getTemplateForWeddingRenderBySlug(templateSlugOverride);
         const fallbackLocalTemplate = MOCK_TEMPLATES.find(
-          (t) => t.slug === templateSlugOverride,
+          (t) =>
+            t.slug === templateSlugOverride &&
+            (t.status === 'published' || t.status === 'archived'),
         );
         const chosenTemplate = overrideRes.data ?? fallbackLocalTemplate;
 

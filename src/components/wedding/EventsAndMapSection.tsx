@@ -1,5 +1,6 @@
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
+import type { EventVariant } from '@/types/ai-template.types';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import type { WeddingEventDetail } from '@/types/wedding.types';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
@@ -9,7 +10,9 @@ interface EventsAndMapSectionProps {
   brideEvent: WeddingEventDetail;
   showMap: boolean;
   theme: ResolvedWeddingTheme;
-  styleCategory: TemplateStyleCategory;
+  styleCategory?: TemplateStyleCategory;
+  variant?: EventVariant;
+  sectionTitle?: string;
   preferredSide?: PreferredGuestSide;
   revealOnScroll?: boolean;
   revealReady?: boolean;
@@ -28,158 +31,185 @@ function resolveGoogleMapsLink(event: WeddingEventDetail): string | null {
 }
 
 /**
- * Khối hiển thị thông tin ngày giờ dương lịch, âm lịch, địa chỉ và chỉ đường riêng của Nhà Trai và Nhà Gái.
+ * Khối hiển thị thông tin ngày giờ dương lịch, âm lịch, địa chỉ và chỉ đường Nhà Trai & Nhà Gái.
+ * Đọc biến CSS dùng chung (--t-*) và hỗ trợ 3 biến thể bố cục: dual-invitations, timeline-cards, minimal-rows.
  */
 export function EventsAndMapSection({
   groomEvent,
   brideEvent,
   showMap,
   theme,
-  styleCategory,
+  variant = 'dual-invitations',
+  sectionTitle = 'Nghi Lễ Thành Hôn & Vu Quy',
   preferredSide = null,
   revealOnScroll = false,
   revealReady = true,
   singleColumn = false,
 }: EventsAndMapSectionProps) {
-  const isTraditional = styleCategory === 'traditional';
-  const isMinimalist = styleCategory === 'minimalist';
   const groomCard = { key: 'groom' as const, sideLabel: 'Gia đình Nhà Trai', event: groomEvent };
   const brideCard = { key: 'bride' as const, sideLabel: 'Gia đình Nhà Gái', event: brideEvent };
   const events = preferredSide === 'bride' ? [brideCard, groomCard] : [groomCard, brideCard];
 
+  const renderCard = (
+    item: (typeof events)[number],
+    idx: number,
+  ) => {
+    const mapLink = showMap ? resolveGoogleMapsLink(item.event) : null;
+    const isTimelineCard = variant === 'timeline-cards';
+    const isMinimalRow = variant === 'minimal-rows';
+
+    return (
+      <ScrollReveal
+        key={item.key}
+        disabled={!revealOnScroll}
+        ready={revealReady}
+        delayMs={idx * 100}
+        variant={isMinimalRow ? 'slide-up' : idx % 2 === 0 ? 'slide-left' : 'slide-right'}
+      >
+        <div
+          className={`flex h-full flex-col justify-between ${
+            isMinimalRow ? 'border-b px-2 py-6' : 'p-6 sm:p-8'
+          }`}
+          style={
+            isMinimalRow
+              ? { borderColor: 'var(--t-border-color)' }
+              : {
+                  backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
+                  borderColor: 'var(--t-border-color)',
+                  borderStyle: 'solid',
+                  borderWidth: isTimelineCard ? '1px' : 'var(--t-border-width, 1px)',
+                  borderLeftWidth: isTimelineCard ? '4px' : undefined,
+                  borderLeftColor: isTimelineCard ? `var(--t-accent, ${theme.primary_color})` : undefined,
+                  borderRadius: 'var(--t-radius-card, 16px)',
+                  boxShadow: 'var(--t-card-shadow, 0 1px 3px rgba(0,0,0,0.06))',
+                }
+          }
+        >
+          <div className={isMinimalRow ? 'flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between' : ''}>
+            <div className={isMinimalRow ? 'flex-1' : ''}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className="inline-block rounded-full px-3 py-1 text-xs font-medium"
+                  style={{
+                    backgroundColor: `var(--t-accent-soft, ${theme.secondary_color})`,
+                    color: `var(--t-accent, ${theme.primary_color})`,
+                  }}
+                >
+                  {item.sideLabel}
+                </span>
+                {preferredSide === item.key && (
+                  <span
+                    className="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+                    style={{
+                      borderColor: `var(--t-accent, ${theme.primary_color})`,
+                      color: `var(--t-accent, ${theme.primary_color})`,
+                    }}
+                  >
+                    Ưu tiên theo thiệp mời
+                  </span>
+                )}
+              </div>
+
+              <h3
+                className="mt-4 text-2xl font-semibold"
+                style={{ fontFamily: 'var(--t-font-heading)' }}
+              >
+                {item.event.ceremony_name}
+              </h3>
+
+              <div className="mt-4 space-y-2 text-sm">
+                <p>
+                  <span className="font-semibold">Thời gian: </span>
+                  {item.event.time_range}
+                </p>
+                <p>
+                  <span className="font-semibold">Dương lịch: </span>
+                  {item.event.solar_date}
+                </p>
+                <p style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.8 }}>
+                  <span className="font-semibold">Âm lịch: </span>
+                  {item.event.lunar_date}
+                </p>
+                <div className="pt-1.5">
+                  <p className="font-semibold">{item.event.venue_name}</p>
+                  <p
+                    className="mt-1 leading-relaxed"
+                    style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.8 }}
+                  >
+                    {item.event.address_text || item.event.address}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {mapLink && isMinimalRow && (
+              <div className="shrink-0">
+                <a
+                  href={mapLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center rounded-full border px-5 py-2.5 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90"
+                  style={{
+                    borderColor: `var(--t-accent, ${theme.primary_color})`,
+                    color: `var(--t-accent, ${theme.primary_color})`,
+                  }}
+                >
+                  Mở bản đồ chỉ đường
+                </a>
+              </div>
+            )}
+          </div>
+
+          {mapLink && !isMinimalRow && (
+            <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--t-border-muted)' }}>
+              <a
+                href={mapLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center border px-5 py-2.5 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90"
+                style={{
+                  borderColor: `var(--t-accent, ${theme.primary_color})`,
+                  color: `var(--t-accent, ${theme.primary_color})`,
+                  borderRadius: 'var(--t-radius-button, 9999px)',
+                }}
+              >
+                Mở bản đồ chỉ đường
+              </a>
+            </div>
+          )}
+        </div>
+      </ScrollReveal>
+    );
+  };
+
   return (
-    <section className="py-14 px-4">
+    <section className="px-4 py-14">
       <div className="mx-auto max-w-5xl">
         <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
           <div className="text-center">
             <p
               className="text-xs uppercase tracking-[0.26em]"
-              style={{ color: theme.primary_color }}
+              style={{ color: `var(--t-accent, ${theme.primary_color})` }}
             >
               Thời gian &amp; Địa điểm
             </p>
             <h2
               className="mt-2 text-2xl font-semibold sm:text-3xl"
-              style={{
-                fontFamily: isTraditional
-                  ? 'var(--font-cormorant), Georgia, serif'
-                  : isMinimalist
-                    ? 'var(--font-lora), Georgia, serif'
-                    : 'var(--font-playfair), Georgia, serif',
-              }}
+              style={{ fontFamily: 'var(--t-font-heading)' }}
             >
-              Nghi Lễ Thành Hôn &amp; Vu Quy
+              {sectionTitle}
             </h2>
           </div>
         </ScrollReveal>
 
-        <div className={`mt-9 grid gap-6 ${singleColumn ? 'grid-cols-1' : 'md:grid-cols-2'}`}>
-          {events.map(({ key, sideLabel, event }, idx) => {
-            const mapLink = showMap ? resolveGoogleMapsLink(event) : null;
-
-            return (
-              <ScrollReveal
-                key={key}
-                disabled={!revealOnScroll}
-                ready={revealReady}
-                delayMs={idx * 100}
-                variant={idx % 2 === 0 ? 'slide-left' : 'slide-right'}
-              >
-                <div
-                  className={`flex h-full flex-col justify-between p-6 sm:p-8 ${
-                    isTraditional
-                      ? 'border-2 border-[#D4AF37]/70 bg-[#FFFDF8]'
-                      : isMinimalist
-                        ? 'border border-[#DCD8CF] bg-white'
-                        : 'rounded-2xl border bg-white shadow-sm'
-                  }`}
-                  style={{
-                    borderColor: isTraditional
-                      ? '#D4AF37'
-                      : isMinimalist
-                        ? '#DCD8CF'
-                        : `${theme.primary_color}28`,
-                  }}
-                >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className="inline-block rounded-full px-3 py-1 text-xs font-medium"
-                      style={{
-                        backgroundColor: theme.secondary_color,
-                        color: theme.primary_color,
-                      }}
-                    >
-                      {sideLabel}
-                    </span>
-                    {preferredSide === key && (
-                      <span
-                        className="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
-                        style={{
-                          borderColor: theme.primary_color,
-                          color: theme.primary_color,
-                        }}
-                      >
-                        Ưu tiên theo thiệp mời
-                      </span>
-                    )}
-                  </div>
-
-                  <h3
-                    className="mt-4 text-2xl font-semibold"
-                    style={{
-                      fontFamily: isTraditional
-                        ? 'var(--font-cormorant), Georgia, serif'
-                        : isMinimalist
-                          ? 'var(--font-lora), Georgia, serif'
-                          : 'var(--font-playfair), Georgia, serif',
-                    }}
-                  >
-                    {event.ceremony_name}
-                  </h3>
-
-                  <div className="mt-5 space-y-2.5 text-sm">
-                    <p>
-                      <span className="font-semibold">Thời gian: </span>
-                      {event.time_range}
-                    </p>
-                    <p>
-                      <span className="font-semibold">Dương lịch: </span>
-                      {event.solar_date}
-                    </p>
-                    <p className="opacity-80">
-                      <span className="font-semibold">Âm lịch: </span>
-                      {event.lunar_date}
-                    </p>
-                    <div className="pt-2">
-                      <p className="font-semibold">{event.venue_name}</p>
-                      <p className="mt-1 leading-relaxed opacity-80">
-                        {event.address_text || event.address}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {mapLink && (
-                  <div className="mt-6 border-t border-black/10 pt-5">
-                    <a
-                      href={mapLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex w-full items-center justify-center rounded-full border px-5 py-2.5 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90"
-                      style={{
-                        borderColor: theme.primary_color,
-                        color: theme.primary_color,
-                      }}
-                    >
-                      Mở bản đồ chỉ đường
-                    </a>
-                  </div>
-                )}
-              </div>
-              </ScrollReveal>
-            );
-          })}
+        <div
+          className={`mt-9 grid gap-6 ${
+            singleColumn || variant === 'minimal-rows' || variant === 'timeline-cards'
+              ? 'grid-cols-1'
+              : 'md:grid-cols-2'
+          }`}
+        >
+          {events.map((item, idx) => renderCard(item, idx))}
         </div>
       </div>
     </section>

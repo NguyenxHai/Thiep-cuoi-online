@@ -40,10 +40,48 @@ export type {
 export type { Database } from './types/database.types.js';
 export type { CreateOrderInput, OrderRecord, OrderStatus } from './types/order.types.js';
 export type {
+  AiDynamicTemplateConfig,
+  AlbumVariant,
+  AmbientEffect,
+  AnimationProfile,
+  EventVariant,
+  FamilyVariant,
+  FontPairId,
+  FontPairSpec,
+  HeroVariant,
+  HexColor,
+  OptionalSectionBlock,
+  RequiredSectionBlock,
+  SectionBlockId,
+  SemanticColorTokens,
+  TemplateBackgroundLayers,
+  TemplateLayoutVariants,
+  TemplateRelativeAssetPath,
+  TemplateStyleCopy,
+} from './types/ai-template.types.js';
+export {
+  AI_TEMPLATE_SCHEMA_VERSION,
+  ALL_SECTION_BLOCKS,
+  ALBUM_VARIANTS,
+  AMBIENT_EFFECTS,
+  ANIMATION_PROFILES,
+  EVENT_VARIANTS,
+  FAMILY_VARIANTS,
+  FONT_PAIR_IDS,
+  FONT_PAIR_SPECS,
+  HERO_VARIANTS,
+  MAX_SEMANTIC_OVERLAY_OPACITY,
+  OPTIONAL_SECTION_BLOCKS,
+  REQUIRED_SECTION_BLOCKS,
+} from './types/ai-template.types.js';
+export type {
   TemplateDefaultConfig,
+  TemplateDynamicConfig,
   TemplateFeatureCode,
   TemplateFilterOptions,
   TemplateRecord,
+  TemplateRenderMode,
+  TemplateStatus,
   TemplateStyleCategory,
 } from './types/template.types.js';
 export type {
@@ -78,6 +116,19 @@ export type {
 } from './types/wish.types.js';
 
 // Kiểm tra tính hợp lệ đầu vào
+export {
+  aiDynamicTemplateConfigSchema,
+  calculateHexContrastRatio,
+  DEFAULT_AI_DYNAMIC_TEMPLATE_CONFIG,
+  evaluateTemplateColorContrast,
+  MAX_TEMPLATE_SVG_BYTES,
+  parseSafeTemplateConfig,
+  validateStrictAiConfig,
+  type ContrastCheckResult,
+  type ContrastWarning,
+  type StrictAiValidationIssue,
+  type StrictAiValidationResult,
+} from './validators/ai-template.validator.js';
 export {
   albumPhotoSchema,
   bankAccountDetailSchema,
@@ -134,6 +185,11 @@ export {
   type WeddingSectionVisibility,
 } from './services/wedding-renderer.service.js';
 export {
+  buildTemplateConfigSnapshot,
+  TemplateLifecycleService,
+  validateTemplateMutationGuard,
+} from './services/template-lifecycle.service.js';
+export {
   fetchWeddingWishesPipeline,
   resolveWeddingIdentifier,
   submitWishPipeline,
@@ -142,6 +198,12 @@ export {
 } from './services/wish-submission.service.js';
 
 // Bảo vệ chống spam và lọc nội dung nhạy cảm
+export {
+  MAX_SANITIZED_SVG_BYTES,
+  sanitizeTemplateSvgSafe,
+  sanitizeTemplateSvgStrict,
+  type SvgSanitizeStrictResult,
+} from './security/svg-sanitizer.js';
 export {
   checkSensitiveContent,
   validateWishContentSafety,

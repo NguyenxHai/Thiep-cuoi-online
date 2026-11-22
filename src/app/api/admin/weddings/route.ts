@@ -8,12 +8,15 @@ import {
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import {
   createMockWeddingRecord,
+  getMockTemplateById,
   listMockWeddingSlugs,
   toggleMockWeddingActive,
 } from '@/data/mock-admin-store';
+import { TemplateRepository } from '@/repositories/template.repository';
 import { WeddingRepository } from '@/repositories/wedding.repository';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateWeddingCache } from '@/services/cache-revalidation';
+import { buildTemplateConfigSnapshot } from '@/services/template-lifecycle.service';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
 import { cleanupWeddingStorageFolder } from '@/storage/supabase-storage.service';
 import type { AlbumPhoto, CreateWeddingInput, WeddingBankInfo } from '@/types/wedding.types';
@@ -318,11 +321,22 @@ export async function POST(request: NextRequest) {
     },
   };
 
+  let templateConfigSnapshot = buildTemplateConfigSnapshot(getMockTemplateById(data.template_id));
+
   if (hasAdminSupabase()) {
     try {
       const client = createSupabaseAdminClient();
+      const templateRepo = new TemplateRepository(client);
+      const tplRes = await templateRepo.getTemplateById(data.template_id);
+      if (tplRes.data) {
+        templateConfigSnapshot = buildTemplateConfigSnapshot(tplRes.data);
+      }
+
       const repo = new WeddingRepository(client);
-      const saved = await repo.createWedding(weddingInput);
+      const saved = await repo.createWedding({
+        ...weddingInput,
+        template_config_snapshot: templateConfigSnapshot,
+      });
       if (saved.error || !saved.data) {
         return NextResponse.json(
           { error: saved.error || 'Không thể xuất bản hồ sơ đám cưới.' },
@@ -353,6 +367,7 @@ export async function POST(request: NextRequest) {
   // Ở môi trường cục bộ, giữ nguyên cả ảnh nội bộ (/uploads/...) làm ảnh bìa & nhạc nền mặc định
   const localRecord = createMockWeddingRecord({
     ...weddingInput,
+    template_config_snapshot: templateConfigSnapshot,
     package_type: data.package_type,
     cover_image_url: coverImageUrl,
     music_url:

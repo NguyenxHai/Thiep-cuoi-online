@@ -49,7 +49,7 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
       const client = createSupabaseAdminClient();
       const templateRepo = new TemplateRepository(client);
       const [tplRes, weddingRes, orderRes, pricingCheckRes] = await Promise.all([
-        templateRepo.listTemplates({ only_active: false }),
+        templateRepo.listTemplates({ only_published: false }),
         client.from('weddings').select('*').order('created_at', { ascending: false }).limit(100),
         client.from('orders').select('*').order('created_at', { ascending: false }).limit(100),
         client.from('pricing_settings').select('package_type').limit(1),

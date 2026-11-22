@@ -8,7 +8,7 @@ interface TimelineAndDresscodeProps {
   timeline: TimelineItem[];
   dresscode?: DresscodeConfig | null;
   theme: ResolvedWeddingTheme;
-  styleCategory: TemplateStyleCategory;
+  styleCategory?: TemplateStyleCategory;
   preferredSide?: PreferredGuestSide;
   revealOnScroll?: boolean;
   revealReady?: boolean;
@@ -22,20 +22,17 @@ const SIDE_LABELS: Record<'groom' | 'bride' | 'both', string> = {
 };
 
 /**
- * Khối hiển thị lịch trình các mốc giờ trong lễ cưới và bảng màu trang phục gợi ý (Dresscode).
+ * Khối hiển thị lịch trình các mốc giờ lễ cưới và trang phục gợi ý (đọc biến CSS --t-*).
  */
 export function TimelineAndDresscode({
   timeline,
   dresscode,
   theme,
-  styleCategory,
   preferredSide = null,
   revealOnScroll = false,
   revealReady = true,
   singleColumn = false,
 }: TimelineAndDresscodeProps) {
-  const isTraditional = styleCategory === 'traditional';
-  const isMinimalist = styleCategory === 'minimalist';
   const hasTimeline = timeline.length > 0;
   const hasDresscode = Boolean(dresscode && dresscode.colors.length > 0);
 
@@ -51,26 +48,29 @@ export function TimelineAndDresscode({
     return null;
   }
 
+  const cardSurfaceStyle = {
+    backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
+    borderColor: 'var(--t-border-color)',
+    borderStyle: 'solid' as const,
+    borderWidth: '1px',
+    borderRadius: 'var(--t-radius-card, 16px)',
+    boxShadow: 'var(--t-card-shadow, 0 1px 3px rgba(0,0,0,0.06))',
+  };
+
   return (
-    <section className="py-14 px-4">
+    <section className="px-4 py-14">
       <div className="mx-auto max-w-4xl">
         <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
           <div className="text-center">
             <p
               className="text-xs uppercase tracking-[0.26em]"
-              style={{ color: theme.primary_color }}
+              style={{ color: `var(--t-accent, ${theme.primary_color})` }}
             >
               Chương trình buổi lễ
             </p>
             <h2
               className="mt-2 text-2xl font-semibold sm:text-3xl"
-              style={{
-                fontFamily: isTraditional
-                  ? 'var(--font-cormorant), Georgia, serif'
-                  : isMinimalist
-                    ? 'var(--font-lora), Georgia, serif'
-                    : 'var(--font-playfair), Georgia, serif',
-              }}
+              style={{ fontFamily: 'var(--t-font-heading)' }}
             >
               Lịch trình &amp; Trang phục gợi ý
             </h2>
@@ -86,20 +86,8 @@ export function TimelineAndDresscode({
                   : hasDresscode
                     ? 'md:col-span-7'
                     : 'md:col-span-12'
-              } p-6 sm:p-8 ${
-                isTraditional
-                  ? 'border border-[#D4AF37]/60 bg-[#FFFDF8]'
-                  : isMinimalist
-                    ? 'border border-[#DCD8CF] bg-white'
-                    : 'rounded-2xl border bg-white shadow-sm'
-              }`}
-              style={{
-                borderColor: isTraditional
-                  ? '#D4AF37'
-                  : isMinimalist
-                    ? '#DCD8CF'
-                    : `${theme.primary_color}28`,
-              }}
+              } p-6 sm:p-8`}
+              style={cardSurfaceStyle}
             >
               <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
                 <h3 className="text-sm font-semibold uppercase tracking-[0.18em] opacity-80">
@@ -109,7 +97,7 @@ export function TimelineAndDresscode({
 
               <div
                 className="mt-6 space-y-6 border-l pl-6"
-                style={{ borderColor: `${theme.primary_color}45` }}
+                style={{ borderColor: 'var(--t-border-color)' }}
               >
                 {orderedTimeline.map((item, idx) => (
                   <ScrollReveal
@@ -121,14 +109,17 @@ export function TimelineAndDresscode({
                   >
                     <div className="relative">
                       <span
-                        className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 bg-white"
-                        style={{ borderColor: theme.primary_color }}
+                        className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2"
+                        style={{
+                          borderColor: `var(--t-accent, ${theme.primary_color})`,
+                          backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
+                        }}
                         aria-hidden="true"
                       />
                       <div className="flex flex-wrap items-center gap-2.5">
                         <span
                           className="text-sm font-semibold tabular-nums"
-                          style={{ color: theme.primary_color }}
+                          style={{ color: `var(--t-accent, ${theme.primary_color})` }}
                         >
                           {item.time}
                         </span>
@@ -136,8 +127,8 @@ export function TimelineAndDresscode({
                           <span
                             className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
                             style={{
-                              backgroundColor: theme.secondary_color,
-                              color: theme.text_color,
+                              backgroundColor: `var(--t-accent-soft, ${theme.secondary_color})`,
+                              color: `var(--t-text-primary, ${theme.text_color})`,
                             }}
                           >
                             {SIDE_LABELS[item.side]}
@@ -146,7 +137,12 @@ export function TimelineAndDresscode({
                       </div>
                       <p className="mt-1 text-base font-medium">{item.title}</p>
                       {item.description && (
-                        <p className="mt-1 text-sm leading-relaxed opacity-75">{item.description}</p>
+                        <p
+                          className="mt-1 text-sm leading-relaxed"
+                          style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.78 }}
+                        >
+                          {item.description}
+                        </p>
                       )}
                     </div>
                   </ScrollReveal>
@@ -170,27 +166,20 @@ export function TimelineAndDresscode({
               }
             >
               <div
-                className={`flex h-full flex-col justify-between p-6 sm:p-8 ${
-                  isTraditional
-                    ? 'border border-[#D4AF37]/60 bg-[#FFFDF8]'
-                    : isMinimalist
-                      ? 'border border-[#DCD8CF] bg-white'
-                      : 'rounded-2xl border bg-white shadow-sm'
-                }`}
-                style={{
-                  borderColor: isTraditional
-                    ? '#D4AF37'
-                    : isMinimalist
-                      ? '#DCD8CF'
-                      : `${theme.primary_color}28`,
-                }}
+                className="flex h-full flex-col justify-between p-6 sm:p-8"
+                style={cardSurfaceStyle}
               >
                 <div>
                   <h3 className="text-sm font-semibold uppercase tracking-[0.18em] opacity-80">
                     {dresscode.title || 'Trang phục gợi ý'}
                   </h3>
                   {dresscode.note && (
-                    <p className="mt-3 text-sm leading-relaxed opacity-80">{dresscode.note}</p>
+                    <p
+                      className="mt-3 text-sm leading-relaxed"
+                      style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.8 }}
+                    >
+                      {dresscode.note}
+                    </p>
                   )}
                 </div>
 
@@ -199,7 +188,7 @@ export function TimelineAndDresscode({
                     <div
                       key={`${swatch.name}-${swatch.hex}`}
                       className="flex flex-col items-center rounded-xl border border-black/5 p-3 text-center"
-                      style={{ backgroundColor: `${theme.secondary_color}55` }}
+                      style={{ backgroundColor: `var(--t-accent-soft, ${theme.secondary_color})` }}
                     >
                       <span
                         className="h-11 w-11 rounded-full border border-black/15 shadow-inner"

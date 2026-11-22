@@ -3,8 +3,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { getSupabaseStorageBucket, isSupabaseStorageConfigured } from '../config/env';
 import { createSupabaseAdminClient } from '../config/supabase-client';
+import type { TemplateDynamicConfig } from '../types/template.types';
 
-export type WeddingMediaKind = 'photo' | 'audio' | 'og';
+export type WeddingMediaKind = 'photo' | 'audio' | 'og' | 'template_background';
+
+export const TEMPLATE_DRAFT_PREFIX = 'templates/drafts/';
+export const TEMPLATE_PUBLISHED_PREFIX = 'templates/published/';
+export const PUBLISHED_MEDIA_CACHE_CONTROL = '31536000';
 
 export interface UploadedWeddingMediaResult {
   source: 'supabase-storage' | 'local';
@@ -159,10 +164,14 @@ export async function uploadWeddingMedia(
     options.mediaKind === 'og'
       ? normalizeSeoMediaFileName(options.customFilename || `og-${safeSlug}`, validation.extension)
       : `${crypto.randomUUID()}.${validation.extension}`;
-  const subFolder =
-    options.mediaKind === 'audio' ? 'audio' : options.mediaKind === 'og' ? 'og' : 'photos';
-  // Gom toàn bộ tệp của từng đám cưới vào thư mục riêng weddings/<slug>/... để dễ dàng dọn dẹp khi xóa ảnh hoặc đóng thiệp
-  const objectPath = `weddings/${safeSlug}/${subFolder}/${fileName}`;
+
+  // Tách thư mục nháp templates/drafts/... cho ảnh phông nền mẫu khi đang tạo/thử ở Studio
+  const objectPath =
+    options.mediaKind === 'template_background'
+      ? `${TEMPLATE_DRAFT_PREFIX}${safeSlug}/${fileName}`
+      : `weddings/${safeSlug}/${
+          options.mediaKind === 'audio' ? 'audio' : options.mediaKind === 'og' ? 'og' : 'photos'
+        }/${fileName}`;
 
   if (isSupabaseStorageConfigured()) {
     const client = createSupabaseAdminClient();
@@ -170,7 +179,7 @@ export async function uploadWeddingMedia(
 
     const uploadOptions = {
       contentType: options.mimeType || 'application/octet-stream',
-      cacheControl: '31536000',
+      cacheControl: PUBLISHED_MEDIA_CACHE_CONTROL,
       upsert: options.mediaKind === 'og',
     };
 
@@ -188,7 +197,7 @@ export async function uploadWeddingMedia(
     const { data: urlData } = client.storage.from(bucketName).getPublicUrl(objectPath);
     const publicUrl = urlData.publicUrl;
 
-    if (options.mediaKind === 'photo' || options.mediaKind === 'og') {
+    if (options.mediaKind === 'photo' || options.mediaKind === 'og' || options.mediaKind === 'template_background') {
       return {
         source: 'supabase-storage',
         media_kind: options.mediaKind,
@@ -211,18 +220,18 @@ export async function uploadWeddingMedia(
     };
   }
 
-  // Chế độ chạy thử cục bộ khi chưa cấu hình khóa Supabase: lưu vào public/uploads/weddings/<slug> và đọc qua /api/media/local
-  const diskDir = path.join(process.cwd(), 'public', 'uploads', 'weddings', safeSlug);
-  await fs.mkdir(diskDir, { recursive: true });
-  await fs.writeFile(path.join(diskDir, fileName), fileBuffer);
+  // Chế độ chạy thử cục bộ khi chưa cấu hình khóa Supabase: lưu vào public/uploads/<objectPath> và đọc qua /api/media/local
+  const diskTargetPath = path.join(process.cwd(), 'public', 'uploads', ...objectPath.split('/'));
+  await fs.mkdir(path.dirname(diskTargetPath), { recursive: true });
+  await fs.writeFile(diskTargetPath, fileBuffer);
 
-  const localServeUrl = `/api/media/local/weddings/${safeSlug}/${fileName}`;
+  const localServeUrl = `/api/media/local/${objectPath}`;
 
-  if (options.mediaKind === 'photo' || options.mediaKind === 'og') {
+  if (options.mediaKind === 'photo' || options.mediaKind === 'og' || options.mediaKind === 'template_background') {
     return {
       source: 'local',
       media_kind: options.mediaKind,
-      storage_path: `weddings/${safeSlug}/${fileName}`,
+      storage_path: objectPath,
       url: localServeUrl,
       thumb_url: localServeUrl,
       full_url: localServeUrl,
@@ -234,7 +243,7 @@ export async function uploadWeddingMedia(
   return {
     source: 'local',
     media_kind: 'audio',
-    storage_path: `weddings/${safeSlug}/${fileName}`,
+    storage_path: objectPath,
     url: localServeUrl,
     format: validation.extension,
     bytes: fileBuffer.byteLength,
@@ -430,5 +439,230 @@ export async function cleanupWeddingStorageFolder(slug: string): Promise<number>
     }
   }
 
+  return deletedCount;
+}
+
+function buildPublishedTemplateObjectPath(draftPath: string, templateSlug: string): string {
+  const safeSlug = templateSlug.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80) || 'template';
+  const fileName = path.posix.basename(draftPath) || `${crypto.randomUUID()}.webp`;
+  return `${TEMPLATE_PUBLISHED_PREFIX}${safeSlug}/${fileName}`;
+}
+
+/**
+ * Di chuyển một tệp nền mẫu từ thư mục nháp (templates/drafts/...) sang thư mục chính thức (templates/published/...).
+ * Gắn cacheControl dài hạn 31536000 để tối ưu băng thông CDN/Storage khi mẫu đã xuất bản.
+ */
+export async function promoteTemplateAssetToPublished(
+  relativePath: string,
+  templateSlug: string,
+): Promise<string> {
+  const clean = relativePath.trim().replace(/^\/+/, '');
+  if (!clean || !clean.startsWith(TEMPLATE_DRAFT_PREFIX)) {
+    return relativePath;
+  }
+
+  if (clean.includes('..')) {
+    throw new Error('Đường dẫn tệp nền mẫu không hợp lệ.');
+  }
+
+  const destinationPath = buildPublishedTemplateObjectPath(clean, templateSlug);
+
+  if (isSupabaseStorageConfigured()) {
+    const client = createSupabaseAdminClient();
+    const bucketName = getSupabaseStorageBucket();
+
+    const moveRes = await client.storage.from(bucketName).move(clean, destinationPath);
+    if (moveRes.error) {
+      throw new Error(`Không thể chuyển ảnh mẫu sang thư mục chính thức: ${moveRes.error.message}`);
+    }
+
+    // Đảm bảo tệp sau khi xuất bản có cacheControl: '31536000'
+    const downloadRes = await client.storage.from(bucketName).download(destinationPath);
+    if (!downloadRes.error && downloadRes.data) {
+      const arrayBuffer = await downloadRes.data.arrayBuffer();
+      await client.storage.from(bucketName).upload(destinationPath, Buffer.from(arrayBuffer), {
+        contentType: downloadRes.data.type || 'application/octet-stream',
+        cacheControl: PUBLISHED_MEDIA_CACHE_CONTROL,
+        upsert: true,
+      });
+    }
+
+    return destinationPath;
+  }
+
+  const uploadsRoot = path.resolve(process.cwd(), 'public', 'uploads');
+  const sourceDisk = path.resolve(uploadsRoot, ...clean.split('/'));
+  const destDisk = path.resolve(uploadsRoot, ...destinationPath.split('/'));
+
+  if (!sourceDisk.startsWith(`${uploadsRoot}${path.sep}`) || !destDisk.startsWith(`${uploadsRoot}${path.sep}`)) {
+    throw new Error('Đường dẫn tệp nền cục bộ không hợp lệ.');
+  }
+
+  try {
+    await fs.mkdir(path.dirname(destDisk), { recursive: true });
+    await fs.rename(sourceDisk, destDisk);
+  } catch (err) {
+    throw new Error(
+      `Không thể di chuyển tệp nền mẫu sang thư mục chính thức: ${
+        err instanceof Error ? err.message : 'Lỗi đọc/ghi tệp'
+      }`,
+    );
+  }
+
+  return destinationPath;
+}
+
+async function promoteConfigPathsRecursively(
+  value: unknown,
+  templateSlug: string,
+  movedCache: Map<string, string>,
+): Promise<unknown> {
+  if (typeof value === 'string') {
+    const clean = value.trim().replace(/^\/+/, '');
+    if (clean.startsWith(TEMPLATE_DRAFT_PREFIX)) {
+      const cached = movedCache.get(clean);
+      if (cached) {
+        return cached;
+      }
+      const nextPath = await promoteTemplateAssetToPublished(clean, templateSlug);
+      movedCache.set(clean, nextPath);
+      return nextPath;
+    }
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    const nextList: unknown[] = [];
+    for (const item of value) {
+      nextList.push(await promoteConfigPathsRecursively(item, templateSlug, movedCache));
+    }
+    return nextList;
+  }
+
+  if (value !== null && typeof value === 'object') {
+    const nextObj: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      nextObj[k] = await promoteConfigPathsRecursively(v, templateSlug, movedCache);
+    }
+    return nextObj;
+  }
+
+  return value;
+}
+
+/**
+ * Di chuyển toàn bộ tệp nền nháp (từ background_path và mọi đường dẫn nền tương đối trong config)
+ * sang templates/published/... trước khi cập nhật mẫu thành status = 'published'.
+ */
+export async function promoteTemplateAssetsOnPublish(
+  templateSlug: string,
+  backgroundPath: string | null | undefined,
+  config: TemplateDynamicConfig | Record<string, unknown> | undefined,
+): Promise<{
+  background_path: string | null;
+  config: TemplateDynamicConfig;
+}> {
+  const movedCache = new Map<string, string>();
+  let nextBackgroundPath = backgroundPath ?? null;
+
+  if (nextBackgroundPath) {
+    const cleanBg = nextBackgroundPath.trim().replace(/^\/+/, '');
+    if (cleanBg.startsWith(TEMPLATE_DRAFT_PREFIX)) {
+      const moved = await promoteTemplateAssetToPublished(cleanBg, templateSlug);
+      movedCache.set(cleanBg, moved);
+      nextBackgroundPath = moved;
+    }
+  }
+
+  const nextConfig =
+    config && typeof config === 'object'
+      ? ((await promoteConfigPathsRecursively(config, templateSlug, movedCache)) as TemplateDynamicConfig)
+      : ({} as TemplateDynamicConfig);
+
+  return {
+    background_path: nextBackgroundPath,
+    config: nextConfig,
+  };
+}
+
+/**
+ * Quét dọn các tệp phông nền nháp quá hạn chỉ trong tiền tố templates/drafts/
+ * (tuyệt đối không chạm vào thư mục templates/published/ của các mẫu đang bán).
+ */
+export async function cleanupExpiredDraftTemplateAssets(maxAgeHours = 24): Promise<number> {
+  const cutoffMs = Date.now() - Math.max(1, maxAgeHours) * 60 * 60 * 1000;
+  let deletedCount = 0;
+
+  if (isSupabaseStorageConfigured()) {
+    try {
+      const client = createSupabaseAdminClient();
+      const bucketName = getSupabaseStorageBucket();
+      const draftRoot = TEMPLATE_DRAFT_PREFIX.replace(/\/+$/, '');
+      const { data: entries } = await client.storage.from(bucketName).list(draftRoot, { limit: 200 });
+
+      const expiredPaths: string[] = [];
+      if (Array.isArray(entries)) {
+        for (const entry of entries) {
+          if (!entry.name) continue;
+          const entryPath = `${draftRoot}/${entry.name}`;
+          if (entry.id) {
+            const updatedAt = entry.updated_at ? Date.parse(entry.updated_at) : 0;
+            if (updatedAt > 0 && updatedAt < cutoffMs) {
+              expiredPaths.push(entryPath);
+            }
+          } else {
+            const { data: subFiles } = await client.storage
+              .from(bucketName)
+              .list(entryPath, { limit: 200 });
+            if (Array.isArray(subFiles)) {
+              for (const sub of subFiles) {
+                if (sub.id && sub.name) {
+                  const updatedAt = sub.updated_at ? Date.parse(sub.updated_at) : 0;
+                  if (updatedAt > 0 && updatedAt < cutoffMs) {
+                    expiredPaths.push(`${entryPath}/${sub.name}`);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      if (expiredPaths.length > 0) {
+        const { error } = await client.storage.from(bucketName).remove(expiredPaths);
+        if (!error) {
+          deletedCount += expiredPaths.length;
+        }
+      }
+    } catch {
+      // Bỏ qua lỗi kết nối khi quét dọn định kỳ
+    }
+    return deletedCount;
+  }
+
+  const localDraftRoot = path.join(process.cwd(), 'public', 'uploads', 'templates', 'drafts');
+  async function walkAndClean(dir: string): Promise<void> {
+    let entries;
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        await walkAndClean(fullPath);
+      } else if (entry.isFile()) {
+        const stat = await fs.stat(fullPath);
+        if (stat.mtimeMs < cutoffMs) {
+          await fs.unlink(fullPath);
+          deletedCount += 1;
+        }
+      }
+    }
+  }
+
+  await walkAndClean(localDraftRoot);
   return deletedCount;
 }

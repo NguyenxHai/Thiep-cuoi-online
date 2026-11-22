@@ -7,6 +7,7 @@ interface OgImageUploaderFieldProps {
   onChange: (nextUrl: string) => void;
   weddingSlugHint?: string;
   coupleLabelHint?: string;
+  portalPasscode?: string;
 }
 
 type CropFocusMode = 'upper-faces' | 'center';
@@ -127,6 +128,7 @@ export function OgImageUploaderField({
   onChange,
   weddingSlugHint = 'thiep-cuoi',
   coupleLabelHint = '',
+  portalPasscode,
 }: OgImageUploaderFieldProps) {
   const [focusMode, setFocusMode] = useState<CropFocusMode>('upper-faces');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -151,6 +153,9 @@ export function OgImageUploaderField({
       formData.append('file', blob, seoFilename);
       formData.append('media_kind', 'og');
       formData.append('wedding_slug', weddingSlugHint);
+      if (portalPasscode) {
+        formData.append('portal_passcode', portalPasscode);
+      }
       formData.append('custom_filename', seoFilename);
 
       const res = await fetch('/api/media/upload', {
