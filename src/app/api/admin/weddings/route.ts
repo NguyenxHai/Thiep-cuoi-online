@@ -29,30 +29,33 @@ function hasAdminSupabase(): boolean {
   );
 }
 
-const adminCreateWeddingPayloadSchema = z.object({
-  template_id: z.string().min(1, 'Vui lòng chọn mẫu thiệp'),
-  package_type: z.enum(['basic', 'premium']).default('basic'),
-  groom_full_name: z.string().trim().min(2, 'Vui lòng nhập họ tên chú rể').max(120),
-  groom_short_name: z.string().trim().min(1, 'Vui lòng nhập tên gọi ngắn chú rể').max(60),
-  groom_father_name: z.string().trim().max(120).optional(),
-  groom_mother_name: z.string().trim().max(120).optional(),
-  groom_family_address: z.string().trim().max(255).optional(),
-  bride_full_name: z.string().trim().min(2, 'Vui lòng nhập họ tên cô dâu').max(120),
-  bride_short_name: z.string().trim().min(1, 'Vui lòng nhập tên gọi ngắn cô dâu').max(60),
-  bride_father_name: z.string().trim().max(120).optional(),
-  bride_mother_name: z.string().trim().max(120).optional(),
-  bride_family_address: z.string().trim().max(255).optional(),
-  groom_solar_date: z.string().trim().min(4, 'Vui lòng nhập ngày cưới Nhà Trai').max(40),
-  groom_lunar_date: z.string().trim().min(4, 'Vui lòng nhập ngày âm lịch Nhà Trai').max(100),
-  groom_time_range: z.string().trim().min(2, 'Vui lòng nhập giờ lễ Nhà Trai').max(60),
-  groom_venue_name: z.string().trim().min(2, 'Vui lòng nhập địa điểm Nhà Trai').max(160),
-  groom_address: z.string().trim().min(4, 'Vui lòng nhập địa chỉ Nhà Trai').max(300),
-  groom_map_url: z.string().trim().optional(),
-  bride_solar_date: z.string().trim().min(4, 'Vui lòng nhập ngày cưới Nhà Gái').max(40),
-  bride_lunar_date: z.string().trim().min(4, 'Vui lòng nhập ngày âm lịch Nhà Gái').max(100),
-  bride_time_range: z.string().trim().min(2, 'Vui lòng nhập giờ lễ Nhà Gái').max(60),
-  bride_venue_name: z.string().trim().min(2, 'Vui lòng nhập địa điểm Nhà Gái').max(160),
-  bride_address: z.string().trim().min(4, 'Vui lòng nhập địa chỉ Nhà Gái').max(300),
+const adminCreateWeddingPayloadSchema = z
+  .object({
+    template_id: z.string().min(1, 'Vui lòng chọn mẫu thiệp'),
+    package_type: z.enum(['basic', 'premium']).default('basic'),
+    customer_name: z.string().trim().max(120).optional(),
+    customer_phone: z.string().trim().max(30).optional(),
+    groom_full_name: z.string().trim().max(120).optional(),
+    groom_short_name: z.string().trim().max(60).optional(),
+    groom_father_name: z.string().trim().max(120).optional(),
+    groom_mother_name: z.string().trim().max(120).optional(),
+    groom_family_address: z.string().trim().max(255).optional(),
+    bride_full_name: z.string().trim().max(120).optional(),
+    bride_short_name: z.string().trim().max(60).optional(),
+    bride_father_name: z.string().trim().max(120).optional(),
+    bride_mother_name: z.string().trim().max(120).optional(),
+    bride_family_address: z.string().trim().max(255).optional(),
+    groom_solar_date: z.string().trim().max(40).optional(),
+    groom_lunar_date: z.string().trim().max(100).optional(),
+    groom_time_range: z.string().trim().max(60).optional(),
+    groom_venue_name: z.string().trim().max(160).optional(),
+    groom_address: z.string().trim().max(300).optional(),
+    groom_map_url: z.string().trim().optional(),
+    bride_solar_date: z.string().trim().max(40).optional(),
+    bride_lunar_date: z.string().trim().max(100).optional(),
+    bride_time_range: z.string().trim().max(60).optional(),
+    bride_venue_name: z.string().trim().max(160).optional(),
+    bride_address: z.string().trim().max(300).optional(),
   bride_map_url: z.string().trim().optional(),
   music_url: z.string().trim().optional(),
   music_title: z.string().trim().max(120).optional(),
@@ -78,7 +81,23 @@ const adminCreateWeddingPayloadSchema = z.object({
       }),
     )
     .default([]),
-});
+  })
+  .superRefine((data, ctx) => {
+    const hasQuickCustomer =
+      (data.customer_name?.trim().length ?? 0) >= 2 &&
+      (data.customer_phone?.trim().length ?? 0) >= 6;
+    const hasCoupleNames =
+      (data.groom_full_name?.trim().length ?? 0) >= 2 &&
+      (data.bride_full_name?.trim().length ?? 0) >= 2;
+
+    if (!hasQuickCustomer && !hasCoupleNames) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['customer_name'],
+        message: 'Vui lòng nhập họ tên và số điện thoại khách hàng (tối thiểu 6 số) để xuất bản.',
+      });
+    }
+  });
 
 function toOptionalUrl(raw?: string): string | null {
   const val = raw?.trim();
@@ -174,10 +193,62 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  const customerName = data.customer_name?.trim() || '';
+  const customerPhone = data.customer_phone?.trim() || '';
+
+  const resolvedGroomFullName =
+    (data.groom_full_name && data.groom_full_name.length >= 2 ? data.groom_full_name : '') ||
+    (customerName.length >= 2 ? customerName : 'Chú rể (Đang cập nhật)');
+  const resolvedGroomShortName =
+    (data.groom_short_name && data.groom_short_name.length >= 1 ? data.groom_short_name : '') ||
+    (customerName
+      ? customerName.split(/\s+/).slice(-2).join(' ')
+      : 'Chú rể');
+  const resolvedBrideFullName =
+    (data.bride_full_name && data.bride_full_name.length >= 2 ? data.bride_full_name : '') ||
+    'Cô dâu (Đang cập nhật)';
+  const resolvedBrideShortName =
+    (data.bride_short_name && data.bride_short_name.length >= 1 ? data.bride_short_name : '') ||
+    'Cô dâu';
+
+  const resolvedGroomSolarDate =
+    data.groom_solar_date && data.groom_solar_date.length >= 4 ? data.groom_solar_date : '2026-12-20';
+  const resolvedGroomLunarDate =
+    data.groom_lunar_date && data.groom_lunar_date.length >= 4
+      ? data.groom_lunar_date
+      : 'Đang cập nhật ngày âm lịch';
+  const resolvedGroomTimeRange =
+    data.groom_time_range && data.groom_time_range.length >= 2 ? data.groom_time_range : '11:00 - 13:30';
+  const resolvedGroomVenueName =
+    data.groom_venue_name && data.groom_venue_name.length >= 2
+      ? data.groom_venue_name
+      : 'Đang cập nhật địa điểm';
+  const resolvedGroomAddress =
+    data.groom_address && data.groom_address.length >= 4
+      ? data.groom_address
+      : 'Đang cập nhật địa chỉ';
+
+  const resolvedBrideSolarDate =
+    data.bride_solar_date && data.bride_solar_date.length >= 4 ? data.bride_solar_date : '2026-12-20';
+  const resolvedBrideLunarDate =
+    data.bride_lunar_date && data.bride_lunar_date.length >= 4
+      ? data.bride_lunar_date
+      : 'Đang cập nhật ngày âm lịch';
+  const resolvedBrideTimeRange =
+    data.bride_time_range && data.bride_time_range.length >= 2 ? data.bride_time_range : '09:00 - 11:00';
+  const resolvedBrideVenueName =
+    data.bride_venue_name && data.bride_venue_name.length >= 2
+      ? data.bride_venue_name
+      : 'Đang cập nhật địa điểm';
+  const resolvedBrideAddress =
+    data.bride_address && data.bride_address.length >= 4
+      ? data.bride_address
+      : 'Đang cập nhật địa chỉ';
+
   const uniqueSlug = generateUniqueWeddingSlug(
-    data.groom_short_name,
-    data.bride_short_name,
-    data.groom_solar_date,
+    resolvedGroomShortName,
+    resolvedBrideShortName,
+    resolvedGroomSolarDate,
     existingSlugs,
   );
 
@@ -189,37 +260,37 @@ export async function POST(request: NextRequest) {
     is_active: true,
     status: 'published',
     groom_info: {
-      full_name: data.groom_full_name,
-      short_name: data.groom_short_name,
+      full_name: resolvedGroomFullName,
+      short_name: resolvedGroomShortName,
       father_name: data.groom_father_name || null,
       mother_name: data.groom_mother_name || null,
       family_address: data.groom_family_address || null,
     },
     bride_info: {
-      full_name: data.bride_full_name,
-      short_name: data.bride_short_name,
+      full_name: resolvedBrideFullName,
+      short_name: resolvedBrideShortName,
       father_name: data.bride_father_name || null,
       mother_name: data.bride_mother_name || null,
       family_address: data.bride_family_address || null,
     },
     groom_event: {
       ceremony_name: 'Lễ Thành Hôn (Nhà Trai)',
-      solar_date: data.groom_solar_date,
-      lunar_date: data.groom_lunar_date,
-      time_range: data.groom_time_range,
-      venue_name: data.groom_venue_name,
-      address: data.groom_address,
-      address_text: data.groom_address,
+      solar_date: resolvedGroomSolarDate,
+      lunar_date: resolvedGroomLunarDate,
+      time_range: resolvedGroomTimeRange,
+      venue_name: resolvedGroomVenueName,
+      address: resolvedGroomAddress,
+      address_text: resolvedGroomAddress,
       map_url: /^https?:\/\/.+/i.test(data.groom_map_url || '') ? data.groom_map_url! : null,
     },
     bride_event: {
       ceremony_name: 'Lễ Vu Quy (Nhà Gái)',
-      solar_date: data.bride_solar_date,
-      lunar_date: data.bride_lunar_date,
-      time_range: data.bride_time_range,
-      venue_name: data.bride_venue_name,
-      address: data.bride_address,
-      address_text: data.bride_address,
+      solar_date: resolvedBrideSolarDate,
+      lunar_date: resolvedBrideLunarDate,
+      time_range: resolvedBrideTimeRange,
+      venue_name: resolvedBrideVenueName,
+      address: resolvedBrideAddress,
+      address_text: resolvedBrideAddress,
       map_url: /^https?:\/\/.+/i.test(data.bride_map_url || '') ? data.bride_map_url! : null,
     },
     cover_image_url: /^https?:\/\/.+/i.test(coverImageUrl) ? coverImageUrl : null,
@@ -232,6 +303,8 @@ export async function POST(request: NextRequest) {
     music_title: data.music_title || DEFAULT_WEDDING_MUSIC_TRACK.title,
     bank_info: bankInfo,
     custom_config: {
+      customer_name: customerName || null,
+      customer_phone: customerPhone || null,
       invitation_quote:
         data.invitation_quote ||
         'Sự hiện diện của Quý khách là niềm vinh hạnh lớn lao đối với gia đình chúng tôi.',

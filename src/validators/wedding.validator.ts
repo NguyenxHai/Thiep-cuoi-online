@@ -148,6 +148,8 @@ export const dresscodeConfigSchema = z.object({
 });
 
 export const weddingCustomConfigSchema = z.object({
+  customer_name: z.string().trim().max(120).nullable().optional(),
+  customer_phone: z.string().trim().max(30).nullable().optional(),
   invitation_quote: z.string().trim().max(400).nullable().optional(),
   primary_color_override: z.string().trim().max(30).nullable().optional(),
   secondary_color_override: z.string().trim().max(30).nullable().optional(),

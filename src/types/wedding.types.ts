@@ -79,6 +79,8 @@ export interface DresscodeConfig {
 }
 
 export interface WeddingCustomConfig {
+  customer_name?: string | null;
+  customer_phone?: string | null;
   invitation_quote?: string | null;
   primary_color_override?: string | null;
   secondary_color_override?: string | null;

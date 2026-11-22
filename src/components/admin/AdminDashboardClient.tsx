@@ -82,6 +82,8 @@ export function AdminDashboardClient({
     activeTemplates[0]?.id ?? templates[0]?.id ?? '',
   );
   const [selectedPackageType, setSelectedPackageType] = useState<PricingPackageType>('basic');
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
   const [groomFullName, setGroomFullName] = useState('');
   const [groomShortName, setGroomShortName] = useState('');
   const [groomFatherName, setGroomFatherName] = useState('');
@@ -199,6 +201,8 @@ export function AdminDashboardClient({
         body: JSON.stringify({
           template_id: selectedTemplateId,
           package_type: selectedPackageType,
+          customer_name: customerName,
+          customer_phone: customerPhone,
           groom_full_name: groomFullName,
           groom_short_name: groomShortName,
           groom_father_name: groomFatherName,
@@ -479,6 +483,8 @@ export function AdminDashboardClient({
       setSelectedTemplateId(matchedTemplate.id);
     }
     setSelectedPackageType(order.package_type);
+    setCustomerName(order.customer_name);
+    setCustomerPhone(order.customer_zalo_phone);
     setGroomFullName(order.customer_name);
     setGroomShortName(order.customer_name.split(' ').slice(-2).join(' ') || order.customer_name);
     setLinkedOrder(order);
@@ -691,13 +697,60 @@ export function AdminDashboardClient({
               </div>
             </div>
 
+            {/* Thông tin khách hàng (bắt buộc tối thiểu để xuất bản nhanh) */}
+            <div className="rounded-2xl border border-[#8C3B4A]/20 bg-[#FFF9FA] p-4 sm:p-5">
+              <div className="mb-3">
+                <h3 className="text-sm font-semibold text-[#8C3B4A]">
+                  Thông tin khách hàng (Chỉ cần mục này để xuất bản ngay)
+                </h3>
+                <p className="mt-0.5 text-xs text-[#2D2426]/70">
+                  Sau khi xuất bản, bạn gửi đường dẫn quản lý và mã PIN 6 số để khách tự điền đầy đủ thông tin cưới.
+                </p>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold text-[#2D2426]">
+                    Họ tên khách hàng
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="VD: Nguyễn Văn Huấn"
+                    className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#2D2426]">
+                    Số điện thoại / Zalo khách hàng
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    minLength={6}
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="VD: 0912345678"
+                    className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Thông tin chi tiết thiệp (Không bắt buộc - khách tự điền sau bằng mã PIN) */}
+            <details className="rounded-2xl border border-black/10 bg-[#FAF8F5]/50 p-4 sm:p-5">
+              <summary className="cursor-pointer select-none text-sm font-semibold text-[#2D2426]">
+                Thông tin chi tiết thiệp (Tùy chọn — bỏ qua nếu để khách tự điền)
+              </summary>
+              <div className="mt-5 space-y-6">
             {/* Thông tin Chú rể & Cô dâu */}
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-3 rounded-2xl border border-black/10 bg-[#FAF8F5] p-4">
                 <h3 className="text-sm font-semibold text-[#8C3B4A]">Thông tin Chú rể &amp; Nhà Trai</h3>
                 <input
                   type="text"
-                  required
                   value={groomFullName}
                   onChange={(e) => setGroomFullName(e.target.value)}
                   placeholder="Họ tên đầy đủ chú rể (VD: Nguyễn Văn Huấn)"
@@ -705,7 +758,6 @@ export function AdminDashboardClient({
                 />
                 <input
                   type="text"
-                  required
                   value={groomShortName}
                   onChange={(e) => setGroomShortName(e.target.value)}
                   placeholder="Tên gọi ngắn dùng tạo đường dẫn (VD: Văn Huấn)"
@@ -740,7 +792,6 @@ export function AdminDashboardClient({
                 <h3 className="text-sm font-semibold text-[#8C3B4A]">Thông tin Cô dâu &amp; Nhà Gái</h3>
                 <input
                   type="text"
-                  required
                   value={brideFullName}
                   onChange={(e) => setBrideFullName(e.target.value)}
                   placeholder="Họ tên đầy đủ cô dâu (VD: Lê Thu Phương)"
@@ -748,7 +799,6 @@ export function AdminDashboardClient({
                 />
                 <input
                   type="text"
-                  required
                   value={brideShortName}
                   onChange={(e) => setBrideShortName(e.target.value)}
                   placeholder="Tên gọi ngắn dùng tạo đường dẫn (VD: Thu Phương)"
@@ -791,7 +841,6 @@ export function AdminDashboardClient({
                     </label>
                     <input
                       type="datetime-local"
-                      required
                       value={toDateTimeLocalValue(groomSolarDate, groomTimeRange)}
                       onChange={(e) => {
                         const { solarDate, startTime } = splitDateTimeLocalValue(e.target.value);
@@ -822,7 +871,6 @@ export function AdminDashboardClient({
                 </div>
                 <input
                   type="text"
-                  required
                   value={groomLunarDate}
                   onChange={(e) => setGroomLunarDate(e.target.value)}
                   placeholder="Ngày âm lịch"
@@ -830,7 +878,6 @@ export function AdminDashboardClient({
                 />
                 <input
                   type="text"
-                  required
                   value={groomVenueName}
                   onChange={(e) => setGroomVenueName(e.target.value)}
                   placeholder="Tên nhà hàng hoặc tư gia Nhà Trai"
@@ -838,7 +885,6 @@ export function AdminDashboardClient({
                 />
                 <input
                   type="text"
-                  required
                   value={groomAddress}
                   onChange={(e) => setGroomAddress(e.target.value)}
                   placeholder="Địa chỉ ghi bằng chữ (Nhà Trai)"
@@ -862,7 +908,6 @@ export function AdminDashboardClient({
                     </label>
                     <input
                       type="datetime-local"
-                      required
                       value={toDateTimeLocalValue(brideSolarDate, brideTimeRange)}
                       onChange={(e) => {
                         const { solarDate, startTime } = splitDateTimeLocalValue(e.target.value);
@@ -893,7 +938,6 @@ export function AdminDashboardClient({
                 </div>
                 <input
                   type="text"
-                  required
                   value={brideLunarDate}
                   onChange={(e) => setBrideLunarDate(e.target.value)}
                   placeholder="Ngày âm lịch"
@@ -901,7 +945,6 @@ export function AdminDashboardClient({
                 />
                 <input
                   type="text"
-                  required
                   value={brideVenueName}
                   onChange={(e) => setBrideVenueName(e.target.value)}
                   placeholder="Tên nhà hàng hoặc tư gia Nhà Gái"
@@ -909,7 +952,6 @@ export function AdminDashboardClient({
                 />
                 <input
                   type="text"
-                  required
                   value={brideAddress}
                   onChange={(e) => setBrideAddress(e.target.value)}
                   placeholder="Địa chỉ ghi bằng chữ (Nhà Gái)"
@@ -1011,8 +1053,10 @@ export function AdminDashboardClient({
               onChange={setAlbumPhotos}
               packageType={selectedPackageType}
               maxAlbumPhotos={selectedPackageSpec?.max_album_photos ?? null}
-              weddingSlugHint={`${groomShortName || 'wedding'}-${brideShortName || 'new'}`}
+              weddingSlugHint={`${groomShortName || customerName || 'wedding'}-${brideShortName || 'new'}`}
             />
+              </div>
+            </details>
 
             <div className="flex justify-end border-t border-black/10 pt-5">
               <button
@@ -1384,7 +1428,17 @@ export function AdminDashboardClient({
                   {weddings.map((w) => (
                     <tr key={w.id}>
                       <td className="px-3.5 py-3.5 font-medium">
-                        {w.groom_info.short_name} &amp; {w.bride_info.short_name}
+                        <div>
+                          {w.groom_info.short_name} &amp; {w.bride_info.short_name}
+                        </div>
+                        {(w.custom_config?.customer_name || w.custom_config?.customer_phone) && (
+                          <div className="mt-0.5 text-[11px] font-normal text-[#2D2426]/65">
+                            Khách: {w.custom_config.customer_name || 'Chưa rõ'}
+                            {w.custom_config.customer_phone
+                              ? ` - ${w.custom_config.customer_phone}`
+                              : ''}
+                          </div>
+                        )}
                       </td>
                       <td className="px-3.5 py-3.5">
                         <div className="space-y-1">
