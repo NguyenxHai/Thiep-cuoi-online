@@ -31,6 +31,29 @@ const updatePricingSchema = z.object({
 });
 
 /**
+ * Lấy danh sách các gói và mức giá chuẩn hiện hành của cửa hàng dành cho Xưởng thiết kế & Quản trị.
+ */
+export async function GET(request: NextRequest) {
+  const deniedResponse = await requireAdminApiAccess(request);
+  if (deniedResponse) {
+    return deniedResponse;
+  }
+
+  const packages = isSupabaseConfigured()
+    ? await loadEffectivePricingPackageList({ bypassCache: true })
+    : getEffectivePricingPackageList();
+
+  return NextResponse.json(
+    { pricing_packages: packages },
+    {
+      headers: {
+        'Cache-Control': 'private, no-store, max-age=0',
+      },
+    },
+  );
+}
+
+/**
  * Cập nhật cấu hình Bảng giá chung cho Gói Cơ bản hoặc Gói Nâng cao.
  */
 export async function PUT(request: NextRequest) {

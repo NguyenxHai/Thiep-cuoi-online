@@ -538,42 +538,34 @@ export function AdminDashboardClient({
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] px-4 py-8 text-[#2D2426] sm:py-10">
-      <div className="mx-auto max-w-6xl space-y-6">
-        {/* Thanh đầu trang Admin */}
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-black/10 bg-white px-6 py-5 shadow-xs">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#8C3B4A]">
-              Khu Vực Quản Trị Hệ Thống
-            </p>
-            <h1
-              className="mt-1 text-2xl font-semibold sm:text-3xl"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-            >
-              Bảng Điều Khiển Quản Lý Thiệp Cưới
-            </h1>
-            <p className="mt-1 text-xs text-[#2D2426]/65">
-              Chế độ lưu trữ hiện tại:{' '}
-              {storageSource === 'supabase' ? 'Kết nối hệ thống trực tuyến' : 'Kho tạm cục bộ để thử nghiệm'}
-            </p>
-          </div>
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* Tiêu đề tổng quan bảng điều khiển */}
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-black/10 bg-white px-6 py-5 shadow-xs">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#8C3B4A]">
+            Khu Vực Quản Trị Hệ Thống
+          </p>
+          <h1
+            className="mt-1 text-2xl font-semibold sm:text-3xl"
+            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+          >
+            Bảng Điều Khiển Quản Lý Thiệp Cưới
+          </h1>
+          <p className="mt-1 text-xs text-[#2D2426]/65">
+            Chế độ lưu trữ hiện tại:{' '}
+            {storageSource === 'supabase' ? 'Kết nối hệ thống trực tuyến' : 'Kho tạm cục bộ để thử nghiệm'}
+          </p>
+        </div>
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="rounded-full border border-black/15 px-4 py-2 text-xs font-semibold text-[#2D2426] transition hover:border-[#8C3B4A] hover:text-[#8C3B4A]"
-            >
-              Xem trang chủ khách hàng
-            </Link>
-            <button
-              type="button"
-              onClick={handleAdminLogout}
-              className="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
-            >
-              Đăng xuất
-            </button>
-          </div>
-        </header>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/admin/studio"
+            className="rounded-full bg-[#8C3B4A] px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
+          >
+            Mở Xưởng Tạo Mẫu Mới
+          </Link>
+        </div>
+      </section>
 
         {/* Hàng nút chuyển phân hệ */}
         <nav className="flex flex-wrap gap-2">
@@ -1262,6 +1254,13 @@ export function AdminDashboardClient({
                             : 'Đã lưu trữ'}
                       </span>
 
+                      <Link
+                        href={`/admin/studio?id=${encodeURIComponent(tpl.id)}`}
+                        className="rounded-full border border-[#8C3B4A]/40 bg-[#FFF9FA] px-4 py-2 text-xs font-semibold text-[#8C3B4A] transition hover:bg-[#8C3B4A] hover:text-white"
+                      >
+                        {tpl.status === 'draft' ? 'Sửa trong Xưởng' : 'Mở nhân bản ở Xưởng'}
+                      </Link>
+
                       <button
                         type="button"
                         onClick={() => handleCloneTemplate(tpl)}
@@ -1623,7 +1622,6 @@ export function AdminDashboardClient({
             )}
           </div>
         )}
-      </div>
     </div>
   );
 }

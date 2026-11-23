@@ -1,18 +1,41 @@
 import type { PricingPackageSpec } from '@/config/pricing-packages';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import {
+  countMockWeddingsByTemplateId,
+  getMockTemplateById,
   listMockPublishedWeddingsForAdmin,
   listMockTemplates,
 } from '@/data/mock-admin-store';
+import {
+  MOCK_TEMPLATES,
+  MOCK_WEDDING_PHUONG_HUAN,
+  MOCK_WISHES_PHUONG_HUAN,
+} from '@/data/mock-weddings';
 import { listMockOrders } from '@/data/mock-order-store';
 import { TemplateRepository } from '@/repositories/template.repository';
+import { toPublicWishDto } from '@/repositories/wish.repository';
 import {
   isSupabaseConfigured,
   loadEffectivePricingPackageList,
 } from '@/services/wedding-data-loader';
+import {
+  buildRenderedWeddingPayload,
+  type RenderedWeddingPayload,
+} from '@/services/wedding-renderer.service';
+import type { HexColor } from '@/types/ai-template.types';
+import type { PublicWishDto } from '@/types/wish.types';
+import { DEFAULT_AI_DYNAMIC_TEMPLATE_CONFIG } from '@/validators/ai-template.validator';
 import type { OrderRecord } from '@/types/order.types';
 import type { TemplateRecord } from '@/types/template.types';
 import type { WeddingRecord } from '@/types/wedding.types';
+
+function resolveSafeHexColor(value: string | undefined, fallback: HexColor): HexColor {
+  const clean = value?.trim();
+  if (clean && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(clean)) {
+    return clean.toUpperCase() as HexColor;
+  }
+  return fallback;
+}
 
 export interface AdminOverviewData {
   storageSource: 'supabase' | 'local';
@@ -90,4 +113,115 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
     weddings,
     orders,
   };
+}
+
+export interface StudioTemplateDetailData {
+  storageSource: 'supabase' | 'local';
+  template: TemplateRecord | null;
+  referencedWeddingCount: number;
+}
+
+/**
+ * Tải chi tiết một mẫu thiệp (kèm số lượng thiệp cưới đang tham chiếu) cho trang Xưởng /admin/studio?id=...
+ */
+export async function loadAdminTemplateForStudio(
+  templateId: string,
+): Promise<StudioTemplateDetailData> {
+  const cleanId = templateId.trim();
+  if (!cleanId) {
+    return {
+      storageSource: hasAdminSupabase() ? 'supabase' : 'local',
+      template: null,
+      referencedWeddingCount: 0,
+    };
+  }
+
+  if (hasAdminSupabase()) {
+    try {
+      const client = createSupabaseAdminClient();
+      const repo = new TemplateRepository(client);
+      const [tplRes, countRes] = await Promise.all([
+        repo.getTemplateById(cleanId),
+        repo.countReferencedWeddings(cleanId),
+      ]);
+
+      if (tplRes.data) {
+        return {
+          storageSource: 'supabase',
+          template: tplRes.data,
+          referencedWeddingCount: countRes.data ?? 0,
+        };
+      }
+    } catch {
+      // Rút về kho cục bộ khi chưa kết nối được máy chủ
+    }
+  }
+
+  const localTpl = getMockTemplateById(cleanId);
+  return {
+    storageSource: 'local',
+    template: localTpl,
+    referencedWeddingCount: localTpl ? countMockWeddingsByTemplateId(localTpl.id) : 0,
+  };
+}
+
+/**
+ * Dựng dữ liệu thiệp mẫu đầy đủ ngay tức thời từ src/data (không gọi dư Supabase cho hồ sơ đám cưới)
+ * để phục vụ khung xem trước độc lập /admin/studio/preview qua DynamicStudioTemplate.
+ */
+export async function loadAdminStudioPreviewPayload(options: {
+  templateId?: string | null;
+  templateSlug?: string | null;
+}): Promise<RenderedWeddingPayload> {
+  const cleanId = options.templateId?.trim();
+  const cleanSlug = options.templateSlug?.trim();
+
+  let targetTemplate: TemplateRecord | null = null;
+  if (cleanId) {
+    const studioTpl = await loadAdminTemplateForStudio(cleanId);
+    targetTemplate = studioTpl.template;
+  } else if (cleanSlug) {
+    targetTemplate = MOCK_TEMPLATES.find((t) => t.slug === cleanSlug) ?? null;
+  }
+
+  const baseTemplate = targetTemplate ?? MOCK_TEMPLATES[0]!;
+  const dynamicPreviewTemplate: TemplateRecord = {
+    ...baseTemplate,
+    render_mode: 'ai_dynamic',
+    config:
+      baseTemplate.render_mode === 'ai_dynamic' &&
+      baseTemplate.config &&
+      Object.keys(baseTemplate.config).length > 0
+        ? baseTemplate.config
+        : {
+            ...DEFAULT_AI_DYNAMIC_TEMPLATE_CONFIG,
+            tokens: {
+              ...DEFAULT_AI_DYNAMIC_TEMPLATE_CONFIG.tokens,
+              bgPrimary: resolveSafeHexColor(baseTemplate.default_config.background_color, '#FAF6F2'),
+              accent: resolveSafeHexColor(baseTemplate.default_config.primary_color, '#8C3B4A'),
+              textPrimary: resolveSafeHexColor(baseTemplate.default_config.text_color, '#2D2426'),
+            },
+          },
+  };
+
+  const visibleWishes = MOCK_WISHES_PHUONG_HUAN.map((wish) => toPublicWishDto(wish)).filter(
+    (wish): wish is PublicWishDto => wish !== null,
+  );
+
+  return buildRenderedWeddingPayload(
+    {
+      ...MOCK_WEDDING_PHUONG_HUAN,
+      template_id: dynamicPreviewTemplate.id,
+      template_config_snapshot: null,
+    },
+    dynamicPreviewTemplate,
+    visibleWishes.slice(0, 20),
+    {
+      page: 1,
+      limit: 20,
+      total: visibleWishes.length,
+      total_pages: Math.max(1, Math.ceil(visibleWishes.length / 20)),
+      has_more: visibleWishes.length > 20,
+    },
+  );
 }

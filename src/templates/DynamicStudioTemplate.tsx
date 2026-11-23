@@ -67,6 +67,8 @@ interface DynamicStudioTemplateProps {
   payload: RenderedWeddingPayload;
   guestName: string;
   preferredSide?: PreferredGuestSide;
+  /** Cờ điều khiển cho Xưởng thiết kế xem nhanh các khối bên dưới mà không bị kẹt màn hình chờ phong bì */
+  bypassSplash?: boolean;
 }
 
 const SECTION_TOC_LABELS: Partial<Record<SectionBlockId, string>> = {
@@ -136,6 +138,7 @@ export function DynamicStudioTemplate({
   payload,
   guestName,
   preferredSide = null,
+  bypassSplash = false,
 }: DynamicStudioTemplateProps) {
   const {
     wedding,
@@ -150,7 +153,7 @@ export function DynamicStudioTemplate({
 
   const aiConfig = payload.ai_config ?? CLIENT_FALLBACK_AI_CONFIG;
   const sanitizedSvg = payload.ai_sanitized_svg ?? null;
-  const showEnvelope = aiConfig.optionalSections.includes('envelope');
+  const showEnvelope = !bypassSplash && aiConfig.optionalSections.includes('envelope');
 
   const mainBgUrl = resolved_background_assets?.mainBackgroundUrl ?? null;
   const coverLayerUrl = resolved_background_assets?.coverLayerUrl ?? null;

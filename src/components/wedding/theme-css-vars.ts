@@ -2,6 +2,10 @@
 
 import { createContext, createElement, useContext, type CSSProperties, type ReactNode } from 'react';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
+import type {
+  FONT_PAIR_SPECS as FontSpecsType,
+  SemanticColorTokens,
+} from '@/types/ai-template.types';
 import {
   FONT_PAIR_SPECS,
   type AiDynamicTemplateConfig,
@@ -70,6 +74,41 @@ export function hexToRgbChannels(rawHex: string, fallbackRgb = '255 255 255'): s
 }
 
 /**
+ * Tạo tập biến CSS màu sắc, viền và độ mờ lớp phủ từ bộ SemanticColorTokens.
+ * Dùng chung cho cả quá trình dựng React ban đầu lẫn PATCH_VISUAL_VARS trực tiếp trên DOM.
+ */
+export function buildSemanticTokenCssVars(
+  tokens: SemanticColorTokens,
+): Record<`--t-${string}`, string> {
+  return {
+    '--t-bg-primary': tokens.bgPrimary,
+    '--t-bg-primary-rgb': hexToRgbChannels(tokens.bgPrimary, '255 253 253'),
+    '--t-bg-surface': tokens.bgSurface,
+    '--t-bg-surface-rgb': hexToRgbChannels(tokens.bgSurface, '255 255 255'),
+    '--t-text-primary': tokens.textPrimary,
+    '--t-text-primary-rgb': hexToRgbChannels(tokens.textPrimary, '45 36 38'),
+    '--t-text-muted': tokens.textMuted,
+    '--t-text-muted-rgb': hexToRgbChannels(tokens.textMuted, '90 78 81'),
+    '--t-accent': tokens.accent,
+    '--t-accent-rgb': hexToRgbChannels(tokens.accent, '140 59 74'),
+    '--t-accent-text': tokens.accentText,
+    '--t-accent-text-rgb': hexToRgbChannels(tokens.accentText, '255 255 255'),
+    '--t-accent-soft': `${tokens.accent}18`,
+    '--t-border-color': `${tokens.accent}40`,
+    '--t-ring-accent': tokens.accent,
+    '--t-overlay-opacity': String(tokens.overlayOpacity),
+    '--t-splash-backdrop': tokens.bgPrimary,
+    '--t-splash-card': tokens.bgSurface,
+    '--t-splash-text': tokens.textPrimary,
+    '--t-splash-accent': tokens.accent,
+    '--t-splash-button-bg': tokens.accent,
+    '--t-splash-button-text': tokens.accentText,
+    '--t-desktop-backdrop': tokens.bgPrimary,
+    '--t-desktop-frame-bg': tokens.bgPrimary,
+  };
+}
+
+/**
  * Tạo tập biến CSS dùng chung (--t-* và --t-*-rgb) cho toàn bộ các khối và modal.
  * - Nếu có cấu hình mẫu AI Dynamic: đọc thẳng bảng màu ngữ nghĩa & cặp phông chữ đã kiểm duyệt.
  * - Nếu là 4 mẫu code tay cũ (static): ánh xạ chính xác màu sắc, viền, bo góc và phông chữ hiện có.
@@ -86,29 +125,16 @@ export function buildWeddingThemeCssVars(options: {
       FONT_PAIR_SPECS[aiConfig.fontPair] ?? FONT_PAIR_SPECS['playfair-be-vietnam'];
     const { tokens } = aiConfig;
     const isSharpFrame = styleCategory === 'traditional' || styleCategory === 'minimalist';
+    const semanticVars = buildSemanticTokenCssVars(tokens);
 
     return {
+      ...semanticVars,
       '--t-font-heading': resolveFontStackFromVar(
         fontSpec.headingFontVar,
         fontSpec.headingFallback,
       ),
       '--t-font-body': resolveFontStackFromVar(fontSpec.bodyFontVar, fontSpec.bodyFallback),
-      '--t-bg-primary': tokens.bgPrimary,
-      '--t-bg-primary-rgb': hexToRgbChannels(tokens.bgPrimary, '255 253 253'),
-      '--t-bg-surface': tokens.bgSurface,
-      '--t-bg-surface-rgb': hexToRgbChannels(tokens.bgSurface, '255 255 255'),
-      '--t-text-primary': tokens.textPrimary,
-      '--t-text-primary-rgb': hexToRgbChannels(tokens.textPrimary, '45 36 38'),
-      '--t-text-muted': tokens.textMuted,
-      '--t-text-muted-rgb': hexToRgbChannels(tokens.textMuted, '90 78 81'),
-      '--t-accent': tokens.accent,
-      '--t-accent-rgb': hexToRgbChannels(tokens.accent, '140 59 74'),
-      '--t-accent-text': tokens.accentText,
-      '--t-accent-text-rgb': hexToRgbChannels(tokens.accentText, '255 255 255'),
-      '--t-accent-soft': `${tokens.accent}18`,
-      '--t-border-color': `${tokens.accent}40`,
       '--t-border-muted': 'rgba(0, 0, 0, 0.12)',
-      '--t-ring-accent': tokens.accent,
       '--t-border-width': isSharpFrame ? '1px' : '1px',
       '--t-radius-card':
         styleCategory === 'traditional'
@@ -119,15 +145,6 @@ export function buildWeddingThemeCssVars(options: {
       '--t-radius-button': '9999px',
       '--t-card-shadow':
         styleCategory === 'minimalist' ? 'none' : '0 2px 10px rgba(0, 0, 0, 0.05)',
-      '--t-overlay-opacity': String(tokens.overlayOpacity),
-      '--t-splash-backdrop': tokens.bgPrimary,
-      '--t-splash-card': tokens.bgSurface,
-      '--t-splash-text': tokens.textPrimary,
-      '--t-splash-accent': tokens.accent,
-      '--t-splash-button-bg': tokens.accent,
-      '--t-splash-button-text': tokens.accentText,
-      '--t-desktop-backdrop': tokens.bgPrimary,
-      '--t-desktop-frame-bg': tokens.bgPrimary,
     };
   }
 

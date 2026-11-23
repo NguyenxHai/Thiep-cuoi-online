@@ -257,7 +257,26 @@ async function fetchRenderedWeddingFromSupabase(
   slug: string,
   templateSlugOverride?: string | null,
   allowDraftTemplatePreview = false,
+  expectedDraftTemplateId?: string | null,
 ): Promise<LoadedWeddingResult> {
+  const isDraftTokenMatch = (tpl: TemplateRecord | null | undefined): tpl is TemplateRecord => {
+    if (!tpl) {
+      return false;
+    }
+    if (tpl.status === 'published' || tpl.status === 'archived') {
+      return true;
+    }
+    if (!allowDraftTemplatePreview || tpl.status !== 'draft') {
+      return false;
+    }
+    if (expectedDraftTemplateId && tpl.id !== expectedDraftTemplateId) {
+      return false;
+    }
+    return true;
+  };
+
+  let supabaseOverrideTemplate: TemplateRecord | null = null;
+
   try {
     const client = createSupabaseAdminClient();
     const weddingRepo = new WeddingRepository(client);
@@ -285,14 +304,11 @@ async function fetchRenderedWeddingFromSupabase(
       const wishesPagination = wishesResult.data?.pagination;
 
       if (needsTemplateOverride && templateSlugOverride) {
+        const candidateOverride = isDraftTokenMatch(overrideRes?.data) ? overrideRes!.data : null;
         const fallbackLocalTemplate = MOCK_TEMPLATES.find(
-          (t) =>
-            t.slug === templateSlugOverride &&
-            (t.status === 'published' ||
-              t.status === 'archived' ||
-              (allowDraftTemplatePreview && t.status === 'draft')),
+          (t) => t.slug === templateSlugOverride && isDraftTokenMatch(t),
         );
-        const chosenTemplate = overrideRes?.data ?? fallbackLocalTemplate;
+        const chosenTemplate = candidateOverride ?? fallbackLocalTemplate;
 
         if (chosenTemplate) {
           return {
@@ -304,6 +320,14 @@ async function fetchRenderedWeddingFromSupabase(
             ),
             source: 'supabase',
             error: null,
+          };
+        }
+
+        if (expectedDraftTemplateId) {
+          return {
+            payload: null,
+            source: 'supabase',
+            error: 'Liên kết xem thử không khớp với mẫu bản nháp được cấp quyền.',
           };
         }
       }
@@ -319,14 +343,26 @@ async function fetchRenderedWeddingFromSupabase(
         error: null,
       };
     }
+
+    // Trường hợp thiệp mẫu là hồ sơ mẫu cục bộ (ví dụ phuong-huan) nhưng bản nháp vừa tạo lưu trên Supabase
+    if (templateSlugOverride) {
+      const templateRepo = new TemplateRepository(client);
+      const overrideRes = allowDraftTemplatePreview
+        ? await templateRepo.getTemplateBySlug(templateSlugOverride)
+        : await templateRepo.getTemplateForWeddingRenderBySlug(templateSlugOverride);
+      if (isDraftTokenMatch(overrideRes.data)) {
+        supabaseOverrideTemplate = overrideRes.data;
+      }
+    }
   } catch {
     // Nếu chưa kết nối thành công, thử tìm trong nguồn xem thử cục bộ
   }
 
   const mockPayload = getMockRenderedWeddingFromStore(
     slug,
-    templateSlugOverride,
+    supabaseOverrideTemplate ? undefined : templateSlugOverride,
     allowDraftTemplatePreview,
+    expectedDraftTemplateId,
   );
   if (!mockPayload) {
     return {
@@ -341,14 +377,21 @@ async function fetchRenderedWeddingFromSupabase(
     limit: 20,
   });
 
+  const effectiveTemplate = supabaseOverrideTemplate ?? mockPayload.template;
+
   return {
     payload: buildRenderedWeddingPayload(
-      normalizeWeddingAlbumMedia(mockPayload.wedding),
-      mockPayload.template,
+      normalizeWeddingAlbumMedia({
+        ...mockPayload.wedding,
+        ...(supabaseOverrideTemplate
+          ? { template_id: supabaseOverrideTemplate.id, template_config_snapshot: null }
+          : {}),
+      }),
+      effectiveTemplate,
       paginatedMockWishes.wishes,
       paginatedMockWishes.pagination,
     ),
-    source: 'mock',
+    source: supabaseOverrideTemplate ? 'supabase' : 'mock',
     error: null,
   };
 }
@@ -364,12 +407,19 @@ const loadRenderedWeddingPerRequest = cache(
     normalizedSlug: string,
     normalizedTemplateOverride: string,
     allowDraftPreview: boolean,
+    expectedDraftTemplateId: string,
   ): Promise<LoadedWeddingResult> => {
     const overrideSlug = normalizedTemplateOverride || null;
+    const expectedTemplateId = expectedDraftTemplateId || null;
 
     if (isSupabaseConfigured()) {
       if (allowDraftPreview) {
-        return fetchRenderedWeddingFromSupabase(normalizedSlug, overrideSlug, true);
+        return fetchRenderedWeddingFromSupabase(
+          normalizedSlug,
+          overrideSlug,
+          true,
+          expectedTemplateId,
+        );
       }
 
       const tags = ['templates', `wedding:${normalizedSlug}`];
@@ -378,7 +428,7 @@ const loadRenderedWeddingPerRequest = cache(
       }
 
       const getCachedWedding = unstable_cache(
-        () => fetchRenderedWeddingFromSupabase(normalizedSlug, overrideSlug, false),
+        () => fetchRenderedWeddingFromSupabase(normalizedSlug, overrideSlug, false, null),
         ['rendered-wedding', normalizedSlug, overrideSlug || 'default'],
         {
           revalidate: 60,
@@ -392,6 +442,7 @@ const loadRenderedWeddingPerRequest = cache(
       normalizedSlug,
       overrideSlug,
       allowDraftPreview,
+      expectedTemplateId,
     );
     if (!mockPayload) {
       return {
@@ -422,12 +473,18 @@ const loadRenderedWeddingPerRequest = cache(
 export async function loadRenderedWedding(
   slug: string,
   templateSlugOverride?: string | null,
-  options: { allowDraftTemplatePreview?: boolean } = {},
+  options: { allowDraftTemplatePreview?: boolean; expectedDraftTemplateId?: string | null } = {},
 ): Promise<LoadedWeddingResult> {
   const normalizedSlug = slug.trim();
   const normalizedOverride = templateSlugOverride?.trim() || '';
   const allowDraftPreview = Boolean(options.allowDraftTemplatePreview);
-  return loadRenderedWeddingPerRequest(normalizedSlug, normalizedOverride, allowDraftPreview);
+  const expectedTemplateId = options.expectedDraftTemplateId?.trim() || '';
+  return loadRenderedWeddingPerRequest(
+    normalizedSlug,
+    normalizedOverride,
+    allowDraftPreview,
+    expectedTemplateId,
+  );
 }
 
 /**
@@ -435,36 +492,36 @@ export async function loadRenderedWedding(
  */
 export const resolveWeddingUnavailableReason = cache(
   async (slug: string): Promise<{ status: 'inactive' | 'not_found'; coupleLabel?: string }> => {
-  if (isSupabaseConfigured()) {
-    try {
-      const client = createSupabaseAdminClient();
-      const { data } = await client
-        .from('weddings')
-        .select('is_active, groom_info, bride_info')
-        .eq('slug', slug)
-        .maybeSingle();
+    if (isSupabaseConfigured()) {
+      try {
+        const client = createSupabaseAdminClient();
+        const { data } = await client
+          .from('weddings')
+          .select('is_active, groom_info, bride_info')
+          .eq('slug', slug)
+          .maybeSingle();
 
-      if (data && !data.is_active) {
-        const groomName = (data.groom_info as { short_name?: string } | null)?.short_name;
-        const brideName = (data.bride_info as { short_name?: string } | null)?.short_name;
-        return {
-          status: 'inactive',
-          coupleLabel: groomName && brideName ? `${groomName} & ${brideName}` : undefined,
-        };
+        if (data && !data.is_active) {
+          const groomName = (data.groom_info as { short_name?: string } | null)?.short_name;
+          const brideName = (data.bride_info as { short_name?: string } | null)?.short_name;
+          return {
+            status: 'inactive',
+            coupleLabel: groomName && brideName ? `${groomName} & ${brideName}` : undefined,
+          };
+        }
+      } catch {
+        // Rút về nguồn mẫu cục bộ
       }
-    } catch {
-      // Rút về nguồn mẫu cục bộ
     }
-  }
 
-  const localWedding = findMockWeddingBySlugForOwner(slug);
-  if (localWedding && !localWedding.is_active) {
-    return {
-      status: 'inactive',
-      coupleLabel: `${localWedding.groom_info.short_name} & ${localWedding.bride_info.short_name}`,
-    };
-  }
+    const localWedding = findMockWeddingBySlugForOwner(slug);
+    if (localWedding && !localWedding.is_active) {
+      return {
+        status: 'inactive',
+        coupleLabel: `${localWedding.groom_info.short_name} & ${localWedding.bride_info.short_name}`,
+      };
+    }
 
-  return { status: 'not_found' };
+    return { status: 'not_found' };
   },
 );

@@ -57,8 +57,12 @@ export function HeroCoverSection({
 
   const svgOrnament = cleanSvg ? (
     <div
+      data-wedding-svg-decor="true"
       className="mx-auto mb-4 w-24 sm:w-28"
-      style={{ color: 'var(--t-accent)' }}
+      style={{
+        color: 'var(--t-accent)',
+        display: 'var(--t-svg-display, block)',
+      }}
       aria-hidden="true"
       dangerouslySetInnerHTML={{ __html: cleanSvg }}
     />

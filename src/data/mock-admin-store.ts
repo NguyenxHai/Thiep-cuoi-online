@@ -331,6 +331,7 @@ export function getMockRenderedWeddingFromStore(
   slug: string,
   templateSlugOverride?: string | null,
   allowDraftTemplatePreview = false,
+  expectedDraftTemplateId?: string | null,
 ): RenderedWeddingPayload | null {
   const state = getAdminRuntimeState();
   const weddingRecord = state.weddings.find((w) => w.slug === slug);
@@ -342,20 +343,34 @@ export function getMockRenderedWeddingFromStore(
     return null;
   }
 
-  const isAllowedTemplateStatus = (status: TemplateRecord['status']) =>
-    status === 'published' || status === 'archived' || (allowDraftTemplatePreview && status === 'draft');
+  const isAllowedTemplateStatus = (tpl: TemplateRecord) => {
+    if (tpl.status === 'published' || tpl.status === 'archived') {
+      return true;
+    }
+    if (!allowDraftTemplatePreview || tpl.status !== 'draft') {
+      return false;
+    }
+    if (expectedDraftTemplateId && tpl.id !== expectedDraftTemplateId) {
+      return false;
+    }
+    return true;
+  };
 
-  // Chỉ cho phép xem mẫu draft khi được cấp phép xem trước phiên Admin; bình thường đọc published/archived
+  // Chỉ cho phép xem mẫu draft khi được cấp phép xem trước phiên Admin hoặc đúng preview_token; bình thường đọc published/archived
   const overrideTemplate = templateSlugOverride
     ? state.templates.find(
-      (t) => t.slug === templateSlugOverride && isAllowedTemplateStatus(t.status),
+      (t) => t.slug === templateSlugOverride && isAllowedTemplateStatus(t),
     )
     : undefined;
+
+  if (expectedDraftTemplateId && templateSlugOverride && !overrideTemplate) {
+    return null;
+  }
 
   const matchedTemplate =
     overrideTemplate ??
     state.templates.find(
-      (t) => t.id === weddingRecord.template_id && isAllowedTemplateStatus(t.status),
+      (t) => t.id === weddingRecord.template_id && isAllowedTemplateStatus(t),
     ) ??
     state.templates.find((t) => t.status === 'published' || t.status === 'archived');
 

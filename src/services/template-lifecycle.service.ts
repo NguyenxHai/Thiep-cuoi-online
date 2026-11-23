@@ -261,6 +261,18 @@ export function validateTemplateMutationGuard(
             warnings: [],
           };
         }
+
+        if (nextStatus === 'published') {
+          const criticalContrast = sanitizedRes.warnings.find((w) => w.requiredRatio >= 4.5);
+          if (criticalContrast) {
+            return {
+              allowed: false,
+              error: `Độ tương phản màu sắc chưa đạt chuẩn để đăng lên cửa hàng: ${criticalContrast.message}`,
+              warnings: sanitizedRes.warnings,
+            };
+          }
+        }
+
         return {
           allowed: true,
           error: null,
@@ -399,7 +411,7 @@ export async function cleanupUnusedOldTemplateBackground(
  * Dịch vụ quản lý vòng đời mẫu thiệp (cập nhật an toàn, khóa sửa cấu hình khi đã có thiệp tham chiếu và nhân bản bản nháp).
  */
 export class TemplateLifecycleService {
-  constructor(private readonly client: TypedSupabaseClient | null = null) {}
+  constructor(private readonly client: TypedSupabaseClient | null = null) { }
 
   async updateTemplateSafely(
     id: string,
@@ -480,7 +492,7 @@ export class TemplateLifecycleService {
             ...preparedPatch,
             background_path: promoted.background_path,
             ...(preparedPatch.config !== undefined ||
-            Object.keys(promoted.config).length > 0
+              Object.keys(promoted.config).length > 0
               ? { config: promoted.config }
               : {}),
           };
@@ -575,7 +587,7 @@ export class TemplateLifecycleService {
           ...preparedLocalPatch,
           background_path: promoted.background_path,
           ...(preparedLocalPatch.config !== undefined ||
-          Object.keys(promoted.config).length > 0
+            Object.keys(promoted.config).length > 0
             ? { config: promoted.config }
             : {}),
         };

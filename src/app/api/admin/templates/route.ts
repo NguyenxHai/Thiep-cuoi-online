@@ -33,7 +33,7 @@ const createTemplateSchema = z.object({
   name: z.string().trim().min(2, 'Tên mẫu cần ít nhất 2 ký tự').max(150),
   slug: z.string().trim().min(2, 'Đường dẫn mẫu cần ít nhất 2 ký tự').max(100),
   description: z.string().trim().max(500).nullable().optional(),
-  thumbnail_url: z.string().trim().min(1, 'Cần nhập đường dẫn ảnh thu nhỏ mẫu'),
+  thumbnail_url: z.string().trim().max(500).optional(),
   style_category: z.enum(['modern', 'traditional', 'chibi', 'minimalist']),
   primary_color: z.string().trim().max(30).optional(),
   secondary_color: z.string().trim().max(30).optional(),
@@ -53,7 +53,7 @@ const patchTemplateSchema = z.object({
   name: z.string().trim().min(2).max(150).optional(),
   slug: z.string().trim().min(2).max(100).optional(),
   description: z.string().trim().max(500).nullable().optional(),
-  thumbnail_url: z.string().trim().min(1).optional(),
+  thumbnail_url: z.string().trim().max(500).optional(),
   style_category: z.enum(['modern', 'traditional', 'chibi', 'minimalist']).optional(),
   primary_color: z.string().trim().max(30).optional(),
   secondary_color: z.string().trim().max(30).optional(),
@@ -74,6 +74,71 @@ function isUsableThumbnailRef(raw: string | null | undefined): boolean {
     /^https?:\/\/.+/i.test(val) ||
     (val.startsWith('/') && !val.startsWith('//')) ||
     val.startsWith('templates/')
+  );
+}
+
+/**
+ * Kiểm tra tính hợp lệ và trùng lặp đường dẫn mẫu (slug) theo thời gian thực cho Xưởng thiết kế.
+ */
+export async function GET(request: NextRequest) {
+  const deniedResponse = await requireAdminApiAccess(request);
+  if (deniedResponse) {
+    return deniedResponse;
+  }
+
+  const rawSlug = request.nextUrl.searchParams.get('check_slug')?.trim() ?? '';
+  const excludeId = request.nextUrl.searchParams.get('exclude_id')?.trim() ?? '';
+  const normalizedSlug = toVietnameseSlug(rawSlug);
+
+  if (!normalizedSlug || normalizedSlug.length < 2) {
+    return NextResponse.json(
+      {
+        available: false,
+        normalized_slug: normalizedSlug,
+        error: 'Mã đường dẫn cần có ít nhất 2 ký tự hợp lệ.',
+      },
+      {
+        headers: {
+          'Cache-Control': 'private, no-store, max-age=0',
+        },
+      },
+    );
+  }
+
+  let matched: { id: string; name: string } | null = null;
+  if (hasAdminSupabase()) {
+    try {
+      const client = createSupabaseAdminClient();
+      const repo = new TemplateRepository(client);
+      const res = await repo.getTemplateBySlug(normalizedSlug);
+      if (res.data) {
+        matched = { id: res.data.id, name: res.data.name };
+      }
+    } catch {
+      const local = getMockTemplateBySlug(normalizedSlug);
+      if (local) {
+        matched = { id: local.id, name: local.name };
+      }
+    }
+  } else {
+    const local = getMockTemplateBySlug(normalizedSlug);
+    if (local) {
+      matched = { id: local.id, name: local.name };
+    }
+  }
+
+  const isTaken = Boolean(matched && matched.id !== excludeId);
+  return NextResponse.json(
+    {
+      available: !isTaken,
+      normalized_slug: normalizedSlug,
+      ...(isTaken && matched ? { existing_template_name: matched.name } : {}),
+    },
+    {
+      headers: {
+        'Cache-Control': 'private, no-store, max-age=0',
+      },
+    },
   );
 }
 
@@ -103,6 +168,11 @@ export async function POST(request: NextRequest) {
 
   const input = parsed.data;
   const normalizedSlug = toVietnameseSlug(input.slug) || `mau-thiep-${Date.now()}`;
+  const nextStatus = input.status ?? 'draft';
+  const effectiveThumbnailUrl =
+    nextStatus === 'published'
+      ? (input.thumbnail_url ?? '').trim()
+      : (input.thumbnail_url ?? '').trim() || '/assets/weddings/phuong-huan/cover.svg';
   const defaultConfig = {
     primary_color: input.primary_color || '#8C3B4A',
     secondary_color: input.secondary_color || '#F8ECEE',
@@ -111,14 +181,13 @@ export async function POST(request: NextRequest) {
   };
 
   const nextRenderMode = input.render_mode ?? 'static';
-  const nextStatus = input.status ?? 'draft';
   let nextConfig = (input.config ?? {}) as TemplateDynamicConfig;
   let nextBackgroundPath = input.background_path ?? null;
   let contrastWarnings: ContrastWarning[] = [];
 
-  if (nextStatus === 'published' && !isUsableThumbnailRef(input.thumbnail_url)) {
+  if (nextStatus === 'published' && !isUsableThumbnailRef(effectiveThumbnailUrl)) {
     return NextResponse.json(
-      { error: 'Cần có đường dẫn ảnh thu nhỏ (thumbnail_url) hợp lệ trước khi xuất bản mẫu.' },
+      { error: 'Cần có đường dẫn ảnh đại diện thẻ mẫu hợp lệ trước khi đăng lên cửa hàng.' },
       { status: 400 },
     );
   }
@@ -168,6 +237,18 @@ export async function POST(request: NextRequest) {
       }
       nextConfig = sanitizedCheck.config;
       contrastWarnings = sanitizedCheck.warnings;
+
+      if (nextStatus === 'published') {
+        const criticalContrast = contrastWarnings.find((w) => w.requiredRatio >= 4.5);
+        if (criticalContrast) {
+          return NextResponse.json(
+            {
+              error: `Độ tương phản màu sắc chưa đạt chuẩn để đăng lên cửa hàng: ${criticalContrast.message}`,
+            },
+            { status: 400 },
+          );
+        }
+      }
     }
   } else if (hasConfigPayload) {
     const sanitizedCheck = sanitizeAndValidateAiTemplatePayload(nextConfig);
@@ -221,7 +302,7 @@ export async function POST(request: NextRequest) {
         name: input.name,
         slug: normalizedSlug,
         description: input.description,
-        thumbnail_url: input.thumbnail_url,
+        thumbnail_url: effectiveThumbnailUrl,
         style_category: input.style_category,
         default_config: defaultConfig,
         status: nextStatus,
@@ -268,7 +349,7 @@ export async function POST(request: NextRequest) {
       name: input.name,
       slug: normalizedSlug,
       description: input.description,
-      thumbnail_url: input.thumbnail_url,
+      thumbnail_url: effectiveThumbnailUrl,
       style_category: input.style_category,
       default_config: defaultConfig,
       status: nextStatus,

@@ -181,6 +181,7 @@ export function WeddingInvitationShell({
     <WeddingThemeCssVarsProvider cssVars={cssVars} fontClassName={fontClassName}>
       <AnimationProfileProvider profile={effectiveAiConfig?.animationProfile ?? 'editorial-slide'}>
         <div
+          data-wedding-theme-root="true"
           className={`relative min-h-[100dvh] overflow-x-clip transition-colors duration-300 ${fontClassName}`}
           style={{
             ...cssVars,
