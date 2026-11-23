@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import type { TemplateRecord } from '@/types/template.types';
+import type { TemplateSummary } from '@/types/template.types';
 
 type StyleFilterKey = 'all' | 'modern' | 'traditional' | 'chibi';
 
@@ -19,7 +19,7 @@ const STYLE_FILTER_TABS: StyleFilterTab[] = [
 ];
 
 interface TemplateCatalogSectionProps {
-  templates: TemplateRecord[];
+  templates: TemplateSummary[];
   coupleDisplay: string;
   eventDateDisplay: string;
 }
@@ -32,7 +32,7 @@ function PhoneMockupPreview({
   coupleDisplay,
   eventDateDisplay,
 }: {
-  template: TemplateRecord;
+  template: TemplateSummary;
   coupleDisplay: string;
   eventDateDisplay: string;
 }) {

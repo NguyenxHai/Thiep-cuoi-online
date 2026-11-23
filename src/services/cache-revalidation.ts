@@ -28,6 +28,47 @@ export function revalidateCatalogAndPricingCache(): void {
     revalidateTag('templates');
     revalidateTag('pricing');
     revalidatePath('/');
+    revalidatePath('/templates');
+  } catch {
+    // Bỏ qua khi chạy ngoài ngữ cảnh yêu cầu Next.js
+  }
+}
+
+/**
+ * Làm mới đồng bộ bộ nhớ đệm cho danh sách kho mẫu, đường dẫn chi tiết của mẫu vừa cập nhật/xuất bản
+ * và các trang xem thử đang tham chiếu mẫu đó.
+ */
+export function revalidateTemplateCache(
+  options: {
+    slug?: string | null;
+    previousSlug?: string | null;
+    weddingSlugs?: string[];
+  } = {},
+): void {
+  try {
+    revalidateTag('templates');
+    revalidatePath('/');
+    revalidatePath('/templates');
+
+    const templateSlugs = new Set<string>();
+    if (options.slug?.trim()) {
+      templateSlugs.add(options.slug.trim().toLowerCase());
+    }
+    if (options.previousSlug?.trim()) {
+      templateSlugs.add(options.previousSlug.trim().toLowerCase());
+    }
+
+    for (const templateSlug of templateSlugs) {
+      revalidateTag(`template:${templateSlug}`);
+      revalidatePath(`/templates/${templateSlug}`);
+    }
+
+    for (const weddingSlug of options.weddingSlugs ?? []) {
+      const cleanWeddingSlug = weddingSlug.trim();
+      if (cleanWeddingSlug) {
+        revalidateWeddingCache({ slug: cleanWeddingSlug });
+      }
+    }
   } catch {
     // Bỏ qua khi chạy ngoài ngữ cảnh yêu cầu Next.js
   }

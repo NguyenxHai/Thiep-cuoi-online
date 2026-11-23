@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
-import type { TemplateRecord, TemplateStyleCategory } from '@/types/template.types';
+import type { TemplateStyleCategory, TemplateSummary } from '@/types/template.types';
 
 const STYLE_LABELS: Record<TemplateStyleCategory, string> = {
   modern: 'Hiện đại',
@@ -23,7 +23,7 @@ const FEATURE_ITEMS = [
 ];
 
 interface TemplateLivePreviewProps {
-  template: TemplateRecord;
+  template: TemplateSummary;
   sampleWeddingSlug: string;
   onOrderClick?: () => void;
 }

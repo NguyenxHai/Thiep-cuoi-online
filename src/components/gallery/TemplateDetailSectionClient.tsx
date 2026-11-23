@@ -7,12 +7,12 @@ import {
   type PricingPackageSpec,
   type PricingPackageType,
 } from '@/config/pricing-packages';
-import type { TemplateRecord } from '@/types/template.types';
+import type { TemplateSummary } from '@/types/template.types';
 import { TemplateLivePreview } from './TemplateLivePreview';
 import { TemplateOrderModal } from './TemplateOrderModal';
 
 interface TemplateDetailSectionClientProps {
-  template: TemplateRecord;
+  template: TemplateSummary;
   sampleWeddingSlug: string;
   pricingPackages?: PricingPackageSpec[];
   zaloUrl: string;

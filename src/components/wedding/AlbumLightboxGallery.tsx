@@ -11,7 +11,7 @@ import type { AlbumVariant } from '@/types/ai-template.types';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import type { AlbumPhoto } from '@/types/wedding.types';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from './ButtonIcons';
-import { buildWeddingThemeCssVars, useWeddingThemeCssVars } from './theme-css-vars';
+import { buildWeddingThemeCssVars, useWeddingThemeContext } from './theme-css-vars';
 
 interface AlbumLightboxGalleryProps {
   photos: AlbumPhoto[];
@@ -55,8 +55,9 @@ export function AlbumLightboxGallery({
     handleTouchStart,
     handleTouchEnd,
   } = useAlbumLightbox(photos);
-  const contextCssVars = useWeddingThemeCssVars();
-  const portalCssVars = contextCssVars ?? buildWeddingThemeCssVars({ theme, styleCategory });
+  const themeContext = useWeddingThemeContext();
+  const portalCssVars = themeContext?.cssVars ?? buildWeddingThemeCssVars({ theme, styleCategory });
+  const portalFontClass = themeContext?.fontClassName ?? '';
 
   if (photos.length === 0) {
     return null;
@@ -135,9 +136,8 @@ export function AlbumLightboxGallery({
                 <button
                   type="button"
                   onClick={() => openAt(index)}
-                  className={`group relative w-full overflow-hidden text-left transition-transform duration-300 focus:outline-none focus:ring-2 ${polaroidRotation} ${
-                    isPolaroid ? 'p-2.5 pb-6 shadow-md' : isTraditional ? 'p-1.5' : ''
-                  }`}
+                  className={`group relative w-full overflow-hidden text-left transition-transform duration-300 focus:outline-none focus:ring-2 ${polaroidRotation} ${isPolaroid ? 'p-2.5 pb-6 shadow-md' : isTraditional ? 'p-1.5' : ''
+                    }`}
                   style={{
                     backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
                     borderColor: 'var(--t-border-color)',
@@ -153,13 +153,12 @@ export function AlbumLightboxGallery({
                   }
                 >
                   <div
-                    className={`w-full overflow-hidden bg-black/5 ${
-                      isMasonryFeatured
-                        ? 'aspect-[16/10]'
-                        : isCarousel
-                          ? 'aspect-[4/5]'
-                          : 'aspect-[4/5]'
-                    }`}
+                    className={`w-full overflow-hidden bg-black/5 ${isMasonryFeatured
+                      ? 'aspect-[16/10]'
+                      : isCarousel
+                        ? 'aspect-[4/5]'
+                        : 'aspect-[4/5]'
+                      }`}
                     style={{
                       borderRadius: isPolaroid
                         ? '4px'
@@ -206,7 +205,7 @@ export function AlbumLightboxGallery({
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex flex-col items-center justify-center overscroll-contain bg-black/92 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+            className={`fixed inset-0 z-50 flex flex-col items-center justify-center overscroll-contain bg-black/92 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${portalFontClass}`}
             role="dialog"
             aria-modal="true"
             aria-label="Trình xem ảnh cưới phóng to"

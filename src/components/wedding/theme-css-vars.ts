@@ -10,19 +10,34 @@ import type { TemplateStyleCategory } from '@/types/template.types';
 
 export type WeddingCssVars = CSSProperties & Record<`--t-${string}`, string>;
 
-const WeddingThemeCssVarsContext = createContext<WeddingCssVars | null>(null);
+export interface WeddingThemeContextValue {
+  cssVars: WeddingCssVars;
+  fontClassName: string;
+}
+
+const WeddingThemeCssVarsContext = createContext<WeddingThemeContextValue | null>(null);
 
 export function WeddingThemeCssVarsProvider({
   cssVars,
+  fontClassName = '',
   children,
 }: {
   cssVars: WeddingCssVars;
+  fontClassName?: string;
   children: ReactNode;
 }) {
-  return createElement(WeddingThemeCssVarsContext.Provider, { value: cssVars }, children);
+  return createElement(
+    WeddingThemeCssVarsContext.Provider,
+    { value: { cssVars, fontClassName } },
+    children,
+  );
 }
 
 export function useWeddingThemeCssVars(): WeddingCssVars | null {
+  return useContext(WeddingThemeCssVarsContext)?.cssVars ?? null;
+}
+
+export function useWeddingThemeContext(): WeddingThemeContextValue | null {
   return useContext(WeddingThemeCssVarsContext);
 }
 

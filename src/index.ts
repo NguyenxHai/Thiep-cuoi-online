@@ -83,6 +83,7 @@ export type {
   TemplateRenderMode,
   TemplateStatus,
   TemplateStyleCategory,
+  TemplateSummary,
 } from './types/template.types.js';
 export type {
   AlbumPhoto,
@@ -159,7 +160,7 @@ export { createOrderSchema, validateCreateOrderInput } from './validators/order.
 
 // Lớp truy xuất dữ liệu
 export { buildOrderClipboardMessage, OrderRepository } from './repositories/order.repository.js';
-export { TemplateRepository } from './repositories/template.repository.js';
+export { TEMPLATE_SUMMARY_COLUMNS, TemplateRepository } from './repositories/template.repository.js';
 export { WeddingRepository } from './repositories/wedding.repository.js';
 export { toPublicWishDto, WishRepository } from './repositories/wish.repository.js';
 
@@ -181,6 +182,7 @@ export {
   WeddingRendererService,
   type RenderedWeddingPayload,
   type RenderWeddingOptions,
+  type ResolvedTemplateBackgroundAssets,
   type ResolvedWeddingTheme,
   type WeddingSectionVisibility,
 } from './services/wedding-renderer.service.js';

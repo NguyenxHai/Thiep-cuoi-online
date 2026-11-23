@@ -1,11 +1,24 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
-import { ChibiSweetTemplate } from './ChibiSweetTemplate';
-import { MinimalistIvoryTemplate } from './MinimalistIvoryTemplate';
-import { ModernElegantTemplate } from './ModernElegantTemplate';
-import { TraditionalCrimsonTemplate } from './TraditionalCrimsonTemplate';
+
+const DynamicStudioTemplate = dynamic(() =>
+  import('./DynamicStudioTemplate').then((mod) => mod.DynamicStudioTemplate),
+);
+const TraditionalCrimsonTemplate = dynamic(() =>
+  import('./TraditionalCrimsonTemplate').then((mod) => mod.TraditionalCrimsonTemplate),
+);
+const MinimalistIvoryTemplate = dynamic(() =>
+  import('./MinimalistIvoryTemplate').then((mod) => mod.MinimalistIvoryTemplate),
+);
+const ChibiSweetTemplate = dynamic(() =>
+  import('./ChibiSweetTemplate').then((mod) => mod.ChibiSweetTemplate),
+);
+const ModernElegantTemplate = dynamic(() =>
+  import('./ModernElegantTemplate').then((mod) => mod.ModernElegantTemplate),
+);
 
 interface WeddingTemplateRendererProps {
   payload: RenderedWeddingPayload;
@@ -14,13 +27,25 @@ interface WeddingTemplateRendererProps {
 }
 
 /**
- * Bộ điều phối chọn giao diện mẫu tương ứng với phong cách thiết kế của thiệp cưới.
+ * Bộ điều phối chọn giao diện mẫu sử dụng next/dynamic tách gói JavaScript cho từng mẫu riêng biệt:
+ * - Nhánh ai_dynamic đi qua DynamicStudioTemplate.
+ * - Giữ nguyên 4 nhánh mẫu thiết kế tay (static) hiện có.
  */
 export function WeddingTemplateRenderer({
   payload,
   guestName,
   preferredSide = null,
 }: WeddingTemplateRendererProps) {
+  if (payload.template.render_mode === 'ai_dynamic') {
+    return (
+      <DynamicStudioTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
   const styleCategory = payload.template.style_category;
 
   if (styleCategory === 'traditional') {

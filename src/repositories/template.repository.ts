@@ -9,7 +9,15 @@ import type {
   TemplateRenderMode,
   TemplateStatus,
   TemplateStyleCategory,
+  TemplateSummary,
 } from '../types/template.types.js';
+
+/**
+ * Danh sách cột tóm tắt của bảng templates: loại bỏ config (JSON cấu hình động & SVG) và background_path
+ * nhằm giảm dung lượng tải trang chủ / trang kho mẫu và tiết kiệm băng thông Egress Supabase.
+ */
+export const TEMPLATE_SUMMARY_COLUMNS =
+  'id, name, slug, description, thumbnail_url, demo_url, style_category, features, default_config, status, render_mode, schema_version, sort_order, created_at, updated_at' as const;
 
 export interface CreateTemplateInput {
   name: string;
@@ -47,15 +55,15 @@ export class TemplateRepository {
   constructor(private readonly client: TypedSupabaseClient) {}
 
   /**
-   * Lấy danh sách mẫu thiệp cho trang cửa hàng và trang kho mẫu công khai.
-   * Luôn gắn điều kiện lọc cứng status = 'published' (ẩn cả draft lẫn archived).
+   * Lấy danh sách mẫu thiệp tóm tắt cho trang chủ và trang kho mẫu công khai (chống Over-fetching).
+   * Bỏ qua cột config/SVG nặng và luôn gắn điều kiện lọc cứng status = 'published' (ẩn cả draft lẫn archived).
    */
   async listCatalogTemplates(
     filters: Pick<TemplateFilterOptions, 'style_category'> = {},
-  ): Promise<ServiceResult<TemplateRecord[]>> {
+  ): Promise<ServiceResult<TemplateSummary[]>> {
     let query = this.client
       .from('templates')
-      .select('*')
+      .select(TEMPLATE_SUMMARY_COLUMNS)
       .eq('status', 'published')
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: false });
@@ -70,7 +78,7 @@ export class TemplateRepository {
       return { data: null, error: `Không thể tải danh sách mẫu thiệp: ${error.message}` };
     }
 
-    return { data: data ?? [], error: null };
+    return { data: (data ?? []) as TemplateSummary[], error: null };
   }
 
   /**
@@ -107,7 +115,30 @@ export class TemplateRepository {
   }
 
   /**
-   * Lấy chi tiết mẫu thiệp đang mở bán cho trang cửa hàng / trang kho mẫu (lọc cứng status = 'published').
+   * Lấy thông tin tóm tắt mẫu thiệp đang mở bán cho trang chi tiết kho mẫu (/templates/[slug]).
+   * Bỏ qua cột config/SVG nặng và lọc cứng status = 'published'.
+   */
+  async getPublishedTemplateSummaryBySlug(slug: string): Promise<ServiceResult<TemplateSummary>> {
+    const { data, error } = await this.client
+      .from('templates')
+      .select(TEMPLATE_SUMMARY_COLUMNS)
+      .eq('slug', slug)
+      .eq('status', 'published')
+      .maybeSingle();
+
+    if (error) {
+      return { data: null, error: `Không thể tra cứu mẫu thiệp: ${error.message}` };
+    }
+
+    if (!data) {
+      return { data: null, error: `Không tìm thấy mẫu thiệp đang mở bán với đường dẫn "${slug}".` };
+    }
+
+    return { data: data as TemplateSummary, error: null };
+  }
+
+  /**
+   * Lấy chi tiết đầy đủ mẫu thiệp đang mở bán (bao gồm config) theo đường dẫn, lọc cứng status = 'published'.
    */
   async getPublishedTemplateBySlug(slug: string): Promise<ServiceResult<TemplateRecord>> {
     const { data, error } = await this.client

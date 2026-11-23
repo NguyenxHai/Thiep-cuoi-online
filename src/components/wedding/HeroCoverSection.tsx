@@ -1,5 +1,4 @@
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
-import { sanitizeTemplateSvgSafe } from '@/security/svg-sanitizer';
 import type { HeroVariant, TemplateStyleCopy } from '@/types/ai-template.types';
 
 interface HeroCoverSectionProps {
@@ -15,7 +14,10 @@ interface HeroCoverSectionProps {
   backgroundCoverImageUrl?: string | null;
   invitationQuote?: string | null;
   styleCopy?: Partial<TemplateStyleCopy>;
-  decorativeSvg?: string | null;
+  /**
+   * Chuỗi SVG đã được làm sạch và gắn tiền tố id xác định ở tầng Server (wedding-renderer.service.ts).
+   */
+  sanitizedSvg?: string | null;
   revealReady?: boolean;
   singleColumn?: boolean;
 }
@@ -40,11 +42,11 @@ export function HeroCoverSection({
   backgroundCoverImageUrl,
   invitationQuote,
   styleCopy,
-  decorativeSvg,
+  sanitizedSvg,
   revealReady = true,
   singleColumn = false,
 }: HeroCoverSectionProps) {
-  const cleanSvg = sanitizeTemplateSvgSafe(decorativeSvg);
+  const cleanSvg = sanitizedSvg?.trim() || null;
   const heroPhotoUrl = coverImageUrl || backgroundCoverImageUrl || null;
   const openingEyebrow = styleCopy?.openingEyebrow || 'Trân Trọng Báo Tin Lễ Thành Hôn';
   const openingSubtitle =

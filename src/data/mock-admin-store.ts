@@ -9,7 +9,7 @@ import {
   buildRenderedWeddingPayload,
   type RenderedWeddingPayload,
 } from '../services/wedding-renderer.service';
-import type { TemplateFeatureCode, TemplateRecord } from '../types/template.types';
+import type { TemplateFeatureCode, TemplateRecord, TemplateSummary } from '../types/template.types';
 import type {
   CreateWeddingInput,
   PublicWeddingRecord,
@@ -57,10 +57,19 @@ function getAdminRuntimeState(): GlobalAdminRuntimeState {
   return globalForAdminStore.__weddingAdminRuntimeState;
 }
 
+export function toTemplateSummary(record: TemplateRecord): TemplateSummary {
+  const { config: _config, background_path: _bgPath, ...summary } = record;
+  return summary;
+}
+
 export function listMockTemplates(onlyPublished = false): TemplateRecord[] {
   const all = getAdminRuntimeState().templates;
   const filtered = onlyPublished ? all.filter((tpl) => tpl.status === 'published') : all;
   return [...filtered].sort((a, b) => a.sort_order - b.sort_order);
+}
+
+export function listMockTemplateSummaries(onlyPublished = true): TemplateSummary[] {
+  return listMockTemplates(onlyPublished).map(toTemplateSummary);
 }
 
 export function getMockTemplateBySlug(slug: string): TemplateRecord | null {
@@ -321,6 +330,7 @@ export function updateMockWeddingForOwner(
 export function getMockRenderedWeddingFromStore(
   slug: string,
   templateSlugOverride?: string | null,
+  allowDraftTemplatePreview = false,
 ): RenderedWeddingPayload | null {
   const state = getAdminRuntimeState();
   const weddingRecord = state.weddings.find((w) => w.slug === slug);
@@ -332,19 +342,20 @@ export function getMockRenderedWeddingFromStore(
     return null;
   }
 
-  // Giữ nguyên quyền đọc cả mẫu published và archived để thiệp cũ không bị lỗi; chặn tuyệt đối bản draft
+  const isAllowedTemplateStatus = (status: TemplateRecord['status']) =>
+    status === 'published' || status === 'archived' || (allowDraftTemplatePreview && status === 'draft');
+
+  // Chỉ cho phép xem mẫu draft khi được cấp phép xem trước phiên Admin; bình thường đọc published/archived
+  const overrideTemplate = templateSlugOverride
+    ? state.templates.find(
+      (t) => t.slug === templateSlugOverride && isAllowedTemplateStatus(t.status),
+    )
+    : undefined;
+
   const matchedTemplate =
-    (templateSlugOverride
-      ? state.templates.find(
-          (t) =>
-            t.slug === templateSlugOverride &&
-            (t.status === 'published' || t.status === 'archived'),
-        )
-      : undefined) ??
+    overrideTemplate ??
     state.templates.find(
-      (t) =>
-        t.id === weddingRecord.template_id &&
-        (t.status === 'published' || t.status === 'archived'),
+      (t) => t.id === weddingRecord.template_id && isAllowedTemplateStatus(t.status),
     ) ??
     state.templates.find((t) => t.status === 'published' || t.status === 'archived');
 
@@ -361,6 +372,7 @@ export function getMockRenderedWeddingFromStore(
     {
       ...publicWedding,
       template_id: matchedTemplate.id,
+      ...(overrideTemplate ? { template_config_snapshot: null } : {}),
     },
     matchedTemplate,
     paginatedWishes.wishes,

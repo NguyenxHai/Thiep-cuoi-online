@@ -53,6 +53,11 @@ export interface TemplateRecord {
   updated_at: string;
 }
 
+/**
+ * Dữ liệu tóm tắt của mẫu thiệp cho trang chủ và trang kho mẫu (lược bỏ cột config/background_path nặng).
+ */
+export type TemplateSummary = Omit<TemplateRecord, 'config' | 'background_path'>;
+
 export interface TemplateFilterOptions {
   style_category?: TemplateStyleCategory;
   status?: TemplateStatus;

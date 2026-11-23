@@ -2,6 +2,10 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimationProfileProvider } from '@/components/shared/ScrollReveal';
+import {
+  getFontPairVariableClasses,
+  getStaticTemplateFontVariableClasses,
+} from '@/config/font-registry';
 import { useGuestPersonalization } from '@/hooks/useGuestPersonalization';
 import { useInvitationAudio } from '@/hooks/useInvitationAudio';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
@@ -162,17 +166,22 @@ export function WeddingInvitationShell({
   const effectiveSide = resolvedSide ?? wedding.custom_config?.countdown_target_side ?? 'groom';
   const primaryEvent =
     effectiveSide === 'bride' ? wedding.bride_event : wedding.groom_event;
+  const effectiveAiConfig = aiConfig ?? payload.ai_config ?? null;
+  const fontClassName = effectiveAiConfig
+    ? getFontPairVariableClasses(effectiveAiConfig.fontPair)
+    : getStaticTemplateFontVariableClasses(template.style_category);
+
   const cssVars = buildWeddingThemeCssVars({
     theme,
     styleCategory: template.style_category,
-    aiConfig,
+    aiConfig: effectiveAiConfig,
   });
 
   return (
-    <WeddingThemeCssVarsProvider cssVars={cssVars}>
-      <AnimationProfileProvider profile={aiConfig?.animationProfile ?? 'editorial-slide'}>
+    <WeddingThemeCssVarsProvider cssVars={cssVars} fontClassName={fontClassName}>
+      <AnimationProfileProvider profile={effectiveAiConfig?.animationProfile ?? 'editorial-slide'}>
         <div
-          className="relative min-h-[100dvh] overflow-x-clip transition-colors duration-300"
+          className={`relative min-h-[100dvh] overflow-x-clip transition-colors duration-300 ${fontClassName}`}
           style={{
             ...cssVars,
             backgroundColor: 'var(--t-bg-primary)',
@@ -202,7 +211,7 @@ export function WeddingInvitationShell({
               guestName={resolvedGuestName}
               solarDate={primaryEvent.solar_date}
               lunarDate={primaryEvent.lunar_date}
-              openingEyebrow={aiConfig?.styleCopy.openingEyebrow}
+              openingEyebrow={effectiveAiConfig?.styleCopy.openingEyebrow}
               theme={theme}
               styleCategory={template.style_category}
               onOpen={openInvitation}

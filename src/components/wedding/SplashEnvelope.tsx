@@ -48,9 +48,8 @@ export function SplashEnvelope({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] transition-all duration-700 ${
-        isOpening ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
-      }`}
+      className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-y-auto overscroll-contain p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] transition-all duration-700 ${isOpening ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
+        }`}
       style={{
         backgroundColor: `var(--t-splash-backdrop, ${theme.background_color})`,
         color: `var(--t-splash-text, ${theme.text_color})`,
@@ -60,9 +59,8 @@ export function SplashEnvelope({
       aria-label="Màn hình chờ mở thiệp cưới"
     >
       <div
-        className={`relative w-full max-w-md px-7 py-10 text-center shadow-2xl transition-all duration-700 ${
-          isOpening ? '-translate-y-4 scale-[1.03]' : 'translate-y-0 scale-100'
-        }`}
+        className={`relative w-full max-w-md px-7 py-10 text-center shadow-2xl transition-all duration-700 ${isOpening ? '-translate-y-4 scale-[1.03]' : 'translate-y-0 scale-100'
+          }`}
         style={{
           backgroundColor: 'var(--t-splash-card, #FFFFFF)',
           borderColor: 'var(--t-border-color)',

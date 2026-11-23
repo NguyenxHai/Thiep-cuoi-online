@@ -4,7 +4,7 @@ import { createSupabaseAdminClient } from '@/config/supabase-client';
 import { createMockTemplateRecord } from '@/data/mock-admin-store';
 import { TemplateRepository } from '@/repositories/template.repository';
 import { requireAdminApiAccess } from '@/security/admin-session';
-import { revalidateCatalogAndPricingCache } from '@/services/cache-revalidation';
+import { revalidateTemplateCache } from '@/services/cache-revalidation';
 import { TemplateLifecycleService } from '@/services/template-lifecycle.service';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
 import { promoteTemplateAssetsOnPublish } from '@/storage/supabase-storage.service';
@@ -168,7 +168,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      revalidateCatalogAndPricingCache();
+      revalidateTemplateCache({ slug: res.data.slug });
       return NextResponse.json(
         { template: res.data, warnings: contrastWarnings },
         { status: 201 },
@@ -198,6 +198,7 @@ export async function POST(request: NextRequest) {
       config: nextConfig,
       background_path: nextBackgroundPath,
     });
+    revalidateTemplateCache({ slug: created.slug });
     return NextResponse.json(
       { template: created, warnings: contrastWarnings },
       { status: 201 },
@@ -247,9 +248,7 @@ export async function PATCH(request: NextRequest) {
         { status: 400 },
       );
     }
-    if (supabaseClient) {
-      revalidateCatalogAndPricingCache();
-    }
+    revalidateTemplateCache({ slug: clonedRes.data.slug });
     return NextResponse.json({ template: clonedRes.data }, { status: 201 });
   }
 
@@ -288,9 +287,26 @@ export async function PATCH(request: NextRequest) {
     );
   }
 
+  let referencedWeddingSlugs: string[] = [];
   if (supabaseClient) {
-    revalidateCatalogAndPricingCache();
+    try {
+      const { data: weddingSlugRows } = await supabaseClient
+        .from('weddings')
+        .select('slug')
+        .eq('template_id', updateRes.data.id)
+        .limit(200);
+      if (Array.isArray(weddingSlugRows)) {
+        referencedWeddingSlugs = weddingSlugRows.map((row) => row.slug);
+      }
+    } catch {
+      // Giữ danh sách rỗng nếu truy vấn phụ chưa khả dụng; tag 'templates' vẫn sẽ được xóa đồng bộ
+    }
   }
+
+  revalidateTemplateCache({
+    slug: updateRes.data.slug,
+    weddingSlugs: referencedWeddingSlugs,
+  });
 
   return NextResponse.json(
     { template: updateRes.data, warnings: updateRes.warnings ?? [] },

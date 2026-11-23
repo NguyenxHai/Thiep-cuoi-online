@@ -7,13 +7,13 @@ import {
   type PricingPackageSpec,
   type PricingPackageType,
 } from '@/config/pricing-packages';
-import type { TemplateRecord } from '@/types/template.types';
+import type { TemplateSummary } from '@/types/template.types';
 import { copyTextToClipboard } from '@/utils/clipboard';
 
 interface TemplateOrderModalProps {
   isOpen: boolean;
   onClose: () => void;
-  template: TemplateRecord;
+  template: TemplateSummary;
   initialPackageType?: PricingPackageType;
   pricingPackages?: PricingPackageSpec[];
   defaultZaloUrl: string;

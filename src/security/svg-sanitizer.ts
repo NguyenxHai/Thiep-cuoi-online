@@ -94,10 +94,24 @@ function normalizeColorAttribute(element: Element, attrName: 'fill' | 'stroke'):
   }
 }
 
-function normalizeSvgElementPresentation(svgElement: Element): void {
+function normalizeSvgElementPresentation(svgElement: Element, idPrefix?: string): void {
   // Gỡ bỏ width/height gán cứng bằng pixel để họa tiết co giãn chuẩn theo khung giao diện điện thoại
   svgElement.removeAttribute('width');
   svgElement.removeAttribute('height');
+
+  // Gắn tiền tố id xác định ngay tại Server nếu phần tử mang thuộc tính id để triệt tiêu xung đột
+  if (idPrefix) {
+    const cleanPrefix = idPrefix.replace(/[^a-zA-Z0-9_-]/g, '');
+    if (cleanPrefix) {
+      const elementsWithId = [svgElement, ...Array.from(svgElement.querySelectorAll('[id]'))];
+      for (const el of elementsWithId) {
+        const currentId = el.getAttribute('id')?.trim();
+        if (currentId && !currentId.startsWith(cleanPrefix)) {
+          el.setAttribute('id', `${cleanPrefix}${currentId}`);
+        }
+      }
+    }
+  }
 
   // Chuẩn hóa fill/stroke trên thẻ svg gốc và toàn bộ phần tử con về currentColor
   const rootFill = svgElement.getAttribute('fill')?.trim().toLowerCase();
@@ -132,7 +146,14 @@ export interface SvgSanitizeStrictResult {
  * - Bắt buộc thẻ gốc là <svg> và có viewBox hợp lệ.
  * - Gỡ width/height gán cứng và đưa màu tô/nét về currentColor để ăn theo biến --t-accent.
  */
-export function sanitizeTemplateSvgStrict(rawSvg: string | null | undefined): SvgSanitizeStrictResult {
+export interface SvgSanitizeOptions {
+  idPrefix?: string;
+}
+
+export function sanitizeTemplateSvgStrict(
+  rawSvg: string | null | undefined,
+  options: SvgSanitizeOptions = {},
+): SvgSanitizeStrictResult {
   if (typeof rawSvg !== 'string' || rawSvg.trim() === '') {
     return { ok: true, svg: null, error: null };
   }
@@ -181,7 +202,7 @@ export function sanitizeTemplateSvgStrict(rawSvg: string | null | undefined): Sv
     };
   }
 
-  normalizeSvgElementPresentation(rootElement);
+  normalizeSvgElementPresentation(rootElement, options.idPrefix);
   const cleanedSvg = rootElement.outerHTML;
 
   if (getUtf8Bytes(cleanedSvg) > MAX_SANITIZED_SVG_BYTES) {
@@ -199,9 +220,12 @@ export function sanitizeTemplateSvgStrict(rawSvg: string | null | undefined): Sv
  * Làm sạch bảo mật & chuẩn hóa hiển thị SVG cho chế độ an toàn tại giao diện hiển thị thiệp khách:
  * nếu thiếu <svg>, thiếu viewBox hoặc không hợp lệ thì bỏ qua trả về null để không gây lỗi trang.
  */
-export function sanitizeTemplateSvgSafe(rawSvg: string | null | undefined): string | null {
+export function sanitizeTemplateSvgSafe(
+  rawSvg: string | null | undefined,
+  options: SvgSanitizeOptions = {},
+): string | null {
   try {
-    const result = sanitizeTemplateSvgStrict(rawSvg);
+    const result = sanitizeTemplateSvgStrict(rawSvg, options);
     return result.ok ? result.svg : null;
   } catch {
     return null;

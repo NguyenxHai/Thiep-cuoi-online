@@ -7,7 +7,7 @@ import { getZaloConsultUrl } from '@/config/env';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
 import {
   loadEffectivePricingPackageList,
-  loadTemplateBySlug,
+  loadTemplateSummaryBySlug,
 } from '@/services/wedding-data-loader';
 
 interface TemplateDetailPageProps {
@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: TemplateDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const template = await loadTemplateBySlug(slug);
+  const template = await loadTemplateSummaryBySlug(slug);
 
   if (!template) {
     return {
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: TemplateDetailPageProps): Pro
 export default async function TemplateDetailPage({ params }: TemplateDetailPageProps) {
   const { slug } = await params;
   const [template, pricingPackages] = await Promise.all([
-    loadTemplateBySlug(slug),
+    loadTemplateSummaryBySlug(slug),
     loadEffectivePricingPackageList(),
   ]);
 

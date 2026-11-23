@@ -1,0 +1,109 @@
+import {
+  Be_Vietnam_Pro,
+  Cormorant_Garamond,
+  Dancing_Script,
+  Lora,
+  Playfair_Display,
+  Plus_Jakarta_Sans,
+  Quicksand,
+} from 'next/font/google';
+import type { FontPairId } from '@/types/ai-template.types';
+import type { TemplateStyleCategory } from '@/types/template.types';
+
+/**
+ * Kho font đóng qua next/font/google hỗ trợ đầy đủ dấu tiếng Việt.
+ * Chỉ cặp font mặc định của hệ thống được preload: true; các font chuyên biệt đặt preload: false
+ * và chỉ được gắn class .variable vào khung thiệp khi mẫu thực sự sử dụng cặp font đó.
+ */
+export const playfairDisplayFont = Playfair_Display({
+  subsets: ['vietnamese', 'latin'],
+  weight: ['400', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-playfair',
+  display: 'swap',
+  preload: true,
+});
+
+export const beVietnamProFont = Be_Vietnam_Pro({
+  subsets: ['vietnamese', 'latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-be-vietnam',
+  display: 'swap',
+  preload: true,
+});
+
+export const cormorantGaramondFont = Cormorant_Garamond({
+  subsets: ['vietnamese', 'latin'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
+  display: 'swap',
+  preload: false,
+});
+
+export const loraFont = Lora({
+  subsets: ['vietnamese', 'latin'],
+  weight: ['400', '600'],
+  style: ['normal', 'italic'],
+  variable: '--font-lora',
+  display: 'swap',
+  preload: false,
+});
+
+export const quicksandFont = Quicksand({
+  subsets: ['vietnamese', 'latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-quicksand',
+  display: 'swap',
+  preload: false,
+});
+
+export const plusJakartaSansFont = Plus_Jakarta_Sans({
+  subsets: ['vietnamese', 'latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-plus-jakarta',
+  display: 'swap',
+  preload: false,
+});
+
+export const dancingScriptFont = Dancing_Script({
+  subsets: ['vietnamese', 'latin'],
+  weight: ['600', '700'],
+  variable: '--font-dancing-script',
+  display: 'swap',
+  preload: false,
+});
+
+/**
+ * Cặp font mặc định gắn ở layout gốc (cho trang chủ, quản trị và văn bản phổ thông).
+ */
+export const DEFAULT_SITE_FONT_CLASSES = `${playfairDisplayFont.variable} ${beVietnamProFont.variable}`;
+
+const FONT_PAIR_CLASS_MAP: Record<FontPairId, string> = {
+  'playfair-be-vietnam': `${playfairDisplayFont.variable} ${beVietnamProFont.variable}`,
+  'cormorant-be-vietnam': `${cormorantGaramondFont.variable} ${beVietnamProFont.variable}`,
+  'lora-be-vietnam': `${loraFont.variable} ${beVietnamProFont.variable}`,
+  'quicksand-be-vietnam': `${quicksandFont.variable} ${beVietnamProFont.variable}`,
+  'plus-jakarta-be-vietnam': `${plusJakartaSansFont.variable} ${beVietnamProFont.variable}`,
+  'dancing-lora': `${dancingScriptFont.variable} ${loraFont.variable}`,
+};
+
+/**
+ * Chỉ trả về đúng class .variable của cặp font được mẫu AI chọn để trình duyệt không tải thừa toàn bộ font.
+ */
+export function getFontPairVariableClasses(fontPair: FontPairId): string {
+  return FONT_PAIR_CLASS_MAP[fontPair] ?? FONT_PAIR_CLASS_MAP['playfair-be-vietnam'];
+}
+
+/**
+ * Trả về class .variable tương ứng cho 4 mẫu tĩnh cũ.
+ */
+export function getStaticTemplateFontVariableClasses(styleCategory: TemplateStyleCategory): string {
+  if (styleCategory === 'traditional') {
+    return FONT_PAIR_CLASS_MAP['cormorant-be-vietnam'];
+  }
+  if (styleCategory === 'minimalist') {
+    return FONT_PAIR_CLASS_MAP['lora-be-vietnam'];
+  }
+  return FONT_PAIR_CLASS_MAP['playfair-be-vietnam'];
+}

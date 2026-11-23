@@ -2,10 +2,17 @@ import { isWeddingLinkExpired } from '../config/pricing-packages.js';
 import type { TypedSupabaseClient } from '../config/supabase-client.js';
 import { WeddingRepository } from '../repositories/wedding.repository.js';
 import { WishRepository } from '../repositories/wish.repository.js';
+import { sanitizeTemplateSvgSafe } from '../security/svg-sanitizer.js';
+import {
+  FONT_PAIR_SPECS,
+  type AiDynamicTemplateConfig,
+} from '../types/ai-template.types.js';
 import type { ServiceResult } from '../types/common.types.js';
 import type { TemplateRecord } from '../types/template.types.js';
 import type { AlbumPhoto, PublicWeddingRecord, WeddingStatus } from '../types/wedding.types.js';
 import type { PublicWishDto, WishPaginationMeta } from '../types/wish.types.js';
+import { resolveTemplateAssetPublicUrl } from '../utils/storage-url.js';
+import { parseSafeTemplateConfig } from '../validators/ai-template.validator.js';
 
 export interface ResolvedWeddingTheme {
   primary_color: string;
@@ -29,6 +36,14 @@ export interface WeddingSectionVisibility {
   can_submit_rsvp: boolean;
 }
 
+export interface ResolvedTemplateBackgroundAssets {
+  mainBackgroundUrl: string | null;
+  coverLayerUrl: string | null;
+  patternLayerUrl: string | null;
+  frameLayerUrl: string | null;
+  patternRepeat: 'repeat' | 'no-repeat' | 'cover';
+}
+
 export interface RenderedWeddingPayload {
   wedding: PublicWeddingRecord;
   template: TemplateRecord;
@@ -37,6 +52,9 @@ export interface RenderedWeddingPayload {
   sorted_album: AlbumPhoto[];
   wishes: PublicWishDto[];
   wishes_pagination: WishPaginationMeta;
+  ai_config: AiDynamicTemplateConfig | null;
+  ai_sanitized_svg: string | null;
+  resolved_background_assets: ResolvedTemplateBackgroundAssets | null;
 }
 
 export interface RenderWeddingOptions {
@@ -44,7 +62,25 @@ export interface RenderWeddingOptions {
   wishesLimit?: number;
 }
 
-function resolveTheme(wedding: PublicWeddingRecord, template: TemplateRecord): ResolvedWeddingTheme {
+function resolveTheme(
+  wedding: PublicWeddingRecord,
+  template: TemplateRecord,
+  aiConfig: AiDynamicTemplateConfig | null,
+): ResolvedWeddingTheme {
+  if (aiConfig) {
+    const fontSpec =
+      FONT_PAIR_SPECS[aiConfig.fontPair] ?? FONT_PAIR_SPECS['playfair-be-vietnam'];
+    return {
+      primary_color: aiConfig.tokens.accent,
+      secondary_color: `${aiConfig.tokens.accent}18`,
+      background_color: aiConfig.tokens.bgPrimary,
+      text_color: aiConfig.tokens.textPrimary,
+      heading_font: fontSpec.label.split(' & ')[0] || 'Playfair Display',
+      body_font: 'Be Vietnam Pro',
+      layout_variant: aiConfig.layoutVariants.heroVariant,
+    };
+  }
+
   const defaults = template.default_config ?? {};
   const custom = wedding.custom_config ?? {};
 
@@ -92,9 +128,24 @@ function resolveSectionVisibility(
   };
 }
 
+function resolveDynamicBackgroundAssets(
+  template: TemplateRecord,
+  aiConfig: AiDynamicTemplateConfig,
+): ResolvedTemplateBackgroundAssets {
+  const layers = aiConfig.backgroundLayers;
+  return {
+    mainBackgroundUrl: resolveTemplateAssetPublicUrl(template.background_path),
+    coverLayerUrl: resolveTemplateAssetPublicUrl(layers?.coverLayerPath),
+    patternLayerUrl: resolveTemplateAssetPublicUrl(layers?.patternLayerPath),
+    frameLayerUrl: resolveTemplateAssetPublicUrl(layers?.frameLayerPath),
+    patternRepeat: layers?.patternRepeat ?? 'no-repeat',
+  };
+}
+
 /**
  * Hợp nhất dữ liệu thô của cặp đôi và mẫu giao diện thành bộ dữ liệu hoàn chỉnh để hiển thị.
- * Đính kèm sẵn danh sách lời chúc trang đầu để tránh Waterfall request khi tải trang.
+ * Với mẫu ai_dynamic: tự động chọn snapshot (nếu có), chạy parseSafeTemplateConfig kèm fallback,
+ * làm sạch & gắn tiền tố id xác định cho SVG ngay tại tầng Server trước khi truyền xuống Client.
  */
 export function buildRenderedWeddingPayload(
   wedding: PublicWeddingRecord,
@@ -104,10 +155,41 @@ export function buildRenderedWeddingPayload(
 ): RenderedWeddingPayload {
   const sortedAlbum = [...(wedding.album_urls ?? [])].sort((a, b) => a.order - b.order);
 
+  let aiConfig: AiDynamicTemplateConfig | null = null;
+  let aiSanitizedSvg: string | null = null;
+  let resolvedBackgroundAssets: ResolvedTemplateBackgroundAssets | null = null;
+
+  if (template.render_mode === 'ai_dynamic') {
+    try {
+      const rawConfigSource = wedding.template_config_snapshot ?? template.config;
+      const safeResult = parseSafeTemplateConfig(rawConfigSource);
+      aiConfig = safeResult.config;
+
+      const svgIdPrefix = `tpl-${template.slug.replace(/[^a-z0-9]/gi, '').slice(0, 12) || 'ai'}-${
+        wedding.id.replace(/[^a-z0-9]/gi, '').slice(0, 6) || 'w'
+      }-`;
+
+      // Làm sạch và gắn tiền tố id xác định cho SVG ngay tại tầng Server
+      aiSanitizedSvg = sanitizeTemplateSvgSafe(aiConfig.decorativeSvg, { idPrefix: svgIdPrefix });
+      aiConfig = {
+        ...aiConfig,
+        decorativeSvg: aiSanitizedSvg,
+      };
+
+      resolvedBackgroundAssets = resolveDynamicBackgroundAssets(template, aiConfig);
+    } catch {
+      // Bảo vệ tuyệt đối: nếu dữ liệu JSON cấu hình gặp sự cố bất ngờ lúc chạy thật thì rơi về cấu hình an toàn
+      const fallbackResult = parseSafeTemplateConfig(null);
+      aiConfig = { ...fallbackResult.config, decorativeSvg: null };
+      aiSanitizedSvg = null;
+      resolvedBackgroundAssets = null;
+    }
+  }
+
   return {
     wedding,
     template,
-    theme: resolveTheme(wedding, template),
+    theme: resolveTheme(wedding, template, aiConfig),
     sections: resolveSectionVisibility(wedding),
     sorted_album: sortedAlbum,
     wishes,
@@ -118,6 +200,9 @@ export function buildRenderedWeddingPayload(
       total_pages: 1,
       has_more: false,
     },
+    ai_config: aiConfig,
+    ai_sanitized_svg: aiSanitizedSvg,
+    resolved_background_assets: resolvedBackgroundAssets,
   };
 }
 

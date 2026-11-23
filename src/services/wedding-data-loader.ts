@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import {
   buildPricingPackageSpec,
@@ -12,17 +13,19 @@ import {
   findMockWeddingBySlugForOwner,
   getMockRenderedWeddingFromStore,
   getMockTemplateBySlug,
-  listMockTemplates,
+  listMockTemplateSummaries,
+  toTemplateSummary,
 } from '../data/mock-admin-store';
 import { MOCK_TEMPLATES } from '../data/mock-weddings';
 import { listPublicMockWishes } from '../data/mock-wish-store';
 import { TemplateRepository } from '../repositories/template.repository';
-import type { TemplateRecord } from '../types/template.types';
+import { WeddingRepository } from '../repositories/wedding.repository';
+import { WishRepository } from '../repositories/wish.repository';
+import type { TemplateRecord, TemplateSummary } from '../types/template.types';
 import type { AlbumPhoto, PublicWeddingRecord } from '../types/wedding.types';
 import {
   buildRenderedWeddingPayload,
   type RenderedWeddingPayload,
-  WeddingRendererService,
 } from './wedding-renderer.service';
 
 export interface LoadedWeddingResult {
@@ -69,10 +72,10 @@ export function isSupabaseConfigured(): boolean {
 }
 
 /**
- * Tải danh sách mẫu thiệp từ Supabase (kèm bộ nhớ đệm 60 giây, tự làm mới khi Admin cập nhật)
- * hoặc dùng danh mục mẫu cục bộ để xem thử.
+ * Tải danh sách mẫu thiệp tóm tắt từ Supabase (bỏ qua cột config/SVG nặng, chỉ lọc status = 'published',
+ * kèm bộ nhớ đệm 60 giây, tự làm mới khi Admin cập nhật) hoặc dùng danh mục mẫu cục bộ để xem thử.
  */
-async function fetchSupabaseTemplateCatalogUncached(): Promise<TemplateRecord[]> {
+async function fetchSupabaseTemplateCatalogUncached(): Promise<TemplateSummary[]> {
   try {
     const client = createSupabaseAdminClient();
     const repo = new TemplateRepository(client);
@@ -85,51 +88,107 @@ async function fetchSupabaseTemplateCatalogUncached(): Promise<TemplateRecord[]>
     // Rút về nguồn mẫu cục bộ khi chưa sẵn sàng kết nối
   }
 
-  return listMockTemplates(true);
+  return listMockTemplateSummaries(true);
 }
 
 const getCachedTemplateCatalog = unstable_cache(
   fetchSupabaseTemplateCatalogUncached,
-  ['template-catalog-active'],
+  ['template-catalog-published-summary'],
   { revalidate: 60, tags: ['templates'] },
 );
 
-export async function loadTemplateCatalog(): Promise<TemplateRecord[]> {
+const loadTemplateCatalogPerRequest = cache(async (): Promise<TemplateSummary[]> => {
   if (!isSupabaseConfigured()) {
-    return listMockTemplates(true);
+    return listMockTemplateSummaries(true);
   }
   return getCachedTemplateCatalog();
+});
+
+export async function loadTemplateCatalog(): Promise<TemplateSummary[]> {
+  return loadTemplateCatalogPerRequest();
 }
 
 /**
- * Tra cứu chi tiết một mẫu thiệp theo đường dẫn mẫu từ kho lưu trữ hoặc danh mục mẫu cục bộ.
+ * Tra cứu thông tin tóm tắt một mẫu thiệp đang mở bán (status = 'published', bỏ qua config/SVG nặng)
+ * cho trang kho mẫu (/templates/[slug]). Bọc React.cache() để generateMetadata và Page chỉ truy vấn 1 lần.
  */
-export async function loadTemplateBySlug(slug: string): Promise<TemplateRecord | null> {
-  if (!isSupabaseConfigured()) {
-    const local = getMockTemplateBySlug(slug);
-    return local && local.status === 'published' ? local : null;
-  }
+const loadTemplateSummaryBySlugPerRequest = cache(
+  async (normalizedSlug: string): Promise<TemplateSummary | null> => {
+    if (!normalizedSlug) {
+      return null;
+    }
 
-  const getCachedTemplate = unstable_cache(
-    async () => {
-      try {
-        const client = createSupabaseAdminClient();
-        const repo = new TemplateRepository(client);
-        const result = await repo.getPublishedTemplateBySlug(slug);
-        if (result.data) {
-          return result.data;
+    if (!isSupabaseConfigured()) {
+      const local = getMockTemplateBySlug(normalizedSlug);
+      return local && local.status === 'published' ? toTemplateSummary(local) : null;
+    }
+
+    const getCachedSummary = unstable_cache(
+      async () => {
+        try {
+          const client = createSupabaseAdminClient();
+          const repo = new TemplateRepository(client);
+          const result = await repo.getPublishedTemplateSummaryBySlug(normalizedSlug);
+          if (result.data) {
+            return result.data;
+          }
+        } catch {
+          // Rút về nguồn mẫu cục bộ khi chưa kết nối được máy chủ
         }
-      } catch {
-        // Rút về nguồn mẫu cục bộ khi chưa kết nối được máy chủ
-      }
-      const local = getMockTemplateBySlug(slug);
-      return local && local.status === 'published' ? local : null;
-    },
-    ['template-by-slug', slug],
-    { revalidate: 60, tags: ['templates'] },
-  );
+        const local = getMockTemplateBySlug(normalizedSlug);
+        return local && local.status === 'published' ? toTemplateSummary(local) : null;
+      },
+      ['template-summary-by-slug', normalizedSlug],
+      { revalidate: 60, tags: ['templates', `template:${normalizedSlug}`] },
+    );
 
-  return getCachedTemplate();
+    return getCachedSummary();
+  },
+);
+
+export async function loadTemplateSummaryBySlug(slug: string): Promise<TemplateSummary | null> {
+  return loadTemplateSummaryBySlugPerRequest(slug.trim().toLowerCase());
+}
+
+/**
+ * Tra cứu chi tiết đầy đủ một mẫu thiệp đang mở bán theo đường dẫn mẫu từ kho lưu trữ hoặc danh mục mẫu cục bộ.
+ */
+const loadTemplateBySlugPerRequest = cache(
+  async (normalizedSlug: string): Promise<TemplateRecord | null> => {
+    if (!normalizedSlug) {
+      return null;
+    }
+
+    if (!isSupabaseConfigured()) {
+      const local = getMockTemplateBySlug(normalizedSlug);
+      return local && local.status === 'published' ? local : null;
+    }
+
+    const getCachedTemplate = unstable_cache(
+      async () => {
+        try {
+          const client = createSupabaseAdminClient();
+          const repo = new TemplateRepository(client);
+          const result = await repo.getPublishedTemplateBySlug(normalizedSlug);
+          if (result.data) {
+            return result.data;
+          }
+        } catch {
+          // Rút về nguồn mẫu cục bộ khi chưa kết nối được máy chủ
+        }
+        const local = getMockTemplateBySlug(normalizedSlug);
+        return local && local.status === 'published' ? local : null;
+      },
+      ['template-by-slug', normalizedSlug],
+      { revalidate: 60, tags: ['templates', `template:${normalizedSlug}`] },
+    );
+
+    return getCachedTemplate();
+  },
+);
+
+export async function loadTemplateBySlug(slug: string): Promise<TemplateRecord | null> {
+  return loadTemplateBySlugPerRequest(slug.trim().toLowerCase());
 }
 
 async function fetchPricingSettingsFromSupabase() {
@@ -154,69 +213,94 @@ const getCachedPricingSettings = unstable_cache(
   { revalidate: 60, tags: ['pricing'] },
 );
 
+const loadEffectivePricingPackageListPerRequest = cache(
+  async (bypassCache: boolean): Promise<PricingPackageSpec[]> => {
+    if (isSupabaseConfigured()) {
+      const data = bypassCache
+        ? await fetchPricingSettingsFromSupabase()
+        : await getCachedPricingSettings();
+
+      if (Array.isArray(data) && data.length > 0) {
+        const byCode: Record<PricingPackageType, PricingPackageSpec> = {
+          basic: PRICING_PACKAGES.basic,
+          premium: PRICING_PACKAGES.premium,
+        };
+
+        for (const row of data) {
+          const patch = {
+            name: row.name,
+            price_vnd: row.price_vnd,
+            max_album_photos: row.max_album_photos,
+            retention_months: null,
+            summary: row.summary,
+            highlights: Array.isArray(row.highlights) ? row.highlights : undefined,
+          };
+          const updated = updateRuntimePricingPackage(row.package_type, patch);
+          byCode[row.package_type] = buildPricingPackageSpec(row.package_type, patch, updated);
+        }
+
+        return [byCode.basic, byCode.premium];
+      }
+    }
+
+    return getEffectivePricingPackageList();
+  },
+);
+
 export async function loadEffectivePricingPackageList(
   options: { bypassCache?: boolean } = {},
 ): Promise<PricingPackageSpec[]> {
-  if (isSupabaseConfigured()) {
-    const data = options.bypassCache
-      ? await fetchPricingSettingsFromSupabase()
-      : await getCachedPricingSettings();
-
-    if (Array.isArray(data) && data.length > 0) {
-      const byCode: Record<PricingPackageType, PricingPackageSpec> = {
-        basic: PRICING_PACKAGES.basic,
-        premium: PRICING_PACKAGES.premium,
-      };
-
-      for (const row of data) {
-        const patch = {
-          name: row.name,
-          price_vnd: row.price_vnd,
-          max_album_photos: row.max_album_photos,
-          retention_months: null,
-          summary: row.summary,
-          highlights: Array.isArray(row.highlights) ? row.highlights : undefined,
-        };
-        const updated = updateRuntimePricingPackage(row.package_type, patch);
-        byCode[row.package_type] = buildPricingPackageSpec(row.package_type, patch, updated);
-      }
-
-      return [byCode.basic, byCode.premium];
-    }
-  }
-
-  return getEffectivePricingPackageList();
+  return loadEffectivePricingPackageListPerRequest(Boolean(options.bypassCache));
 }
 
 async function fetchRenderedWeddingFromSupabase(
   slug: string,
   templateSlugOverride?: string | null,
+  allowDraftTemplatePreview = false,
 ): Promise<LoadedWeddingResult> {
   try {
     const client = createSupabaseAdminClient();
-    const renderer = new WeddingRendererService(client);
-    const result = await renderer.getRenderedWeddingBySlug(slug, { wishesLimit: 20 });
+    const weddingRepo = new WeddingRepository(client);
+    const weddingResult = await weddingRepo.getWeddingBySlug(slug);
 
-    if (result.data) {
-      const normalizedWedding = normalizeWeddingAlbumMedia(result.data.wedding);
+    if (weddingResult.data) {
+      const { template: baseTemplate, ...rawWedding } = weddingResult.data;
+      const normalizedWedding = normalizeWeddingAlbumMedia(rawWedding);
+      const wishRepo = new WishRepository(client);
 
-      if (templateSlugOverride && templateSlugOverride !== result.data.template.slug) {
-        const templateRepo = new TemplateRepository(client);
-        const overrideRes = await templateRepo.getTemplateForWeddingRenderBySlug(templateSlugOverride);
+      const needsTemplateOverride =
+        Boolean(templateSlugOverride) && templateSlugOverride !== baseTemplate.slug;
+
+      const templateRepo = needsTemplateOverride ? new TemplateRepository(client) : null;
+      const [wishesResult, overrideRes] = await Promise.all([
+        wishRepo.listPublicGuestbookWishes(rawWedding.id, { page: 1, limit: 20 }),
+        needsTemplateOverride && templateRepo && templateSlugOverride
+          ? allowDraftTemplatePreview
+            ? templateRepo.getTemplateBySlug(templateSlugOverride)
+            : templateRepo.getTemplateForWeddingRenderBySlug(templateSlugOverride)
+          : Promise.resolve(null),
+      ]);
+
+      const wishes = wishesResult.data?.wishes ?? [];
+      const wishesPagination = wishesResult.data?.pagination;
+
+      if (needsTemplateOverride && templateSlugOverride) {
         const fallbackLocalTemplate = MOCK_TEMPLATES.find(
           (t) =>
             t.slug === templateSlugOverride &&
-            (t.status === 'published' || t.status === 'archived'),
+            (t.status === 'published' ||
+              t.status === 'archived' ||
+              (allowDraftTemplatePreview && t.status === 'draft')),
         );
-        const chosenTemplate = overrideRes.data ?? fallbackLocalTemplate;
+        const chosenTemplate = overrideRes?.data ?? fallbackLocalTemplate;
 
         if (chosenTemplate) {
           return {
             payload: buildRenderedWeddingPayload(
-              normalizedWedding,
+              { ...normalizedWedding, template_config_snapshot: null },
               chosenTemplate,
-              result.data.wishes,
-              result.data.wishes_pagination,
+              wishes,
+              wishesPagination,
             ),
             source: 'supabase',
             error: null,
@@ -227,9 +311,9 @@ async function fetchRenderedWeddingFromSupabase(
       return {
         payload: buildRenderedWeddingPayload(
           normalizedWedding,
-          result.data.template,
-          result.data.wishes,
-          result.data.wishes_pagination,
+          baseTemplate,
+          wishes,
+          wishesPagination,
         ),
         source: 'supabase',
         error: null,
@@ -239,7 +323,11 @@ async function fetchRenderedWeddingFromSupabase(
     // Nếu chưa kết nối thành công, thử tìm trong nguồn xem thử cục bộ
   }
 
-  const mockPayload = getMockRenderedWeddingFromStore(slug, templateSlugOverride);
+  const mockPayload = getMockRenderedWeddingFromStore(
+    slug,
+    templateSlugOverride,
+    allowDraftTemplatePreview,
+  );
   if (!mockPayload) {
     return {
       payload: null,
@@ -266,57 +354,87 @@ async function fetchRenderedWeddingFromSupabase(
 }
 
 /**
- * Tải thông tin hoàn chỉnh của thiệp cưới theo đường dẫn riêng (kèm bộ nhớ đệm 60 giây trên môi trường Production
- * để tránh nghẽn kết nối khi hàng trăm khách mở thiệp đồng thời; tự xóa đệm ngay khi chủ thiệp lưu chỉnh sửa).
+ * Tải thông tin hoàn chỉnh của thiệp cưới theo đường dẫn riêng (kèm React.cache() chống gọi lặp giữa
+ * generateMetadata & Page và bộ nhớ đệm 60 giây trên môi trường Production).
+ * Nếu ở chế độ Admin xem trước bản nháp (allowDraftTemplatePreview = true), luôn bỏ qua cache công khai
+ * để hiển thị tức thì cấu hình bản nháp và không làm lộ bản nháp qua cache.
  */
+const loadRenderedWeddingPerRequest = cache(
+  async (
+    normalizedSlug: string,
+    normalizedTemplateOverride: string,
+    allowDraftPreview: boolean,
+  ): Promise<LoadedWeddingResult> => {
+    const overrideSlug = normalizedTemplateOverride || null;
+
+    if (isSupabaseConfigured()) {
+      if (allowDraftPreview) {
+        return fetchRenderedWeddingFromSupabase(normalizedSlug, overrideSlug, true);
+      }
+
+      const tags = ['templates', `wedding:${normalizedSlug}`];
+      if (overrideSlug) {
+        tags.push(`template:${overrideSlug}`);
+      }
+
+      const getCachedWedding = unstable_cache(
+        () => fetchRenderedWeddingFromSupabase(normalizedSlug, overrideSlug, false),
+        ['rendered-wedding', normalizedSlug, overrideSlug || 'default'],
+        {
+          revalidate: 60,
+          tags,
+        },
+      );
+      return getCachedWedding();
+    }
+
+    const mockPayload = getMockRenderedWeddingFromStore(
+      normalizedSlug,
+      overrideSlug,
+      allowDraftPreview,
+    );
+    if (!mockPayload) {
+      return {
+        payload: null,
+        source: 'mock',
+        error: 'Không tìm thấy thiệp cưới theo đường dẫn này hoặc thiệp đã ngừng hoạt động.',
+      };
+    }
+
+    const paginatedMockWishes = listPublicMockWishes(mockPayload.wedding.id, {
+      page: 1,
+      limit: 20,
+    });
+
+    return {
+      payload: buildRenderedWeddingPayload(
+        normalizeWeddingAlbumMedia(mockPayload.wedding),
+        mockPayload.template,
+        paginatedMockWishes.wishes,
+        paginatedMockWishes.pagination,
+      ),
+      source: 'mock',
+      error: null,
+    };
+  },
+);
+
 export async function loadRenderedWedding(
   slug: string,
   templateSlugOverride?: string | null,
+  options: { allowDraftTemplatePreview?: boolean } = {},
 ): Promise<LoadedWeddingResult> {
-  if (isSupabaseConfigured()) {
-    const getCachedWedding = unstable_cache(
-      () => fetchRenderedWeddingFromSupabase(slug, templateSlugOverride),
-      ['rendered-wedding', slug, templateSlugOverride || 'default'],
-      {
-        revalidate: 60,
-        tags: [`wedding:${slug}`],
-      },
-    );
-    return getCachedWedding();
-  }
-
-  const mockPayload = getMockRenderedWeddingFromStore(slug, templateSlugOverride);
-  if (!mockPayload) {
-    return {
-      payload: null,
-      source: 'mock',
-      error: 'Không tìm thấy thiệp cưới theo đường dẫn này hoặc thiệp đã ngừng hoạt động.',
-    };
-  }
-
-  const paginatedMockWishes = listPublicMockWishes(mockPayload.wedding.id, {
-    page: 1,
-    limit: 20,
-  });
-
-  return {
-    payload: buildRenderedWeddingPayload(
-      normalizeWeddingAlbumMedia(mockPayload.wedding),
-      mockPayload.template,
-      paginatedMockWishes.wishes,
-      paginatedMockWishes.pagination,
-    ),
-    source: 'mock',
-    error: null,
-  };
+  const normalizedSlug = slug.trim();
+  const normalizedOverride = templateSlugOverride?.trim() || '';
+  const allowDraftPreview = Boolean(options.allowDraftTemplatePreview);
+  return loadRenderedWeddingPerRequest(normalizedSlug, normalizedOverride, allowDraftPreview);
 }
 
 /**
  * Phân biệt nguyên nhân thiệp không hiển thị (tạm đóng/ngừng hoạt động hay đường dẫn sai không tồn tại).
  */
-export async function resolveWeddingUnavailableReason(
-  slug: string,
-): Promise<{ status: 'inactive' | 'not_found'; coupleLabel?: string }> {
+export const resolveWeddingUnavailableReason = cache(
+  async (slug: string): Promise<{ status: 'inactive' | 'not_found'; coupleLabel?: string }> => {
   if (isSupabaseConfigured()) {
     try {
       const client = createSupabaseAdminClient();
@@ -348,4 +466,5 @@ export async function resolveWeddingUnavailableReason(
   }
 
   return { status: 'not_found' };
-}
+  },
+);

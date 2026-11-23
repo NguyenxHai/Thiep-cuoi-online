@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import { SITE_CONTACT_INFO } from '@/config/site-contact';
+import { isAdminAuthenticated } from '@/security/admin-session';
 import {
   loadRenderedWedding,
   loadTemplateCatalog,
@@ -99,7 +100,12 @@ export async function buildWeddingPageMetadata(options: {
 }): Promise<Metadata> {
   const { slug, query, basePath } = options;
   const templateOverride = typeof query.template === 'string' ? query.template : undefined;
-  const result = await loadRenderedWedding(slug, templateOverride);
+  const isPreviewMode = query.preview === '1';
+  const allowDraftTemplatePreview =
+    isPreviewMode && Boolean(templateOverride) && (await isAdminAuthenticated());
+  const result = await loadRenderedWedding(slug, templateOverride, {
+    allowDraftTemplatePreview,
+  });
 
   if (!result.payload) {
     return {
@@ -233,8 +239,12 @@ export async function WeddingPageShell(options: {
   const { slug, query, basePath } = options;
   const templateOverride = typeof query.template === 'string' ? query.template : undefined;
   const isPreviewMode = query.preview === '1';
+  const allowDraftTemplatePreview =
+    isPreviewMode && Boolean(templateOverride) && (await isAdminAuthenticated());
 
-  const result = await loadRenderedWedding(slug, templateOverride);
+  const result = await loadRenderedWedding(slug, templateOverride, {
+    allowDraftTemplatePreview,
+  });
 
   if (!result.payload) {
     const unavailable = await resolveWeddingUnavailableReason(slug);

@@ -344,6 +344,8 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      revalidateWeddingCache({ slug: saved.data.slug, weddingId: saved.data.id });
+
       return NextResponse.json(
         {
           wedding: saved.data,

@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import type { TemplateRecord } from '@/types/template.types';
+import type { TemplateSummary } from '@/types/template.types';
 
 interface TemplateShowcaseActionsProps {
-  templates: TemplateRecord[];
+  templates: TemplateSummary[];
   sampleWeddingSlug: string;
 }
 
