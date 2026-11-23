@@ -316,6 +316,50 @@ export class TemplateRepository {
   }
 
   /**
+   * Đếm số mẫu thiệp (có thể loại trừ 1 mẫu đang cập nhật) còn đang tham chiếu tới một background_path
+   * trên cả cột background_path lẫn backgroundLayers.coverLayerPath trong config.
+   */
+  async countTemplatesByBackgroundPath(
+    backgroundPath: string,
+    excludeTemplateId?: string,
+  ): Promise<ServiceResult<number>> {
+    const cleanPath = backgroundPath.trim().replace(/^\/+/, '');
+    if (!cleanPath) {
+      return { data: 0, error: null };
+    }
+
+    let bgColQuery = this.client
+      .from('templates')
+      .select('id', { count: 'exact', head: true })
+      .eq('background_path', cleanPath);
+
+    let layerQuery = this.client
+      .from('templates')
+      .select('id', { count: 'exact', head: true })
+      .eq('config->backgroundLayers->>coverLayerPath', cleanPath);
+
+    if (excludeTemplateId) {
+      bgColQuery = bgColQuery.neq('id', excludeTemplateId);
+      layerQuery = layerQuery.neq('id', excludeTemplateId);
+    }
+
+    const [bgColRes, layerRes] = await Promise.all([bgColQuery, layerQuery]);
+
+    if (bgColRes.error || layerRes.error) {
+      const msg = bgColRes.error?.message || layerRes.error?.message || 'Lỗi truy vấn tham chiếu ảnh';
+      return {
+        data: null,
+        error: `Không thể kiểm tra danh sách mẫu còn tham chiếu ảnh nền: ${msg}`,
+      };
+    }
+
+    return {
+      data: (bgColRes.count ?? 0) + (layerRes.count ?? 0),
+      error: null,
+    };
+  }
+
+  /**
    * Đếm số lượng thiệp cưới hiện đang gắn với một mẫu thiệp.
    */
   async countReferencedWeddings(templateId: string): Promise<ServiceResult<number>> {

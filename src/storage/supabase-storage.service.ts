@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { getSupabaseStorageBucket, isSupabaseStorageConfigured } from '../config/env';
 import { createSupabaseAdminClient } from '../config/supabase-client';
+import type { TemplateRelativeAssetPath } from '../types/ai-template.types';
 import type { TemplateDynamicConfig } from '../types/template.types';
 
 export type WeddingMediaKind = 'photo' | 'audio' | 'og' | 'template_background';
@@ -23,6 +24,7 @@ export interface UploadedWeddingMediaResult {
 }
 
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB tối đa cho mỗi ảnh cưới
+export const MAX_TEMPLATE_BG_BYTES = 350 * 1024; // 350 KB tối đa cho ảnh phông nền mẫu đã nén WebP
 export const MAX_OG_BYTES = 300 * 1024; // 300 KB tối đa cho ảnh bìa chia sẻ Zalo / Messenger (1200x630 JPG)
 export const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB tối đa cho tệp nhạc nền
 
@@ -32,6 +34,13 @@ const ALLOWED_IMAGE_TYPES: Record<string, string> = {
   'image/png': 'png',
   'image/webp': 'webp',
   'image/heic': 'heic',
+};
+
+const ALLOWED_TEMPLATE_BG_MIME_EXT: Record<string, string> = {
+  'image/webp': 'webp',
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
 };
 
 const ALLOWED_OG_TYPES: Record<string, string> = {
@@ -70,6 +79,41 @@ export function normalizeSeoMediaFileName(rawName: string, extension = 'jpg'): s
 }
 
 /**
+ * Kiểm tra chữ ký nhị phân (magic bytes) để xác nhận tệp tải lên thực sự là ảnh raster WebP, JPEG hoặc PNG.
+ */
+export function detectRealRasterImageMime(
+  buffer: Buffer,
+): 'image/webp' | 'image/jpeg' | 'image/png' | null {
+  if (buffer.byteLength >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return 'image/jpeg';
+  }
+
+  if (
+    buffer.byteLength >= 8 &&
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return 'image/png';
+  }
+
+  if (
+    buffer.byteLength >= 12 &&
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+
+  return null;
+}
+
+/**
  * Kiểm tra tính hợp lệ về loại tệp và dung lượng trước khi lưu trữ.
  */
 export function validateMediaFile(
@@ -86,7 +130,9 @@ export function validateMediaFile(
       ? MAX_AUDIO_BYTES
       : mediaKind === 'og'
         ? MAX_OG_BYTES
-        : MAX_PHOTO_BYTES;
+        : mediaKind === 'template_background'
+          ? MAX_TEMPLATE_BG_BYTES
+          : MAX_PHOTO_BYTES;
 
   if (sizeBytes > maxBytes) {
     return {
@@ -96,7 +142,9 @@ export function validateMediaFile(
           ? 'Dung lượng nhạc nền vượt quá giới hạn tối đa 15 MB.'
           : mediaKind === 'og'
             ? 'Ảnh bìa chia sẻ OpenGraph phải nhỏ hơn 300 KB để bot Zalo và Messenger quét kịp.'
-            : 'Dung lượng ảnh cưới vượt quá giới hạn tối đa 5 MB mỗi tấm. Vui lòng nén nhẹ ảnh trước khi tải lên.',
+            : mediaKind === 'template_background'
+              ? 'Ảnh phông nền mẫu vượt quá dung lượng tối đa 350 KB. Vui lòng nén sang định dạng WebP dưới 250 KB trước khi tải lên.'
+              : 'Dung lượng ảnh cưới vượt quá giới hạn tối đa 5 MB mỗi tấm. Vui lòng nén nhẹ ảnh trước khi tải lên.',
     };
   }
 
@@ -105,7 +153,9 @@ export function validateMediaFile(
       ? ALLOWED_AUDIO_TYPES
       : mediaKind === 'og'
         ? ALLOWED_OG_TYPES
-        : ALLOWED_IMAGE_TYPES;
+        : mediaKind === 'template_background'
+          ? ALLOWED_TEMPLATE_BG_MIME_EXT
+          : ALLOWED_IMAGE_TYPES;
   const extension = allowedMap[mimeType.toLowerCase()];
 
   if (!extension) {
@@ -116,7 +166,9 @@ export function validateMediaFile(
           ? 'Định dạng nhạc nền chưa hỗ trợ (chấp nhận MP3, WAV, M4A, OGG).'
           : mediaKind === 'og'
             ? 'Ảnh bìa chia sẻ Zalo / Messenger bắt buộc sử dụng định dạng JPG.'
-            : 'Định dạng ảnh chưa hỗ trợ (chấp nhận JPG, PNG, WebP, HEIC).',
+            : mediaKind === 'template_background'
+              ? 'Ảnh phông nền mẫu chỉ chấp nhận định dạng WebP, JPG hoặc PNG.'
+              : 'Định dạng ảnh chưa hỗ trợ (chấp nhận JPG, PNG, WebP, HEIC).',
     };
   }
 
@@ -159,11 +211,37 @@ export async function uploadWeddingMedia(
     throw new Error(validation.error);
   }
 
+  let effectiveMimeType = options.mimeType || 'application/octet-stream';
+  let effectiveExtension = validation.extension;
+
+  if (options.mediaKind === 'template_background') {
+    const detectedMime = detectRealRasterImageMime(fileBuffer);
+    if (!detectedMime) {
+      throw new Error(
+        'Nội dung tệp không phải ảnh hợp lệ (yêu cầu chữ ký ảnh thật WebP, JPG hoặc PNG).',
+      );
+    }
+    effectiveMimeType = detectedMime;
+    effectiveExtension = ALLOWED_TEMPLATE_BG_MIME_EXT[detectedMime] ?? validation.extension;
+  }
+
   const safeSlug = options.weddingSlug?.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60) || 'general';
-  const fileName =
-    options.mediaKind === 'og'
-      ? normalizeSeoMediaFileName(options.customFilename || `og-${safeSlug}`, validation.extension)
-      : `${crypto.randomUUID()}.${validation.extension}`;
+  let fileName: string;
+  if (options.mediaKind === 'og') {
+    fileName = normalizeSeoMediaFileName(
+      options.customFilename || `og-${safeSlug}`,
+      effectiveExtension,
+    );
+  } else if (options.mediaKind === 'template_background') {
+    const normalizedBase = normalizeSeoMediaFileName(
+      options.customFilename || `nen-${safeSlug}`,
+      effectiveExtension,
+    ).replace(/\.[a-z0-9]+$/i, '');
+    const shortUid = crypto.randomUUID().slice(0, 8);
+    fileName = `${normalizedBase}-${shortUid}.${effectiveExtension}`;
+  } else {
+    fileName = `${crypto.randomUUID()}.${effectiveExtension}`;
+  }
 
   // Tách thư mục nháp templates/drafts/... cho ảnh phông nền mẫu khi đang tạo/thử ở Studio
   const objectPath =
@@ -178,7 +256,7 @@ export async function uploadWeddingMedia(
     const bucketName = getSupabaseStorageBucket();
 
     const uploadOptions = {
-      contentType: options.mimeType || 'application/octet-stream',
+      contentType: effectiveMimeType,
       cacheControl: PUBLISHED_MEDIA_CACHE_CONTROL,
       upsert: options.mediaKind === 'og',
     };
@@ -205,7 +283,7 @@ export async function uploadWeddingMedia(
         url: publicUrl,
         thumb_url: publicUrl,
         full_url: publicUrl,
-        format: validation.extension,
+        format: effectiveExtension,
         bytes: fileBuffer.byteLength,
       };
     }
@@ -215,7 +293,7 @@ export async function uploadWeddingMedia(
       media_kind: 'audio',
       storage_path: objectPath,
       url: publicUrl,
-      format: validation.extension,
+      format: effectiveExtension,
       bytes: fileBuffer.byteLength,
     };
   }
@@ -235,7 +313,7 @@ export async function uploadWeddingMedia(
       url: localServeUrl,
       thumb_url: localServeUrl,
       full_url: localServeUrl,
-      format: validation.extension,
+      format: effectiveExtension,
       bytes: fileBuffer.byteLength,
     };
   }
@@ -245,7 +323,7 @@ export async function uploadWeddingMedia(
     media_kind: 'audio',
     storage_path: objectPath,
     url: localServeUrl,
-    format: validation.extension,
+    format: effectiveExtension,
     bytes: fileBuffer.byteLength,
   };
 }
@@ -665,4 +743,241 @@ export async function cleanupExpiredDraftTemplateAssets(maxAgeHours = 24): Promi
 
   await walkAndClean(localDraftRoot);
   return deletedCount;
+}
+
+const TEMPLATE_BG_ALLOWED_EXT_MIME: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.heic': 'image/heic',
+  '.heif': 'image/heif',
+};
+
+const SAFE_TEMPLATE_BG_PATH_REGEX = /^templates\/(?:drafts|published)\/[a-zA-Z0-9._/-]+$/;
+
+/**
+ * Kiểm tra chặt chẽ đường dẫn ảnh nền mẫu chỉ được phép nằm trong kho mẫu hợp lệ
+ * (templates/drafts/... hoặc templates/published/...) để ngăn chặn tấn công SSRF và truy cập trái phép.
+ */
+export function validateSafeTemplateBackgroundPath(
+  rawPath: string,
+): { ok: true; path: TemplateRelativeAssetPath } | { ok: false; error: string } {
+  if (typeof rawPath !== 'string') {
+    return { ok: false, error: 'Đường dẫn ảnh nền mẫu không hợp lệ.' };
+  }
+
+  const normalized = rawPath.trim().replace(/^\/+/, '');
+  if (!normalized || normalized.length > 500) {
+    return { ok: false, error: 'Đường dẫn ảnh nền mẫu bị trống hoặc vượt quá độ dài cho phép.' };
+  }
+
+  if (
+    /^[a-zA-Z][a-zA-Z0-9+.-]*:/i.test(normalized) ||
+    normalized.includes('..') ||
+    normalized.includes('\\') ||
+    normalized.includes('?') ||
+    normalized.includes('#') ||
+    normalized.includes('\0') ||
+    normalized.includes('//')
+  ) {
+    return {
+      ok: false,
+      error: 'Từ chối đường dẫn ảnh nền: chỉ chấp nhận đường dẫn lưu trữ nội bộ trong thư mục mẫu hợp lệ.',
+    };
+  }
+
+  if (!SAFE_TEMPLATE_BG_PATH_REGEX.test(normalized)) {
+    return {
+      ok: false,
+      error: 'Ảnh nền mẫu bắt buộc phải nằm trong thư mục templates/drafts/ hoặc templates/published/.',
+    };
+  }
+
+  const ext = path.posix.extname(normalized).toLowerCase();
+  if (!TEMPLATE_BG_ALLOWED_EXT_MIME[ext]) {
+    return {
+      ok: false,
+      error: 'Định dạng tệp ảnh nền chưa hỗ trợ (chỉ chấp nhận JPG, PNG, WebP, HEIC).',
+    };
+  }
+
+  return { ok: true, path: normalized as TemplateRelativeAssetPath };
+}
+
+function detectTemplateImageMimeType(buffer: Buffer, storagePath: string): string | null {
+  if (buffer.byteLength >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  if (
+    buffer.byteLength >= 8 &&
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47
+  ) {
+    return 'image/png';
+  }
+  if (
+    buffer.byteLength >= 12 &&
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+
+  // Từ chối nếu phát hiện nội dung văn bản đánh dấu (SVG, HTML, XML) giả mạo đuôi ảnh raster
+  const headText = buffer.subarray(0, 128).toString('utf8').trimStart().toLowerCase();
+  if (
+    headText.startsWith('<svg') ||
+    headText.startsWith('<html') ||
+    headText.startsWith('<!doctype') ||
+    headText.startsWith('<?xml') ||
+    headText.startsWith('<script')
+  ) {
+    return null;
+  }
+
+  const ext = path.posix.extname(storagePath).toLowerCase();
+  return TEMPLATE_BG_ALLOWED_EXT_MIME[ext] ?? null;
+}
+
+export interface DownloadedTemplateBackground {
+  storagePath: TemplateRelativeAssetPath;
+  buffer: Buffer;
+  mimeType: string;
+  bytes: number;
+}
+
+/**
+ * Tải trực tiếp dữ liệu nhị phân ảnh nền mẫu từ Supabase Storage SDK (hoặc thư mục cục bộ khi chạy thử),
+ * tuyệt đối không tải URL tự do từ trình duyệt để ngăn SSRF.
+ */
+export async function downloadTemplateBackgroundFromStorage(
+  rawBackgroundPath: string,
+): Promise<DownloadedTemplateBackground> {
+  const pathCheck = validateSafeTemplateBackgroundPath(rawBackgroundPath);
+  if (!pathCheck.ok) {
+    throw new Error(pathCheck.error);
+  }
+
+  const cleanPath = pathCheck.path;
+  let buffer: Buffer;
+
+  if (isSupabaseStorageConfigured()) {
+    const client = createSupabaseAdminClient();
+    const bucketName = getSupabaseStorageBucket();
+    const { data, error } = await client.storage.from(bucketName).download(cleanPath);
+
+    if (error || !data) {
+      throw new Error(
+        `Không thể tải ảnh nền mẫu từ kho lưu trữ: ${error?.message || 'Tệp không tồn tại.'}`,
+      );
+    }
+
+    const arrayBuffer = await data.arrayBuffer();
+    buffer = Buffer.from(arrayBuffer);
+  } else {
+    const uploadsRoot = path.resolve(process.cwd(), 'public', 'uploads');
+    const diskPath = path.resolve(uploadsRoot, ...cleanPath.split('/'));
+    if (!diskPath.startsWith(`${uploadsRoot}${path.sep}`)) {
+      throw new Error('Đường dẫn tệp ảnh nền cục bộ vượt quá phạm vi cho phép.');
+    }
+
+    let fileStat;
+    try {
+      fileStat = await fs.stat(diskPath);
+    } catch {
+      throw new Error('Không tìm thấy tệp ảnh nền mẫu trong kho lưu trữ cục bộ.');
+    }
+
+    if (!fileStat.isFile()) {
+      throw new Error('Đường dẫn ảnh nền không phải là tệp hợp lệ.');
+    }
+
+    buffer = await fs.readFile(diskPath);
+  }
+
+  if (buffer.byteLength <= 0 || buffer.byteLength > MAX_PHOTO_BYTES) {
+    throw new Error('Dung lượng ảnh nền mẫu rỗng hoặc vượt quá giới hạn tối đa 5 MB.');
+  }
+
+  const detectedMime = detectTemplateImageMimeType(buffer, cleanPath);
+  if (!detectedMime) {
+    throw new Error('Tệp ảnh nền không đúng định dạng ảnh hợp lệ.');
+  }
+
+  return {
+    storagePath: cleanPath,
+    buffer,
+    mimeType: detectedMime,
+    bytes: buffer.byteLength,
+  };
+}
+
+/**
+ * Khóa chặt quyền xóa ảnh nền mẫu: chỉ chấp nhận tệp nằm trong tiền tố thư mục ảnh nền mẫu hợp lệ
+ * (templates/drafts/ hoặc templates/published/ khi có cờ allowPublished).
+ * Chặn tuyệt đối ký tự "..", thư mục weddings/ của khách hàng và mọi đường dẫn ngoài phạm vi.
+ */
+export function validateDeletableTemplateBackgroundPath(
+  rawPath: string,
+  options: { allowPublished?: boolean } = {},
+): { ok: true; path: TemplateRelativeAssetPath } | { ok: false; error: string } {
+  const pathCheck = validateSafeTemplateBackgroundPath(rawPath);
+  if (!pathCheck.ok) {
+    return pathCheck;
+  }
+
+  const allowPublished = Boolean(options.allowPublished);
+  if (!allowPublished && !pathCheck.path.startsWith(TEMPLATE_DRAFT_PREFIX)) {
+    return {
+      ok: false,
+      error: 'Chỉ được phép xóa trực tiếp ảnh phông nền tạm nằm trong thư mục templates/drafts/.',
+    };
+  }
+
+  return pathCheck;
+}
+
+/**
+ * Xóa an toàn một tệp ảnh phông nền mẫu khỏi Supabase Storage hoặc thư mục cục bộ.
+ * Ném lỗi bảo mật ngay nếu đường dẫn nằm ngoài tiền tố thư mục ảnh nền mẫu.
+ */
+export async function deleteTemplateBackgroundAssetSafely(
+  rawPath: string,
+  options: { allowPublished?: boolean } = {},
+): Promise<boolean> {
+  const pathCheck = validateDeletableTemplateBackgroundPath(rawPath, options);
+  if (!pathCheck.ok) {
+    throw new Error(pathCheck.error);
+  }
+
+  const cleanPath = pathCheck.path;
+
+  if (isSupabaseStorageConfigured()) {
+    const client = createSupabaseAdminClient();
+    const bucketName = getSupabaseStorageBucket();
+    const { error } = await client.storage.from(bucketName).remove([cleanPath]);
+    if (error) {
+      throw new Error(`Không thể xóa ảnh phông nền mẫu: ${error.message}`);
+    }
+    return true;
+  }
+
+  const uploadsRoot = path.resolve(process.cwd(), 'public', 'uploads');
+  const diskPath = path.resolve(uploadsRoot, ...cleanPath.split('/'));
+  if (!diskPath.startsWith(`${uploadsRoot}${path.sep}`)) {
+    throw new Error('Đường dẫn tệp xóa vượt quá phạm vi thư mục lưu trữ cục bộ.');
+  }
+
+  try {
+    await fs.unlink(diskPath);
+    return true;
+  } catch (err) {
+    if (err && typeof err === 'object' && (err as { code?: string }).code === 'ENOENT') {
+      return false;
+    }
+    throw err;
+  }
 }

@@ -63,6 +63,13 @@ export interface GmailNotifierEnv {
   receiverEmail: string;
 }
 
+export interface GeminiEnv {
+  apiKey: string;
+  model: string;
+}
+
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
+
 function readEnvValue(key: string, customEnv?: Record<string, string | undefined>): string | undefined {
   if (customEnv && key in customEnv) {
     return customEnv[key]?.trim();
@@ -205,6 +212,55 @@ export function getGmailNotifierEnv(
     receiverInput && !receiverInput.includes('your-email') ? receiverInput : gmailUser;
 
   return { gmailUser, gmailAppPassword, receiverEmail };
+}
+
+/**
+ * Đọc khóa kết nối và tên mô hình AI ở tầng máy chủ.
+ * Báo lỗi tường minh ngay khi thiếu khóa hoặc bị gọi nhầm phía trình duyệt,
+ * tránh để thư viện gọi API phát sinh lỗi mơ hồ lúc vận hành.
+ */
+export function getGeminiEnv(
+  customEnv?: Record<string, string | undefined>,
+): GeminiEnv {
+  if (typeof window !== 'undefined') {
+    throw new Error(
+      'Không được phép đọc cấu hình khóa kết nối AI trên trình duyệt khách mời.',
+    );
+  }
+
+  const apiKey = readEnvValue('GEMINI_API_KEY', customEnv);
+  if (
+    !apiKey ||
+    /^your[-_]/i.test(apiKey) ||
+    apiKey.toLowerCase().includes('your-gemini') ||
+    apiKey.toLowerCase().includes('change-this')
+  ) {
+    throw new Error(
+      'Thiếu khóa kết nối GEMINI_API_KEY ở tầng máy chủ. Vui lòng khai báo GEMINI_API_KEY trong tệp .env.local (cục bộ) hoặc mục Environment Variables trên Vercel (không dùng tiền tố NEXT_PUBLIC_).',
+    );
+  }
+
+  const configuredModel = readEnvValue('GEMINI_MODEL', customEnv);
+  const model = configuredModel || DEFAULT_GEMINI_MODEL;
+
+  return {
+    apiKey,
+    model,
+  };
+}
+
+/**
+ * Kiểm tra xem cấu hình kết nối dịch vụ AI ở tầng máy chủ đã sẵn sàng hay chưa.
+ */
+export function isGeminiConfigured(
+  customEnv?: Record<string, string | undefined>,
+): boolean {
+  try {
+    getGeminiEnv(customEnv);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

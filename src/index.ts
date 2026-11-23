@@ -10,14 +10,18 @@ export {
   validateAlbumCountForPackage,
 } from './config/pricing-packages.js';
 export {
+  DEFAULT_GEMINI_MODEL,
   getAdminAccessConfig,
   getAdminEnv,
+  getGeminiEnv,
   getGmailNotifierEnv,
   getPublicEnv,
   getSupabaseStorageBucket,
   getTelegramBotEnv,
   getZaloConsultUrl,
+  isGeminiConfigured,
   isSupabaseStorageConfigured,
+  type GeminiEnv,
   type GmailNotifierEnv,
   type SupabaseAdminEnv,
   type SupabasePublicEnv,
@@ -188,9 +192,25 @@ export {
 } from './services/wedding-renderer.service.js';
 export {
   buildTemplateConfigSnapshot,
+  cleanupUnusedOldTemplateBackground,
+  sanitizeAndValidateAiTemplatePayload,
+  shouldRevalidatePublicTemplateCache,
   TemplateLifecycleService,
   validateTemplateMutationGuard,
 } from './services/template-lifecycle.service.js';
+export {
+  autoRemediateTemplateContrast,
+  buildGeminiTemplateResponseSchema,
+  DEFAULT_GEMINI_TIMEOUT_MS,
+  GEMINI_MAX_OUTPUT_TOKENS,
+  GEMINI_TEMPERATURE,
+  generateAiTemplateConfigWithGemini,
+  type GeminiGenerateErrorCode,
+  type GenerateAiTemplateInput,
+  type GenerateAiTemplateOutcome,
+  type GenerateAiTemplateResult,
+  type TemplateBlockDensityPreference,
+} from './services/gemini-template.service.js';
 export {
   fetchWeddingWishesPipeline,
   resolveWeddingIdentifier,
@@ -223,10 +243,17 @@ export {
 
 // Lưu trữ Supabase Storage
 export {
+  deleteTemplateBackgroundAssetSafely,
+  detectRealRasterImageMime,
+  downloadTemplateBackgroundFromStorage,
   MAX_AUDIO_BYTES,
   MAX_PHOTO_BYTES,
+  MAX_TEMPLATE_BG_BYTES,
   uploadWeddingMedia,
+  validateDeletableTemplateBackgroundPath,
   validateMediaFile,
+  validateSafeTemplateBackgroundPath,
+  type DownloadedTemplateBackground,
   type UploadedWeddingMediaResult,
   type WeddingMediaKind,
 } from './storage/supabase-storage.service.js';

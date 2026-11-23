@@ -1,19 +1,26 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
-import { createMockTemplateRecord } from '@/data/mock-admin-store';
+import {
+  createMockTemplateRecord,
+  getMockTemplateBySlug,
+} from '@/data/mock-admin-store';
 import { TemplateRepository } from '@/repositories/template.repository';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateTemplateCache } from '@/services/cache-revalidation';
-import { TemplateLifecycleService } from '@/services/template-lifecycle.service';
+import {
+  sanitizeAndValidateAiTemplatePayload,
+  shouldRevalidatePublicTemplateCache,
+  TemplateLifecycleService,
+} from '@/services/template-lifecycle.service';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
-import { promoteTemplateAssetsOnPublish } from '@/storage/supabase-storage.service';
+import {
+  promoteTemplateAssetsOnPublish,
+  validateSafeTemplateBackgroundPath,
+} from '@/storage/supabase-storage.service';
 import type { TemplateDynamicConfig } from '@/types/template.types';
 import { toVietnameseSlug } from '@/utils/wedding-generator';
-import {
-  type ContrastWarning,
-  validateStrictAiConfig,
-} from '@/validators/ai-template.validator';
+import type { ContrastWarning } from '@/validators/ai-template.validator';
 
 function hasAdminSupabase(): boolean {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -44,6 +51,7 @@ const patchTemplateSchema = z.object({
   action: z.enum(['update', 'clone']).optional(),
   status: z.enum(['draft', 'published', 'archived']).optional(),
   name: z.string().trim().min(2).max(150).optional(),
+  slug: z.string().trim().min(2).max(100).optional(),
   description: z.string().trim().max(500).nullable().optional(),
   thumbnail_url: z.string().trim().min(1).optional(),
   style_category: z.enum(['modern', 'traditional', 'chibi', 'minimalist']).optional(),
@@ -56,6 +64,18 @@ const patchTemplateSchema = z.object({
   config: z.record(z.string(), z.unknown()).optional(),
   background_path: z.string().trim().max(500).nullable().optional(),
 });
+
+function isUsableThumbnailRef(raw: string | null | undefined): boolean {
+  const val = raw?.trim() || '';
+  if (!val) {
+    return false;
+  }
+  return (
+    /^https?:\/\/.+/i.test(val) ||
+    (val.startsWith('/') && !val.startsWith('//')) ||
+    val.startsWith('templates/')
+  );
+}
 
 /**
  * Khai báo thông tin mẫu thiệp đã hoàn thiện (tuyệt đối không dùng giá lẻ theo mẫu).
@@ -96,29 +116,69 @@ export async function POST(request: NextRequest) {
   let nextBackgroundPath = input.background_path ?? null;
   let contrastWarnings: ContrastWarning[] = [];
 
-  if (nextRenderMode === 'ai_dynamic') {
-    const hasConfigPayload = Object.keys(nextConfig).length > 0;
-    if (nextStatus === 'published' && !hasConfigPayload) {
-      return NextResponse.json(
-        { error: 'Mẫu cấu hình động cần có cấu hình hợp lệ trước khi xuất bản.' },
-        { status: 400 },
-      );
-    }
+  if (nextStatus === 'published' && !isUsableThumbnailRef(input.thumbnail_url)) {
+    return NextResponse.json(
+      { error: 'Cần có đường dẫn ảnh thu nhỏ (thumbnail_url) hợp lệ trước khi xuất bản mẫu.' },
+      { status: 400 },
+    );
+  }
 
-    if (nextStatus === 'published' || hasConfigPayload) {
-      const strictCheck = validateStrictAiConfig(nextConfig);
-      if (!strictCheck.success || !strictCheck.data) {
+  if (nextBackgroundPath && nextBackgroundPath.trim() !== '') {
+    const bgPathCheck = validateSafeTemplateBackgroundPath(nextBackgroundPath);
+    if (!bgPathCheck.ok) {
+      return NextResponse.json({ error: bgPathCheck.error }, { status: 400 });
+    }
+    nextBackgroundPath = bgPathCheck.path;
+  }
+
+  const hasConfigPayload = Object.keys(nextConfig).length > 0;
+  if (nextRenderMode === 'ai_dynamic') {
+    if (nextStatus === 'published') {
+      const effectiveBg =
+        nextBackgroundPath ||
+        (hasConfigPayload
+          ? ((nextConfig as { backgroundLayers?: { coverLayerPath?: string | null } }).backgroundLayers
+              ?.coverLayerPath ?? null)
+          : null);
+      if (!effectiveBg) {
         return NextResponse.json(
-          {
-            error: strictCheck.error || 'Cấu hình mẫu động không hợp lệ.',
-            issues: strictCheck.issues,
-          },
+          { error: 'Mẫu cấu hình động cần có ảnh nền (background_path) hợp lệ trước khi xuất bản.' },
           { status: 400 },
         );
       }
-      nextConfig = strictCheck.data;
-      contrastWarnings = strictCheck.warnings;
+      const bgCheck = validateSafeTemplateBackgroundPath(effectiveBg);
+      if (!bgCheck.ok) {
+        return NextResponse.json({ error: bgCheck.error }, { status: 400 });
+      }
+      if (!hasConfigPayload) {
+        return NextResponse.json(
+          { error: 'Mẫu cấu hình động cần có cấu hình (ai_config) hợp lệ trước khi xuất bản.' },
+          { status: 400 },
+        );
+      }
     }
+
+    if (nextStatus === 'published' || hasConfigPayload) {
+      const sanitizedCheck = sanitizeAndValidateAiTemplatePayload(nextConfig);
+      if (!sanitizedCheck.ok || !sanitizedCheck.config) {
+        return NextResponse.json(
+          { error: sanitizedCheck.error || 'Cấu hình mẫu động không hợp lệ.' },
+          { status: 400 },
+        );
+      }
+      nextConfig = sanitizedCheck.config;
+      contrastWarnings = sanitizedCheck.warnings;
+    }
+  } else if (hasConfigPayload) {
+    const sanitizedCheck = sanitizeAndValidateAiTemplatePayload(nextConfig);
+    if (!sanitizedCheck.ok || !sanitizedCheck.config) {
+      return NextResponse.json(
+        { error: sanitizedCheck.error || 'Cấu hình thiết kế mẫu không hợp lệ.' },
+        { status: 400 },
+      );
+    }
+    nextConfig = sanitizedCheck.config;
+    contrastWarnings = sanitizedCheck.warnings;
   }
 
   if (nextStatus === 'published') {
@@ -147,6 +207,16 @@ export async function POST(request: NextRequest) {
     try {
       const client = createSupabaseAdminClient();
       const repo = new TemplateRepository(client);
+      const existingBySlug = await repo.getTemplateBySlug(normalizedSlug);
+      if (existingBySlug.data) {
+        return NextResponse.json(
+          {
+            error: `Đường dẫn mẫu "${normalizedSlug}" đã tồn tại. Vui lòng chọn đường dẫn khác.`,
+          },
+          { status: 409 },
+        );
+      }
+
       const res = await repo.createTemplate({
         name: input.name,
         slug: normalizedSlug,
@@ -168,7 +238,9 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      revalidateTemplateCache({ slug: res.data.slug });
+      if (shouldRevalidatePublicTemplateCache(null, res.data.status)) {
+        revalidateTemplateCache({ slug: res.data.slug });
+      }
       return NextResponse.json(
         { template: res.data, warnings: contrastWarnings },
         { status: 201 },
@@ -182,6 +254,13 @@ export async function POST(request: NextRequest) {
         { status: 500 },
       );
     }
+  }
+
+  if (getMockTemplateBySlug(normalizedSlug)) {
+    return NextResponse.json(
+      { error: `Đường dẫn mẫu "${normalizedSlug}" đã tồn tại. Vui lòng chọn đường dẫn khác.` },
+      { status: 409 },
+    );
   }
 
   try {
@@ -198,7 +277,9 @@ export async function POST(request: NextRequest) {
       config: nextConfig,
       background_path: nextBackgroundPath,
     });
-    revalidateTemplateCache({ slug: created.slug });
+    if (shouldRevalidatePublicTemplateCache(null, created.status)) {
+      revalidateTemplateCache({ slug: created.slug });
+    }
     return NextResponse.json(
       { template: created, warnings: contrastWarnings },
       { status: 201 },
@@ -248,7 +329,7 @@ export async function PATCH(request: NextRequest) {
         { status: 400 },
       );
     }
-    revalidateTemplateCache({ slug: clonedRes.data.slug });
+    // Bản sao luôn khởi tạo ở trạng thái bản nháp (draft), không làm mới bộ nhớ đệm công khai
     return NextResponse.json({ template: clonedRes.data }, { status: 201 });
   }
 
@@ -267,9 +348,18 @@ export async function PATCH(request: NextRequest) {
       }
     : undefined;
 
+  const normalizedPatchedSlug = input.slug ? toVietnameseSlug(input.slug) : undefined;
+  if (input.slug && (!normalizedPatchedSlug || normalizedPatchedSlug.length < 2)) {
+    return NextResponse.json(
+      { error: 'Đường dẫn mẫu (slug) không đúng định dạng.' },
+      { status: 400 },
+    );
+  }
+
   const updateRes = await lifecycle.updateTemplateSafely(input.id, {
     ...(input.status !== undefined ? { status: input.status } : {}),
     ...(input.name !== undefined ? { name: input.name } : {}),
+    ...(normalizedPatchedSlug !== undefined ? { slug: normalizedPatchedSlug } : {}),
     ...(input.description !== undefined ? { description: input.description } : {}),
     ...(input.thumbnail_url !== undefined ? { thumbnail_url: input.thumbnail_url } : {}),
     ...(input.style_category !== undefined ? { style_category: input.style_category } : {}),
@@ -282,31 +372,38 @@ export async function PATCH(request: NextRequest) {
 
   if (updateRes.error || !updateRes.data) {
     return NextResponse.json(
-      { error: updateRes.error || 'Không thể cập nhật trạng thái mẫu.' },
-      { status: 400 },
+      {
+        error: updateRes.error || 'Không thể cập nhật trạng thái mẫu.',
+        requires_clone: Boolean(updateRes.requiresClone),
+      },
+      { status: updateRes.statusCode ?? 400 },
     );
   }
 
-  let referencedWeddingSlugs: string[] = [];
-  if (supabaseClient) {
-    try {
-      const { data: weddingSlugRows } = await supabaseClient
-        .from('weddings')
-        .select('slug')
-        .eq('template_id', updateRes.data.id)
-        .limit(200);
-      if (Array.isArray(weddingSlugRows)) {
-        referencedWeddingSlugs = weddingSlugRows.map((row) => row.slug);
+  // Làm mới bộ nhớ đệm có chọn lọc: chỉ xóa cache khi liên quan tới trạng thái published
+  if (shouldRevalidatePublicTemplateCache(updateRes.previousStatus, updateRes.data.status)) {
+    let referencedWeddingSlugs: string[] = [];
+    if (supabaseClient) {
+      try {
+        const { data: weddingSlugRows } = await supabaseClient
+          .from('weddings')
+          .select('slug')
+          .eq('template_id', updateRes.data.id)
+          .limit(200);
+        if (Array.isArray(weddingSlugRows)) {
+          referencedWeddingSlugs = weddingSlugRows.map((row) => row.slug);
+        }
+      } catch {
+        // Giữ danh sách rỗng nếu truy vấn phụ chưa khả dụng; tag 'templates' vẫn sẽ được xóa đồng bộ
       }
-    } catch {
-      // Giữ danh sách rỗng nếu truy vấn phụ chưa khả dụng; tag 'templates' vẫn sẽ được xóa đồng bộ
     }
-  }
 
-  revalidateTemplateCache({
-    slug: updateRes.data.slug,
-    weddingSlugs: referencedWeddingSlugs,
-  });
+    revalidateTemplateCache({
+      slug: updateRes.data.slug,
+      previousSlug: updateRes.previousSlug,
+      weddingSlugs: referencedWeddingSlugs,
+    });
+  }
 
   return NextResponse.json(
     { template: updateRes.data, warnings: updateRes.warnings ?? [] },
