@@ -1,4 +1,6 @@
+import { redirect } from 'next/navigation';
 import { TemplateStudioClient } from '@/components/admin/TemplateStudioClient';
+import { isAdminAuthenticated } from '@/security/admin-session';
 import { loadAdminTemplateForStudio } from '@/services/admin-overview.service';
 
 export const dynamic = 'force-dynamic';
@@ -8,6 +10,10 @@ interface AdminStudioPageProps {
 }
 
 export default async function AdminStudioPage({ searchParams }: AdminStudioPageProps) {
+  if (!(await isAdminAuthenticated())) {
+    redirect('/admin');
+  }
+
   const query = await searchParams;
   const requestedId = typeof query.id === 'string' ? query.id.trim() : '';
 
