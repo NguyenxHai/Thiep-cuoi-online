@@ -13,30 +13,30 @@ import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
 
 export type StudioPreviewMessage =
   | {
-      type: 'PATCH_VISUAL_VARS';
-      tokens?: SemanticColorTokens;
-      svgEnabled?: boolean;
-    }
+    type: 'PATCH_VISUAL_VARS';
+    tokens?: SemanticColorTokens;
+    svgEnabled?: boolean;
+  }
   | {
-      type: 'SYNC_FULL_CONFIG';
-      config: AiDynamicTemplateConfig;
-      styleCategory?: TemplateStyleCategory;
-      backgroundPath?: string | null;
-      backgroundPreviewUrl?: string | null;
-      templateName?: string;
-      bypassSplash?: boolean;
-      svgEnabled?: boolean;
-    }
+    type: 'SYNC_FULL_CONFIG';
+    config: AiDynamicTemplateConfig;
+    styleCategory?: TemplateStyleCategory;
+    backgroundPath?: string | null;
+    backgroundPreviewUrl?: string | null;
+    templateName?: string;
+    bypassSplash?: boolean;
+    svgEnabled?: boolean;
+  }
   | {
-      type: 'SET_PREVIEW_FLAGS';
-      bypassSplash: boolean;
-    }
+    type: 'SET_PREVIEW_FLAGS';
+    bypassSplash: boolean;
+  }
   | {
-      type: 'REPLAY_ANIMATIONS';
-    }
+    type: 'REPLAY_ANIMATIONS';
+  }
   | {
-      type: 'PING_PREVIEW';
-    };
+    type: 'PING_PREVIEW';
+  };
 
 export type StudioPreviewSyncMessage = Extract<
   StudioPreviewMessage,

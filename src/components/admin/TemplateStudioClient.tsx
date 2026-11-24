@@ -227,9 +227,9 @@ export function TemplateStudioClient({
 
   const isFromPublishedOrReferenced = Boolean(
     initialTemplate &&
-      (initialTemplate.status === 'published' ||
-        initialTemplate.status === 'archived' ||
-        referencedWeddingCount > 0),
+    (initialTemplate.status === 'published' ||
+      initialTemplate.status === 'archived' ||
+      referencedWeddingCount > 0),
   );
 
   const initialAiConfig = useMemo<AiDynamicTemplateConfig>(() => {
@@ -960,8 +960,8 @@ export function TemplateStudioClient({
         setErrorMsg(
           firstLow
             ? `Độ tương phản màu "${firstLow.label}" hiện đạt ${firstLow.ratio.toFixed(
-                2,
-              )}:1 (dưới chuẩn 4.5:1). Vui lòng chỉnh lại màu chữ/nền trước khi đăng lên cửa hàng.`
+              2,
+            )}:1 (dưới chuẩn 4.5:1). Vui lòng chỉnh lại màu chữ/nền trước khi đăng lên cửa hàng.`
             : 'Một số cặp màu chữ và nền đang có độ tương phản thấp dưới 4.5:1. Vui lòng điều chỉnh trước khi đăng lên cửa hàng.',
         );
         return;
@@ -993,38 +993,38 @@ export function TemplateStudioClient({
 
       const payload = isCreatingNew
         ? {
-            name: cleanName,
-            slug: cleanSlug,
-            description: description.trim() || null,
-            thumbnail_url: resolvedThumbnailForSave,
-            style_category: styleCategory,
-            primary_color: effectiveConfig.tokens.accent,
-            secondary_color: effectiveConfig.tokens.bgSurface,
-            background_color: effectiveConfig.tokens.bgPrimary,
-            text_color: effectiveConfig.tokens.textPrimary,
-            status: targetStatus,
-            render_mode: 'ai_dynamic',
-            schema_version: AI_TEMPLATE_SCHEMA_VERSION,
-            config: effectiveConfig,
-            background_path: backgroundPath || null,
-          }
+          name: cleanName,
+          slug: cleanSlug,
+          description: description.trim() || null,
+          thumbnail_url: resolvedThumbnailForSave,
+          style_category: styleCategory,
+          primary_color: effectiveConfig.tokens.accent,
+          secondary_color: effectiveConfig.tokens.bgSurface,
+          background_color: effectiveConfig.tokens.bgPrimary,
+          text_color: effectiveConfig.tokens.textPrimary,
+          status: targetStatus,
+          render_mode: 'ai_dynamic',
+          schema_version: AI_TEMPLATE_SCHEMA_VERSION,
+          config: effectiveConfig,
+          background_path: backgroundPath || null,
+        }
         : {
-            id: activeTemplateId,
-            name: cleanName,
-            slug: cleanSlug,
-            description: description.trim() || null,
-            thumbnail_url: resolvedThumbnailForSave,
-            style_category: styleCategory,
-            primary_color: effectiveConfig.tokens.accent,
-            secondary_color: effectiveConfig.tokens.bgSurface,
-            background_color: effectiveConfig.tokens.bgPrimary,
-            text_color: effectiveConfig.tokens.textPrimary,
-            status: targetStatus,
-            render_mode: 'ai_dynamic',
-            schema_version: AI_TEMPLATE_SCHEMA_VERSION,
-            config: effectiveConfig,
-            background_path: backgroundPath || null,
-          };
+          id: activeTemplateId,
+          name: cleanName,
+          slug: cleanSlug,
+          description: description.trim() || null,
+          thumbnail_url: resolvedThumbnailForSave,
+          style_category: styleCategory,
+          primary_color: effectiveConfig.tokens.accent,
+          secondary_color: effectiveConfig.tokens.bgSurface,
+          background_color: effectiveConfig.tokens.bgPrimary,
+          text_color: effectiveConfig.tokens.textPrimary,
+          status: targetStatus,
+          render_mode: 'ai_dynamic',
+          schema_version: AI_TEMPLATE_SCHEMA_VERSION,
+          config: effectiveConfig,
+          background_path: backgroundPath || null,
+        };
 
       const res = await fetch(endpoint, {
         method,
@@ -1216,13 +1216,12 @@ export function TemplateStudioClient({
                 </label>
                 {slugCheckState.message && (
                   <p
-                    className={`mt-1 text-[11px] ${
-                      slugCheckState.status === 'taken' || slugCheckState.status === 'invalid'
-                        ? 'font-medium text-red-600'
-                        : slugCheckState.status === 'available'
-                          ? 'text-emerald-700'
-                          : 'text-[#2D2426]/65'
-                    }`}
+                    className={`mt-1 text-[11px] ${slugCheckState.status === 'taken' || slugCheckState.status === 'invalid'
+                      ? 'font-medium text-red-600'
+                      : slugCheckState.status === 'available'
+                        ? 'text-emerald-700'
+                        : 'text-[#2D2426]/65'
+                      }`}
                   >
                     {slugCheckState.message}
                   </p>
@@ -1330,11 +1329,10 @@ export function TemplateStudioClient({
                         key={pkg.code}
                         type="button"
                         onClick={() => setSelectedPricingCode(pkg.code)}
-                        className={`rounded-2xl border p-3 text-left transition ${
-                          isSelected
-                            ? 'border-[#8C3B4A] bg-[#FFF9FA]'
-                            : 'border-black/10 bg-[#FAF7F5] hover:border-black/25'
-                        }`}
+                        className={`rounded-2xl border p-3 text-left transition ${isSelected
+                          ? 'border-[#8C3B4A] bg-[#FFF9FA]'
+                          : 'border-black/10 bg-[#FAF7F5] hover:border-black/25'
+                          }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold text-[#2D2426]">{pkg.name}</span>
@@ -1540,11 +1538,10 @@ export function TemplateStudioClient({
                       {liveContrastItems.map((item) => (
                         <div
                           key={item.id}
-                          className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[11px] ${
-                            item.passed
-                              ? 'border-emerald-200 bg-white text-emerald-900'
-                              : 'border-red-300 bg-red-50 font-medium text-red-700'
-                          }`}
+                          className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[11px] ${item.passed
+                            ? 'border-emerald-200 bg-white text-emerald-900'
+                            : 'border-red-300 bg-red-50 font-medium text-red-700'
+                            }`}
                         >
                           <div className="flex min-w-0 items-center gap-2">
                             <span
@@ -1835,13 +1832,12 @@ export function TemplateStudioClient({
                               setDraggedBlockId(null);
                               setDragOverBlockId(null);
                             }}
-                            className={`flex cursor-grab items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition active:cursor-grabbing ${
-                              isDropTarget
-                                ? 'border-[#8C3B4A] bg-[#FFF5F7]'
-                                : draggedBlockId === blockId
-                                  ? 'border-dashed border-black/30 bg-[#FAF7F5] opacity-60'
-                                  : 'border-black/10 bg-white'
-                            }`}
+                            className={`flex cursor-grab items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition active:cursor-grabbing ${isDropTarget
+                              ? 'border-[#8C3B4A] bg-[#FFF5F7]'
+                              : draggedBlockId === blockId
+                                ? 'border-dashed border-black/30 bg-[#FAF7F5] opacity-60'
+                                : 'border-black/10 bg-white'
+                              }`}
                           >
                             <div className="flex min-w-0 items-center gap-2.5">
                               <span className="rounded-md bg-[#FAF7F5] px-2 py-0.5 text-[10px] font-semibold text-[#2D2426]/65">
