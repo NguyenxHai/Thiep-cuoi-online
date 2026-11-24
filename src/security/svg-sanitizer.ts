@@ -1,137 +1,4 @@
-import DOMPurify from 'isomorphic-dompurify';
-
 export const MAX_SANITIZED_SVG_BYTES = 10 * 1024;
-
-const FORBIDDEN_SVG_TAGS = [
-  'script',
-  'foreignObject',
-  'foreignobject',
-  'use',
-  'image',
-  'a',
-  'style',
-  'animate',
-  'set',
-  'iframe',
-  'object',
-  'embed',
-  'defs',
-  'linearGradient',
-  'lineargradient',
-  'radialGradient',
-  'radialgradient',
-];
-
-const FORBIDDEN_SVG_ATTRS = [
-  'href',
-  'xlink:href',
-  'style',
-  'onload',
-  'onerror',
-  'onclick',
-  'onmouseover',
-  'onmouseenter',
-  'onmouseleave',
-  'onmousemove',
-  'onmousedown',
-  'onmouseup',
-  'onfocus',
-  'onblur',
-  'onanimationstart',
-  'onanimationend',
-  'ontoggle',
-  'onbegin',
-  'onend',
-  'onrepeat',
-];
-
-let eventAttrHookRegistered = false;
-
-function ensureStripAllEventAttrsHook(): void {
-  if (eventAttrHookRegistered) {
-    return;
-  }
-  DOMPurify.addHook('uponSanitizeAttribute', (_node, data) => {
-    const attrName = data.attrName?.toLowerCase() ?? '';
-    if (attrName.startsWith('on')) {
-      data.keepAttr = false;
-    }
-  });
-  eventAttrHookRegistered = true;
-}
-
-function isValidSvgViewBox(rawViewBox: string | null): boolean {
-  if (!rawViewBox) {
-    return false;
-  }
-  const parts = rawViewBox
-    .trim()
-    .split(/[\s,]+/)
-    .filter(Boolean);
-  if (parts.length !== 4) {
-    return false;
-  }
-  const numbers = parts.map((part) => Number(part));
-  if (numbers.some((num) => !Number.isFinite(num))) {
-    return false;
-  }
-  const width = numbers[2]!;
-  const height = numbers[3]!;
-  return width > 0 && height > 0;
-}
-
-function normalizeColorAttribute(element: Element, attrName: 'fill' | 'stroke'): void {
-  const rawValue = element.getAttribute(attrName);
-  if (rawValue === null) {
-    return;
-  }
-  const normalized = rawValue.trim().toLowerCase();
-  if (normalized === '' || normalized === 'none' || normalized === 'transparent') {
-    return;
-  }
-  if (normalized !== 'currentcolor') {
-    element.setAttribute(attrName, 'currentColor');
-  }
-}
-
-function normalizeSvgElementPresentation(svgElement: Element, idPrefix?: string): void {
-  // Gỡ bỏ width/height gán cứng bằng pixel để họa tiết co giãn chuẩn theo khung giao diện điện thoại
-  svgElement.removeAttribute('width');
-  svgElement.removeAttribute('height');
-
-  // Gắn tiền tố id xác định ngay tại Server nếu phần tử mang thuộc tính id để triệt tiêu xung đột
-  if (idPrefix) {
-    const cleanPrefix = idPrefix.replace(/[^a-zA-Z0-9_-]/g, '');
-    if (cleanPrefix) {
-      const elementsWithId = [svgElement, ...Array.from(svgElement.querySelectorAll('[id]'))];
-      for (const el of elementsWithId) {
-        const currentId = el.getAttribute('id')?.trim();
-        if (currentId && !currentId.startsWith(cleanPrefix)) {
-          el.setAttribute('id', `${cleanPrefix}${currentId}`);
-        }
-      }
-    }
-  }
-
-  // Chuẩn hóa fill/stroke trên thẻ svg gốc và toàn bộ phần tử con về currentColor
-  const rootFill = svgElement.getAttribute('fill')?.trim().toLowerCase();
-  if (!rootFill) {
-    svgElement.setAttribute('fill', 'currentColor');
-  } else {
-    normalizeColorAttribute(svgElement, 'fill');
-  }
-  normalizeColorAttribute(svgElement, 'stroke');
-
-  const descendants = svgElement.querySelectorAll('*');
-  for (const child of Array.from(descendants)) {
-    normalizeColorAttribute(child, 'fill');
-    normalizeColorAttribute(child, 'stroke');
-  }
-}
-
-function getUtf8Bytes(value: string): number {
-  return new TextEncoder().encode(value).byteLength;
-}
 
 export interface SvgSanitizeStrictResult {
   ok: boolean;
@@ -139,95 +6,219 @@ export interface SvgSanitizeStrictResult {
   error: string | null;
 }
 
-/**
- * Làm sạch bảo mật & chuẩn hóa hiển thị SVG cho chế độ kiểm duyệt chặt (Studio / API Lưu & Xuất bản):
- * - Dùng isomorphic-dompurify với cấu hình USE_PROFILES: { svg: true, svgFilters: false }.
- * - Cấm tuyệt đối thẻ thực thi, nhúng ngoài, defs/linearGradient/radialGradient và toàn bộ thuộc tính on*, href, style.
- * - Bắt buộc thẻ gốc là <svg> và có viewBox hợp lệ.
- * - Gỡ width/height gán cứng và đưa màu tô/nét về currentColor để ăn theo biến --t-accent.
- */
 export interface SvgSanitizeOptions {
   idPrefix?: string;
 }
 
+const ALLOWED_SVG_TAGS = new Set([
+  'svg',
+  'g',
+  'path',
+  'circle',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+  'ellipse',
+]);
+
+const ALLOWED_SVG_ATTRS = new Set([
+  'xmlns',
+  'viewbox',
+  'width',
+  'height',
+  'fill',
+  'stroke',
+  'stroke-width',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-dasharray',
+  'stroke-opacity',
+  'fill-opacity',
+  'opacity',
+  'd',
+  'cx',
+  'cy',
+  'r',
+  'rx',
+  'ry',
+  'x',
+  'y',
+  'x1',
+  'y1',
+  'x2',
+  'y2',
+  'points',
+  'transform',
+  'aria-hidden',
+  'role',
+  'class',
+  'id',
+]);
+
+const FORBIDDEN_PATTERNS = [
+  /<\s*script\b/i,
+  /<\s*foreignobject\b/i,
+  /<\s*iframe\b/i,
+  /<\s*object\b/i,
+  /<\s*embed\b/i,
+  /<\s*use\b/i,
+  /<\s*image\b/i,
+  /<\s*style\b/i,
+  /<\s*a\b/i,
+  /<\s*defs\b/i,
+  /<\s*animate/i,
+  /<\s*set\b/i,
+  /javascript:/i,
+  /vbscript:/i,
+  /data:text\/html/i,
+  /\bon[a-z]+\s*=/i,
+  /\b(?:xlink:)?href\s*=/i,
+  /\bstyle\s*=/i,
+];
+
+function escapeXmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function sanitizeSvgMarkupPure(rawSvg: string, options?: SvgSanitizeOptions): string | null {
+  const trimmed = rawSvg.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  for (const pattern of FORBIDDEN_PATTERNS) {
+    if (pattern.test(trimmed)) {
+      return null;
+    }
+  }
+
+  const safePrefix = options?.idPrefix
+    ? options.idPrefix.replace(/[^a-zA-Z0-9_-]/g, '')
+    : '';
+
+  // Loại bỏ comment XML/HTML và chỉ cho phép các thẻ hình học cơ bản trong allowlist
+  const withoutComments = trimmed.replace(/<!--[\s\S]*?-->/g, '');
+  const tagRegex = /<\/?([a-zA-Z0-9:-]+)([^>]*)>/g;
+  let rebuilt = '';
+  let lastIndex = 0;
+  let hasRootSvg = false;
+  let match: RegExpExecArray | null;
+
+  while ((match = tagRegex.exec(withoutComments)) !== null) {
+    const between = withoutComments.slice(lastIndex, match.index);
+    if (between.trim() !== '') {
+      // Không cho phép text node tự do bên trong SVG trang trí
+      return null;
+    }
+    lastIndex = tagRegex.lastIndex;
+
+    const fullTag = match[0];
+    const tagName = match[1]?.toLowerCase() ?? '';
+    const rawAttrs = match[2] ?? '';
+    const isClosing = fullTag.startsWith('</');
+    const isSelfClosing = fullTag.endsWith('/>');
+
+    if (!ALLOWED_SVG_TAGS.has(tagName)) {
+      return null;
+    }
+
+    if (isClosing) {
+      rebuilt += `</${tagName}>`;
+      continue;
+    }
+
+    if (tagName === 'svg') {
+      hasRootSvg = true;
+    }
+
+    const attrRegex = /([a-zA-Z0-9:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+    const cleanAttrs: string[] = [];
+    let attrMatch: RegExpExecArray | null;
+
+    while ((attrMatch = attrRegex.exec(rawAttrs)) !== null) {
+      const attrName = attrMatch[1]?.toLowerCase() ?? '';
+      let attrValue = (attrMatch[2] ?? attrMatch[3] ?? '').trim();
+
+      if (!ALLOWED_SVG_ATTRS.has(attrName)) {
+        continue;
+      }
+      if (/url\s*\(/i.test(attrValue) || /expression\s*\(/i.test(attrValue)) {
+        return null;
+      }
+
+      if (attrName === 'id' && safePrefix) {
+        const cleanId = attrValue.replace(/[^a-zA-Z0-9_-]/g, '');
+        if (!cleanId) {
+          continue;
+        }
+        attrValue = cleanId.startsWith(safePrefix) ? cleanId : `${safePrefix}${cleanId}`;
+      }
+
+      const canonicalName = attrName === 'viewbox' ? 'viewBox' : attrName;
+      cleanAttrs.push(`${canonicalName}="${escapeXmlAttr(attrValue)}"`);
+    }
+
+    const attrStr = cleanAttrs.length > 0 ? ` ${cleanAttrs.join(' ')}` : '';
+    rebuilt += isSelfClosing ? `<${tagName}${attrStr} />` : `<${tagName}${attrStr}>`;
+  }
+
+  const trailing = withoutComments.slice(lastIndex);
+  if (trailing.trim() !== '' || !hasRootSvg) {
+    return null;
+  }
+
+  return rebuilt;
+}
+
 export function sanitizeTemplateSvgStrict(
-  rawSvg: string | null | undefined,
-  options: SvgSanitizeOptions = {},
+  rawSvg: string,
+  options?: SvgSanitizeOptions,
 ): SvgSanitizeStrictResult {
-  if (typeof rawSvg !== 'string' || rawSvg.trim() === '') {
+  const trimmed = rawSvg.trim();
+  if (!trimmed) {
     return { ok: true, svg: null, error: null };
   }
 
-  const trimmed = rawSvg.trim();
-  if (getUtf8Bytes(trimmed) > MAX_SANITIZED_SVG_BYTES) {
+  if (Buffer.byteLength(trimmed, 'utf8') > MAX_SANITIZED_SVG_BYTES) {
     return {
       ok: false,
       svg: null,
-      error: 'Trường SVG trang trí vượt quá giới hạn tối đa 10 KB (khuyến nghị giữ gọn 3 KB - 8 KB).',
+      error: 'Mã SVG trang trí vượt quá giới hạn tối đa 10 KB.',
     };
   }
 
-  ensureStripAllEventAttrsHook();
-
-  const fragment = DOMPurify.sanitize(trimmed, {
-    USE_PROFILES: { svg: true, svgFilters: false },
-    FORBID_TAGS: FORBIDDEN_SVG_TAGS,
-    FORBID_ATTR: FORBIDDEN_SVG_ATTRS,
-    RETURN_DOM_FRAGMENT: true,
-  });
-
-  if (!fragment || fragment.children.length !== 1) {
+  const cleaned = sanitizeSvgMarkupPure(trimmed, options);
+  if (!cleaned) {
     return {
       ok: false,
       svg: null,
-      error: 'Mã SVG không hợp lệ: bắt buộc chỉ chứa một thẻ <svg> bao ngoài duy nhất.',
+      error: 'Mã SVG trang trí chứa thẻ hoặc thuộc tính không được phép.',
     };
   }
 
-  const rootElement = fragment.firstElementChild;
-  if (!rootElement || rootElement.tagName.toLowerCase() !== 'svg') {
+  if (Buffer.byteLength(cleaned, 'utf8') > MAX_SANITIZED_SVG_BYTES) {
     return {
       ok: false,
       svg: null,
-      error: 'Mã SVG không hợp lệ: thẻ bao ngoài cùng bắt buộc phải là <svg>.',
+      error: 'Mã SVG sau khi làm sạch vẫn vượt quá giới hạn tối đa 10 KB.',
     };
   }
 
-  const viewBox = rootElement.getAttribute('viewBox');
-  if (!isValidSvgViewBox(viewBox)) {
-    return {
-      ok: false,
-      svg: null,
-      error: 'Mã SVG thiếu thuộc tính viewBox hợp lệ (ví dụ: viewBox="0 0 120 40").',
-    };
-  }
-
-  normalizeSvgElementPresentation(rootElement, options.idPrefix);
-  const cleanedSvg = rootElement.outerHTML;
-
-  if (getUtf8Bytes(cleanedSvg) > MAX_SANITIZED_SVG_BYTES) {
-    return {
-      ok: false,
-      svg: null,
-      error: 'Mã SVG sau khi chuẩn hóa vượt quá giới hạn tối đa 10 KB.',
-    };
-  }
-
-  return { ok: true, svg: cleanedSvg, error: null };
+  return { ok: true, svg: cleaned, error: null };
 }
 
-/**
- * Làm sạch bảo mật & chuẩn hóa hiển thị SVG cho chế độ an toàn tại giao diện hiển thị thiệp khách:
- * nếu thiếu <svg>, thiếu viewBox hoặc không hợp lệ thì bỏ qua trả về null để không gây lỗi trang.
- */
 export function sanitizeTemplateSvgSafe(
   rawSvg: string | null | undefined,
-  options: SvgSanitizeOptions = {},
+  options?: SvgSanitizeOptions,
 ): string | null {
-  try {
-    const result = sanitizeTemplateSvgStrict(rawSvg, options);
-    return result.ok ? result.svg : null;
-  } catch {
+  if (!rawSvg || typeof rawSvg !== 'string') {
     return null;
   }
+  const res = sanitizeTemplateSvgStrict(rawSvg, options);
+  return res.ok ? res.svg : null;
 }
