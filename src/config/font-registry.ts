@@ -102,8 +102,17 @@ export function getStaticTemplateFontVariableClasses(
   styleCategory: TemplateStyleCategory,
   layoutVariant?: string,
 ): string {
-  if (layoutVariant === 'burgundy-editorial') {
-    return `${cormorantGaramondFont.variable} ${loraFont.variable} ${dancingScriptFont.variable} ${beVietnamProFont.variable}`;
+  if (
+    layoutVariant === 'burgundy-editorial' ||
+    layoutVariant === 'love-letter-toast' ||
+    layoutVariant === 'long-phung-red' ||
+    layoutVariant === 'baroque-crimson' ||
+    layoutVariant === 'long-phung-green' ||
+    layoutVariant === 'livestream-on-air' ||
+    layoutVariant === 'vintage-collage' ||
+    layoutVariant === 'crimson-double-happiness'
+  ) {
+    return `${playfairDisplayFont.variable} ${cormorantGaramondFont.variable} ${loraFont.variable} ${dancingScriptFont.variable} ${beVietnamProFont.variable}`;
   }
   if (styleCategory === 'traditional') {
     return FONT_PAIR_CLASS_MAP['cormorant-be-vietnam'];

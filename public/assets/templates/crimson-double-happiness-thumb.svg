@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" fill="none">
+  <defs>
+    <linearGradient id="khyBgCream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EFE4DC"/>
+      <stop offset="50%" stop-color="#ECDFD6"/>
+      <stop offset="100%" stop-color="#E4D3C8"/>
+    </linearGradient>
+    <linearGradient id="khyRedBand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#761E1A"/>
+      <stop offset="50%" stop-color="#882925"/>
+      <stop offset="100%" stop-color="#761E1A"/>
+    </linearGradient>
+    <pattern id="khyDragonEmboss" width="200" height="200" patternUnits="userSpaceOnUse">
+      <circle cx="100" cy="40" r="22" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1.5"/>
+      <path d="M90 30 H110 M90 50 H110 M100 20 V60 M84 40 H116" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
+      <path d="M18 110 C45 80, 95 92, 128 118 C152 138, 175 130, 194 102" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round"/>
+      <path d="M35 152 C70 130, 118 158, 165 138" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="48" cy="60" r="10" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2"/>
+      <circle cx="164" cy="170" r="12" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+
+  <!-- Nen lua kem van rong -->
+  <rect width="600" height="800" fill="url(#khyBgCream)"/>
+  <rect width="600" height="800" fill="url(#khyDragonEmboss)"/>
+
+  <!-- Dai rong phuong do sam dau trang -->
+  <rect width="600" height="106" fill="url(#khyRedBand)"/>
+  <g stroke="#D4A662" stroke-opacity="0.45" stroke-width="1.8" fill="none">
+    <circle cx="300" cy="52" r="24"/>
+    <path d="M292 40 H308 M292 64 H308 M300 32 V72 M280 52 H320"/>
+    <path d="M30 85 C75 40, 140 50, 190 78"/>
+    <path d="M570 85 C525 40, 460 50, 410 78"/>
+    <circle cx="110" cy="40" r="12"/>
+    <circle cx="490" cy="40" r="12"/>
+  </g>
+
+  <!-- Dai ngang do noi hai khung anh tron + chu Song Hy o giua -->
+  <rect y="182" width="600" height="92" fill="#882925"/>
+
+  <!-- Hai anh tron doi uyen uong -->
+  <g>
+    <circle cx="145" cy="228" r="96" fill="#680E0E" stroke="#FDF7F2" stroke-width="4"/>
+    <!-- Minh hoa co dau chu re Ao Dai Trang -->
+    <circle cx="145" cy="228" r="90" fill="#7D1412"/>
+    <path d="M104 295 C106 250 132 246 138 295 Z" fill="#F8F3EE"/>
+    <circle cx="121" cy="226" r="17" fill="#F4CFC2"/>
+    <path d="M105 221 C106 204 136 204 137 221 Z" fill="#231D20"/>
+    <path d="M148 295 C150 250 182 248 186 295 Z" fill="#FFFDF9"/>
+    <circle cx="166" cy="232" r="16" fill="#F6D4C8"/>
+    <ellipse cx="166" cy="215" rx="22" ry="7" fill="#FDFBF8" stroke="#E0CBB8" stroke-width="1.5"/>
+    <circle cx="166" cy="272" r="10" fill="#A61B1B"/>
+  </g>
+
+  <g>
+    <circle cx="455" cy="228" r="96" fill="#680E0E" stroke="#FDF7F2" stroke-width="4"/>
+    <circle cx="455" cy="228" r="90" fill="#8D1111"/>
+    <path d="M412 295 C414 248 446 248 448 295 Z" fill="#1C2942"/>
+    <circle cx="430" cy="224" r="17" fill="#F3CEC0"/>
+    <path d="M414 218 C416 201 444 202 446 218 Z" fill="#1E181B"/>
+    <path d="M460 295 C462 250 494 250 496 295 Z" fill="#9E1B1B"/>
+    <circle cx="478" cy="232" r="16" fill="#F5D3C6"/>
+    <path d="M463 227 C464 211 492 211 493 227 Z" fill="#231D20"/>
+  </g>
+
+  <!-- Chu Song Hy giua hai khung anh tron -->
+  <g transform="translate(262 190)">
+    <g fill="#FDFBF8" stroke="#FDFBF8" stroke-width="5" stroke-linejoin="round">
+      <rect x="6" y="4" width="64" height="68" rx="4"/>
+    </g>
+    <g fill="#882925">
+      <rect x="14" y="6" width="9" height="64"/>
+      <rect x="53" y="6" width="9" height="64"/>
+      <rect x="6" y="14" width="26" height="8"/>
+      <rect x="44" y="14" width="26" height="8"/>
+      <rect x="4" y="34" width="68" height="8"/>
+      <rect x="10" y="54" width="24" height="8"/>
+      <rect x="42" y="54" width="24" height="8"/>
+    </g>
+  </g>
+
+  <!-- Ten Chu re / Co dau duoi khung tron -->
+  <text x="145" y="362" fill="#4F4F4F" text-anchor="middle" font-family="Georgia, serif" font-size="18">Chú rể</text>
+  <text x="145" y="395" fill="#882925" text-anchor="middle" font-family="Georgia, serif" font-size="28">Đức Huân</text>
+  <text x="455" y="362" fill="#4F4F4F" text-anchor="middle" font-family="Georgia, serif" font-size="18">Cô dâu</text>
+  <text x="455" y="395" fill="#882925" text-anchor="middle" font-family="Georgia, serif" font-size="28">Minh Phương</text>
+
+  <!-- Bang do THONG TIN LE CUOI -->
+  <rect y="432" width="600" height="58" fill="url(#khyRedBand)"/>
+  <text x="300" y="469" fill="#FFFFFF" text-anchor="middle" font-family="Georgia, serif" font-size="25" letter-spacing="2">THÔNG TIN LỄ CƯỚI</text>
+
+  <!-- Hai ben gia dinh -->
+  <text x="160" y="534" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-size="16">Nhà Trai</text>
+  <text x="160" y="564" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-size="18">Ông Nguyễn Văn Hùng</text>
+  <text x="160" y="592" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-size="18">Bà Trần Thị Lan</text>
+
+  <line x1="300" y1="520" x2="300" y2="606" stroke="#882925" stroke-opacity="0.4" stroke-width="1.5"/>
+
+  <text x="440" y="534" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-size="16">Nhà Gái</text>
+  <text x="440" y="564" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-size="18">Ông Lê Quang Huy</text>
+  <text x="440" y="592" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-size="18">Bà Phạm Thị Hương</text>
+
+  <!-- Huy hieu ten viet tat + Tran trong kinh moi -->
+  <circle cx="300" cy="656" r="28" stroke="#680E0E" stroke-width="1.6"/>
+  <text x="300" y="663" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="19">H &amp; P</text>
+
+  <text x="300" y="714" fill="#680E0E" text-anchor="middle" font-family="sans-serif" font-size="14" letter-spacing="2.5">TRÂN TRỌNG KÍNH MỜI</text>
+  <text x="300" y="746" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="23">Quý khách</text>
+
+  <!-- Dai rong cuoi -->
+  <rect y="772" width="600" height="28" fill="url(#khyRedBand)"/>
+</svg>

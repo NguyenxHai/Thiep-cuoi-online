@@ -5,6 +5,41 @@ export interface TemplateEngagementMetrics {
 }
 
 const KNOWN_SEEDED_METRICS: Record<string, TemplateEngagementMetrics> = {
+  'crimson-double-happiness': {
+    view_count: 30420,
+    like_count: 0,
+    share_count: 1640,
+  },
+  'vintage-crimson-collage': {
+    view_count: 28940,
+    like_count: 0,
+    share_count: 1580,
+  },
+  'livestream-on-air': {
+    view_count: 27490,
+    like_count: 0,
+    share_count: 1490,
+  },
+  'long-phung-emerald': {
+    view_count: 19860,
+    like_count: 0,
+    share_count: 1045,
+  },
+  'baroque-crimson-gold': {
+    view_count: 25180,
+    like_count: 0,
+    share_count: 1310,
+  },
+  'long-phung-red': {
+    view_count: 22450,
+    like_count: 0,
+    share_count: 1180,
+  },
+  'love-letter-toast': {
+    view_count: 16420,
+    like_count: 0,
+    share_count: 890,
+  },
   'minimalism-burgundy-velvet': {
     view_count: 19480,
     like_count: 0,

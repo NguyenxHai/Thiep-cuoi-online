@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="bqBg" x1="0" y1="0" x2="600" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3A0607" />
+      <stop offset="50%" stop-color="#2B0303" />
+      <stop offset="100%" stop-color="#1D0102" />
+    </linearGradient>
+    <linearGradient id="bqGold" x1="120" y1="60" x2="480" y2="740" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF2DC" />
+      <stop offset="50%" stop-color="#FFDFAF" />
+      <stop offset="100%" stop-color="#C89D66" />
+    </linearGradient>
+    <radialGradient id="bqGlow" cx="50%" cy="22%" r="45%">
+      <stop offset="0%" stop-color="#FFDFAF" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#2B0303" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#bqBg)" />
+  <rect width="600" height="800" fill="url(#bqGlow)" />
+
+  <!-- Hoa văn nền Damask Baroque chìm -->
+  <g opacity="0.12" stroke="#FFDFAF" stroke-width="1.5" fill="none">
+    <path d="M180 120 C120 180 120 260 180 320 C240 260 240 180 180 120 Z" />
+    <path d="M420 120 C360 180 360 260 420 320 C480 260 480 180 420 120 Z" />
+    <path d="M180 460 C120 520 120 600 180 660 C240 600 240 520 180 460 Z" />
+    <path d="M420 460 C360 520 360 600 420 660 C480 600 480 520 420 460 Z" />
+  </g>
+
+  <!-- Thẻ trung tâm viền vàng Baroque -->
+  <rect
+    x="56"
+    y="56"
+    width="488"
+    height="688"
+    rx="20"
+    fill="#340405"
+    fill-opacity="0.65"
+    stroke="#FFDFAF"
+    stroke-opacity="0.4"
+    stroke-width="2"
+  />
+
+  <!-- Cuộn hoa góc trên trái & dưới phải -->
+  <g stroke="url(#bqGold)" stroke-width="2.2" fill="none" stroke-linecap="round">
+    <path d="M62 190 C62 100 100 62 190 62" />
+    <path d="M74 150 C88 102 104 88 152 74" />
+    <circle cx="96" cy="96" r="14" fill="#6F0C19" stroke="#FFDFAF" stroke-width="1.5" />
+    <path d="M538 610 C538 700 500 738 410 738" />
+    <path d="M526 650 C512 698 496 712 448 726" />
+    <circle cx="504" cy="704" r="14" fill="#6F0C19" stroke="#FFDFAF" stroke-width="1.5" />
+  </g>
+
+  <!-- Huy hiệu tim vàng phát sáng -->
+  <circle cx="300" cy="176" r="46" fill="#FFDFAF" />
+  <path
+    d="M300 198 C300 198 278 182 278 168 C278 160 284 155 291 155 C295 155 298 158 300 161 C302 158 305 155 309 155 C316 155 322 160 322 168 C322 182 300 198 300 198 Z"
+    fill="#511419"
+  />
+
+  <!-- Khung ảnh chạm trổ Baroque ở trung tâm -->
+  <rect
+    x="148"
+    y="252"
+    width="304"
+    height="276"
+    rx="8"
+    fill="#240203"
+    stroke="url(#bqGold)"
+    stroke-width="5"
+  />
+  <rect
+    x="158"
+    y="262"
+    width="284"
+    height="256"
+    rx="4"
+    fill="none"
+    stroke="#FFDFAF"
+    stroke-opacity="0.5"
+    stroke-width="1.5"
+  />
+
+  <text
+    x="300"
+    y="358"
+    text-anchor="middle"
+    fill="#FFDFAF"
+    font-family="Georgia, serif"
+    font-size="40"
+    font-style="italic"
+  >
+    Đức Huấn
+  </text>
+  <text
+    x="300"
+    y="404"
+    text-anchor="middle"
+    fill="#FFEFD6"
+    fill-opacity="0.85"
+    font-family="Georgia, serif"
+    font-size="24"
+  >
+    &amp;
+  </text>
+  <text
+    x="300"
+    y="454"
+    text-anchor="middle"
+    fill="#FFDFAF"
+    font-family="Georgia, serif"
+    font-size="40"
+    font-style="italic"
+  >
+    Minh Phương
+  </text>
+
+  <!-- Nút Mở thiệp kem vàng ánh kim -->
+  <rect x="196" y="578" width="208" height="52" rx="26" fill="url(#bqGold)" />
+  <text
+    x="300"
+    y="610"
+    text-anchor="middle"
+    fill="#2B0303"
+    font-family="sans-serif"
+    font-size="16"
+    font-weight="700"
+    letter-spacing="1.5"
+  >
+    BAROQUE ĐỎ ĐẬM
+  </text>
+
+  <text
+    x="300"
+    y="680"
+    text-anchor="middle"
+    fill="#FFEFD6"
+    fill-opacity="0.85"
+    font-family="Georgia, serif"
+    font-size="18"
+    letter-spacing="4"
+  >
+    20 . 12 . 2026
+  </text>
+</svg>

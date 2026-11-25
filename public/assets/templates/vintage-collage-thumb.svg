@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" fill="none">
+  <defs>
+    <linearGradient id="vcCrimson" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9A3B3B"/>
+      <stop offset="55%" stop-color="#913636"/>
+      <stop offset="100%" stop-color="#762626"/>
+    </linearGradient>
+    <linearGradient id="vcKraft" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#E8DAC6"/>
+      <stop offset="50%" stop-color="#DECBB0"/>
+      <stop offset="100%" stop-color="#D2BC9E"/>
+    </linearGradient>
+    <pattern id="vcDotsCream" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="2.2" fill="#FFFDF9" fill-opacity="0.11"/>
+    </pattern>
+    <filter id="vcCutoutShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#4A1717" flood-opacity="0.26"/>
+    </filter>
+  </defs>
+
+  <!-- Base vintage crimson -->
+  <rect width="600" height="800" fill="url(#vcCrimson)"/>
+  <rect x="330" y="0" width="270" height="230" fill="url(#vcDotsCream)"/>
+  <rect x="360" y="540" width="240" height="260" fill="url(#vcDotsCream)"/>
+
+  <!-- Botanical cream floral line sprig top-right -->
+  <g stroke="#F5EDED" stroke-opacity="0.52" stroke-width="1.6" stroke-linecap="round">
+    <path d="M510 185 C530 135 548 92 565 45"/>
+    <path d="M530 135 C508 118 492 108 480 86"/>
+    <ellipse cx="476" cy="80" rx="18" ry="8" transform="rotate(-38 476 80)" fill="none"/>
+    <ellipse cx="556" cy="56" rx="20" ry="9" transform="rotate(24 556 56)" fill="none"/>
+    <ellipse cx="566" cy="112" rx="18" ry="8" transform="rotate(-16 566 112)" fill="none"/>
+    <circle cx="520" cy="40" r="14" stroke-dasharray="4 4"/>
+  </g>
+
+  <!-- Script top header -->
+  <text x="36" y="72" fill="#F8EFEA" fill-opacity="0.88" font-family="Georgia, serif" font-style="italic" font-size="48" transform="rotate(-4 36 72)">We&apos;re Married</text>
+  <text x="415" y="102" fill="#FFFDF9" text-anchor="middle" font-family="sans-serif" font-weight="300" font-size="24" letter-spacing="1.5">Đức Huân</text>
+  <text x="415" y="130" fill="#FFFDF9" text-anchor="middle" font-family="Georgia, serif" font-size="21">&amp;</text>
+  <text x="455" y="160" fill="#FFFDF9" text-anchor="middle" font-family="sans-serif" font-weight="300" font-size="24" letter-spacing="1.5">Minh Phương</text>
+
+  <!-- Torn Kraft Paper Band -->
+  <path d="M0 198 L28 190 L52 200 L82 189 L115 198 L145 188 L178 197 L212 188 L244 196 L278 186 L315 197 L350 188 L385 198 L420 187 L454 197 L488 188 L525 197 L562 187 L600 196 L600 526 L565 516 L528 529 L492 518 L458 532 L422 519 L384 530 L345 516 L308 527 L270 516 L232 529 L194 518 L155 530 L116 518 L78 528 L38 516 L0 526 Z" fill="#FAF7F3"/>
+  <path d="M0 212 L30 204 L62 214 L96 204 L132 213 L168 202 L205 212 L240 202 L278 211 L316 202 L354 212 L392 203 L428 212 L464 202 L500 211 L538 202 L572 212 L600 205 L600 512 L568 504 L532 516 L496 505 L458 517 L418 505 L380 516 L340 504 L302 515 L264 504 L224 516 L186 505 L146 516 L108 505 L68 515 L32 504 L0 514 Z" fill="url(#vcKraft)"/>
+
+  <!-- Ruler scale marks on left edge of kraft paper -->
+  <g stroke="#7C5D43" stroke-opacity="0.45" stroke-width="1.5">
+    <line x1="0" y1="240" x2="22" y2="240"/>
+    <line x1="0" y1="255" x2="12" y2="255"/>
+    <line x1="0" y1="270" x2="22" y2="270"/>
+    <line x1="0" y1="285" x2="12" y2="285"/>
+    <line x1="0" y1="300" x2="28" y2="300"/>
+    <line x1="0" y1="315" x2="12" y2="315"/>
+    <line x1="0" y1="330" x2="22" y2="330"/>
+    <line x1="0" y1="345" x2="12" y2="345"/>
+    <line x1="0" y1="360" x2="22" y2="360"/>
+    <line x1="0" y1="375" x2="12" y2="375"/>
+    <line x1="0" y1="390" x2="28" y2="390"/>
+    <line x1="0" y1="405" x2="12" y2="405"/>
+    <line x1="0" y1="420" x2="22" y2="420"/>
+    <line x1="0" y1="435" x2="12" y2="435"/>
+    <line x1="0" y1="450" x2="22" y2="450"/>
+    <line x1="0" y1="465" x2="12" y2="465"/>
+    <line x1="0" y1="480" x2="28" y2="480"/>
+  </g>
+
+  <!-- Faint letter lines on right side of kraft paper -->
+  <g stroke="#8B6F56" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="16 6 24 6">
+    <line x1="420" y1="238" x2="572" y2="235"/>
+    <line x1="435" y1="258" x2="580" y2="255"/>
+    <line x1="448" y1="278" x2="568" y2="275"/>
+    <line x1="455" y1="298" x2="582" y2="295"/>
+    <line x1="442" y1="318" x2="570" y2="315"/>
+  </g>
+
+  <!-- Sticker Cutout Portrait Illustration -->
+  <g filter="url(#vcCutoutShadow)">
+    <!-- Thick white sticker silhouette outline -->
+    <path d="M168 485 L154 328 L120 278 C110 264 114 236 135 232 C152 228 168 242 174 260 L205 268 L224 205 C224 182 246 168 268 175 C284 180 293 196 294 214 L318 225 C326 206 346 196 364 204 C382 212 390 232 388 250 L438 255 C456 260 462 286 452 308 L442 355 C478 408 492 454 494 495 L168 495 Z" fill="#FAF7F3" stroke="#FAF7F3" stroke-width="14" stroke-linejoin="round"/>
+    <!-- Groom silhouette + tulip bouquet -->
+    <rect x="176" y="276" width="114" height="216" rx="18" fill="#1E1C21"/>
+    <polygon points="218,278 234,335 250,278" fill="#FAF7F3"/>
+    <path d="M226 286 L242 294 L242 282 L226 294 Z" fill="#1E1C21"/>
+    <circle cx="242" cy="228" r="29" fill="#F2CFC1"/>
+    <path d="M214 222 C214 196 270 194 270 222 C262 208 226 208 214 222 Z" fill="#231F24"/>
+    <!-- Peach tulips -->
+    <g transform="translate(132 238) rotate(-14)">
+      <ellipse cx="22" cy="30" rx="14" ry="18" fill="#EA7B52"/>
+      <ellipse cx="4" cy="24" rx="12" ry="16" fill="#F3926B"/>
+      <ellipse cx="38" cy="18" rx="12" ry="16" fill="#E66942"/>
+      <ellipse cx="18" cy="10" rx="12" ry="15" fill="#F7A782"/>
+      <path d="M12 46 L26 68" stroke="#6E8255" stroke-width="5"/>
+    </g>
+    <!-- Bride silhouette in strapless white ballgown -->
+    <path d="M312 298 C306 278 362 278 358 302 L478 492 L248 492 Z" fill="#FFFFFF" stroke="#EADFD7" stroke-width="2"/>
+    <path d="M294 242 C282 276 280 326 300 356 C332 320 388 320 420 350 C432 308 424 268 400 242 Z" fill="#F8F4F2" fill-opacity="0.72"/>
+    <circle cx="348" cy="242" r="27" fill="#F3D2C6"/>
+    <path d="M321 238 C321 210 375 210 375 238 C362 222 332 224 321 238 Z" fill="#272124"/>
+    <!-- Bride hair bow -->
+    <path d="M326 212 L346 220 L330 230 Z" fill="#FFFDF9"/>
+    <path d="M370 212 L350 220 L366 230 Z" fill="#FFFDF9"/>
+  </g>
+
+  <!-- Crimson handwritten banner ribbon across bottom of portrait -->
+  <g transform="rotate(-3 360 448)">
+    <rect x="234" y="422" width="248" height="44" rx="2" fill="#913636"/>
+    <text x="358" y="451" fill="#FFFDF9" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22">Hẹn ngày chung đôi</text>
+  </g>
+  <!-- Eucalyptus leaves bottom right -->
+  <g fill="#738457" opacity="0.92">
+    <ellipse cx="468" cy="482" rx="12" ry="7" transform="rotate(-35 468 482)"/>
+    <ellipse cx="492" cy="472" rx="11" ry="6" transform="rotate(-12 492 472)"/>
+    <ellipse cx="514" cy="488" rx="12" ry="6" transform="rotate(18 514 488)"/>
+  </g>
+
+  <!-- Lower Crimson Handwritten Copy with Crisp White Underlines -->
+  <g transform="rotate(-4.5 238 592)">
+    <text x="36" y="592" fill="#FFFDF9" font-family="sans-serif" font-weight="300" font-size="21">Khi bạn nhận được chiếc thiệp này</text>
+    <line x1="36" y1="600" x2="395" y2="600" stroke="#FFFDF9" stroke-width="1.8" stroke-opacity="0.9"/>
+  </g>
+  <g transform="rotate(-2 380 644)">
+    <text x="200" y="644" fill="#FFFDF9" font-family="sans-serif" font-weight="300" font-size="20">Thì đám cưới của chúng tớ...</text>
+    <line x1="200" y1="652" x2="490" y2="652" stroke="#FFFDF9" stroke-width="1.8" stroke-opacity="0.9"/>
+  </g>
+  <text x="90" y="694" fill="#FFFDF9" font-family="sans-serif" font-weight="400" font-size="22">Đã đến rất gần rồiii</text>
+  <line x1="90" y1="702" x2="320" y2="702" stroke="#FFFDF9" stroke-width="1.8" stroke-opacity="0.9"/>
+
+  <text x="300" y="742" fill="#FFFDF9" text-anchor="middle" font-family="sans-serif" font-weight="400" font-size="21">Và đây là một chiếc thiệp mời chân thành</text>
+  <line x1="72" y1="750" x2="528" y2="750" stroke="#FFFDF9" stroke-width="1.8" stroke-opacity="0.9"/>
+
+  <!-- Bottom miniature dock bar hint -->
+  <g transform="translate(24 762)">
+    <circle cx="16" cy="14" r="14" fill="#FFE29A"/>
+    <rect x="42" y="2" width="150" height="24" rx="12" fill="#462524" fill-opacity="0.82"/>
+    <text x="60" y="18" fill="#F5EDED" fill-opacity="0.72" font-family="sans-serif" font-size="11">Gửi lời chúc...</text>
+    <rect x="236" y="2" width="106" height="24" rx="12" fill="#462524" fill-opacity="0.82"/>
+    <text x="289" y="18" fill="#FFFDF9" text-anchor="middle" font-family="sans-serif" font-size="11">Bắn tim</text>
+    <rect x="358" y="2" width="24" height="24" rx="6" fill="#E84A5F"/>
+    <rect x="392" y="2" width="24" height="24" rx="6" fill="#FF4B6E"/>
+  </g>
+</svg>

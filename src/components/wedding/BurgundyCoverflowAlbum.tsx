@@ -8,6 +8,8 @@ import { CloseIcon } from './ButtonIcons';
 interface BurgundyCoverflowAlbumProps {
   photos: AlbumPhoto[];
   title?: string;
+  variant?: 'burgundy' | 'long-phung' | 'baroque' | 'emerald';
+  showHeading?: boolean;
 }
 
 /**
@@ -17,6 +19,8 @@ interface BurgundyCoverflowAlbumProps {
 export function BurgundyCoverflowAlbum({
   photos,
   title = 'Album Ảnh',
+  variant = 'burgundy',
+  showHeading = true,
 }: BurgundyCoverflowAlbumProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -99,20 +103,32 @@ export function BurgundyCoverflowAlbum({
   return (
     <section
       id="album-anh"
-      className="relative z-10 flex scroll-mt-6 flex-col items-center px-6 py-12"
+      className={`relative z-10 flex scroll-mt-6 flex-col items-center px-6 ${
+        showHeading ? 'py-12' : 'pb-10 pt-5'
+      }`}
       onMouseEnter={() => setIsUserInteracting(true)}
       onMouseLeave={() => setIsUserInteracting(false)}
     >
-      <h2
-        className="text-center text-[20px] font-bold uppercase tracking-[0.04em] text-[#511419]"
-        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
-      >
-        {title}
-      </h2>
+      {showHeading && (
+        <h2
+          className={`text-center text-[20px] font-bold uppercase tracking-[0.04em] ${
+            variant === 'long-phung'
+              ? 'text-[#FFBE89]'
+              : variant === 'baroque'
+                ? 'text-[#FFDFAF]'
+                : variant === 'emerald'
+                  ? 'text-[#E9CE9E]'
+                  : 'text-[#511419]'
+          }`}
+          style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+        >
+          {title}
+        </h2>
+      )}
 
-      <div className="relative z-10 mt-6 w-full max-w-[380px] md:max-w-[580px]">
+      <div className="relative z-10 mt-4 w-full max-w-[380px] md:max-w-[580px]">
         <div
-          className="relative h-[340px] touch-pan-y md:h-[460px]"
+          className="relative h-[340px] touch-pan-y md:h-[440px]"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
@@ -122,7 +138,11 @@ export function BurgundyCoverflowAlbum({
                 type="button"
                 aria-label="Ảnh trước"
                 onClick={() => goToIndex(activeIndex - 1)}
-                className="absolute left-0 top-1/2 z-[150] hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#511419]/20 bg-[#FFF7EB]/85 text-[#511419] shadow-md transition hover:scale-105 hover:bg-white md:flex"
+                className={`absolute left-0 top-1/2 z-[150] flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full shadow-md transition hover:scale-105 ${
+                  variant === 'long-phung'
+                    ? 'border border-[#FFBE89]/55 bg-[#7A0014]/85 text-[#FFBE89] hover:bg-[#5E0010]'
+                    : 'hidden border border-[#511419]/20 bg-[#FFF7EB]/85 text-[#511419] hover:bg-white md:flex'
+                }`}
               >
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -133,7 +153,11 @@ export function BurgundyCoverflowAlbum({
                 type="button"
                 aria-label="Ảnh tiếp theo"
                 onClick={() => goToIndex(activeIndex + 1)}
-                className="absolute right-0 top-1/2 z-[150] hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#511419]/20 bg-[#FFF7EB]/85 text-[#511419] shadow-md transition hover:scale-105 hover:bg-white md:flex"
+                className={`absolute right-0 top-1/2 z-[150] flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full shadow-md transition hover:scale-105 ${
+                  variant === 'long-phung'
+                    ? 'border border-[#FFBE89]/55 bg-[#7A0014]/85 text-[#FFBE89] hover:bg-[#5E0010]'
+                    : 'hidden border border-[#511419]/20 bg-[#FFF7EB]/85 text-[#511419] hover:bg-white md:flex'
+                }`}
               >
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -173,7 +197,13 @@ export function BurgundyCoverflowAlbum({
                   }}
                   aria-label={isCenter ? `Phóng to ${photo.caption || `ảnh cưới ${index + 1}`}` : `Chọn ảnh ${index + 1}`}
                   className={`absolute h-[92%] cursor-pointer overflow-hidden rounded-2xl border-2 shadow-xl transition-all focus:outline-none ${
-                    isCenter ? 'border-white/80' : 'border-white/40'
+                    variant === 'long-phung'
+                      ? isCenter
+                        ? 'border-[#FFBE89]'
+                        : 'border-[#FFBE89]/45'
+                      : isCenter
+                        ? 'border-white/80'
+                        : 'border-white/40'
                   }`}
                   style={{
                     aspectRatio: '2 / 3',
@@ -198,8 +228,14 @@ export function BurgundyCoverflowAlbum({
           </div>
         </div>
 
-        {/* Thanh chấm chọn trang */}
-        {total > 1 && (
+        {/* Bộ đếm ảnh 1 / N cho Long Phụng Đỏ và chấm chọn trang */}
+        {variant === 'long-phung' && total > 0 && (
+          <p className="mt-4 text-center text-xs tracking-widest text-[#FFBE89]/80 tabular-nums">
+            {activeIndex + 1} / {total}
+          </p>
+        )}
+
+        {total > 1 && variant !== 'long-phung' && (
           <div className="mt-4 flex justify-center gap-1.5">
             {photos.map((_, idx) => {
               const isCurrent = idx === activeIndex;
@@ -209,8 +245,14 @@ export function BurgundyCoverflowAlbum({
                   type="button"
                   aria-label={`Xem ảnh số ${idx + 1}`}
                   onClick={() => goToIndex(idx)}
-                  className={`h-2 rounded-full bg-[#511419] transition-all duration-300 ${
-                    isCurrent ? 'w-6 opacity-80' : 'w-2 opacity-25 hover:opacity-50'
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    variant === 'baroque'
+                      ? 'bg-[#FFDFAF]'
+                      : variant === 'emerald'
+                        ? 'bg-[#E9CE9E]'
+                        : 'bg-[#511419]'
+                  } ${
+                    isCurrent ? 'w-6 opacity-85' : 'w-2 opacity-25 hover:opacity-55'
                   }`}
                 />
               );

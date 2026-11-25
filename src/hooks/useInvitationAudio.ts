@@ -5,13 +5,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 interface UseInvitationAudioOptions {
   musicUrl?: string | null;
   enabled: boolean;
+  splashDurationMs?: number;
 }
 
 /**
  * Hook quản lý màn hình chờ mở phong bì, phát nhạc nền hợp lệ trên trình duyệt In-App
  * và tự động tạm dừng nhạc khi khách thoát màn hình hoặc chuyển tab.
  */
-export function useInvitationAudio({ musicUrl, enabled }: UseInvitationAudioOptions) {
+export function useInvitationAudio({
+  musicUrl,
+  enabled,
+  splashDurationMs = 650,
+}: UseInvitationAudioOptions) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isOpened, setIsOpened] = useState(false);
   const [isSplashMounted, setIsSplashMounted] = useState(true);
@@ -74,8 +79,8 @@ export function useInvitationAudio({ musicUrl, enabled }: UseInvitationAudioOpti
     setIsOpened(true);
     window.setTimeout(() => {
       setIsSplashMounted(false);
-    }, 650);
-  }, [enabled, musicUrl, attemptPlayAudio]);
+    }, splashDurationMs);
+  }, [enabled, musicUrl, splashDurationMs, attemptPlayAudio]);
 
   const toggleMusic = useCallback(() => {
     const audioEl = audioRef.current;

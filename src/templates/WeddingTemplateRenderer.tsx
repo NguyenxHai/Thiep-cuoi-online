@@ -7,6 +7,27 @@ import type { PreferredGuestSide } from '@/utils/guest-personalization';
 const DynamicStudioTemplate = dynamic(() =>
   import('./DynamicStudioTemplate').then((mod) => mod.DynamicStudioTemplate),
 );
+const LivestreamTemplate = dynamic(() =>
+  import('./LivestreamTemplate').then((mod) => mod.LivestreamTemplate),
+);
+const VintageCollageTemplate = dynamic(() =>
+  import('./VintageCollageTemplate').then((mod) => mod.VintageCollageTemplate),
+);
+const CrimsonDoubleHappinessTemplate = dynamic(() =>
+  import('./CrimsonDoubleHappinessTemplate').then((mod) => mod.CrimsonDoubleHappinessTemplate),
+);
+const LongPhungEmeraldTemplate = dynamic(() =>
+  import('./LongPhungEmeraldTemplate').then((mod) => mod.LongPhungEmeraldTemplate),
+);
+const BaroqueCrimsonTemplate = dynamic(() =>
+  import('./BaroqueCrimsonTemplate').then((mod) => mod.BaroqueCrimsonTemplate),
+);
+const LongPhungTemplate = dynamic(() =>
+  import('./LongPhungTemplate').then((mod) => mod.LongPhungTemplate),
+);
+const LoveLetterTemplate = dynamic(() =>
+  import('./LoveLetterTemplate').then((mod) => mod.LoveLetterTemplate),
+);
 const MinimalismBurgundyTemplate = dynamic(() =>
   import('./MinimalismBurgundyTemplate').then((mod) => mod.MinimalismBurgundyTemplate),
 );
@@ -51,6 +72,97 @@ export function WeddingTemplateRenderer({
 
   const styleCategory = payload.template.style_category;
   const layoutVariant = payload.template.default_config?.layout_variant;
+
+  if (
+    layoutVariant === 'crimson-double-happiness' ||
+    payload.template.slug === 'crimson-double-happiness'
+  ) {
+    return (
+      <CrimsonDoubleHappinessTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'vintage-collage' ||
+    payload.template.slug === 'vintage-crimson-collage'
+  ) {
+    return (
+      <VintageCollageTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'livestream-on-air' ||
+    payload.template.slug === 'livestream-on-air'
+  ) {
+    return (
+      <LivestreamTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'long-phung-green' ||
+    payload.template.slug === 'long-phung-emerald'
+  ) {
+    return (
+      <LongPhungEmeraldTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'baroque-crimson' ||
+    payload.template.slug === 'baroque-crimson-gold'
+  ) {
+    return (
+      <BaroqueCrimsonTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'long-phung-red' ||
+    payload.template.slug === 'long-phung-red'
+  ) {
+    return (
+      <LongPhungTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'love-letter-toast' ||
+    payload.template.slug === 'love-letter-toast'
+  ) {
+    return (
+      <LoveLetterTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (
     layoutVariant === 'burgundy-editorial' ||

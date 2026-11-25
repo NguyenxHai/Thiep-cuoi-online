@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="lpBg" x1="0" y1="0" x2="600" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8A0619" />
+      <stop offset="50%" stop-color="#7A0014" />
+      <stop offset="100%" stop-color="#54000D" />
+    </linearGradient>
+    <linearGradient id="lpGold" x1="150" y1="0" x2="450" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE4C8" />
+      <stop offset="50%" stop-color="#FFBE89" />
+      <stop offset="100%" stop-color="#E79C62" />
+    </linearGradient>
+    <radialGradient id="lpGlow" cx="50%" cy="22%" r="45%">
+      <stop offset="0%" stop-color="#FFBE89" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#7A0014" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#lpBg)" />
+  <rect width="600" height="800" fill="url(#lpGlow)" />
+
+  <!-- Họa tiết mây rồng chìm đối xứng -->
+  <g opacity="0.14" stroke="#FFBE89" stroke-width="2" fill="none">
+    <path d="M50 180 C110 120 200 130 230 190 C250 230 205 265 170 245 C140 228 155 188 188 192" />
+    <path d="M550 180 C490 120 400 130 370 190 C350 230 395 265 430 245 C460 228 445 188 412 192" />
+    <path d="M70 590 C140 530 230 560 245 630 C255 680 190 715 155 685" />
+    <path d="M530 590 C460 530 370 560 355 630 C345 680 410 715 445 685" />
+    <circle cx="300" cy="410" r="210" stroke-dasharray="6 10" />
+  </g>
+
+  <!-- Khung thiệp trung tâm mờ nhã nhặn -->
+  <rect
+    x="56"
+    y="56"
+    width="488"
+    height="688"
+    rx="20"
+    fill="#680010"
+    fill-opacity="0.48"
+    stroke="#FFBE89"
+    stroke-opacity="0.45"
+    stroke-width="2"
+  />
+
+  <!-- Ấn triện Song Hỷ đỉnh thiệp -->
+  <g transform="translate(300 156)">
+    <circle cx="0" cy="0" r="54" fill="#54000D" stroke="url(#lpGold)" stroke-width="3" />
+    <circle cx="0" cy="0" r="44" stroke="url(#lpGold)" stroke-width="1.5" stroke-dasharray="10 4" />
+    <g stroke="#FFBE89" stroke-width="4" stroke-linecap="square">
+      <path d="M-24 -16 H-6 M-24 0 H-6 M-22 14 H-8 M-15 -22 V20" />
+      <path d="M6 -16 H24 M6 0 H24 M8 14 H22 M15 -22 V20" />
+      <path d="M-15 -8 H15 M-15 6 H15" />
+    </g>
+  </g>
+
+  <!-- Khung vòm khuyết góc truyền thống trung tâm -->
+  <path
+    d="M150 248 Q166 266 184 248 H416 Q434 266 450 248 V526 Q434 508 416 526 H184 Q166 508 150 526 Z"
+    fill="#5D000F"
+    stroke="url(#lpGold)"
+    stroke-width="3"
+  />
+
+  <!-- Cặp chim én chầu hai góc vòm -->
+  <g stroke="#FFBE89" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M108 242 C126 226 146 230 162 246 C144 252 132 264 114 274 C128 256 128 248 108 242 Z" />
+    <path d="M492 242 C474 226 454 230 438 246 C456 252 468 264 486 274 C472 256 472 248 492 242 Z" />
+  </g>
+
+  <text
+    x="300"
+    y="358"
+    text-anchor="middle"
+    fill="#FFBE89"
+    font-family="Georgia, serif"
+    font-size="40"
+    font-style="italic"
+  >
+    Đức Huấn
+  </text>
+  <text
+    x="300"
+    y="404"
+    text-anchor="middle"
+    fill="#FFBE89"
+    fill-opacity="0.85"
+    font-family="Georgia, serif"
+    font-size="24"
+  >
+    &amp;
+  </text>
+  <text
+    x="300"
+    y="454"
+    text-anchor="middle"
+    fill="#FFBE89"
+    font-family="Georgia, serif"
+    font-size="40"
+    font-style="italic"
+  >
+    Minh Phương
+  </text>
+
+  <!-- Nút Mở thiệp vàng ánh hồng -->
+  <rect x="200" y="576" width="200" height="52" rx="26" fill="url(#lpGold)" />
+  <text
+    x="300"
+    y="609"
+    text-anchor="middle"
+    fill="#7A0014"
+    font-family="sans-serif"
+    font-size="18"
+    font-weight="700"
+    letter-spacing="1"
+  >
+    LONG PHỤNG ĐỎ
+  </text>
+
+  <text
+    x="300"
+    y="678"
+    text-anchor="middle"
+    fill="#FFBE89"
+    fill-opacity="0.85"
+    font-family="Georgia, serif"
+    font-size="18"
+    letter-spacing="4"
+  >
+    20 . 12 . 2026
+  </text>
+</svg>

@@ -9,6 +9,7 @@ interface MusicPlayerButtonProps {
   theme: ResolvedWeddingTheme;
   onToggle: () => void;
   hidden?: boolean;
+  position?: 'bottom-right' | 'top-right';
 }
 
 /**
@@ -20,13 +21,19 @@ export function MusicPlayerButton({
   theme,
   onToggle,
   hidden = false,
+  position = 'bottom-right',
 }: MusicPlayerButtonProps) {
   if (hidden) {
     return null;
   }
 
+  const wrapperPositionClass =
+    position === 'top-right'
+      ? 'fixed right-4 top-4 z-40 sm:right-5 sm:top-5'
+      : 'fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 sm:bottom-5 sm:right-5';
+
   return (
-    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 sm:bottom-5 sm:right-5">
+    <div className={wrapperPositionClass}>
       <button
         type="button"
         onClick={onToggle}

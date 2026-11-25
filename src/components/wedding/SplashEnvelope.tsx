@@ -5,6 +5,24 @@ import { ViewportAnimationPause } from '@/components/shared/ViewportAnimationPau
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import { SealCrestIcon } from './ButtonIcons';
+import {
+  StudioEqualizerBars,
+  StudioViewfinderCorners,
+} from './LivestreamArtwork';
+import {
+  EmeraldDragonPhoenixIllustration,
+  LongPhungEmeraldCrest,
+} from './LongPhungEmeraldArtwork';
+import {
+  BaroqueDamaskBackdrop,
+  BaroqueFloralCornerSvg,
+  BaroqueHeartCrest,
+} from './BaroqueArtwork';
+import {
+  LongPhungDoubleHappinessSeal,
+  LongPhungWatermarkBackdrop,
+} from './LongPhungArtwork';
+import { OliveDoorWaxSealSvg } from './LoveLetterArtwork';
 import { BurgundyRoseSprig } from './MinimalismBurgundyArtwork';
 
 interface SplashEnvelopeProps {
@@ -29,6 +47,32 @@ const AMBIENT_PETALS = [
   { left: '68%', color: '#C9A24A', size: 14, sway: '-24px', dur: '23s', delay: '-6s' },
   { left: '78%', color: '#ECE4D8', size: 17, sway: '20px', dur: '26s', delay: '-16s' },
   { left: '89%', color: '#C9A24A', size: 13, sway: '-12px', dur: '20s', delay: '-2s' },
+];
+
+const DOUBLE_HAPPINESS_FALL_ITEMS = [
+  { left: '8%', size: '24px', alpha: 0.22, sway: '14px', dur: '14s', delay: '-2s' },
+  { left: '19%', size: '18px', alpha: 0.16, sway: '-12px', dur: '17s', delay: '-8s' },
+  { left: '34%', size: '28px', alpha: 0.26, sway: '18px', dur: '13s', delay: '-5s' },
+  { left: '52%', size: '20px', alpha: 0.15, sway: '-15px', dur: '18s', delay: '-11s' },
+  { left: '67%', size: '26px', alpha: 0.24, sway: '12px', dur: '15s', delay: '-4s' },
+  { left: '81%', size: '22px', alpha: 0.19, sway: '-16px', dur: '16s', delay: '-9s' },
+  { left: '91%', size: '16px', alpha: 0.14, sway: '10px', dur: '19s', delay: '-1s' },
+];
+
+const LIVESTREAM_RISING_HEARTS = [
+  { left: '12%', size: 14, sway: '14px', dur: '11s', delay: '-2s', color: '#FF4D8D' },
+  { left: '28%', size: 11, sway: '-12px', dur: '13s', delay: '-6s', color: '#4DD6FF' },
+  { left: '54%', size: 15, sway: '10px', dur: '10s', delay: '-4s', color: '#FFC24D' },
+  { left: '76%', size: 12, sway: '-14px', dur: '14s', delay: '-8s', color: '#FF4D8D' },
+  { left: '89%', size: 13, sway: '11px', dur: '12s', delay: '-1s', color: '#4DD6FF' },
+];
+
+const BAROQUE_BLOSSOM_FALL_ITEMS = [
+  { left: '12%', size: '18px', sway: '16px', dur: '15s', delay: '-3s' },
+  { left: '26%', size: '22px', sway: '-14px', dur: '18s', delay: '-9s' },
+  { left: '46%', size: '16px', sway: '12px', dur: '14s', delay: '-5s' },
+  { left: '68%', size: '24px', sway: '-16px', dur: '19s', delay: '-12s' },
+  { left: '84%', size: '18px', sway: '14px', dur: '16s', delay: '-2s' },
 ];
 
 const BURST_PARTICLES = [
@@ -68,6 +112,728 @@ export function SplashEnvelope({
     // Gọi trực tiếp hàm phát nhạc trong sự kiện onClick để hợp lệ chính sách trình duyệt
     onOpen();
   };
+
+  if (layoutVariant === 'livestream-on-air') {
+    const parts = solarDate.split('-');
+    const dotDateText =
+      parts.length === 3
+        ? `${parts[2]}.${parts[1]}.${parts[0]}`
+        : solarDate;
+
+    return (
+      <div
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden p-5 transition-opacity duration-700 ${
+          isOpening ? 'pointer-events-none opacity-0' : 'opacity-100'
+        }`}
+        style={{
+          backgroundColor: '#110C26',
+          backgroundImage:
+            'radial-gradient(circle at 22% 18%, rgba(255, 77, 141, 0.22), transparent 46%), radial-gradient(circle at 80% 78%, rgba(77, 214, 255, 0.16), transparent 45%), linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
+          backgroundSize: '100% 100%, 100% 100%, 28px 28px, 28px 28px',
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Màn hình chờ phát sóng trực tiếp Cưới Lên Sóng"
+      >
+        {/* Nhịp tim và ánh sáng studio bay lên từ đáy màn hình */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+          {LIVESTREAM_RISING_HEARTS.map((item, idx) => (
+            <svg
+              key={idx}
+              viewBox="0 0 24 22"
+              fill={item.color}
+              className="absolute -bottom-8 opacity-45"
+              style={
+                {
+                  left: item.left,
+                  width: `${item.size}px`,
+                  height: `${item.size}px`,
+                  '--lv-sway': item.sway,
+                  animation: `lvo-rise ${item.dur} linear ${item.delay} infinite`,
+                } as CSSProperties
+              }
+            >
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          ))}
+        </div>
+
+        {/* Huy hiệu ON AIR phát nhịp thở ánh vàng */}
+        <div
+          className={`relative z-10 mb-5 inline-flex items-center gap-2 rounded-full border border-[#FFC24D]/55 bg-[#1C1540]/90 px-5 py-1.5 text-xs font-bold uppercase tracking-[0.26em] text-[#FFC24D] transition-opacity duration-300 ${
+            isOpening ? 'opacity-0' : 'opacity-100'
+          }`}
+          style={{ animation: 'lvo-onair-glow 2.4s ease-in-out infinite' }}
+        >
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 rounded-full bg-[#FFC24D]"
+            style={{ animation: 'lvo-blink 1.4s ease-in-out infinite' }}
+          />
+          <span>ON AIR</span>
+        </div>
+
+        {/* Thẻ Monitor máy quay khung ngắm */}
+        <div
+          className="relative z-10 flex w-full max-w-[350px] flex-col items-center rounded-2xl border border-[#C9BFE6]/20 bg-[#1C1540]/95 px-6 pb-8 pt-7 text-center shadow-[0_24px_64px_rgba(6,4,18,0.82)]"
+          style={
+            isOpening
+              ? { animation: 'lvo-frame-out 0.65s ease-out forwards' }
+              : undefined
+          }
+        >
+          <StudioViewfinderCorners />
+
+          {/* Hàng trạng thái Sắp Lên Sóng & cột sóng âm */}
+          <div className="flex w-full items-center justify-between">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md"
+              style={{ backgroundImage: 'linear-gradient(90deg, #C81D25 0%, #FF4D8D 100%)' }}
+            >
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-white"
+                style={{ animation: 'lvo-blink 1.1s ease-in-out infinite' }}
+              />
+              <span>Sắp lên sóng</span>
+            </span>
+            <StudioEqualizerBars />
+          </div>
+
+          <p className="mt-7 text-xs font-bold uppercase tracking-[0.24em] text-[#4DD6FF] drop-shadow-[0_0_8px_rgba(77,214,255,0.45)]">
+            ĐÁM CƯỚI TRỰC TUYẾN
+          </p>
+
+          <h1 className="mt-4 text-3xl font-extrabold uppercase tracking-wide text-white drop-shadow-[0_0_16px_rgba(255,255,255,0.28)]">
+            {groomName}
+          </h1>
+          <span className="my-0.5 text-base font-bold text-[#FF4D8D]">&amp;</span>
+          <h2 className="text-3xl font-extrabold uppercase tracking-wide text-white drop-shadow-[0_0_16px_rgba(255,255,255,0.28)]">
+            {brideName}
+          </h2>
+
+          <div className="mt-6 w-full rounded-xl border border-dashed border-[#FFC24D]/45 bg-[#FFC24D]/[0.07] px-4 py-3.5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#C9BFE6]">
+              KHÁCH MỜI VIP
+            </p>
+            <p className="mt-1 text-base font-bold uppercase tracking-wider text-[#FFC24D]">
+              {guestName}
+            </p>
+          </div>
+
+          <p className="mt-5 text-xs font-semibold tracking-[0.26em] text-[#E9E2FA]">
+            {dotDateText}
+          </p>
+          <span aria-hidden="true" className="mt-4 h-0.5 w-full rounded-full bg-white/15" />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleOpenClick}
+          className={`relative z-10 mt-6 inline-flex items-center gap-2.5 rounded-full px-9 py-3 text-sm font-bold uppercase tracking-wider text-white shadow-[0_0_28px_rgba(255,77,141,0.5)] transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4DD6FF] ${
+            isOpening ? 'opacity-0' : 'opacity-100'
+          }`}
+          style={{ backgroundImage: 'linear-gradient(90deg, #B91C1C 0%, #FF4D8D 100%)' }}
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <span>Mở thiệp</span>
+        </button>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'crimson-double-happiness') {
+    const parts = solarDate.split('-');
+    const vnDateText =
+      parts.length === 3
+        ? `${String(parts[2]).padStart(2, '0')} . ${String(parts[1]).padStart(2, '0')} . ${parts[0]}`
+        : solarDate;
+    const groomInitial = (groomName.trim().split(/\s+/).pop() || 'A').charAt(0).toUpperCase();
+    const brideInitial = (brideName.trim().split(/\s+/).pop() || 'T').charAt(0).toUpperCase();
+
+    return (
+      <div
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${
+          isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+        }`}
+        style={{
+          background: 'radial-gradient(circle at 50% 40%, #882925 0%, #680E0E 65%, #460707 100%)',
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Màn hình mở thiệp Đỏ Vàng Chữ Hỷ"
+      >
+        <div className="relative w-full max-w-[356px] overflow-hidden rounded-2xl border border-[#E5BA7D]/55 bg-[#ECDFD6] text-center text-[#680E0E] shadow-[0_24px_60px_rgba(36,4,4,0.6)]">
+          {/* Dải hoa văn Song Long mạ vàng viền trên & dưới */}
+          <div className="bg-[#882925] px-5 py-3 text-[#F9E7CB]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.26em]">
+              LỄ THÀNH HÔN TRUYỀN THỐNG
+            </p>
+          </div>
+
+          <div className="kh-dragon-silk-bg px-6 pb-8 pt-6">
+            {/* Chữ Song Hỷ đỏ nổi viền kem */}
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border-2 border-[#882925]/35 bg-[#882925] text-2xl font-bold text-white shadow">
+              囍
+            </div>
+
+            <div className="mx-auto mt-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#680E0E]/65 text-xs italic font-semibold tracking-wider text-[#680E0E]">
+              {groomInitial} &amp; {brideInitial}
+            </div>
+
+            <p className="mt-4 text-[11px] uppercase tracking-[0.26em] text-[#680E0E]/85">
+              TRÂN TRỌNG KÍNH MỜI
+            </p>
+            <p className="mt-1 text-lg font-bold text-[#680E0E]">{guestName}</p>
+
+            <div className="mx-auto my-4 h-px w-24 bg-[#882925]/30" />
+
+            <h1
+              className="text-2xl font-semibold uppercase tracking-wide text-[#680E0E]"
+              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+            >
+              {groomName}
+            </h1>
+            <span className="my-0.5 block text-base italic text-[#882925]">&amp;</span>
+            <h2
+              className="text-2xl font-semibold uppercase tracking-wide text-[#680E0E]"
+              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+            >
+              {brideName}
+            </h2>
+
+            <p className="mt-4 text-xs font-semibold tracking-[0.22em] text-[#882925]">
+              {vnDateText}
+            </p>
+
+            <button
+              type="button"
+              onClick={handleOpenClick}
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#680E0E] px-8 py-3 text-xs font-bold uppercase tracking-[0.2em] text-white shadow-[0_8px_22px_rgba(104,14,14,0.35)] transition hover:scale-105 hover:bg-[#882925]"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+              <span>Mở thiệp</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'vintage-collage') {
+    const parts = solarDate.split('-');
+    const vnDateText =
+      parts.length === 3
+        ? `${String(parts[2]).padStart(2, '0')} . ${String(parts[1]).padStart(2, '0')} . ${parts[0]}`
+        : solarDate;
+
+    return (
+      <div
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden bg-[#913636] p-5 transition-all duration-700 ${
+          isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Màn hình mở thiệp Cắt Dán Cổ Điển"
+      >
+        <div
+          aria-hidden="true"
+          className="vc-halftone-cream pointer-events-none absolute right-0 top-0 h-56 w-56 opacity-70"
+        />
+
+        <div className="relative w-full max-w-[350px]">
+          {/* Băng keo giấy kraft dán góc trên */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-3 left-1/2 z-20 h-6 w-28 -translate-x-1/2 -rotate-2 bg-[#D6C4AA]/90 shadow-sm"
+          />
+
+          <div
+            className="relative overflow-hidden rounded-sm bg-[#E6D9C7] px-7 pb-8 pt-10 text-center text-[#7A2929] shadow-[0_24px_54px_rgba(40,12,12,0.45)]"
+            style={{
+              backgroundImage:
+                'radial-gradient(rgba(145,54,54,0.06) 1px, transparent 1px)',
+              backgroundSize: '14px 14px',
+            }}
+          >
+            <p
+              className="text-3xl italic text-[#913636]"
+              style={{ fontFamily: 'var(--font-dancing), Georgia, serif', transform: 'rotate(-2deg)' }}
+            >
+              We&apos;re Married
+            </p>
+
+            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#913636]/80">
+              TRÂN TRỌNG KÍNH MỜI
+            </p>
+            <p className="mt-1 text-base font-bold text-[#6E1F1F]">{guestName}</p>
+
+            <div className="mx-auto my-5 h-px w-28 bg-[#913636]/30" />
+
+            <h1
+              className="text-3xl font-light tracking-wide text-[#7A2929]"
+              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+            >
+              {groomName}
+            </h1>
+            <span className="my-0.5 block text-lg italic text-[#913636]">&amp;</span>
+            <h2
+              className="text-3xl font-light tracking-wide text-[#7A2929]"
+              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+            >
+              {brideName}
+            </h2>
+
+            <p className="mt-5 inline-block border-b border-t border-[#913636]/35 px-4 py-1 text-xs font-medium tracking-[0.24em] text-[#7A2929]">
+              {vnDateText}
+            </p>
+
+            <div className="mt-7">
+              <button
+                type="button"
+                onClick={handleOpenClick}
+                className="inline-flex items-center gap-2 rounded-full bg-[#913636] px-8 py-3 text-xs font-bold uppercase tracking-[0.18em] text-[#FFFDF9] shadow-[0_8px_20px_rgba(145,54,54,0.35)] transition hover:scale-105 hover:bg-[#7A2929]"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                </svg>
+                <span>Mở thiệp</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'long-phung-green') {
+    const parts = solarDate.split('-');
+    const vnDateText =
+      parts.length === 3
+        ? `${Number(parts[2])} tháng ${Number(parts[1])}, ${parts[0]}`
+        : solarDate;
+
+    return (
+      <div
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${
+          isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+        }`}
+        style={{
+          background: 'radial-gradient(circle at 50% 38%, #1C2E1A 0%, #0E180D 58%, #070C07 100%)',
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Màn hình mở thiệp Long Phụng Xanh"
+      >
+        {/* Chữ Song Hỷ vàng nhạt rơi chậm đều trên nền xanh ngọc sẫm */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+          {DOUBLE_HAPPINESS_FALL_ITEMS.map((item, idx) => (
+            <span
+              key={idx}
+              className="absolute -top-10 select-none font-serif text-[#E9CE9E]"
+              style={
+                {
+                  left: item.left,
+                  fontSize: item.size,
+                  '--lp-alpha': item.alpha,
+                  '--lp-sway': item.sway,
+                  animation: `lp-double-happiness-fall ${item.dur} linear ${item.delay} infinite`,
+                } as CSSProperties
+              }
+            >
+              囍
+            </span>
+          ))}
+        </div>
+
+        {/* Thẻ xanh lục bảo khắc nét mảnh Rồng Phượng đối xứng */}
+        <div
+          className="relative z-10 flex w-full max-w-[350px] flex-col items-center overflow-hidden rounded-2xl border border-[#E9CE9E]/25 px-7 py-10 text-center shadow-[0_24px_64px_rgba(0,0,0,0.72)]"
+          style={{ backgroundColor: 'rgba(24, 41, 22, 0.94)' }}
+        >
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <EmeraldDragonPhoenixIllustration opacityClass="opacity-45" />
+          </div>
+
+          <div className="relative z-10 flex w-full flex-col items-center">
+            <LongPhungEmeraldCrest />
+
+            <h1
+              className="mt-6 text-[36px] italic leading-tight text-[#E9CE9E]"
+              style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+            >
+              {groomName}
+            </h1>
+            <span
+              className="my-1 text-xl italic text-[#D9BC86]"
+              style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+            >
+              &amp;
+            </span>
+            <h2
+              className="text-[36px] italic leading-tight text-[#E9CE9E]"
+              style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+            >
+              {brideName}
+            </h2>
+
+            <div className="my-5 flex w-40 items-center gap-3">
+              <span className="h-px flex-1 bg-[#E9CE9E]/35" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="#E9CE9E" strokeWidth="1.5" className="h-4 w-4 shrink-0 opacity-85" aria-hidden="true">
+                <path d="M12 4 C9 8 7 12 12 20 C17 12 15 8 12 4 Z" />
+              </svg>
+              <span className="h-px flex-1 bg-[#E9CE9E]/35" />
+            </div>
+
+            <p
+              className="text-base tracking-wide text-[#E9CE9E]/90"
+              style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+            >
+              {vnDateText}
+            </p>
+            <p className="mt-2 text-xs tracking-[0.16em] text-[#D9BC86]">
+              Trân trọng kính mời {guestName}
+            </p>
+
+            <button
+              type="button"
+              onClick={handleOpenClick}
+              className="mt-7 rounded-full px-10 py-2.5 text-base font-semibold tracking-wide text-[#162614] shadow-[0_0_24px_rgba(233,206,158,0.38)] transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9CE9E]"
+              style={{
+                backgroundImage:
+                  'linear-gradient(90deg, #E9CE9E 0%, #F8E7C8 50%, #E9CE9E 100%)',
+                backgroundSize: '200% 100%',
+                animation: 'lp-shimmer-btn 3.2s ease-in-out infinite',
+                fontFamily: 'var(--font-lora), Georgia, serif',
+              }}
+            >
+              Mở thiệp
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'baroque-crimson') {
+    const parts = solarDate.split('-');
+    const vnDateText =
+      parts.length === 3
+        ? `${Number(parts[2])} tháng ${Number(parts[1])}, ${parts[0]}`
+        : solarDate;
+
+    return (
+      <div
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${
+          isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+        }`}
+        style={{
+          background: 'radial-gradient(circle at 50% 35%, #440809 0%, #2B0303 60%, #190101 100%)',
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Màn hình mở thiệp Baroque Đỏ Đậm"
+      >
+        {/* Những cánh hoa tám cánh màu vàng kem rơi chậm dọc màn hình */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+          {BAROQUE_BLOSSOM_FALL_ITEMS.map((item, idx) => (
+            <svg
+              key={idx}
+              viewBox="0 0 24 24"
+              fill="#FFDFAF"
+              className="absolute -top-8 opacity-40"
+              style={
+                {
+                  left: item.left,
+                  width: item.size,
+                  height: item.size,
+                  '--bq-sway': item.sway,
+                  animation: `bq-blossom-fall ${item.dur} linear ${item.delay} infinite`,
+                } as CSSProperties
+              }
+            >
+              <path d="M12 2 C13.5 7 14 9 12 11 C10 9 10.5 7 12 2 Z M22 12 C17 13.5 15 14 13 12 C15 10 17 10.5 22 12 Z M12 22 C10.5 17 10 15 12 13 C14 15 13.5 17 12 22 Z M2 12 C7 10.5 9 10 11 12 C9 14 7 13.5 2 12 Z M5 5 C9 7.5 10.5 9 9.5 10.5 C8 11.5 6.5 10 5 5 Z M19 5 C17.5 10 16 11.5 14.5 10.5 C13.5 9 15 7.5 19 5 Z M19 19 C15 16.5 13.5 15 14.5 13.5 C16 12.5 17.5 14 19 19 Z M5 19 C6.5 14 8 12.5 9.5 13.5 C10.5 15 9 16.5 5 19 Z" />
+            </svg>
+          ))}
+        </div>
+
+        {/* Thẻ kính nhung Baroque góc chạm hoa văn vàng kem & mẫu đơn */}
+        <div
+          className="relative z-10 flex w-full max-w-[350px] flex-col items-center overflow-hidden rounded-2xl border border-[#FFDFAF]/30 px-7 py-10 text-center shadow-[0_24px_64px_rgba(0,0,0,0.7)]"
+          style={{ backgroundColor: 'rgba(56, 5, 6, 0.9)' }}
+        >
+          <BaroqueDamaskBackdrop />
+          <BaroqueFloralCornerSvg
+            corner="tl"
+            className="pointer-events-none absolute -left-2 -top-2 z-10 h-28 w-28"
+          />
+          <BaroqueFloralCornerSvg
+            corner="br"
+            className="pointer-events-none absolute -bottom-2 -right-2 z-10 h-28 w-28"
+          />
+
+          <div className="relative z-20 flex w-full flex-col items-center">
+            <BaroqueHeartCrest />
+
+            <h1
+              className="mt-6 text-[34px] italic leading-tight text-[#FFDFAF]"
+              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+            >
+              {groomName}
+            </h1>
+            <span
+              className="my-1 text-xl italic text-[#FFEFD6]/75"
+              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+            >
+              &amp;
+            </span>
+            <h2
+              className="text-[34px] italic leading-tight text-[#FFDFAF]"
+              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+            >
+              {brideName}
+            </h2>
+
+            <div className="my-5 flex w-40 items-center gap-3">
+              <span className="h-px flex-1 bg-[#FFDFAF]/35" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="#FFDFAF" strokeWidth="1.5" className="h-4 w-4 shrink-0 opacity-85" aria-hidden="true">
+                <path d="M12 4 C9 8 7 12 12 20 C17 12 15 8 12 4 Z" />
+              </svg>
+              <span className="h-px flex-1 bg-[#FFDFAF]/35" />
+            </div>
+
+            <p
+              className="text-base tracking-wide text-[#FFEFD6]/90"
+              style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+            >
+              {vnDateText}
+            </p>
+            <p className="mt-2 text-xs tracking-[0.16em] text-[#FFDFAF]/80">
+              Thân Mời {guestName}
+            </p>
+
+            <button
+              type="button"
+              onClick={handleOpenClick}
+              className="mt-7 rounded-full px-9 py-2.5 text-base font-semibold tracking-wide text-[#2B0303] shadow-[0_0_26px_rgba(255,223,175,0.42)] transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFDFAF]"
+              style={{
+                backgroundImage:
+                  'linear-gradient(90deg, #FFDFAF 0%, #FFF4E2 50%, #FFDFAF 100%)',
+                backgroundSize: '200% 100%',
+                animation: 'lp-shimmer-btn 3.2s ease-in-out infinite',
+                fontFamily: 'var(--font-lora), Georgia, serif',
+              }}
+            >
+              Mở thiệp
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'long-phung-red') {
+    const parts = solarDate.split('-');
+    const vnDateText =
+      parts.length === 3
+        ? `${Number(parts[2])} tháng ${Number(parts[1])}, ${parts[0]}`
+        : solarDate;
+
+    return (
+      <div
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${
+          isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+        }`}
+        style={{
+          background: 'radial-gradient(circle at 50% 35%, #8F081D 0%, #7A0014 55%, #4A000A 100%)',
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Màn hình mở thiệp Long Phụng Đỏ"
+      >
+        {/* Chữ Song Hỷ vàng nhạt rơi chậm đều khắp màn hình */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+          {DOUBLE_HAPPINESS_FALL_ITEMS.map((item, idx) => (
+            <span
+              key={idx}
+              className="absolute -top-10 select-none font-serif text-[#FFBE89]"
+              style={
+                {
+                  left: item.left,
+                  fontSize: item.size,
+                  '--lp-alpha': item.alpha,
+                  '--lp-sway': item.sway,
+                  animation: `lp-double-happiness-fall ${item.dur} linear ${item.delay} infinite`,
+                } as CSSProperties
+              }
+            >
+              囍
+            </span>
+          ))}
+        </div>
+
+        {/* Thẻ kính đỏ thẫm khắc chìm họa tiết Rồng Phượng */}
+        <div
+          className="relative z-10 flex w-full max-w-[350px] flex-col items-center overflow-hidden rounded-2xl border border-[#FFBE89]/35 px-7 py-10 text-center shadow-[0_24px_60px_rgba(32,0,5,0.68)]"
+          style={{ backgroundColor: 'rgba(110, 0, 18, 0.88)' }}
+        >
+          <LongPhungWatermarkBackdrop />
+
+          <div className="relative z-10 flex w-full flex-col items-center">
+            <LongPhungDoubleHappinessSeal sizeClass="h-16 w-16" />
+
+            <h1
+              className="mt-6 text-[32px] italic leading-tight text-[#FFBE89]"
+              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+            >
+              {groomName}
+            </h1>
+            <span
+              className="my-1 text-lg text-[#FFBE89]/80"
+              style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+            >
+              &amp;
+            </span>
+            <h2
+              className="text-[32px] italic leading-tight text-[#FFBE89]"
+              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+            >
+              {brideName}
+            </h2>
+
+            <div className="my-5 flex w-44 items-center gap-3">
+              <span className="h-px flex-1 bg-[#FFBE89]/40" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="#FFBE89" strokeWidth="1.5" className="h-4 w-4 shrink-0 opacity-85" aria-hidden="true">
+                <path d="M12 4 C9 8 7 12 12 20 C17 12 15 8 12 4 Z" />
+                <path d="M4 12 C8 9 12 7 20 12 C12 17 8 15 4 12 Z" />
+              </svg>
+              <span className="h-px flex-1 bg-[#FFBE89]/40" />
+            </div>
+
+            <p
+              className="text-base tracking-wide text-[#FFBE89]/90"
+              style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+            >
+              {vnDateText}
+            </p>
+            <p className="mt-2 text-xs tracking-[0.16em] text-[#FFBE89]/80">
+              Thân Mời {guestName}
+            </p>
+
+            <button
+              type="button"
+              onClick={handleOpenClick}
+              className="mt-7 rounded-full px-9 py-2.5 text-base font-semibold tracking-wide text-[#7A0014] shadow-[0_0_24px_rgba(255,190,137,0.45)] transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE89]"
+              style={{
+                backgroundImage:
+                  'linear-gradient(90deg, #FFBE89 0%, #FFE4CA 50%, #FFBE89 100%)',
+                backgroundSize: '200% 100%',
+                animation: 'lp-shimmer-btn 3.2s ease-in-out infinite',
+                fontFamily: 'var(--font-lora), Georgia, serif',
+              }}
+            >
+              Mở thiệp
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (layoutVariant === 'love-letter-toast') {
+    const doorTextureStyle: CSSProperties = {
+      backgroundColor: '#A09161',
+      backgroundImage:
+        'radial-gradient(rgba(255, 255, 255, 0.14) 0.75px, transparent 0.75px), linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.08))',
+      backgroundSize: '6px 6px, 100% 100%',
+    };
+
+    return (
+      <div
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden ${
+          isOpening ? 'pointer-events-none' : ''
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Màn hình cửa mở thiệp Thư Tình Đôi Ta"
+      >
+        {/* Cánh cửa trái trượt mở sang trái */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 w-1/2 shadow-[inset_-12px_0_24px_rgba(0,0,0,0.12)]"
+          style={{
+            ...doorTextureStyle,
+            animation: isOpening
+              ? 'zen-door-left-open 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards'
+              : undefined,
+          }}
+        />
+
+        {/* Cánh cửa phải trượt mở sang phải */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 right-0 w-1/2 border-l border-black/10 shadow-[inset_12px_0_24px_rgba(0,0,0,0.12)]"
+          style={{
+            ...doorTextureStyle,
+            animation: isOpening
+              ? 'zen-door-right-open 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards'
+              : undefined,
+          }}
+        />
+
+        {/* Con dấu sáp kem nổi trên khe cửa chính giữa */}
+        <button
+          type="button"
+          onClick={handleOpenClick}
+          aria-label="Chạm vào con dấu để mở hai cánh cửa thiệp"
+          className="absolute left-1/2 top-1/2 z-20 h-28 w-28 -translate-x-1/2 -translate-y-1/2 cursor-pointer border-none bg-transparent p-0 transition-transform duration-300 hover:scale-105 focus:outline-none"
+          style={{
+            animation: isOpening
+              ? 'zen-door-seal-fade 0.55s ease-out forwards'
+              : undefined,
+          }}
+        >
+          <OliveDoorWaxSealSvg />
+        </button>
+
+        {/* Cụm thông tin nhỏ & nút Mở thiệp màu vàng cát ở phía dưới */}
+        <div
+          className={`relative z-20 mt-auto flex flex-col items-center pb-14 text-center transition-opacity duration-300 ${
+            isOpening ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
+          <p
+            className="text-xs uppercase tracking-[0.22em] text-[#FBF4E4]/90"
+            style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+          >
+            Thân mời {guestName}
+          </p>
+          <p
+            className="mt-1 text-lg font-medium text-[#FBF4E4]"
+            style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+          >
+            {groomName} &amp; {brideName} — {solarDate}
+          </p>
+          <button
+            type="button"
+            onClick={handleOpenClick}
+            className="mt-5 rounded-full px-8 py-2.5 text-sm font-semibold uppercase tracking-wider shadow-lg transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBF4E4]"
+            style={{
+              backgroundColor: '#F0D497',
+              color: '#2A3A29',
+              fontFamily: 'var(--font-be-vietnam), sans-serif',
+            }}
+          >
+            Mở thiệp
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (layoutVariant === 'burgundy-editorial') {
     return (

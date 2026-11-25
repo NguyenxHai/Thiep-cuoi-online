@@ -99,6 +99,8 @@ export function WeddingInvitationShell({
     };
   }, []);
 
+  const layoutVariant = template.default_config?.layout_variant;
+
   const {
     audioRef,
     isOpened,
@@ -110,6 +112,17 @@ export function WeddingInvitationShell({
   } = useInvitationAudio({
     musicUrl: wedding.music_url,
     enabled: sections.music,
+    splashDurationMs:
+      layoutVariant === 'love-letter-toast'
+        ? 1750
+        : layoutVariant === 'long-phung-red' ||
+            layoutVariant === 'baroque-crimson' ||
+            layoutVariant === 'long-phung-green' ||
+            layoutVariant === 'livestream-on-air' ||
+            layoutVariant === 'vintage-collage' ||
+            layoutVariant === 'crimson-double-happiness'
+          ? 750
+          : 650,
   });
 
   // Chỉ cho phép hiệu ứng phần mở đầu bắt đầu chạy sau khi phong bì đã mở (tránh chạy ngầm phía sau lớp phủ)
@@ -167,7 +180,6 @@ export function WeddingInvitationShell({
   const primaryEvent =
     effectiveSide === 'bride' ? wedding.bride_event : wedding.groom_event;
   const effectiveAiConfig = aiConfig ?? payload.ai_config ?? null;
-  const layoutVariant = template.default_config?.layout_variant;
   const fontClassName = effectiveAiConfig
     ? getFontPairVariableClasses(effectiveAiConfig.fontPair)
     : getStaticTemplateFontVariableClasses(template.style_category, layoutVariant);
@@ -239,6 +251,13 @@ export function WeddingInvitationShell({
               theme={theme}
               onToggle={toggleMusic}
               hidden={isTypingOrKeyboardOpen}
+              position={
+                layoutVariant === 'love-letter-toast' ||
+                layoutVariant === 'vintage-collage' ||
+                layoutVariant === 'crimson-double-happiness'
+                  ? 'top-right'
+                  : 'bottom-right'
+              }
             />
           )}
         </div>
