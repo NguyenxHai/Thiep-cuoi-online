@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AdminAccessTrigger } from '@/components/shared/AdminAccessTrigger';
+import { SmoothScrollLink } from '@/components/shared/SmoothScrollLink';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import { SITE_CONTACT_INFO } from '@/config/site-contact';
 import type { TemplateSummary } from '@/types/template.types';
@@ -124,28 +125,28 @@ export function DynamicShowcaseHero({
           aria-label="Điều hướng chính"
           className="hidden items-center gap-7 text-xs font-medium text-white/85 md:flex"
         >
-          <a href="#danh-sach-mau" className="transition hover:text-white">
+          <SmoothScrollLink href="#danh-sach-mau" className="transition hover:text-white">
             Mẫu thiệp
-          </a>
+          </SmoothScrollLink>
           <Link href={`/${sampleSlug}`} className="transition hover:text-white">
             Xem thiệp thực tế
           </Link>
-          <a href="#bang-gia" className="transition hover:text-white">
+          <SmoothScrollLink href="#bang-gia" className="transition hover:text-white">
             Bảng giá
-          </a>
-          <a href="#lien-he" className="transition hover:text-white">
+          </SmoothScrollLink>
+          <SmoothScrollLink href="#lien-he" className="transition hover:text-white">
             Liên hệ
-          </a>
+          </SmoothScrollLink>
         </nav>
 
         <div className="flex items-center gap-2.5">
           <AdminAccessTrigger variant="header-dark" label="Đăng nhập" />
-          <a
+          <SmoothScrollLink
             href="#danh-sach-mau"
             className="inline-flex items-center justify-center rounded-full bg-[#E35B77] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#EC6D87]"
           >
             Bắt đầu
-          </a>
+          </SmoothScrollLink>
         </div>
       </div>
 
@@ -223,12 +224,12 @@ export function DynamicShowcaseHero({
             </p>
 
             <div className="pointer-events-auto mt-7 flex flex-wrap items-center justify-center gap-3">
-              <a
+              <SmoothScrollLink
                 href="#danh-sach-mau"
                 className="inline-flex items-center justify-center rounded-full bg-[#E35B77] px-7 py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-lg transition hover:bg-[#EC6D87] sm:text-sm"
               >
                 Bắt đầu
-              </a>
+              </SmoothScrollLink>
               <ZaloConsultButton
                 variant="outline"
                 label="Nhắn Zalo tư vấn"
@@ -264,12 +265,12 @@ export function DynamicShowcaseHero({
             <p className="mt-2 text-xs text-white/75">
               mẫu thiết kế và biến thể phong cách sẵn sàng
             </p>
-            <a
+            <SmoothScrollLink
               href="#danh-sach-mau"
               className="mt-3 text-xs font-semibold text-[#F06C88] transition hover:underline"
             >
               Xem kho mẫu
-            </a>
+            </SmoothScrollLink>
           </div>
 
           <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#241A1D] px-6 py-7 shadow-lg">
