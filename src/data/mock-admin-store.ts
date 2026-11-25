@@ -6,6 +6,12 @@ import {
   validateAlbumCountForPackage,
 } from '../config/pricing-packages';
 import {
+  applyRuntimeTemplateMetricDelta,
+  getInitialTemplateMetrics,
+  resolveTemplateEngagementMetrics,
+  type TemplateEngagementMetrics,
+} from '../config/template-metrics';
+import {
   buildRenderedWeddingPayload,
   type RenderedWeddingPayload,
 } from '../services/wedding-renderer.service';
@@ -59,7 +65,28 @@ function getAdminRuntimeState(): GlobalAdminRuntimeState {
 
 export function toTemplateSummary(record: TemplateRecord): TemplateSummary {
   const { config: _config, background_path: _bgPath, ...summary } = record;
-  return summary;
+  return {
+    ...summary,
+    ...resolveTemplateEngagementMetrics(summary),
+  };
+}
+
+export function incrementMockTemplateMetric(
+  slug: string,
+  action: 'view' | 'like' | 'unlike' | 'share',
+): TemplateEngagementMetrics | null {
+  const cleanSlug = slug.trim().toLowerCase();
+  const target = getAdminRuntimeState().templates.find(
+    (tpl) => tpl.slug === cleanSlug && tpl.status === 'published',
+  );
+  if (!target) {
+    return null;
+  }
+  const updated = applyRuntimeTemplateMetricDelta(cleanSlug, action);
+  target.view_count = updated.view_count;
+  target.like_count = updated.like_count;
+  target.share_count = updated.share_count;
+  return updated;
 }
 
 export function listMockTemplates(onlyPublished = false): TemplateRecord[] {
@@ -104,6 +131,7 @@ export function createMockTemplateRecord(input: {
   }
 
   const now = new Date().toISOString();
+  const initialMetrics = getInitialTemplateMetrics(cleanSlug);
   const record: TemplateRecord = {
     id: randomUUID(),
     name: input.name.trim(),
@@ -125,6 +153,9 @@ export function createMockTemplateRecord(input: {
     config: input.config ?? {},
     background_path: input.background_path ?? null,
     sort_order: state.templates.length + 1,
+    view_count: initialMetrics.view_count,
+    like_count: initialMetrics.like_count,
+    share_count: initialMetrics.share_count,
     created_at: now,
     updated_at: now,
   };

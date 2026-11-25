@@ -8,6 +8,7 @@ import {
   type PricingPackageType,
   updateRuntimePricingPackage,
 } from '../config/pricing-packages';
+import { resolveTemplateEngagementMetrics } from '../config/template-metrics';
 import { createSupabaseAdminClient } from '../config/supabase-client';
 import {
   findMockWeddingBySlugForOwner,
@@ -105,7 +106,11 @@ const loadTemplateCatalogPerRequest = cache(async (): Promise<TemplateSummary[]>
 });
 
 export async function loadTemplateCatalog(): Promise<TemplateSummary[]> {
-  return loadTemplateCatalogPerRequest();
+  const list = await loadTemplateCatalogPerRequest();
+  return list.map((item) => ({
+    ...item,
+    ...resolveTemplateEngagementMetrics(item),
+  }));
 }
 
 /**
@@ -147,7 +152,14 @@ const loadTemplateSummaryBySlugPerRequest = cache(
 );
 
 export async function loadTemplateSummaryBySlug(slug: string): Promise<TemplateSummary | null> {
-  return loadTemplateSummaryBySlugPerRequest(slug.trim().toLowerCase());
+  const summary = await loadTemplateSummaryBySlugPerRequest(slug.trim().toLowerCase());
+  if (!summary) {
+    return null;
+  }
+  return {
+    ...summary,
+    ...resolveTemplateEngagementMetrics(summary),
+  };
 }
 
 /**

@@ -70,3 +70,87 @@ img[data-qr-image='true'] {
 [data-motion-paused='true'] * {
   animation-play-state: paused !important;
 }
+
+@keyframes marquee-scroll-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-scroll-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-hero-stage {
+  position: relative;
+  border-radius: 1.5rem;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+  -webkit-mask-image: radial-gradient(104% 8% at 50% 102%, transparent 49%, #ffffff 51%);
+  mask-image: radial-gradient(104% 8% at 50% 102%, transparent 49%, #ffffff 51%);
+}
+
+@media (min-width: 768px) {
+  .marquee-hero-stage {
+    border-radius: 1.75rem;
+    -webkit-mask-image: radial-gradient(103% 9% at 50% 102%, transparent 49%, #ffffff 51%);
+    mask-image: radial-gradient(103% 9% at 50% 102%, transparent 49%, #ffffff 51%);
+  }
+}
+
+.marquee-hero-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(at top left, rgba(255, 255, 255, 0.22) 15%, rgba(255, 255, 255, 0.06) 55%, transparent 80%);
+  -webkit-mask: linear-gradient(#ffffff 0 0) content-box, linear-gradient(#ffffff 0 0);
+  mask: linear-gradient(#ffffff 0 0) content-box, linear-gradient(#ffffff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.marquee-track-left {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  animation: marquee-scroll-left 22s linear infinite;
+  animation-play-state: running;
+  will-change: transform;
+}
+
+.marquee-track-left-slow {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  animation: marquee-scroll-left 28s linear infinite;
+  animation-play-state: running;
+  will-change: transform;
+}
+
+.marquee-track-right {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  animation: marquee-scroll-right 26s linear infinite;
+  animation-play-state: running;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track-left,
+  .marquee-track-left-slow,
+  .marquee-track-right {
+    animation-duration: 45s;
+  }
+}

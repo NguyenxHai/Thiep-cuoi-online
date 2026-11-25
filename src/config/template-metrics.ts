@@ -1,0 +1,169 @@
+export interface TemplateEngagementMetrics {
+  view_count: number;
+  like_count: number;
+  share_count: number;
+}
+
+const KNOWN_SEEDED_METRICS: Record<string, TemplateEngagementMetrics> = {
+  'modern-elegant-rose': {
+    view_count: 24372,
+    like_count: 0,
+    share_count: 1248,
+  },
+  'traditional-crimson-lotus': {
+    view_count: 18640,
+    like_count: 0,
+    share_count: 964,
+  },
+  'minimalist-ivory-silk': {
+    view_count: 14890,
+    like_count: 0,
+    share_count: 782,
+  },
+  'chibi-sweet-memory': {
+    view_count: 21150,
+    like_count: 0,
+    share_count: 1105,
+  },
+};
+
+function hashSlugDeterministically(slug: string): number {
+  let hash = 0;
+  for (let i = 0; i < slug.length; i += 1) {
+    hash = (hash * 31 + slug.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
+/**
+ * Trả về bộ thông số khởi tạo minh họa cho từng mẫu thiệp (riêng lượt thích/tim luôn khởi đầu bằng 0).
+ */
+export function getInitialTemplateMetrics(slug: string): TemplateEngagementMetrics {
+  const normalized = slug.trim().toLowerCase();
+  if (KNOWN_SEEDED_METRICS[normalized]) {
+    return { ...KNOWN_SEEDED_METRICS[normalized] };
+  }
+
+  const hash = hashSlugDeterministically(normalized || 'mau-thiep');
+  const seededViews = 4200 + (hash % 8600);
+  const seededShares = 180 + (hash % 440);
+
+  return {
+    view_count: seededViews,
+    like_count: 0,
+    share_count: seededShares,
+  };
+}
+
+interface GlobalEngagementRuntimeState {
+  deltasBySlug: Record<string, TemplateEngagementMetrics>;
+  persistedOverridesBySlug: Record<string, TemplateEngagementMetrics>;
+}
+
+const globalForMetrics = globalThis as unknown as {
+  __weddingTemplateEngagementStore?: GlobalEngagementRuntimeState;
+};
+
+function getEngagementStore(): GlobalEngagementRuntimeState {
+  if (!globalForMetrics.__weddingTemplateEngagementStore) {
+    globalForMetrics.__weddingTemplateEngagementStore = {
+      deltasBySlug: {},
+      persistedOverridesBySlug: {},
+    };
+  }
+  return globalForMetrics.__weddingTemplateEngagementStore;
+}
+
+/**
+ * Hợp nhất thông số từ cơ sở dữ liệu hoặc dữ liệu khởi tạo với mức tăng tương tác thật trong phiên máy chủ.
+ */
+export function resolveTemplateEngagementMetrics(template: {
+  slug: string;
+  view_count?: number | null;
+  like_count?: number | null;
+  share_count?: number | null;
+}): TemplateEngagementMetrics {
+  const cleanSlug = template.slug.trim().toLowerCase();
+  const store = getEngagementStore();
+
+  const hasPersistedColumns =
+    typeof template.view_count === 'number' &&
+    typeof template.like_count === 'number' &&
+    typeof template.share_count === 'number';
+
+  if (hasPersistedColumns) {
+    const isUnseededRow =
+      (template.view_count ?? 0) === 0 &&
+      (template.like_count ?? 0) === 0 &&
+      (template.share_count ?? 0) === 0;
+
+    if (!isUnseededRow) {
+      return {
+        view_count: Math.max(0, template.view_count ?? 0),
+        like_count: Math.max(0, template.like_count ?? 0),
+        share_count: Math.max(0, template.share_count ?? 0),
+      };
+    }
+  }
+
+  const override = store.persistedOverridesBySlug[cleanSlug];
+  if (override) {
+    return { ...override };
+  }
+
+  const seed = getInitialTemplateMetrics(cleanSlug);
+  const delta = store.deltasBySlug[cleanSlug];
+  return {
+    view_count: Math.max(0, seed.view_count + (delta?.view_count ?? 0)),
+    like_count: Math.max(0, seed.like_count + (delta?.like_count ?? 0)),
+    share_count: Math.max(0, seed.share_count + (delta?.share_count ?? 0)),
+  };
+}
+
+/**
+ * Tăng giảm chỉ số tương tác thật trong bộ nhớ máy chủ dự phòng (khi cột thống kê chưa tạo trên Supabase).
+ */
+export function applyRuntimeTemplateMetricDelta(
+  slug: string,
+  metric: 'view' | 'like' | 'unlike' | 'share',
+): TemplateEngagementMetrics {
+  const cleanSlug = slug.trim().toLowerCase();
+  const store = getEngagementStore();
+  if (!store.deltasBySlug[cleanSlug]) {
+    store.deltasBySlug[cleanSlug] = { view_count: 0, like_count: 0, share_count: 0 };
+  }
+
+  const target = store.deltasBySlug[cleanSlug]!;
+  if (metric === 'view') {
+    target.view_count += 1;
+  } else if (metric === 'like') {
+    target.like_count += 1;
+  } else if (metric === 'unlike') {
+    const seedLikes = getInitialTemplateMetrics(cleanSlug).like_count;
+    if (seedLikes + target.like_count > 0) {
+      target.like_count -= 1;
+    }
+  } else if (metric === 'share') {
+    target.share_count += 1;
+  }
+
+  return resolveTemplateEngagementMetrics({ slug: cleanSlug });
+}
+
+export function cachePersistedTemplateMetrics(
+  slug: string,
+  metrics: TemplateEngagementMetrics,
+): void {
+  const cleanSlug = slug.trim().toLowerCase();
+  const store = getEngagementStore();
+  store.persistedOverridesBySlug[cleanSlug] = { ...metrics };
+}
+
+export function formatEngagementCount(value: number | null | undefined): string {
+  return Math.max(0, Math.round(value ?? 0)).toLocaleString('vi-VN');
+}
+
+export function getTemplateDisplayCode(slug: string, sortOrder?: number): string {
+  const num = typeof sortOrder === 'number' && sortOrder > 0 ? sortOrder : (hashSlugDeterministically(slug) % 90) + 10;
+  return `M${String(num).padStart(2, '0')}`;
+}

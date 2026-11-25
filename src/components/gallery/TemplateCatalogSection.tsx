@@ -2,6 +2,11 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import {
+  formatEngagementCount,
+  getTemplateDisplayCode,
+  resolveTemplateEngagementMetrics,
+} from '@/config/template-metrics';
 import type { TemplateSummary } from '@/types/template.types';
 
 type StyleFilterKey = 'all' | 'modern' | 'traditional' | 'chibi';
@@ -120,8 +125,8 @@ export function TemplateCatalogSection({
               aria-pressed={isSelected}
               className={`rounded-full px-5 py-2 text-xs font-semibold tracking-wide transition ${
                 isSelected
-                  ? 'bg-[#8C3B4A] text-white shadow-sm'
-                  : 'border border-black/15 bg-white text-[#2D2426] hover:border-[#8C3B4A]/50 hover:text-[#8C3B4A]'
+                  ? 'bg-[#E35B77] text-white shadow-sm'
+                  : 'border border-white/15 bg-[#241A1D] text-white/85 hover:border-[#F06C88]/60 hover:text-white'
               }`}
             >
               {tab.label}
@@ -132,39 +137,56 @@ export function TemplateCatalogSection({
 
       {/* Lưới thẻ mẫu thiệp: 1 ảnh Mockup khung điện thoại, Tên mẫu và nút Xem chi tiết */}
       <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
-        {filteredTemplates.map((template) => (
-          <article
-            key={template.id}
-            className="flex flex-col items-center justify-between rounded-2xl border border-black/10 bg-white px-5 pb-6 pt-7 text-center shadow-sm transition hover:shadow-md"
-          >
-            <div className="w-full">
-              <PhoneMockupPreview
-                template={template}
-                coupleDisplay={coupleDisplay}
-                eventDateDisplay={eventDateDisplay}
-              />
+        {filteredTemplates.map((template) => {
+          const metrics = resolveTemplateEngagementMetrics(template);
+          const codeLabel = getTemplateDisplayCode(template.slug, template.sort_order);
 
-              <h2
-                className="mt-5 text-lg font-semibold leading-snug text-[#2D2426]"
-                style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-              >
-                {template.name}
-              </h2>
-            </div>
+          return (
+            <article
+              key={template.id}
+              className="flex flex-col items-center justify-between rounded-2xl border border-white/10 bg-[#241A1D] px-5 pb-6 pt-7 text-center text-white shadow-lg transition hover:border-white/25 hover:bg-[#2A1E22]"
+            >
+              <div className="w-full">
+                <PhoneMockupPreview
+                  template={template}
+                  coupleDisplay={coupleDisplay}
+                  eventDateDisplay={eventDateDisplay}
+                />
 
-            <div className="mt-5 w-full">
-              <Link
-                href={`/templates/${template.slug}`}
-                className="inline-flex w-full items-center justify-center rounded-full py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:opacity-90"
-                style={{
-                  backgroundColor: template.default_config.primary_color ?? '#8C3B4A',
-                }}
-              >
-                Xem chi tiết
-              </Link>
-            </div>
-          </article>
-        ))}
+                <div className="mt-4 flex justify-center">
+                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/80">
+                    Mã mẫu {codeLabel}
+                  </span>
+                </div>
+
+                <h2
+                  className="mt-2 text-lg font-semibold leading-snug text-white"
+                  style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                >
+                  {template.name}
+                </h2>
+
+                <p className="mt-2 text-[11px] text-white/70">
+                  {formatEngagementCount(metrics.like_count)} thích •{' '}
+                  {formatEngagementCount(metrics.view_count)} lượt xem •{' '}
+                  {formatEngagementCount(metrics.share_count)} chia sẻ
+                </p>
+              </div>
+
+              <div className="mt-5 w-full">
+                <Link
+                  href={`/templates/${template.slug}`}
+                  className="inline-flex w-full items-center justify-center rounded-full py-2.5 text-xs font-semibold uppercase tracking-wider text-white shadow-xs transition hover:opacity-90"
+                  style={{
+                    backgroundColor: template.default_config.primary_color ?? '#E35B77',
+                  }}
+                >
+                  Xem chi tiết
+                </Link>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

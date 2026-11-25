@@ -1,4 +1,11 @@
 import type { TypedSupabaseClient } from '../config/supabase-client.js';
+import {
+  applyRuntimeTemplateMetricDelta,
+  cachePersistedTemplateMetrics,
+  getInitialTemplateMetrics,
+  resolveTemplateEngagementMetrics,
+  type TemplateEngagementMetrics,
+} from '../config/template-metrics.js';
 import type { ServiceResult } from '../types/common.types.js';
 import type {
   TemplateDefaultConfig,
@@ -18,6 +25,30 @@ import type {
  */
 export const TEMPLATE_SUMMARY_COLUMNS =
   'id, name, slug, description, thumbnail_url, demo_url, style_category, features, default_config, status, render_mode, schema_version, sort_order, created_at, updated_at' as const;
+
+export const TEMPLATE_SUMMARY_COLUMNS_WITH_METRICS =
+  `${TEMPLATE_SUMMARY_COLUMNS}, view_count, like_count, share_count` as const;
+
+function attachSummaryMetrics(row: TemplateSummary): TemplateSummary {
+  const metrics = resolveTemplateEngagementMetrics(row);
+  return {
+    ...row,
+    ...metrics,
+  };
+}
+
+function isMissingMetricColumnError(errorMessage: string | undefined): boolean {
+  if (!errorMessage) {
+    return false;
+  }
+  const lower = errorMessage.toLowerCase();
+  return (
+    lower.includes('view_count') ||
+    lower.includes('like_count') ||
+    lower.includes('share_count') ||
+    lower.includes('42703')
+  );
+}
 
 export interface CreateTemplateInput {
   name: string;
@@ -61,24 +92,34 @@ export class TemplateRepository {
   async listCatalogTemplates(
     filters: Pick<TemplateFilterOptions, 'style_category'> = {},
   ): Promise<ServiceResult<TemplateSummary[]>> {
-    let query = this.client
-      .from('templates')
-      .select(TEMPLATE_SUMMARY_COLUMNS)
-      .eq('status', 'published')
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: false });
+    const runSelect = async (columns: string) => {
+      let query = this.client
+        .from('templates')
+        .select(columns)
+        .eq('status', 'published')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
 
-    if (filters.style_category) {
-      query = query.eq('style_category', filters.style_category);
+      if (filters.style_category) {
+        query = query.eq('style_category', filters.style_category);
+      }
+
+      return query;
+    };
+
+    let { data, error } = await runSelect(TEMPLATE_SUMMARY_COLUMNS_WITH_METRICS);
+    if (error && isMissingMetricColumnError(error.message)) {
+      const retry = await runSelect(TEMPLATE_SUMMARY_COLUMNS);
+      data = retry.data;
+      error = retry.error;
     }
-
-    const { data, error } = await query;
 
     if (error) {
       return { data: null, error: `Không thể tải danh sách mẫu thiệp: ${error.message}` };
     }
 
-    return { data: (data ?? []) as TemplateSummary[], error: null };
+    const hydrated = ((data ?? []) as unknown as TemplateSummary[]).map(attachSummaryMetrics);
+    return { data: hydrated, error: null };
   }
 
   /**
@@ -119,12 +160,20 @@ export class TemplateRepository {
    * Bỏ qua cột config/SVG nặng và lọc cứng status = 'published'.
    */
   async getPublishedTemplateSummaryBySlug(slug: string): Promise<ServiceResult<TemplateSummary>> {
-    const { data, error } = await this.client
-      .from('templates')
-      .select(TEMPLATE_SUMMARY_COLUMNS)
-      .eq('slug', slug)
-      .eq('status', 'published')
-      .maybeSingle();
+    const runLookup = (columns: string) =>
+      this.client
+        .from('templates')
+        .select(columns)
+        .eq('slug', slug)
+        .eq('status', 'published')
+        .maybeSingle();
+
+    let { data, error } = await runLookup(TEMPLATE_SUMMARY_COLUMNS_WITH_METRICS);
+    if (error && isMissingMetricColumnError(error.message)) {
+      const retry = await runLookup(TEMPLATE_SUMMARY_COLUMNS);
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error) {
       return { data: null, error: `Không thể tra cứu mẫu thiệp: ${error.message}` };
@@ -134,7 +183,7 @@ export class TemplateRepository {
       return { data: null, error: `Không tìm thấy mẫu thiệp đang mở bán với đường dẫn "${slug}".` };
     }
 
-    return { data: data as TemplateSummary, error: null };
+    return { data: attachSummaryMetrics(data as unknown as TemplateSummary), error: null };
   }
 
   /**
@@ -252,32 +301,128 @@ export class TemplateRepository {
    */
   async createTemplate(input: CreateTemplateInput): Promise<ServiceResult<TemplateRecord>> {
     const cleanSlug = input.slug.trim().toLowerCase();
-    const { data, error } = await this.client
+    const initialMetrics = getInitialTemplateMetrics(cleanSlug);
+
+    const basePayload = {
+      name: input.name.trim(),
+      slug: cleanSlug,
+      description: input.description?.trim() || null,
+      thumbnail_url: input.thumbnail_url.trim(),
+      demo_url: input.demo_url?.trim() || `/phuong-huan-wedding?template=${cleanSlug}`,
+      style_category: input.style_category,
+      features: FULL_TEMPLATE_FEATURES,
+      default_config: input.default_config ?? {},
+      status: input.status ?? 'draft',
+      render_mode: input.render_mode ?? 'static',
+      schema_version: input.schema_version ?? 1,
+      config: input.config ?? {},
+      background_path: input.background_path ?? null,
+      sort_order: input.sort_order ?? 10,
+    };
+
+    let { data, error } = await this.client
       .from('templates')
       .insert({
-        name: input.name.trim(),
-        slug: cleanSlug,
-        description: input.description?.trim() || null,
-        thumbnail_url: input.thumbnail_url.trim(),
-        demo_url: input.demo_url?.trim() || `/phuong-huan-wedding?template=${cleanSlug}`,
-        style_category: input.style_category,
-        features: FULL_TEMPLATE_FEATURES,
-        default_config: input.default_config ?? {},
-        status: input.status ?? 'draft',
-        render_mode: input.render_mode ?? 'static',
-        schema_version: input.schema_version ?? 1,
-        config: input.config ?? {},
-        background_path: input.background_path ?? null,
-        sort_order: input.sort_order ?? 10,
+        ...basePayload,
+        view_count: initialMetrics.view_count,
+        like_count: initialMetrics.like_count,
+        share_count: initialMetrics.share_count,
       })
       .select('*')
       .single();
+
+    if (error && isMissingMetricColumnError(error.message)) {
+      const retry = await this.client
+        .from('templates')
+        .insert(basePayload)
+        .select('*')
+        .single();
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error) {
       return { data: null, error: `Không thể khai báo mẫu thiệp: ${error.message}` };
     }
 
     return { data, error: null };
+  }
+
+  /**
+   * Ghi nhận tăng giảm lượt xem, lượt thích hoặc lượt chia sẻ thật cho một mẫu đang mở bán.
+   */
+  async incrementPublishedTemplateMetric(
+    slug: string,
+    action: 'view' | 'like' | 'unlike' | 'share',
+  ): Promise<ServiceResult<TemplateEngagementMetrics>> {
+    const cleanSlug = slug.trim().toLowerCase();
+    const existingRes = await this.getPublishedTemplateSummaryBySlug(cleanSlug);
+    if (existingRes.error || !existingRes.data) {
+      return { data: null, error: existingRes.error ?? 'Không tìm thấy mẫu thiệp hợp lệ.' };
+    }
+
+    const templateRow = existingRes.data;
+    const rpcMetric = action === 'unlike' ? 'like' : action;
+    const delta = action === 'unlike' ? -1 : 1;
+
+    try {
+      const untypedClient = this.client as unknown as {
+        rpc: (
+          fn: string,
+          args: { p_template_id: string; p_metric: string; p_delta: number },
+        ) => Promise<{
+          data: TemplateEngagementMetrics | TemplateEngagementMetrics[] | null;
+          error: { message: string } | null;
+        }>;
+      };
+      const rpcRes = await untypedClient.rpc('increment_template_metric', {
+        p_template_id: templateRow.id,
+        p_metric: rpcMetric,
+        p_delta: delta,
+      });
+
+      if (!rpcRes.error && rpcRes.data) {
+        const firstRow = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
+        if (firstRow && typeof firstRow.view_count === 'number') {
+          const normalized: TemplateEngagementMetrics = {
+            view_count: Math.max(0, Number(firstRow.view_count)),
+            like_count: Math.max(0, Number(firstRow.like_count)),
+            share_count: Math.max(0, Number(firstRow.share_count)),
+          };
+          cachePersistedTemplateMetrics(cleanSlug, normalized);
+          return { data: normalized, error: null };
+        }
+      }
+    } catch {
+      // Bỏ qua nếu hàm RPC chưa được tạo trên Supabase, chuyển sang cập nhật trực tiếp hoặc bộ đếm tạm
+    }
+
+    const currentMetrics = resolveTemplateEngagementMetrics(templateRow);
+    const nextMetrics: TemplateEngagementMetrics = {
+      view_count:
+        action === 'view' ? currentMetrics.view_count + 1 : currentMetrics.view_count,
+      like_count:
+        action === 'like'
+          ? currentMetrics.like_count + 1
+          : action === 'unlike'
+            ? Math.max(0, currentMetrics.like_count - 1)
+            : currentMetrics.like_count,
+      share_count:
+        action === 'share' ? currentMetrics.share_count + 1 : currentMetrics.share_count,
+    };
+
+    const { error: updateError } = await this.client
+      .from('templates')
+      .update(nextMetrics)
+      .eq('id', templateRow.id);
+
+    if (!updateError) {
+      cachePersistedTemplateMetrics(cleanSlug, nextMetrics);
+      return { data: nextMetrics, error: null };
+    }
+
+    const fallbackMetrics = applyRuntimeTemplateMetricDelta(cleanSlug, action);
+    return { data: fallbackMetrics, error: null };
   }
 
   /**
