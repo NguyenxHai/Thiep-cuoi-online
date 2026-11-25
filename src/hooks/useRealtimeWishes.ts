@@ -59,6 +59,12 @@ export function useRealtimeWishes({
       return undefined;
     }
 
+    // Chế độ xem thử (?preview=1) không cần mở luồng cập nhật liên tục để tránh ngắt kết nối khi đổi tên khách
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('preview') === '1') {
+      return undefined;
+    }
+
     const source = new EventSource(`/api/weddings/${encodeURIComponent(weddingId)}/wishes/stream`);
 
     source.addEventListener('connected', () => {
@@ -83,7 +89,13 @@ export function useRealtimeWishes({
       setConnectionMode('idle');
     };
 
+    const handlePageHide = () => {
+      source.close();
+    };
+    window.addEventListener('pagehide', handlePageHide);
+
     return () => {
+      window.removeEventListener('pagehide', handlePageHide);
       source.close();
     };
   }, [weddingId, upsertWish]);

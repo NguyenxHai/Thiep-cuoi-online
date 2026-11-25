@@ -167,13 +167,15 @@ export function WeddingInvitationShell({
   const primaryEvent =
     effectiveSide === 'bride' ? wedding.bride_event : wedding.groom_event;
   const effectiveAiConfig = aiConfig ?? payload.ai_config ?? null;
+  const layoutVariant = template.default_config?.layout_variant;
   const fontClassName = effectiveAiConfig
     ? getFontPairVariableClasses(effectiveAiConfig.fontPair)
-    : getStaticTemplateFontVariableClasses(template.style_category);
+    : getStaticTemplateFontVariableClasses(template.style_category, layoutVariant);
 
   const cssVars = buildWeddingThemeCssVars({
     theme,
     styleCategory: template.style_category,
+    layoutVariant,
     aiConfig: effectiveAiConfig,
   });
 
@@ -215,6 +217,7 @@ export function WeddingInvitationShell({
               openingEyebrow={effectiveAiConfig?.styleCopy.openingEyebrow}
               theme={theme}
               styleCategory={template.style_category}
+              layoutVariant={layoutVariant}
               onOpen={openInvitation}
             />
           )}

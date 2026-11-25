@@ -116,9 +116,10 @@ export function buildSemanticTokenCssVars(
 export function buildWeddingThemeCssVars(options: {
   theme: ResolvedWeddingTheme;
   styleCategory?: TemplateStyleCategory;
+  layoutVariant?: string;
   aiConfig?: AiDynamicTemplateConfig | null;
 }): WeddingCssVars {
-  const { theme, styleCategory = 'modern', aiConfig } = options;
+  const { theme, styleCategory = 'modern', layoutVariant, aiConfig } = options;
 
   if (aiConfig) {
     const fontSpec =
@@ -145,6 +146,42 @@ export function buildWeddingThemeCssVars(options: {
       '--t-radius-button': '9999px',
       '--t-card-shadow':
         styleCategory === 'minimalist' ? 'none' : '0 2px 10px rgba(0, 0, 0, 0.05)',
+    };
+  }
+
+  if (layoutVariant === 'burgundy-editorial') {
+    return {
+      '--t-font-heading': 'var(--font-cormorant), Georgia, serif',
+      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), Georgia, serif',
+      '--t-bg-primary': '#FFF7EB',
+      '--t-bg-primary-rgb': '255 247 235',
+      '--t-bg-surface': '#FFFBF3',
+      '--t-bg-surface-rgb': '255 251 243',
+      '--t-text-primary': '#511419',
+      '--t-text-primary-rgb': '81 20 25',
+      '--t-text-muted': '#511419',
+      '--t-text-muted-rgb': '81 20 25',
+      '--t-accent': '#511419',
+      '--t-accent-rgb': '81 20 25',
+      '--t-accent-text': '#ECE4D8',
+      '--t-accent-text-rgb': '236 228 216',
+      '--t-accent-soft': '#ECE4D8',
+      '--t-border-color': 'rgba(81, 20, 25, 0.28)',
+      '--t-border-muted': 'rgba(81, 20, 25, 0.16)',
+      '--t-ring-accent': '#C9A24A',
+      '--t-border-width': '1px',
+      '--t-radius-card': '12px',
+      '--t-radius-button': '9999px',
+      '--t-card-shadow': '0 4px 16px rgba(81, 20, 25, 0.08)',
+      '--t-overlay-opacity': '0.35',
+      '--t-splash-backdrop': '#511419',
+      '--t-splash-card': '#FFFAF3',
+      '--t-splash-text': '#511419',
+      '--t-splash-accent': '#511419',
+      '--t-splash-button-bg': '#511419',
+      '--t-splash-button-text': '#ECE4D8',
+      '--t-desktop-backdrop': '#FFF7EB',
+      '--t-desktop-frame-bg': '#FFF7EB',
     };
   }
 

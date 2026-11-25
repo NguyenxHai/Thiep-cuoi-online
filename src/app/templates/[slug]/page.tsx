@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: TemplateDetailPageProps): Pro
     title: `${template.name} - Chi tiết & Bảng giá thiệp cưới trực tuyến`,
     description:
       template.description ??
-      'Xem thử trực tiếp mẫu thiệp cưới có nhạc nền, hộp mừng cưới QR Code và nhận thiệp sau 2 giờ.',
+      'Xem thử trực tiếp mẫu thiệp cưới có nhạc nền, hộp mừng cưới QR Code và nhận thiệp sau 2-3 ngày.',
   };
 }
 

@@ -20,6 +20,7 @@ interface GiftBoxModalProps {
   preferredSide?: PreferredGuestSide;
   revealOnScroll?: boolean;
   revealReady?: boolean;
+  renderTrigger?: (openModal: () => void) => React.ReactNode;
 }
 
 /**
@@ -33,6 +34,7 @@ export function GiftBoxModal({
   preferredSide = null,
   revealOnScroll = false,
   revealReady = true,
+  renderTrigger,
 }: GiftBoxModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [downloadingSide, setDownloadingSide] = useState<string | null>(null);
@@ -71,56 +73,62 @@ export function GiftBoxModal({
   };
 
   return (
-    <section className="px-4 py-12">
-      <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="scale-pop">
-        <div
-          className="mx-auto max-w-3xl p-8 text-center"
-          style={{
-            backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
-            borderColor: 'var(--t-border-color)',
-            borderStyle: 'solid',
-            borderWidth: 'var(--t-border-width, 1px)',
-            borderRadius: 'var(--t-radius-card, 16px)',
-            boxShadow: 'var(--t-card-shadow, 0 1px 3px rgba(0,0,0,0.06))',
-          }}
-        >
-          <p
-            className="text-xs uppercase tracking-[0.26em]"
-            style={{ color: `var(--t-accent, ${theme.primary_color})` }}
-          >
-            Gửi trao tấm lòng
-          </p>
-          <h2
-            className="mt-2 py-0.5 text-2xl font-semibold leading-[1.35] sm:text-3xl"
-            style={{ fontFamily: 'var(--t-font-heading)' }}
-          >
-            {sectionTitle}
-          </h2>
-          <p
-            className="mx-auto mt-3 max-w-lg text-sm leading-relaxed"
-            style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.8 }}
-          >
-            Sự hiện diện của quý khách là niềm vinh hạnh lớn nhất của gia đình. Nếu ở xa không thể
-            tham dự trực tiếp, quý khách có thể gửi lời chúc và quà mừng qua thông tin bên dưới.
-          </p>
-
-          <div className="mt-6">
-            <button
-              type="button"
-              onClick={() => setIsOpen(true)}
-              className="inline-flex items-center gap-2.5 px-7 py-3 text-sm font-medium shadow-md transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2"
+    <>
+      {renderTrigger ? (
+        renderTrigger(() => setIsOpen(true))
+      ) : (
+        <section className="px-4 py-12">
+          <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="scale-pop">
+            <div
+              className="mx-auto max-w-3xl p-8 text-center"
               style={{
-                backgroundColor: `var(--t-accent, ${theme.primary_color})`,
-                color: 'var(--t-accent-text, #FFFFFF)',
-                borderRadius: 'var(--t-radius-button, 9999px)',
+                backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
+                borderColor: 'var(--t-border-color)',
+                borderStyle: 'solid',
+                borderWidth: 'var(--t-border-width, 1px)',
+                borderRadius: 'var(--t-radius-card, 16px)',
+                boxShadow: 'var(--t-card-shadow, 0 1px 3px rgba(0,0,0,0.06))',
               }}
             >
-              <GiftIcon className="h-4 w-4" />
-              <span>Mở hộp mừng cưới</span>
-            </button>
-          </div>
-        </div>
-      </ScrollReveal>
+              <p
+                className="text-xs uppercase tracking-[0.26em]"
+                style={{ color: `var(--t-accent, ${theme.primary_color})` }}
+              >
+                Gửi trao tấm lòng
+              </p>
+              <h2
+                className="mt-2 py-0.5 text-2xl font-semibold leading-[1.35] sm:text-3xl"
+                style={{ fontFamily: 'var(--t-font-heading)' }}
+              >
+                {sectionTitle}
+              </h2>
+              <p
+                className="mx-auto mt-3 max-w-lg text-sm leading-relaxed"
+                style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.8 }}
+              >
+                Sự hiện diện của quý khách là niềm vinh hạnh lớn nhất của gia đình. Nếu ở xa không thể
+                tham dự trực tiếp, quý khách có thể gửi lời chúc và quà mừng qua thông tin bên dưới.
+              </p>
+
+              <div className="mt-6">
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(true)}
+                  className="inline-flex items-center gap-2.5 px-7 py-3 text-sm font-medium shadow-md transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2"
+                  style={{
+                    backgroundColor: `var(--t-accent, ${theme.primary_color})`,
+                    color: 'var(--t-accent-text, #FFFFFF)',
+                    borderRadius: 'var(--t-radius-button, 9999px)',
+                  }}
+                >
+                  <GiftIcon className="h-4 w-4" />
+                  <span>Mở hộp mừng cưới</span>
+                </button>
+              </div>
+            </div>
+          </ScrollReveal>
+        </section>
+      )}
 
       {isOpen &&
         typeof document !== 'undefined' &&
@@ -318,6 +326,6 @@ export function GiftBoxModal({
           </div>,
           document.body,
         )}
-    </section>
+    </>
   );
 }

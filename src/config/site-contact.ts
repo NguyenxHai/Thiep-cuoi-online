@@ -3,7 +3,7 @@
  */
 export const SITE_CONTACT_INFO = {
   brandName: 'Tiệm Thiệp Cưới Trực Tuyến Mộc An',
-  tagline: 'Thiết kế thiệp cưới trực tuyến có nhạc nền, mã QR mừng cưới và hoàn thiện sau 2 giờ.',
+  tagline: 'Thiết kế thiệp cưới trực tuyến có nhạc nền, mã QR mừng cưới và nhận thiệp sau 2-3 ngày.',
   phoneDisplay: '0823 826 388',
   phoneHref: 'tel:0823826388',
   zaloDisplay: '0823 826 388 (Zalo tư vấn 24/7)',

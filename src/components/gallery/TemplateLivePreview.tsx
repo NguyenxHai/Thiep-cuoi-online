@@ -52,6 +52,7 @@ export function TemplateLivePreview({
   onOrderClick,
 }: TemplateLivePreviewProps) {
   const [guestName, setGuestName] = useState('Anh Tuấn');
+  const [debouncedGuestName, setDebouncedGuestName] = useState('Anh Tuấn');
   const [metrics, setMetrics] = useState<TemplateEngagementMetrics>(() =>
     resolveTemplateEngagementMetrics(template),
   );
@@ -61,7 +62,14 @@ export function TemplateLivePreview({
   const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [mobileQrDataUrl, setMobileQrDataUrl] = useState<string | null>(null);
 
-  const trimmedName = guestName.trim();
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedGuestName(guestName);
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [guestName]);
+
+  const trimmedName = debouncedGuestName.trim();
   const queryParams = new URLSearchParams();
   queryParams.set('template', template.slug);
   queryParams.set('preview', '1');

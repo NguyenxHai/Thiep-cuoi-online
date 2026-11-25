@@ -219,7 +219,7 @@ export function DynamicShowcaseHero({
               <span className="mt-1 block">Trên Từng Điểm Chạm</span>
             </h1>
             <p className="mt-4 max-w-xl text-xs leading-relaxed text-white/85 sm:text-sm">
-              Có nhạc nền lãng mạn – Có mã QR mừng cưới – Hoàn thiện chỉ sau 2 giờ. Gửi một bộ
+              Có nhạc nền lãng mạn – Có mã QR mừng cưới – Nhận thiệp sau 2-3 ngày. Gửi một bộ
               thông tin cưới để đổi qua mọi mẫu thiệp yêu thích tức thì.
             </p>
 

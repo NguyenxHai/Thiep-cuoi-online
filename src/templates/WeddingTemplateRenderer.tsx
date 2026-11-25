@@ -7,6 +7,9 @@ import type { PreferredGuestSide } from '@/utils/guest-personalization';
 const DynamicStudioTemplate = dynamic(() =>
   import('./DynamicStudioTemplate').then((mod) => mod.DynamicStudioTemplate),
 );
+const MinimalismBurgundyTemplate = dynamic(() =>
+  import('./MinimalismBurgundyTemplate').then((mod) => mod.MinimalismBurgundyTemplate),
+);
 const TraditionalCrimsonTemplate = dynamic(() =>
   import('./TraditionalCrimsonTemplate').then((mod) => mod.TraditionalCrimsonTemplate),
 );
@@ -47,6 +50,20 @@ export function WeddingTemplateRenderer({
   }
 
   const styleCategory = payload.template.style_category;
+  const layoutVariant = payload.template.default_config?.layout_variant;
+
+  if (
+    layoutVariant === 'burgundy-editorial' ||
+    payload.template.slug === 'minimalism-burgundy-velvet'
+  ) {
+    return (
+      <MinimalismBurgundyTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (styleCategory === 'traditional') {
     return (

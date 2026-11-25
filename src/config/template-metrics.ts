@@ -5,6 +5,11 @@ export interface TemplateEngagementMetrics {
 }
 
 const KNOWN_SEEDED_METRICS: Record<string, TemplateEngagementMetrics> = {
+  'minimalism-burgundy-velvet': {
+    view_count: 19480,
+    like_count: 0,
+    share_count: 1024,
+  },
   'modern-elegant-rose': {
     view_count: 24372,
     like_count: 0,

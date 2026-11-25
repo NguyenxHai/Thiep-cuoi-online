@@ -21,8 +21,8 @@ const TOUCHPOINTS = [
     detail: 'Hộp mừng cưới hai họ kèm nút sao chép số tài khoản và tải ảnh chuyển khoản.',
   },
   {
-    title: 'Nhận thiệp sau 2 giờ',
-    detail: 'Hoàn thiện nội dung, ảnh cưới và đường dẫn riêng nhanh chóng trong ngày.',
+    title: 'Nhận thiệp sau 2-3 ngày',
+    detail: 'Hoàn thiện chỉn chu nội dung, ảnh cưới và đường dẫn riêng sau 2-3 ngày.',
   },
 ];
 

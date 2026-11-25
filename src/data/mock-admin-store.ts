@@ -59,6 +59,19 @@ function getAdminRuntimeState(): GlobalAdminRuntimeState {
       })),
       weddings: [initialWedding],
     };
+  } else {
+    const existingSlugs = new Set(
+      globalForAdminStore.__weddingAdminRuntimeState.templates.map((tpl) => tpl.slug),
+    );
+    for (const tpl of MOCK_TEMPLATES) {
+      if (!existingSlugs.has(tpl.slug)) {
+        globalForAdminStore.__weddingAdminRuntimeState.templates.push({
+          ...tpl,
+          features: [...tpl.features],
+          default_config: { ...tpl.default_config },
+        });
+      }
+    }
   }
   return globalForAdminStore.__weddingAdminRuntimeState;
 }

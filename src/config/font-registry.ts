@@ -96,9 +96,15 @@ export function getFontPairVariableClasses(fontPair: FontPairId): string {
 }
 
 /**
- * Trả về class .variable tương ứng cho 4 mẫu tĩnh cũ.
+ * Trả về class .variable tương ứng cho các mẫu tĩnh (hỗ trợ biến thể thư pháp cho Minimalism Đỏ Đậm).
  */
-export function getStaticTemplateFontVariableClasses(styleCategory: TemplateStyleCategory): string {
+export function getStaticTemplateFontVariableClasses(
+  styleCategory: TemplateStyleCategory,
+  layoutVariant?: string,
+): string {
+  if (layoutVariant === 'burgundy-editorial') {
+    return `${cormorantGaramondFont.variable} ${loraFont.variable} ${dancingScriptFont.variable} ${beVietnamProFont.variable}`;
+  }
   if (styleCategory === 'traditional') {
     return FONT_PAIR_CLASS_MAP['cormorant-be-vietnam'];
   }

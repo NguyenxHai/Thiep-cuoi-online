@@ -62,8 +62,8 @@ export function TemplateDetailSectionClient({
     },
     {
       label: 'Thời gian hoàn thiện',
-      basic: 'Nhận thiệp hoàn chỉnh sau 2 giờ',
-      premium: 'Nhận thiệp hoàn chỉnh sau 2 giờ',
+      basic: 'Nhận thiệp hoàn chỉnh sau 2-3 ngày',
+      premium: 'Nhận thiệp hoàn chỉnh sau 2-3 ngày',
     },
   ];
 

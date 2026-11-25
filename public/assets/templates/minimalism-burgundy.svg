@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none">
+  <defs>
+    <linearGradient id="bgPaper" x1="0" y1="0" x2="600" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF9F0"/>
+      <stop offset="100%" stop-color="#F6EBD9"/>
+    </linearGradient>
+    <linearGradient id="velvetEnv" x1="120" y1="260" x2="480" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6E1A20"/>
+      <stop offset="55%" stop-color="#511419"/>
+      <stop offset="100%" stop-color="#380A0E"/>
+    </linearGradient>
+    <linearGradient id="polaroidPhoto" x1="210" y1="120" x2="430" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7B2229"/>
+      <stop offset="100%" stop-color="#3B0D11"/>
+    </linearGradient>
+    <linearGradient id="rosePetal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9E2A34"/>
+      <stop offset="100%" stop-color="#511419"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#bgPaper)"/>
+  <rect x="24" y="24" width="552" height="752" rx="18" stroke="#511419" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <!-- Subtle palace arch watermark -->
+  <g stroke="#511419" stroke-opacity="0.08" stroke-width="2">
+    <path d="M110 520 V290 C110 175 200 100 300 100 C400 100 490 175 490 290 V520"/>
+    <path d="M145 520 V300 C145 205 215 140 300 140 C385 140 455 205 455 300 V520"/>
+    <line x1="70" y1="520" x2="530" y2="520"/>
+  </g>
+
+  <text x="300" y="96" text-anchor="middle" fill="#590310" font-family="Georgia, serif" font-size="22" font-weight="600" letter-spacing="6">SAVE THE DATE</text>
+
+  <!-- Envelope back -->
+  <path d="M150 280 L300 190 L450 280 L450 495 C450 508 439 518 426 518 H174 C161 518 150 508 150 495 Z" fill="#3B0C11"/>
+
+  <!-- Tilted floating polaroid card inside pocket -->
+  <g transform="translate(335 280) rotate(11)">
+    <rect x="-92" y="-132" width="184" height="252" rx="6" fill="#FFFFFF" stroke="#511419" stroke-opacity="0.1" stroke-width="2"/>
+    <rect x="-78" y="-118" width="156" height="196" rx="2" fill="url(#polaroidPhoto)"/>
+    <!-- Stylized couple silhouette in cream/gold -->
+    <circle cx="-18" cy="-46" r="20" fill="#ECE4D8" fill-opacity="0.9"/>
+    <path d="M-46 38 C-46 0 -2 -10 -18 -20 C-34 -10 10 0 10 38 Z" fill="#ECE4D8" fill-opacity="0.88"/>
+    <circle cx="22" cy="-36" r="18" fill="#F5ECD9"/>
+    <path d="M-4 44 C-4 6 42 4 42 44 Z" fill="#F5ECD9" fill-opacity="0.92"/>
+    <circle cx="3" cy="-64" r="7" fill="#C9A24A" fill-opacity="0.85"/>
+  </g>
+
+  <!-- Envelope front pocket -->
+  <path d="M150 302 L300 412 L450 302 V496 C450 508 440 518 428 518 H172 C160 518 150 508 150 496 Z" fill="url(#velvetEnv)"/>
+  <path d="M150 302 L300 412 L450 302" stroke="#C9A24A" stroke-opacity="0.45" stroke-width="1.5"/>
+
+  <!-- Gold floral sprig top-left -->
+  <g transform="translate(154 252) rotate(-18)">
+    <ellipse cx="0" cy="-28" rx="18" ry="28" fill="url(#rosePetal)"/>
+    <ellipse cx="-26" cy="-6" rx="26" ry="17" transform="rotate(-18)" fill="#7A1F26"/>
+    <ellipse cx="26" cy="-4" rx="26" ry="17" transform="rotate(18)" fill="#8C2630"/>
+    <ellipse cx="-14" cy="22" rx="20" ry="15" transform="rotate(25)" fill="#A8323B"/>
+    <ellipse cx="16" cy="20" rx="20" ry="15" transform="rotate(-25)" fill="#6E1A20"/>
+    <circle cx="0" cy="0" r="10" fill="#C9A24A"/>
+    <circle cx="0" cy="0" r="5" fill="#ECE4D8"/>
+  </g>
+
+  <!-- Wax seal on front envelope -->
+  <circle cx="300" cy="408" r="24" fill="#3B0B0F" stroke="#C9A24A" stroke-width="1.8"/>
+  <circle cx="300" cy="408" r="17" stroke="#ECE4D8" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3 2"/>
+  <path d="M300 400 C297 396 290 397 290 403 C290 409 300 417 300 417 C300 417 310 409 310 403 C310 397 303 396 300 400 Z" fill="#ECE4D8"/>
+
+  <!-- Large & watermark -->
+  <text x="300" y="618" text-anchor="middle" fill="#511419" fill-opacity="0.14" font-family="Georgia, serif" font-style="italic" font-size="112">&amp;</text>
+
+  <!-- Bottom dark crimson info card preview -->
+  <rect x="66" y="636" width="468" height="122" rx="14" fill="#511419"/>
+  <rect x="76" y="646" width="448" height="102" rx="10" stroke="#ECE4D8" stroke-opacity="0.24" stroke-width="1"/>
+  <text x="300" y="684" text-anchor="middle" fill="#ECE4D8" font-family="Georgia, serif" font-size="17" font-weight="700" letter-spacing="3">MINIMALISM ĐỎ ĐẬM</text>
+  <line x1="210" y1="700" x2="390" y2="700" stroke="#C9A24A" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="300" y="726" text-anchor="middle" fill="#ECE4D8" fill-opacity="0.82" font-family="Georgia, serif" font-size="13" letter-spacing="1.5">Dấu Sáp Nhung Son &amp; Album 3D</text>
+
+  <!-- Corner gold sparkles -->
+  <path d="M474 222 L478 232 L488 236 L478 240 L474 250 L470 240 L460 236 L470 232 Z" fill="#C9A24A" fill-opacity="0.7"/>
+  <path d="M126 574 L129 581 L136 584 L129 587 L126 594 L123 587 L116 584 L123 581 Z" fill="#C9A24A" fill-opacity="0.6"/>
+</svg>

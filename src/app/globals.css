@@ -154,3 +154,138 @@ img[data-qr-image='true'] {
     animation-duration: 45s;
   }
 }
+
+@keyframes dr-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes ambient-petal-fall {
+  0% {
+    transform: translateY(-8vh) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(48vh) translateX(var(--sway, 20px)) rotate(180deg);
+    opacity: 0.65;
+  }
+  92% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(105vh) translateX(0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes wax-seal-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 4px 20px rgba(81, 20, 25, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 6px 35px rgba(81, 20, 25, 0.68), inset 0 2px 6px rgba(255, 255, 255, 0.38);
+  }
+}
+
+@keyframes wax-seal-break {
+  0% {
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  35% {
+    transform: translate(-50%, -50%) scale(1.16) rotate(6deg);
+    opacity: 0.9;
+    filter: brightness(1.3);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0) rotate(18deg);
+    opacity: 0;
+    filter: brightness(1.8);
+  }
+}
+
+@keyframes wax-seal-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes button-shine {
+  0% {
+    left: -120%;
+  }
+  55%,
+  100% {
+    left: 140%;
+  }
+}
+
+@keyframes envelope-away {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  18% {
+    transform: translateY(10px) rotate(0.6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-115vh) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+@keyframes petal-burst-fly {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.25) rotate(var(--rot-start, 15deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.65)
+      rotate(var(--rot-end, 180deg));
+  }
+}
+
+@keyframes ienv-sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(18deg);
+  }
+}
+
+@keyframes ienv-card-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-10deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(-8deg);
+  }
+}
