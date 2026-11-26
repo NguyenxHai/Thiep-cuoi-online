@@ -56,20 +56,21 @@ export function DoubleHappinessCrest({ className = '' }: { className?: string })
       className={`select-none drop-shadow-md ${className}`}
       xmlns="http://www.w3.org/2000/svg"
     >
-      {/* Viền trắng nổi bật */}
-      <g fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="5" strokeLinejoin="round">
-        <rect x="14" y="10" width="60" height="68" rx="4" />
-      </g>
-      {/* Nét chữ Song Hỷ đỏ thẫm chuẩn cân đối */}
-      <g fill="#7C1C1A">
-        <rect x="22" y="12" width="10" height="64" rx="1.5" />
-        <rect x="56" y="12" width="10" height="64" rx="1.5" />
-        <rect x="13" y="21" width="28" height="7.5" rx="1.5" />
-        <rect x="47" y="21" width="28" height="7.5" rx="1.5" />
-        <rect x="10" y="39" width="68" height="8" rx="1.5" />
-        <rect x="15" y="58" width="25" height="7.5" rx="1.5" />
-        <rect x="48" y="58" width="25" height="7.5" rx="1.5" />
-      </g>
+      <text
+        x="44"
+        y="63"
+        textAnchor="middle"
+        fill="#7C1C1A"
+        stroke="#FDF7F2"
+        strokeWidth="7"
+        strokeLinejoin="round"
+        style={{ paintOrder: 'stroke' }}
+        fontSize="62"
+        fontWeight="900"
+        fontFamily="serif"
+      >
+        囍
+      </text>
     </svg>
   );
 }
