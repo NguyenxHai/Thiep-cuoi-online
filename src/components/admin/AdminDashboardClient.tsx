@@ -3,7 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import type { PricingPackageSpec, PricingPackageType } from '@/config/pricing-packages';
+import {
+  resolveEffectiveWeddingPackageType,
+  type PricingPackageSpec,
+  type PricingPackageType,
+} from '@/config/pricing-packages';
 import type { OrderRecord, OrderStatus } from '@/types/order.types';
 import type { TemplateRecord, TemplateStyleCategory } from '@/types/template.types';
 import type { AlbumPhoto, WeddingRecord } from '@/types/wedding.types';
@@ -17,6 +21,7 @@ import {
 import { AlbumManagerField } from '@/components/shared/AlbumManagerField';
 import { MusicLibrarySelector } from '@/components/shared/MusicLibrarySelector';
 import { OgImageUploaderField } from '@/components/shared/OgImageUploaderField';
+import { VideoManagerField, type VideoManagerValue } from '@/components/shared/VideoManagerField';
 import { DEFAULT_WEDDING_MUSIC_TRACK } from '@/config/wedding-music-library';
 
 type AdminTabKey = 'create-wedding' | 'templates' | 'pricing' | 'weddings-list' | 'orders-list';
@@ -120,9 +125,26 @@ export function AdminDashboardClient({
   const [brideAccountHolder, setBrideAccountHolder] = useState('');
   const [ogImageUrl, setOgImageUrl] = useState('');
   const [albumPhotos, setAlbumPhotos] = useState<AlbumPhoto[]>([]);
+  const [customDesignIdea, setCustomDesignIdea] = useState('');
+  const [videoValue, setVideoValue] = useState<VideoManagerValue>({
+    video_url: null,
+    video_title: 'Khoảnh khắc đáng nhớ',
+    video_duration_seconds: null,
+  });
   const [isPublishingWedding, setIsPublishingWedding] = useState(false);
   const [publishedOutcome, setPublishedOutcome] = useState<PublishedWeddingOutcome | null>(null);
   const [copiedHandover, setCopiedHandover] = useState(false);
+
+  // ---------------- STATE HỘP THOẠI GẮN VIDEO / ĐỔI GÓI TRÊN THIỆP ĐÃ XUẤT BẢN ----------------
+  const [editingVideoWedding, setEditingVideoWedding] = useState<WeddingRecord | null>(null);
+  const [modalPackageType, setModalPackageType] = useState<PricingPackageType>('vip');
+  const [modalCustomIdea, setModalCustomIdea] = useState('');
+  const [modalVideoValue, setModalVideoValue] = useState<VideoManagerValue>({
+    video_url: null,
+    video_title: 'Khoảnh khắc đáng nhớ',
+    video_duration_seconds: null,
+  });
+  const [isSavingModalVideo, setIsSavingModalVideo] = useState(false);
 
   // ---------------- STATE TAB 2: QUẢN LÝ KHO MẪU ----------------
   const [tplName, setTplName] = useState('');
@@ -141,6 +163,8 @@ export function AdminDashboardClient({
     initialPricingPackages.find((p) => p.code === 'basic') ?? initialPricingPackages[0];
   const initialPremium =
     initialPricingPackages.find((p) => p.code === 'premium') ?? initialPricingPackages[1];
+  const initialVip =
+    initialPricingPackages.find((p) => p.code === 'vip') ?? initialPricingPackages[2];
 
   const [basicName, setBasicName] = useState(initialBasic?.name ?? 'Gói Cơ bản');
   const [basicPrice, setBasicPrice] = useState(String(initialBasic?.price_vnd ?? 199000));
@@ -160,6 +184,13 @@ export function AdminDashboardClient({
   const [premiumSummary, setPremiumSummary] = useState(initialPremium?.summary ?? '');
   const [premiumHighlights, setPremiumHighlights] = useState(
     (initialPremium?.highlights ?? []).join('\n'),
+  );
+
+  const [vipName, setVipName] = useState(initialVip?.name ?? 'Gói Premium');
+  const [vipPrice, setVipPrice] = useState(String(initialVip?.price_vnd ?? 799000));
+  const [vipSummary, setVipSummary] = useState(initialVip?.summary ?? '');
+  const [vipHighlights, setVipHighlights] = useState(
+    (initialVip?.highlights ?? []).join('\n'),
   );
   const [isSavingPricing, setIsSavingPricing] = useState(false);
 
@@ -236,6 +267,14 @@ export function AdminDashboardClient({
           bride_account_holder: brideAccountHolder,
           og_image_url: ogImageUrl.trim() || null,
           album_urls: albumPhotos,
+          custom_design_idea: customDesignIdea.trim() || null,
+          ...(selectedPackageType === 'vip'
+            ? {
+                video_url: videoValue.video_url,
+                video_title: videoValue.video_title.trim() || null,
+                video_duration_seconds: videoValue.video_duration_seconds,
+              }
+            : {}),
         }),
       });
 
@@ -391,29 +430,42 @@ export function AdminDashboardClient({
     const payload =
       packageType === 'basic'
         ? {
-          package_type: 'basic' as const,
-          name: basicName,
-          price_vnd: Number.parseInt(basicPrice, 10) || 0,
-          max_album_photos: Math.max(1, Number.parseInt(basicMaxPhotos, 10) || 10),
-          retention_months: null,
-          summary: basicSummary,
-          highlights: basicHighlights
-            .split('\n')
-            .map((s) => s.trim())
-            .filter(Boolean),
-        }
-        : {
-          package_type: 'premium' as const,
-          name: premiumName,
-          price_vnd: Number.parseInt(premiumPrice, 10) || 0,
-          max_album_photos: Math.max(1, Number.parseInt(premiumMaxPhotos, 10) || 30),
-          retention_months: null,
-          summary: premiumSummary,
-          highlights: premiumHighlights
-            .split('\n')
-            .map((s) => s.trim())
-            .filter(Boolean),
-        };
+            package_type: 'basic' as const,
+            name: basicName,
+            price_vnd: Number.parseInt(basicPrice, 10) || 0,
+            max_album_photos: Math.max(1, Number.parseInt(basicMaxPhotos, 10) || 10),
+            retention_months: null,
+            summary: basicSummary,
+            highlights: basicHighlights
+              .split('\n')
+              .map((s) => s.trim())
+              .filter(Boolean),
+          }
+        : packageType === 'premium'
+          ? {
+              package_type: 'premium' as const,
+              name: premiumName,
+              price_vnd: Number.parseInt(premiumPrice, 10) || 0,
+              max_album_photos: Math.max(1, Number.parseInt(premiumMaxPhotos, 10) || 30),
+              retention_months: null,
+              summary: premiumSummary,
+              highlights: premiumHighlights
+                .split('\n')
+                .map((s) => s.trim())
+                .filter(Boolean),
+            }
+          : {
+              package_type: 'vip' as const,
+              name: vipName,
+              price_vnd: Number.parseInt(vipPrice, 10) || 0,
+              max_album_photos: null,
+              retention_months: null,
+              summary: vipSummary,
+              highlights: vipHighlights
+                .split('\n')
+                .map((s) => s.trim())
+                .filter(Boolean),
+            };
 
     try {
       const res = await fetch('/api/admin/pricing', {
@@ -423,6 +475,7 @@ export function AdminDashboardClient({
       });
       const body = (await res.json()) as {
         pricing_packages?: PricingPackageSpec[];
+        warning?: string;
         error?: string;
       };
       if (!res.ok || !body.pricing_packages) {
@@ -431,11 +484,68 @@ export function AdminDashboardClient({
       }
 
       setPricingPackages(body.pricing_packages);
-      setGlobalNotice('Đã cập nhật Bảng giá chung và đồng bộ sang trang chủ.');
+      setGlobalNotice(body.warning || 'Đã cập nhật Bảng giá chung và đồng bộ sang trang chủ.');
     } catch {
       setGlobalError('Lỗi kết nối khi lưu bảng giá.');
     } finally {
       setIsSavingPricing(false);
+    }
+  }
+
+  function handleOpenWeddingVideoModal(wedding: WeddingRecord) {
+    const effectivePkg = resolveEffectiveWeddingPackageType(
+      wedding.package_type,
+      wedding.custom_config,
+    );
+    setEditingVideoWedding(wedding);
+    setModalPackageType(effectivePkg);
+    setModalCustomIdea(wedding.custom_config?.custom_design_idea || '');
+    setModalVideoValue({
+      video_url: wedding.custom_config?.video_url || null,
+      video_title: wedding.custom_config?.video_title || 'Khoảnh khắc đáng nhớ',
+      video_duration_seconds: wedding.custom_config?.video_duration_seconds ?? null,
+    });
+  }
+
+  async function handleSaveWeddingVideoModal() {
+    if (!editingVideoWedding) {
+      return;
+    }
+    setGlobalError(null);
+    setGlobalNotice(null);
+    setIsSavingModalVideo(true);
+
+    try {
+      const res = await fetch('/api/admin/weddings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: editingVideoWedding.id,
+          package_type: modalPackageType,
+          custom_design_idea: modalCustomIdea.trim() || null,
+          video_url: modalPackageType === 'vip' ? modalVideoValue.video_url : null,
+          video_title:
+            modalPackageType === 'vip' ? modalVideoValue.video_title.trim() || null : null,
+          video_duration_seconds:
+            modalPackageType === 'vip' ? modalVideoValue.video_duration_seconds : null,
+        }),
+      });
+
+      const body = (await res.json()) as { wedding?: WeddingRecord; error?: string };
+      if (!res.ok || !body.wedding) {
+        setGlobalError(body.error || 'Chưa thể cập nhật gói dịch vụ và video cho thiệp.');
+        return;
+      }
+
+      setWeddings((prev) =>
+        prev.map((item) => (item.id === body.wedding!.id ? body.wedding! : item)),
+      );
+      setGlobalNotice(`Đã cập nhật cấu hình gói và video cho thiệp /${editingVideoWedding.slug}.`);
+      setEditingVideoWedding(null);
+    } catch {
+      setGlobalError('Lỗi kết nối khi lưu video cho thiệp.');
+    } finally {
+      setIsSavingModalVideo(false);
     }
   }
 
@@ -513,13 +623,16 @@ export function AdminDashboardClient({
     setSelectedPackageType(order.package_type);
     setCustomerName(order.customer_name);
     setCustomerPhone(order.customer_zalo_phone);
+    setCustomDesignIdea(order.custom_idea || '');
     setGroomFullName(order.customer_name);
     setGroomShortName(order.customer_name.split(' ').slice(-2).join(' ') || order.customer_name);
     setLinkedOrder(order);
     setPublishedOutcome(null);
     setGlobalError(null);
     setGlobalNotice(
-      `Đã điền sẵn mẫu "${order.template_name}", gói ${order.package_price_vnd.toLocaleString('vi-VN')} đ và tên khách "${order.customer_name}" sang Form tạo thiệp.`,
+      `Đã điền sẵn mẫu "${order.template_name}", gói ${order.package_price_vnd.toLocaleString('vi-VN')} đ${
+        order.custom_idea ? ' (kèm ý tưởng riêng)' : ''
+      } và tên khách "${order.customer_name}" sang Form tạo thiệp.`,
     );
     setActiveTab('create-wedding');
   }
@@ -762,6 +875,40 @@ export function AdminDashboardClient({
                 </div>
               </div>
             </div>
+
+            {/* Tùy biến theo ý tưởng riêng & Video kỷ niệm <30s cho Gói Premium (799k) */}
+            {selectedPackageType === 'vip' && (
+              <div className="space-y-4 rounded-2xl border border-[#8C3B4A]/30 bg-[#FFF9FA] p-4 sm:p-5">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#8C3B4A]">
+                    Yêu cầu thiết kế riêng &amp; Video kỷ niệm (&lt;30s)
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[#2D2426]/70">
+                    Gói Premium hỗ trợ số lượng ảnh cưới tùy chọn không giới hạn và 1 video dưới 30 giây gắn phía trên phần lời chúc.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#2D2426]">
+                    Ghi chú ý tưởng làm thiệp theo yêu cầu (tùy chọn)
+                  </label>
+                  <textarea
+                    rows={2}
+                    maxLength={1000}
+                    value={customDesignIdea}
+                    onChange={(e) => setCustomDesignIdea(e.target.value)}
+                    placeholder="Ghi chú số lượng ảnh dự kiến, phong cách màu sắc, yêu cầu đặc biệt từ khách..."
+                    className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs outline-none focus:border-[#8C3B4A]"
+                  />
+                </div>
+
+                <VideoManagerField
+                  weddingSlug={`${groomShortName || customerName || 'wedding'}-${brideShortName || 'vip'}`}
+                  value={videoValue}
+                  onChange={setVideoValue}
+                />
+              </div>
+            )}
 
             {/* Thông tin chi tiết thiệp (Không bắt buộc - khách tự điền sau bằng mã PIN) */}
             <details className="rounded-2xl border border-black/10 bg-[#FAF8F5]/50 p-4 sm:p-5">
@@ -1109,7 +1256,7 @@ export function AdminDashboardClient({
                   Khai Báo Thông Tin Mẫu Đã Thiết Kế
                 </h2>
                 <p className="mt-1 text-xs text-[#2D2426]/70">
-                  Mọi mẫu áp dụng chung Bảng giá hai gói dịch vụ, không khai báo giá riêng cho từng mẫu.
+                  Mọi mẫu áp dụng chung Bảng giá các gói dịch vụ, không khai báo giá riêng cho từng mẫu.
                 </p>
               </div>
 
@@ -1290,7 +1437,7 @@ export function AdminDashboardClient({
 
         {/* TAB 3: CẤU HÌNH BẢNG GIÁ CHUNG */}
         {activeTab === 'pricing' && (
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-3">
             {/* Gói Cơ bản */}
             <div className="space-y-4 rounded-3xl border border-black/10 bg-white p-6 shadow-xs">
               <h2
@@ -1443,6 +1590,81 @@ export function AdminDashboardClient({
                 Lưu cấu hình Gói Nâng cao
               </button>
             </div>
+
+            {/* Gói Premium (799k) */}
+            <div className="space-y-4 rounded-3xl border border-[#6E2332]/40 bg-gradient-to-b from-[#FFF5F7] to-white p-6 shadow-xs">
+              <h2
+                className="text-xl font-semibold text-[#6E2332]"
+                style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+              >
+                Cấu Hình Gói Premium
+              </h2>
+              <div>
+                <label className="block text-xs font-medium">Tên hiển thị gói</label>
+                <input
+                  type="text"
+                  value={vipName}
+                  onChange={(e) => setVipName(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm"
+                />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="block text-xs font-medium">Giá bán (VNĐ)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={vipPrice}
+                    onChange={(e) => setVipPrice(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium">Số ảnh tối đa</label>
+                  <input
+                    type="text"
+                    disabled
+                    value="Tùy chọn"
+                    className="mt-1 w-full rounded-xl border border-black/10 bg-black/5 px-3 py-2 text-xs text-[#2D2426]/70"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium">Video gắn kèm</label>
+                  <input
+                    type="text"
+                    disabled
+                    value="1 video <30s"
+                    className="mt-1 w-full rounded-xl border border-black/10 bg-black/5 px-3 py-2 text-xs text-[#2D2426]/70"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium">Mô tả tóm tắt</label>
+                <textarea
+                  rows={2}
+                  value={vipSummary}
+                  onChange={(e) => setVipSummary(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium">Danh sách quyền lợi (mỗi dòng 1 ý)</label>
+                <textarea
+                  rows={4}
+                  value={vipHighlights}
+                  onChange={(e) => setVipHighlights(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs"
+                />
+              </div>
+              <button
+                type="button"
+                disabled={isSavingPricing}
+                onClick={() => handleSavePricingPackage('vip')}
+                className="w-full rounded-full bg-[#6E2332] py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+              >
+                Lưu cấu hình Gói Premium
+              </button>
+            </div>
           </div>
         )}
 
@@ -1472,71 +1694,101 @@ export function AdminDashboardClient({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black/10">
-                  {weddings.map((w) => (
-                    <tr key={w.id}>
-                      <td className="px-3.5 py-3.5 font-medium">
-                        <div>
-                          {w.groom_info.short_name} &amp; {w.bride_info.short_name}
-                        </div>
-                        {(w.custom_config?.customer_name || w.custom_config?.customer_phone) && (
-                          <div className="mt-0.5 text-[11px] font-normal text-[#2D2426]/65">
-                            Khách: {w.custom_config.customer_name || 'Chưa rõ'}
-                            {w.custom_config.customer_phone
-                              ? ` - ${w.custom_config.customer_phone}`
-                              : ''}
+                  {weddings.map((w) => {
+                    const effectivePkg = resolveEffectiveWeddingPackageType(
+                      w.package_type,
+                      w.custom_config,
+                    );
+                    const hasVideo = Boolean(w.custom_config?.video_url);
+                    return (
+                      <tr key={w.id}>
+                        <td className="px-3.5 py-3.5 font-medium">
+                          <div>
+                            {w.groom_info.short_name} &amp; {w.bride_info.short_name}
                           </div>
-                        )}
-                      </td>
-                      <td className="px-3.5 py-3.5">
-                        <div className="space-y-1">
-                          <a
-                            href={`/${w.slug}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block font-semibold text-[#8C3B4A] underline"
-                          >
-                            /{w.slug}
-                          </a>
-                          <a
-                            href={`/quan-ly/${w.slug}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block text-[11px] text-[#2D2426]/75 underline"
-                          >
-                            /quan-ly/{w.slug}
-                          </a>
-                        </div>
-                      </td>
-                      <td className="px-3.5 py-3.5">
-                        {w.package_type === 'premium' ? 'Nâng cao' : 'Cơ bản'} ({w.album_urls.length}{' '}
-                        ảnh)
-                      </td>
-                      <td className="px-3.5 py-3.5 font-mono font-bold tracking-widest">
-                        {w.passcode}
-                      </td>
-                      <td className="px-3.5 py-3.5">
-                        {w.is_active ? 'Đang hoạt động' : 'Đã đóng'}
-                      </td>
-                      <td className="px-3.5 py-3.5">
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleWeddingActive(w)}
-                            className="rounded-full border border-black/15 px-3 py-1 text-[11px] font-semibold hover:border-[#8C3B4A]"
-                          >
-                            {w.is_active ? 'Tạm đóng thiệp' : 'Mở lại thiệp'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleCleanupWeddingStorage(w)}
-                            className="rounded-full border border-red-200 px-3 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50"
-                          >
-                            Dọn ảnh lưu trữ
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                          {(w.custom_config?.customer_name || w.custom_config?.customer_phone) && (
+                            <div className="mt-0.5 text-[11px] font-normal text-[#2D2426]/65">
+                              Khách: {w.custom_config.customer_name || 'Chưa rõ'}
+                              {w.custom_config.customer_phone
+                                ? ` - ${w.custom_config.customer_phone}`
+                                : ''}
+                            </div>
+                          )}
+                          {w.custom_config?.custom_design_idea && (
+                            <div className="mt-1 max-w-[230px] truncate text-[11px] font-normal text-[#8C3B4A]" title={w.custom_config.custom_design_idea}>
+                              Ý tưởng: {w.custom_config.custom_design_idea}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-3.5 py-3.5">
+                          <div className="space-y-1">
+                            <a
+                              href={`/${w.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block font-semibold text-[#8C3B4A] underline"
+                            >
+                              /{w.slug}
+                            </a>
+                            <a
+                              href={`/quan-ly/${w.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block text-[11px] text-[#2D2426]/75 underline"
+                            >
+                              /quan-ly/{w.slug}
+                            </a>
+                          </div>
+                        </td>
+                        <td className="px-3.5 py-3.5">
+                          <div>
+                            {effectivePkg === 'vip'
+                              ? 'Gói Premium (799k)'
+                              : effectivePkg === 'premium'
+                                ? 'Gói Nâng cao'
+                                : 'Gói Cơ bản'}{' '}
+                            ({w.album_urls.length} ảnh)
+                          </div>
+                          {effectivePkg === 'vip' && (
+                            <div className="mt-1 text-[11px] font-medium text-[#8C3B4A]">
+                              {hasVideo ? 'Đã gắn video (<30s)' : 'Chưa gắn video'}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-3.5 py-3.5 font-mono font-bold tracking-widest">
+                          {w.passcode}
+                        </td>
+                        <td className="px-3.5 py-3.5">
+                          {w.is_active ? 'Đang hoạt động' : 'Đã đóng'}
+                        </td>
+                        <td className="px-3.5 py-3.5">
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenWeddingVideoModal(w)}
+                              className="rounded-full border border-[#8C3B4A]/40 bg-[#FFF9FA] px-3 py-1 text-[11px] font-semibold text-[#8C3B4A] hover:bg-[#8C3B4A] hover:text-white"
+                            >
+                              Gắn video &amp; gói
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleWeddingActive(w)}
+                              className="rounded-full border border-black/15 px-3 py-1 text-[11px] font-semibold hover:border-[#8C3B4A]"
+                            >
+                              {w.is_active ? 'Tạm đóng thiệp' : 'Mở lại thiệp'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCleanupWeddingStorage(w)}
+                              className="rounded-full border border-red-200 px-3 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50"
+                            >
+                              Dọn ảnh lưu trữ
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -1577,13 +1829,29 @@ export function AdminDashboardClient({
                   <tbody className="divide-y divide-black/10">
                     {orders.map((order) => (
                       <tr key={order.id}>
-                        <td className="px-3.5 py-3.5 font-medium">{order.customer_name}</td>
+                        <td className="px-3.5 py-3.5 font-medium">
+                          <div>{order.customer_name}</div>
+                          {order.custom_idea && (
+                            <p className="mt-1 max-w-[260px] text-[11px] font-normal leading-relaxed text-[#8C3B4A]">
+                              Ý tưởng riêng: {order.custom_idea}
+                            </p>
+                          )}
+                        </td>
                         <td className="px-3.5 py-3.5 font-semibold text-[#8C3B4A]">
                           {order.customer_zalo_phone}
                         </td>
                         <td className="px-3.5 py-3.5">{order.template_name}</td>
                         <td className="px-3.5 py-3.5">
-                          {order.package_price_vnd.toLocaleString('vi-VN')} đ
+                          <div className="font-semibold">
+                            {order.package_type === 'vip' || order.package_price_vnd >= 700000
+                              ? 'Gói Premium'
+                              : order.package_type === 'premium'
+                                ? 'Gói Nâng cao'
+                                : 'Gói Cơ bản'}
+                          </div>
+                          <div className="text-[11px] text-[#2D2426]/70">
+                            {order.package_price_vnd.toLocaleString('vi-VN')} đ
+                          </div>
                         </td>
                         <td className="px-3.5 py-3.5">
                           {new Date(order.created_at).toLocaleString('vi-VN', {
@@ -1622,6 +1890,110 @@ export function AdminDashboardClient({
             )}
           </div>
         )}
+
+      {/* Hộp thoại quản trị gắn/sửa video <30s & nâng cấp gói trên thiệp đã xuất bản */}
+      {editingVideoWedding && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-wedding-video-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+          onClick={() => !isSavingModalVideo && setEditingVideoWedding(null)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-xl space-y-5 overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-7"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-black/10 pb-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8C3B4A]">
+                  Quản trị gói &amp; Video kỷ niệm
+                </p>
+                <h3
+                  id="modal-wedding-video-title"
+                  className="mt-1 text-lg font-semibold text-[#2D2426]"
+                >
+                  {editingVideoWedding.groom_info.short_name} &amp;{' '}
+                  {editingVideoWedding.bride_info.short_name} (/{editingVideoWedding.slug})
+                </h3>
+              </div>
+              <button
+                type="button"
+                disabled={isSavingModalVideo}
+                onClick={() => setEditingVideoWedding(null)}
+                className="rounded-full border border-black/15 px-3 py-1 text-xs font-semibold text-[#2D2426] hover:bg-black/5"
+              >
+                Đóng
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#2D2426]">
+                Gói dịch vụ áp dụng
+              </label>
+              <select
+                value={modalPackageType}
+                disabled={isSavingModalVideo}
+                onChange={(e) => setModalPackageType(e.target.value as PricingPackageType)}
+                className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
+              >
+                {pricingPackages.map((pkg) => (
+                  <option key={pkg.code} value={pkg.code}>
+                    {pkg.name} ({pkg.price_display}) - {pkg.photo_limit_label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#2D2426]">
+                Ghi chú ý tưởng làm thiệp theo yêu cầu (tùy chọn)
+              </label>
+              <textarea
+                rows={2}
+                maxLength={1000}
+                disabled={isSavingModalVideo}
+                value={modalCustomIdea}
+                onChange={(e) => setModalCustomIdea(e.target.value)}
+                placeholder="Ghi chú riêng của khách hàng về số lượng ảnh hoặc bố cục thiệp..."
+                className="mt-1.5 w-full rounded-xl border border-black/15 px-3.5 py-2 text-xs outline-none focus:border-[#8C3B4A]"
+              />
+            </div>
+
+            {modalPackageType === 'vip' ? (
+              <VideoManagerField
+                weddingSlug={editingVideoWedding.slug}
+                value={modalVideoValue}
+                onChange={setModalVideoValue}
+                disabled={isSavingModalVideo}
+              />
+            ) : (
+              <p className="rounded-xl border border-black/10 bg-[#FAF8F5] px-4 py-3 text-xs text-[#2D2426]/75">
+                Chuyển gói dịch vụ sang Gói Premium (799.000 đ) để gắn video kỷ niệm dưới 30 giây và mở tùy chọn số lượng ảnh không giới hạn.
+              </p>
+            )}
+
+            <div className="flex justify-end gap-2.5 border-t border-black/10 pt-4">
+              <button
+                type="button"
+                disabled={isSavingModalVideo}
+                onClick={() => setEditingVideoWedding(null)}
+                className="rounded-full border border-black/15 px-5 py-2.5 text-xs font-semibold text-[#2D2426] hover:bg-black/5"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={isSavingModalVideo}
+                onClick={handleSaveWeddingVideoModal}
+                className="rounded-full bg-[#8C3B4A] px-6 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+              >
+                {isSavingModalVideo ? 'Đang lưu...' : 'Lưu thay đổi'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

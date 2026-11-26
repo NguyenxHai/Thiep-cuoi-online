@@ -93,9 +93,11 @@ export async function submitOrderPipeline(
   if (!createdOrder) {
     const nowIso = new Date().toISOString();
     const spec = getPricingPackageSpec(validated.package_type);
+    const customIdea = validated.custom_idea?.trim() || null;
     const clipboardMessage = buildOrderClipboardMessage(
       validated.template_name,
       validated.package_type,
+      customIdea,
     );
 
     createdOrder = appendMockOrder({
@@ -107,6 +109,7 @@ export async function submitOrderPipeline(
       package_price_vnd: spec.price_vnd,
       customer_name: validated.customer_name,
       customer_zalo_phone: validated.customer_zalo_phone,
+      custom_idea: customIdea,
       clipboard_message: clipboardMessage,
       status: 'pending',
       telegram_notified: false,

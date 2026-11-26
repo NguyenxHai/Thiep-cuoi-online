@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   getPricingPackageSpec,
   isWeddingLinkExpired,
+  resolveEffectiveWeddingPackageType,
   validateAlbumCountForPackage,
 } from '@/config/pricing-packages';
 import { sanitizeMediaPathOrUrl } from '@/config/wedding-music-library';
@@ -176,7 +177,9 @@ export async function POST(
         });
         const wishes: WishRecord[] = wishesRes.data ?? [];
         const analytics = computeRsvpAnalytics(weddingRow.id, wishes);
-        const packageSpec = getPricingPackageSpec(weddingRow.package_type);
+        const packageSpec = getPricingPackageSpec(
+          resolveEffectiveWeddingPackageType(weddingRow.package_type, weddingRow.custom_config),
+        );
 
         return NextResponse.json({
           source: 'supabase',
@@ -229,7 +232,9 @@ export async function POST(
 
   const wishes = listMockWishesForOwner(localWedding.id);
   const analytics = computeRsvpAnalytics(localWedding.id, wishes);
-  const packageSpec = getPricingPackageSpec(localWedding.package_type);
+  const packageSpec = getPricingPackageSpec(
+    resolveEffectiveWeddingPackageType(localWedding.package_type, localWedding.custom_config),
+  );
 
   return NextResponse.json({
     source: 'local',
@@ -314,12 +319,22 @@ export async function PUT(
         const albumCheck = validateAlbumCountForPackage(
           currentWedding.package_type,
           reindexedAlbum.length,
+          currentWedding.custom_config,
         );
         if (!albumCheck.valid) {
           return NextResponse.json({ error: albumCheck.error }, { status: 400 });
         }
 
         const nextCoverUrl = toSafeSupabaseUrl(coverPhoto?.full_url || coverPhoto?.url);
+        // Video <30s và hạng gói chỉ do quản trị viên cập nhật; chủ thiệp không thể tự thêm hoặc xóa video
+        const sanitizedPortalCustomConfig = {
+          ...currentWedding.custom_config,
+          ...(input.custom_config ?? {}),
+          video_url: currentWedding.custom_config?.video_url,
+          video_title: currentWedding.custom_config?.video_title,
+          video_duration_seconds: currentWedding.custom_config?.video_duration_seconds,
+          package_tier_override: currentWedding.custom_config?.package_tier_override,
+        };
         const repo = new WeddingRepository(client);
         const updatedRes = await repo.updateWeddingWithPasscode(
           currentWedding.id,
@@ -340,10 +355,7 @@ export async function PUT(
             ...(input.og_image_url !== undefined
               ? { og_image_url: sanitizeMediaPathOrUrl(input.og_image_url) }
               : {}),
-            custom_config: {
-              ...currentWedding.custom_config,
-              ...(input.custom_config ?? {}),
-            },
+            custom_config: sanitizedPortalCustomConfig,
           },
         );
 
@@ -358,11 +370,13 @@ export async function PUT(
           currentWedding.cover_image_url,
           Array.isArray(currentWedding.album_urls) ? currentWedding.album_urls : [],
           currentWedding.og_image_url,
+          currentWedding.custom_config?.video_url,
         );
         const currentMediaUrls = collectWeddingMediaUrls(
           updatedRes.data.cover_image_url,
           updatedRes.data.album_urls,
           updatedRes.data.og_image_url,
+          updatedRes.data.custom_config?.video_url,
         );
         await cleanupRemovedWeddingMedia(previousMediaUrls, currentMediaUrls);
         revalidateWeddingCache({ slug, weddingId: updatedRes.data.id });
@@ -386,6 +400,7 @@ export async function PUT(
     localCurrent.cover_image_url,
     localCurrent.album_urls,
     localCurrent.og_image_url,
+    localCurrent.custom_config?.video_url,
   );
 
   const nextCoverLocal =
@@ -410,6 +425,10 @@ export async function PUT(
     custom_config: {
       ...localCurrent.custom_config,
       ...(input.custom_config ?? {}),
+      video_url: localCurrent.custom_config?.video_url,
+      video_title: localCurrent.custom_config?.video_title,
+      video_duration_seconds: localCurrent.custom_config?.video_duration_seconds,
+      package_tier_override: localCurrent.custom_config?.package_tier_override,
     },
   });
 
@@ -428,6 +447,7 @@ export async function PUT(
     updatedLocal.data.cover_image_url,
     updatedLocal.data.album_urls,
     updatedLocal.data.og_image_url,
+    updatedLocal.data.custom_config?.video_url,
   );
   await cleanupRemovedWeddingMedia(previousLocalMedia, currentLocalMedia);
 

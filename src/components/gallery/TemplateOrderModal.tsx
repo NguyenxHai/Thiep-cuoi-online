@@ -41,6 +41,7 @@ export function TemplateOrderModal({
   const [selectedPackage, setSelectedPackage] = useState<PricingPackageType>(initialPackageType);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [customIdea, setCustomIdea] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submittedState, setSubmittedState] = useState<SubmittedOrderState | null>(null);
@@ -89,6 +90,7 @@ export function TemplateOrderModal({
           package_type: selectedPackage,
           customer_name: customerName,
           customer_zalo_phone: customerPhone,
+          ...(customIdea.trim() ? { custom_idea: customIdea.trim() } : {}),
         }),
       });
 
@@ -130,6 +132,7 @@ export function TemplateOrderModal({
   function handleResetAndClose() {
     setErrorMessage(null);
     setSubmittedState(null);
+    setCustomIdea('');
     setManualCopied(false);
     onClose();
   }
@@ -179,7 +182,7 @@ export function TemplateOrderModal({
               <p className="text-xs font-semibold uppercase tracking-wider text-[#2D2426]/80">
                 Chọn gói dịch vụ
               </p>
-              <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
+              <div className="mt-2.5 grid gap-2.5">
                 {pricingPackages.map((pkg) => {
                   const isSelected = selectedPackage === pkg.code;
                   return (
@@ -202,12 +205,36 @@ export function TemplateOrderModal({
                       </div>
                       <p className="mt-1 text-[11px] text-[#2D2426]/75">
                         {pkg.photo_limit_label} - {pkg.retention_label}
+                        {pkg.allow_video ? ' - Kèm 1 video dưới 30s' : ''}
                       </p>
                     </button>
                   );
                 })}
               </div>
             </div>
+
+            {selectedPackage === 'vip' && (
+              <div className="rounded-2xl border border-[#8C3B4A]/25 bg-[#FFF9FA] p-4">
+                <label
+                  htmlFor="order-custom-idea"
+                  className="block text-xs font-semibold text-[#2D2426]"
+                >
+                  Ý tưởng làm thiệp theo yêu cầu (tùy chọn số lượng ảnh &amp; video dưới 30s)
+                </label>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#2D2426]/70">
+                  Bạn có thể mô tả phong cách mong muốn, dự kiến số lượng ảnh và video sẽ gửi qua Zalo để cửa hàng hoàn thiện và gắn video lên thiệp cho bạn.
+                </p>
+                <textarea
+                  id="order-custom-idea"
+                  rows={3}
+                  maxLength={1000}
+                  value={customIdea}
+                  onChange={(event) => setCustomIdea(event.target.value)}
+                  placeholder="Ví dụ: Thiết kế theo tông đỏ truyền thống, khoảng 40 ảnh cưới và gắn 1 video kỷ niệm 25 giây ở trên phần lời chúc..."
+                  className="mt-2 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-xs outline-none focus:border-[#8C3B4A]"
+                />
+              </div>
+            )}
 
             {/* Bước 2: Nhập Tên và Số điện thoại (Zalo) */}
             <div>

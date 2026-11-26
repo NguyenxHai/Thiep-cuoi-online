@@ -6,7 +6,7 @@ import { createSupabaseAdminClient } from '../config/supabase-client';
 import type { TemplateRelativeAssetPath } from '../types/ai-template.types';
 import type { TemplateDynamicConfig } from '../types/template.types';
 
-export type WeddingMediaKind = 'photo' | 'audio' | 'og' | 'template_background';
+export type WeddingMediaKind = 'photo' | 'audio' | 'video' | 'og' | 'template_background';
 
 export const TEMPLATE_DRAFT_PREFIX = 'templates/drafts/';
 export const TEMPLATE_PUBLISHED_PREFIX = 'templates/published/';
@@ -27,6 +27,8 @@ export const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB tối đa cho mỗi ản
 export const MAX_TEMPLATE_BG_BYTES = 350 * 1024; // 350 KB tối đa cho ảnh phông nền mẫu đã nén WebP
 export const MAX_OG_BYTES = 300 * 1024; // 300 KB tối đa cho ảnh bìa chia sẻ Zalo / Messenger (1200x630 JPG)
 export const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB tối đa cho tệp nhạc nền
+export const MAX_VIDEO_BYTES = 35 * 1024 * 1024; // 35 MB tối đa cho video kỷ niệm dưới 30 giây
+export const MAX_VIDEO_DURATION_SECONDS = 30;
 
 const ALLOWED_IMAGE_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -56,6 +58,12 @@ const ALLOWED_AUDIO_TYPES: Record<string, string> = {
   'audio/mp4': 'm4a',
   'audio/m4a': 'm4a',
   'audio/ogg': 'ogg',
+};
+
+const ALLOWED_VIDEO_TYPES: Record<string, string> = {
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'video/quicktime': 'mov',
 };
 
 /**
@@ -128,11 +136,13 @@ export function validateMediaFile(
   const maxBytes =
     mediaKind === 'audio'
       ? MAX_AUDIO_BYTES
-      : mediaKind === 'og'
-        ? MAX_OG_BYTES
-        : mediaKind === 'template_background'
-          ? MAX_TEMPLATE_BG_BYTES
-          : MAX_PHOTO_BYTES;
+      : mediaKind === 'video'
+        ? MAX_VIDEO_BYTES
+        : mediaKind === 'og'
+          ? MAX_OG_BYTES
+          : mediaKind === 'template_background'
+            ? MAX_TEMPLATE_BG_BYTES
+            : MAX_PHOTO_BYTES;
 
   if (sizeBytes > maxBytes) {
     return {
@@ -140,22 +150,26 @@ export function validateMediaFile(
       error:
         mediaKind === 'audio'
           ? 'Dung lượng nhạc nền vượt quá giới hạn tối đa 15 MB.'
-          : mediaKind === 'og'
-            ? 'Ảnh bìa chia sẻ OpenGraph phải nhỏ hơn 300 KB để bot Zalo và Messenger quét kịp.'
-            : mediaKind === 'template_background'
-              ? 'Ảnh phông nền mẫu vượt quá dung lượng tối đa 350 KB. Vui lòng nén sang định dạng WebP dưới 250 KB trước khi tải lên.'
-              : 'Dung lượng ảnh cưới vượt quá giới hạn tối đa 5 MB mỗi tấm. Vui lòng nén nhẹ ảnh trước khi tải lên.',
+          : mediaKind === 'video'
+            ? 'Dung lượng video kỷ niệm vượt quá giới hạn tối đa 35 MB. Vui lòng nén gọn trước khi tải lên.'
+            : mediaKind === 'og'
+              ? 'Ảnh bìa chia sẻ OpenGraph phải nhỏ hơn 300 KB để bot Zalo và Messenger quét kịp.'
+              : mediaKind === 'template_background'
+                ? 'Ảnh phông nền mẫu vượt quá dung lượng tối đa 350 KB. Vui lòng nén sang định dạng WebP dưới 250 KB trước khi tải lên.'
+                : 'Dung lượng ảnh cưới vượt quá giới hạn tối đa 5 MB mỗi tấm. Vui lòng nén nhẹ ảnh trước khi tải lên.',
     };
   }
 
   const allowedMap =
     mediaKind === 'audio'
       ? ALLOWED_AUDIO_TYPES
-      : mediaKind === 'og'
-        ? ALLOWED_OG_TYPES
-        : mediaKind === 'template_background'
-          ? ALLOWED_TEMPLATE_BG_MIME_EXT
-          : ALLOWED_IMAGE_TYPES;
+      : mediaKind === 'video'
+        ? ALLOWED_VIDEO_TYPES
+        : mediaKind === 'og'
+          ? ALLOWED_OG_TYPES
+          : mediaKind === 'template_background'
+            ? ALLOWED_TEMPLATE_BG_MIME_EXT
+            : ALLOWED_IMAGE_TYPES;
   const extension = allowedMap[mimeType.toLowerCase()];
 
   if (!extension) {
@@ -164,11 +178,13 @@ export function validateMediaFile(
       error:
         mediaKind === 'audio'
           ? 'Định dạng nhạc nền chưa hỗ trợ (chấp nhận MP3, WAV, M4A, OGG).'
-          : mediaKind === 'og'
-            ? 'Ảnh bìa chia sẻ Zalo / Messenger bắt buộc sử dụng định dạng JPG.'
-            : mediaKind === 'template_background'
-              ? 'Ảnh phông nền mẫu chỉ chấp nhận định dạng WebP, JPG hoặc PNG.'
-              : 'Định dạng ảnh chưa hỗ trợ (chấp nhận JPG, PNG, WebP, HEIC).',
+          : mediaKind === 'video'
+            ? 'Định dạng video chưa hỗ trợ (chấp nhận MP4, WebM hoặc MOV).'
+            : mediaKind === 'og'
+              ? 'Ảnh bìa chia sẻ Zalo / Messenger bắt buộc sử dụng định dạng JPG.'
+              : mediaKind === 'template_background'
+                ? 'Ảnh phông nền mẫu chỉ chấp nhận định dạng WebP, JPG hoặc PNG.'
+                : 'Định dạng ảnh chưa hỗ trợ (chấp nhận JPG, PNG, WebP, HEIC).',
     };
   }
 
@@ -183,14 +199,115 @@ async function ensurePublicStorageBucket(
   bucketName: string,
 ): Promise<void> {
   const { data: buckets, error } = await client.storage.listBuckets();
-  if (!error && Array.isArray(buckets) && buckets.some((b) => b.name === bucketName)) {
+  const existing = !error && Array.isArray(buckets) ? buckets.find((b) => b.name === bucketName) : null;
+  if (existing) {
+    if (!existing.public) {
+      await client.storage.updateBucket(bucketName, { public: true });
+    }
     return;
   }
 
   await client.storage.createBucket(bucketName, {
     public: true,
-    fileSizeLimit: MAX_AUDIO_BYTES,
+    fileSizeLimit: MAX_VIDEO_BYTES,
   });
+}
+
+/**
+ * Cấp liên kết tải video kỷ niệm (dưới 30 giây) trực tiếp lên Supabase Storage dành riêng cho Quản trị viên.
+ */
+export async function createAdminSignedVideoUpload(options: {
+  mimeType: string;
+  sizeBytes: number;
+  durationSeconds?: number | null;
+  weddingSlug?: string;
+}): Promise<
+  | {
+      mode: 'signed';
+      upload_url: string;
+      public_url: string;
+      storage_path: string;
+      format: string;
+    }
+  | {
+      mode: 'local';
+      upload_url: string;
+      storage_path: null;
+      format: string;
+    }
+> {
+  if (
+    typeof options.durationSeconds === 'number' &&
+    Number.isFinite(options.durationSeconds) &&
+    options.durationSeconds > MAX_VIDEO_DURATION_SECONDS + 0.5
+  ) {
+    throw new Error('Video kỷ niệm bắt buộc ngắn hơn hoặc bằng 30 giây.');
+  }
+
+  const validation = validateMediaFile(options.mimeType, options.sizeBytes, 'video');
+  if (!validation.ok) {
+    throw new Error(validation.error);
+  }
+
+  if (isSupabaseStorageConfigured()) {
+    try {
+      const safeSlug = options.weddingSlug?.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60) || 'general';
+      const fileName = `${crypto.randomUUID()}.${validation.extension}`;
+      const objectPath = `weddings/${safeSlug}/video/${fileName}`;
+
+      const client = createSupabaseAdminClient();
+      const bucketName = getSupabaseStorageBucket();
+      await ensurePublicStorageBucket(client, bucketName);
+
+      const signedRes = await client.storage.from(bucketName).createSignedUploadUrl(objectPath);
+      if (signedRes.error || !signedRes.data?.signedUrl) {
+        const msg = signedRes.error?.message || 'Lỗi không xác định';
+        if (
+          process.env.NODE_ENV !== 'production' &&
+          /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(msg)
+        ) {
+          return {
+            mode: 'local',
+            upload_url: '/api/media/upload',
+            storage_path: null,
+            format: validation.extension,
+          };
+        }
+        throw new Error(`Không thể khởi tạo đường dẫn tải video lên kho lưu trữ: ${msg}`);
+      }
+
+      const { data: urlData } = client.storage.from(bucketName).getPublicUrl(objectPath);
+
+      return {
+        mode: 'signed',
+        upload_url: signedRes.data.signedUrl,
+        public_url: urlData.publicUrl,
+        storage_path: objectPath,
+        format: validation.extension,
+      };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (
+        process.env.NODE_ENV !== 'production' &&
+        /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(msg)
+      ) {
+        return {
+          mode: 'local',
+          upload_url: '/api/media/upload',
+          storage_path: null,
+          format: validation.extension,
+        };
+      }
+      throw err;
+    }
+  }
+
+  return {
+    mode: 'local',
+    upload_url: '/api/media/upload',
+    storage_path: null,
+    format: validation.extension,
+  };
 }
 
 /**
@@ -248,54 +365,87 @@ export async function uploadWeddingMedia(
     options.mediaKind === 'template_background'
       ? `${TEMPLATE_DRAFT_PREFIX}${safeSlug}/${fileName}`
       : `weddings/${safeSlug}/${
-          options.mediaKind === 'audio' ? 'audio' : options.mediaKind === 'og' ? 'og' : 'photos'
+          options.mediaKind === 'audio'
+            ? 'audio'
+            : options.mediaKind === 'video'
+              ? 'video'
+              : options.mediaKind === 'og'
+                ? 'og'
+                : 'photos'
         }/${fileName}`;
 
+  let supabaseNetworkFallback = false;
   if (isSupabaseStorageConfigured()) {
-    const client = createSupabaseAdminClient();
-    const bucketName = getSupabaseStorageBucket();
-
-    const uploadOptions = {
-      contentType: effectiveMimeType,
-      cacheControl: PUBLISHED_MEDIA_CACHE_CONTROL,
-      upsert: options.mediaKind === 'og',
-    };
-
-    let uploadRes = await client.storage.from(bucketName).upload(objectPath, fileBuffer, uploadOptions);
-
-    if (uploadRes.error && /bucket/i.test(uploadRes.error.message)) {
+    try {
+      const client = createSupabaseAdminClient();
+      const bucketName = getSupabaseStorageBucket();
       await ensurePublicStorageBucket(client, bucketName);
-      uploadRes = await client.storage.from(bucketName).upload(objectPath, fileBuffer, uploadOptions);
-    }
 
-    if (uploadRes.error) {
-      throw new Error(`Không thể tải tệp lên Supabase Storage: ${uploadRes.error.message}`);
-    }
-
-    const { data: urlData } = client.storage.from(bucketName).getPublicUrl(objectPath);
-    const publicUrl = urlData.publicUrl;
-
-    if (options.mediaKind === 'photo' || options.mediaKind === 'og' || options.mediaKind === 'template_background') {
-      return {
-        source: 'supabase-storage',
-        media_kind: options.mediaKind,
-        storage_path: objectPath,
-        url: publicUrl,
-        thumb_url: publicUrl,
-        full_url: publicUrl,
-        format: effectiveExtension,
-        bytes: fileBuffer.byteLength,
+      const uploadOptions = {
+        contentType: effectiveMimeType,
+        cacheControl: PUBLISHED_MEDIA_CACHE_CONTROL,
+        upsert: options.mediaKind === 'og',
       };
-    }
 
-    return {
-      source: 'supabase-storage',
-      media_kind: 'audio',
-      storage_path: objectPath,
-      url: publicUrl,
-      format: effectiveExtension,
-      bytes: fileBuffer.byteLength,
-    };
+      let uploadRes = await client.storage.from(bucketName).upload(objectPath, fileBuffer, uploadOptions);
+
+      if (uploadRes.error && /bucket/i.test(uploadRes.error.message)) {
+        await ensurePublicStorageBucket(client, bucketName);
+        uploadRes = await client.storage.from(bucketName).upload(objectPath, fileBuffer, uploadOptions);
+      }
+
+      if (uploadRes.error) {
+        if (
+          process.env.NODE_ENV !== 'production' &&
+          /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(uploadRes.error.message)
+        ) {
+          supabaseNetworkFallback = true;
+        } else {
+          throw new Error(`Không thể tải tệp lên Supabase Storage: ${uploadRes.error.message}`);
+        }
+      }
+
+      if (!supabaseNetworkFallback) {
+        const { data: urlData } = client.storage.from(bucketName).getPublicUrl(objectPath);
+        const publicUrl = urlData.publicUrl;
+
+        if (
+          options.mediaKind === 'photo' ||
+          options.mediaKind === 'og' ||
+          options.mediaKind === 'template_background'
+        ) {
+          return {
+            source: 'supabase-storage',
+            media_kind: options.mediaKind,
+            storage_path: objectPath,
+            url: publicUrl,
+            thumb_url: publicUrl,
+            full_url: publicUrl,
+            format: effectiveExtension,
+            bytes: fileBuffer.byteLength,
+          };
+        }
+
+        return {
+          source: 'supabase-storage',
+          media_kind: options.mediaKind,
+          storage_path: objectPath,
+          url: publicUrl,
+          format: effectiveExtension,
+          bytes: fileBuffer.byteLength,
+        };
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (
+        process.env.NODE_ENV !== 'production' &&
+        /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(msg)
+      ) {
+        supabaseNetworkFallback = true;
+      } else {
+        throw err;
+      }
+    }
   }
 
   // Chế độ chạy thử cục bộ khi chưa cấu hình khóa Supabase: lưu vào public/uploads/<objectPath> và đọc qua /api/media/local
@@ -320,7 +470,7 @@ export async function uploadWeddingMedia(
 
   return {
     source: 'local',
-    media_kind: 'audio',
+    media_kind: options.mediaKind,
     storage_path: objectPath,
     url: localServeUrl,
     format: effectiveExtension,
@@ -329,12 +479,13 @@ export async function uploadWeddingMedia(
 }
 
 /**
- * Thu thập toàn bộ đường dẫn ảnh đang được sử dụng trong hồ sơ thiệp cưới.
+ * Thu thập toàn bộ đường dẫn ảnh/video đang được sử dụng trong hồ sơ thiệp cưới.
  */
 export function collectWeddingMediaUrls(
   coverImageUrl: string | null | undefined,
   albumPhotos: Array<{ url?: string | null; thumb_url?: string | null; full_url?: string | null }>,
   ogImageUrl?: string | null,
+  videoUrl?: string | null,
 ): string[] {
   const urls = new Set<string>();
   if (coverImageUrl?.trim()) {
@@ -342,6 +493,9 @@ export function collectWeddingMediaUrls(
   }
   if (ogImageUrl?.trim()) {
     urls.add(ogImageUrl.trim());
+  }
+  if (videoUrl?.trim()) {
+    urls.add(videoUrl.trim());
   }
   for (const photo of albumPhotos) {
     if (photo.url?.trim()) urls.add(photo.url.trim());
@@ -469,6 +623,7 @@ export async function cleanupWeddingStorageFolder(slug: string): Promise<number>
       const candidatePrefixes = [
         `weddings/${safeSlug}/photos`,
         `weddings/${safeSlug}/audio`,
+        `weddings/${safeSlug}/video`,
         `weddings/${safeSlug}/og`,
         `weddings/${safeSlug}`,
         `${safeSlug}/photos`,

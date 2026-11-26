@@ -1,10 +1,11 @@
 /**
- * Cấu hình đồng giá 2 gói dịch vụ thống nhất cho toàn bộ mẫu thiệp.
- * Mọi mẫu đều sở hữu đầy đủ tính năng (Nhạc nền, QR mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược),
- * chỉ khác nhau về giới hạn số lượng ảnh cưới và thời hạn lưu giữ liên kết.
+ * Cấu hình đồng giá 3 gói dịch vụ thống nhất cho toàn bộ mẫu thiệp:
+ * - Cơ bản (199k): tối đa 10 ảnh cưới.
+ * - Nâng cao (299k / 399k): tối đa 25-30 ảnh cưới.
+ * - Premium (799k): tùy chọn số lượng ảnh cưới, thiết kế ý tưởng riêng theo yêu cầu và tặng kèm 1 video kỷ niệm dưới 30 giây.
  */
 
-export type PricingPackageType = 'basic' | 'premium';
+export type PricingPackageType = 'basic' | 'premium' | 'vip';
 
 export interface PricingPackageSpec {
   code: PricingPackageType;
@@ -15,6 +16,8 @@ export interface PricingPackageSpec {
   retention_months: number | null;
   retention_label: string;
   photo_limit_label: string;
+  allow_video: boolean;
+  allow_custom_idea: boolean;
   summary: string;
   highlights: string[];
 }
@@ -29,6 +32,8 @@ export const PRICING_PACKAGES: Record<PricingPackageType, PricingPackageSpec> = 
     retention_months: null,
     retention_label: 'Giữ liên kết hoạt động vĩnh viễn',
     photo_limit_label: 'Tối đa 10 ảnh cưới',
+    allow_video: false,
+    allow_custom_idea: false,
     summary: 'Phù hợp cho lễ cưới gọn gàng với đầy đủ mọi tính năng tương tác.',
     highlights: [
       'Áp dụng cho mọi mẫu giao diện trong kho',
@@ -46,6 +51,8 @@ export const PRICING_PACKAGES: Record<PricingPackageType, PricingPackageSpec> = 
     retention_months: null,
     retention_label: 'Giữ liên kết hoạt động vĩnh viễn',
     photo_limit_label: 'Tối đa 30 ảnh cưới',
+    allow_video: false,
+    allow_custom_idea: false,
     summary: 'Lưu giữ trọn vẹn bộ ảnh cưới chất lượng cao lên tới 30 tấm và bảo toàn kỷ niệm vĩnh viễn.',
     highlights: [
       'Áp dụng cho mọi mẫu giao diện trong kho',
@@ -54,11 +61,33 @@ export const PRICING_PACKAGES: Record<PricingPackageType, PricingPackageSpec> = 
       'Giữ liên kết hoạt động vĩnh viễn làm kỷ niệm',
     ],
   },
+  vip: {
+    code: 'vip',
+    name: 'Gói Premium',
+    price_vnd: 799000,
+    price_display: '799.000 đ',
+    max_album_photos: null,
+    retention_months: null,
+    retention_label: 'Giữ liên kết hoạt động vĩnh viễn',
+    photo_limit_label: 'Số lượng ảnh tùy chọn',
+    allow_video: true,
+    allow_custom_idea: true,
+    summary:
+      'Gói thiết kế theo ý tưởng riêng của hai bạn: tùy chọn số lượng ảnh cưới và đính kèm thêm 1 video kỷ niệm dưới 30 giây.',
+    highlights: [
+      'Đưa ra ý tưởng làm thiệp riêng theo phong cách mong muốn của bạn',
+      'Số lượng ảnh cưới tùy chọn theo yêu cầu, không giới hạn cứng',
+      'Thêm 1 video kỷ niệm dưới 30 giây hiển thị phía trên phần Gửi lời chúc & Xác nhận tham dự',
+      'Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược',
+      'Giữ liên kết hoạt động vĩnh viễn làm kỷ niệm',
+    ],
+  },
 };
 
 export const PRICING_PACKAGE_LIST: PricingPackageSpec[] = [
   PRICING_PACKAGES.basic,
   PRICING_PACKAGES.premium,
+  PRICING_PACKAGES.vip,
 ];
 
 interface GlobalPricingRuntimeState {
@@ -78,6 +107,7 @@ function getPricingRuntimeStore(): GlobalPricingRuntimeState {
           ...PRICING_PACKAGES.premium,
           highlights: [...PRICING_PACKAGES.premium.highlights],
         },
+        vip: { ...PRICING_PACKAGES.vip, highlights: [...PRICING_PACKAGES.vip.highlights] },
       },
     };
   }
@@ -94,7 +124,7 @@ export function getEffectivePricingPackages(): Record<PricingPackageType, Pricin
 
 export function getEffectivePricingPackageList(): PricingPackageSpec[] {
   const store = getPricingRuntimeStore().packages;
-  return [store.basic, store.premium];
+  return [store.basic, store.premium, store.vip];
 }
 
 export function buildPricingPackageSpec(
@@ -121,8 +151,10 @@ export function buildPricingPackageSpec(
     price_display: formatVndPriceDisplay(nextPrice),
     max_album_photos: nextMaxPhotos,
     retention_months: null,
+    allow_video: packageType === 'vip',
+    allow_custom_idea: packageType === 'vip',
     photo_limit_label:
-      nextMaxPhotos === null ? 'Không giới hạn ảnh cưới' : `Tối đa ${nextMaxPhotos} ảnh cưới`,
+      nextMaxPhotos === null ? 'Số lượng ảnh tùy chọn' : `Tối đa ${nextMaxPhotos} ảnh cưới`,
     retention_label: 'Giữ liên kết hoạt động vĩnh viễn',
     summary: patch.summary?.trim() || current.summary,
     highlights:
@@ -149,6 +181,19 @@ export function updateRuntimePricingPackage(
 }
 
 /**
+ * Xác định gói thực tế của thiệp (hỗ trợ trường hợp cơ sở dữ liệu tạm dùng trường phụ trước khi nâng cấp cấu trúc).
+ */
+export function resolveEffectiveWeddingPackageType(
+  packageType: PricingPackageType = 'basic',
+  customConfig?: { package_tier_override?: PricingPackageType | null } | null,
+): PricingPackageType {
+  if (packageType === 'vip' || customConfig?.package_tier_override === 'vip') {
+    return 'vip';
+  }
+  return packageType === 'premium' ? 'premium' : 'basic';
+}
+
+/**
  * Lấy thông tin cấu hình của một gói dịch vụ theo mã gói.
  */
 export function getPricingPackageSpec(packageType: PricingPackageType = 'basic'): PricingPackageSpec {
@@ -172,13 +217,15 @@ export function calculatePackageExpiresAt(
 export function validateAlbumCountForPackage(
   packageType: PricingPackageType,
   photoCount: number,
+  customConfig?: { package_tier_override?: PricingPackageType | null } | null,
 ): { valid: true } | { valid: false; error: string } {
-  const spec = getPricingPackageSpec(packageType);
+  const effectiveType = resolveEffectiveWeddingPackageType(packageType, customConfig);
+  const spec = getPricingPackageSpec(effectiveType);
   if (spec.max_album_photos !== null && photoCount > spec.max_album_photos) {
     const upgradeHint =
-      packageType === 'basic'
-        ? ' Vui lòng giảm số lượng ảnh hoặc chọn Gói Nâng cao (tối đa 30 ảnh).'
-        : ' Vui lòng chọn tối đa 30 ảnh đẹp nhất để đảm bảo tốc độ tải thiệp.';
+      effectiveType === 'basic'
+        ? ' Vui lòng giảm số lượng ảnh hoặc chọn Gói Nâng cao / Gói Premium.'
+        : ' Vui lòng giảm bớt ảnh hoặc nâng cấp Gói Premium (799.000 đ) để tùy chọn số lượng ảnh.';
     return {
       valid: false,
       error: `${spec.name} chỉ cho phép tối đa ${spec.max_album_photos} ảnh cưới.${upgradeHint}`,

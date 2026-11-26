@@ -159,10 +159,20 @@ export async function PUT(
   const albumCheck = validateAlbumCountForPackage(
     found.wedding.package_type,
     reindexedAlbum.length,
+    found.wedding.custom_config,
   );
   if (!albumCheck.valid) {
     return NextResponse.json({ error: albumCheck.error }, { status: 400 });
   }
+
+  const lockedCustomConfig = {
+    ...found.wedding.custom_config,
+    ...(input.custom_config ?? {}),
+    video_url: found.wedding.custom_config?.video_url,
+    video_title: found.wedding.custom_config?.video_title,
+    video_duration_seconds: found.wedding.custom_config?.video_duration_seconds,
+    package_tier_override: found.wedding.custom_config?.package_tier_override,
+  };
 
   const coverPhoto = reindexedAlbum.find((p) => p.type === 'cover') ?? reindexedAlbum[0] ?? null;
 
@@ -186,10 +196,7 @@ export async function PUT(
       ...(input.og_image_url !== undefined
         ? { og_image_url: sanitizeMediaPathOrUrl(input.og_image_url) }
         : {}),
-      custom_config: {
-        ...found.wedding.custom_config,
-        ...(input.custom_config ?? {}),
-      },
+      custom_config: lockedCustomConfig,
     });
 
     if (updatedRes.error || !updatedRes.data) {
@@ -203,11 +210,13 @@ export async function PUT(
       found.wedding.cover_image_url,
       found.wedding.album_urls,
       found.wedding.og_image_url,
+      found.wedding.custom_config?.video_url,
     );
     const currentMediaUrls = collectWeddingMediaUrls(
       updatedRes.data.cover_image_url,
       updatedRes.data.album_urls,
       updatedRes.data.og_image_url,
+      updatedRes.data.custom_config?.video_url,
     );
     await cleanupRemovedWeddingMedia(previousMediaUrls, currentMediaUrls);
     revalidateWeddingCache({ slug: updatedRes.data.slug, weddingId: updatedRes.data.id });
@@ -219,6 +228,7 @@ export async function PUT(
     found.wedding.cover_image_url,
     found.wedding.album_urls,
     found.wedding.og_image_url,
+    found.wedding.custom_config?.video_url,
   );
 
   const nextCoverLocal =
@@ -240,10 +250,7 @@ export async function PUT(
     ...(input.og_image_url !== undefined
       ? { og_image_url: sanitizeMediaPathOrUrl(input.og_image_url) }
       : {}),
-    custom_config: {
-      ...found.wedding.custom_config,
-      ...(input.custom_config ?? {}),
-    },
+    custom_config: lockedCustomConfig,
   });
 
   if (updatedLocal.error || !updatedLocal.data) {
@@ -254,6 +261,7 @@ export async function PUT(
     updatedLocal.data.cover_image_url,
     updatedLocal.data.album_urls,
     updatedLocal.data.og_image_url,
+    updatedLocal.data.custom_config?.video_url,
   );
   await cleanupRemovedWeddingMedia(previousLocalMedia, currentLocalMedia);
 

@@ -21,7 +21,7 @@ function hasAdminSupabase(): boolean {
 }
 
 const updatePricingSchema = z.object({
-  package_type: z.enum(['basic', 'premium']),
+  package_type: z.enum(['basic', 'premium', 'vip']),
   name: z.string().trim().min(2, 'Tên gói cần ít nhất 2 ký tự').max(100),
   price_vnd: z.number().int().min(0, 'Giá gói phải là số không âm').max(50000000),
   max_album_photos: z.number().int().min(1).max(200).nullable(),
@@ -102,6 +102,19 @@ export async function PUT(request: NextRequest) {
       });
 
       if (error) {
+        if (input.package_type === 'vip' && (error.code === '22P02' || error.message.includes('pricing_package'))) {
+          const updatedSpec = updateRuntimePricingPackage(input.package_type, patch);
+          revalidateCatalogAndPricingCache();
+          const freshPackages = await loadEffectivePricingPackageList({ bypassCache: true });
+
+          return NextResponse.json({
+            updated: updatedSpec,
+            pricing_packages: freshPackages,
+            warning:
+              'Đã cập nhật tạm thời cho Gói Premium. Hãy chạy thêm tệp cập nhật SQL 024 để lưu vĩnh viễn gói 799k lên hệ thống lưu trữ.',
+          });
+        }
+
         return NextResponse.json(
           {
             error:

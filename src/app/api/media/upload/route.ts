@@ -25,6 +25,8 @@ import {
   MAX_AUDIO_BYTES,
   MAX_PHOTO_BYTES,
   MAX_TEMPLATE_BG_BYTES,
+  MAX_VIDEO_BYTES,
+  MAX_VIDEO_DURATION_SECONDS,
   uploadWeddingMedia,
   validateDeletableTemplateBackgroundPath,
   type WeddingMediaKind,
@@ -86,11 +88,15 @@ export async function GET(request: NextRequest) {
     max_photo_bytes: MAX_PHOTO_BYTES,
     max_template_bg_bytes: MAX_TEMPLATE_BG_BYTES,
     max_audio_bytes: MAX_AUDIO_BYTES,
+    max_video_bytes: MAX_VIDEO_BYTES,
+    max_video_duration_seconds: MAX_VIDEO_DURATION_SECONDS,
     basic_max_album_photos: PRICING_PACKAGES.basic.max_album_photos,
     premium_max_album_photos: PRICING_PACKAGES.premium.max_album_photos,
+    vip_max_album_photos: PRICING_PACKAGES.vip.max_album_photos,
     supported_image_formats: ['jpg', 'png', 'webp', 'heic'],
     supported_template_bg_formats: ['webp', 'jpg', 'png'],
     supported_audio_formats: ['mp3', 'wav', 'm4a', 'ogg'],
+    supported_video_formats: ['mp4', 'webm', 'mov'],
   });
 }
 
@@ -127,19 +133,26 @@ export async function POST(request: NextRequest) {
   const mediaKind: WeddingMediaKind =
     rawKind === 'template_background'
       ? 'template_background'
-      : rawKind === 'audio'
-        ? 'audio'
-        : rawKind === 'og'
-          ? 'og'
-          : 'photo';
+      : rawKind === 'video'
+        ? 'video'
+        : rawKind === 'audio'
+          ? 'audio'
+          : rawKind === 'og'
+            ? 'og'
+            : 'photo';
 
   const rawSlug = formData.get('wedding_slug');
   const weddingSlug = typeof rawSlug === 'string' ? rawSlug.trim() : undefined;
 
-  // 3. Nếu tải ảnh phông nền mẫu Studio -> bắt buộc phải là Admin (trả 401 ngay nếu chưa đăng nhập Admin)
-  if (mediaKind === 'template_background' && !isAdmin) {
+  // 3. Chỉ Admin mới được tải ảnh phông nền mẫu Studio hoặc video kỷ niệm dưới 30s
+  if ((mediaKind === 'template_background' || mediaKind === 'video') && !isAdmin) {
     return NextResponse.json(
-      { error: 'Vui lòng đăng nhập Quản trị viên để tải ảnh phông nền mẫu.' },
+      {
+        error:
+          mediaKind === 'video'
+            ? 'Chỉ Quản trị viên mới được phép tải video kỷ niệm lên thiệp cưới.'
+            : 'Vui lòng đăng nhập Quản trị viên để tải ảnh phông nền mẫu.',
+      },
       { status: 401, headers: { 'Cache-Control': 'private, no-store' } },
     );
   }
@@ -197,7 +210,8 @@ export async function POST(request: NextRequest) {
     const rawPackage = formData.get('package_type');
     const rawCurrentCount = formData.get('current_photo_count');
     if (rawPackage !== null || rawCurrentCount !== null) {
-      const packageType: PricingPackageType = rawPackage === 'premium' ? 'premium' : 'basic';
+      const packageType: PricingPackageType =
+        rawPackage === 'vip' ? 'vip' : rawPackage === 'premium' ? 'premium' : 'basic';
       const parsedCount =
         typeof rawCurrentCount === 'string' ? Number.parseInt(rawCurrentCount, 10) : 0;
       const currentCount = Number.isFinite(parsedCount) && parsedCount >= 0 ? parsedCount : 0;

@@ -311,6 +311,31 @@ export function toggleMockWeddingActive(id: string, isActive: boolean): WeddingR
   return target;
 }
 
+export function updateMockWeddingForAdmin(
+  id: string,
+  patch: Partial<Pick<WeddingRecord, 'is_active' | 'package_type' | 'custom_config' | 'expires_at'>>,
+): WeddingRecord | null {
+  const target = getAdminRuntimeState().weddings.find((w) => w.id === id);
+  if (!target) {
+    return null;
+  }
+  if (patch.is_active !== undefined) {
+    target.is_active = patch.is_active;
+  }
+  if (patch.package_type !== undefined) {
+    target.package_type = patch.package_type;
+    target.expires_at = calculatePackageExpiresAt(patch.package_type);
+  }
+  if (patch.expires_at !== undefined) {
+    target.expires_at = patch.expires_at;
+  }
+  if (patch.custom_config !== undefined) {
+    target.custom_config = patch.custom_config;
+  }
+  target.updated_at = new Date().toISOString();
+  return target;
+}
+
 /**
  * Tra cứu hồ sơ đám cưới cục bộ cho Cổng chủ thiệp theo slug (bao gồm cả trường hợp đang tạm tắt is_active).
  */
@@ -357,13 +382,29 @@ export function updateMockWeddingForOwner(
   }
 
   const nextAlbumUrls = patch.album_urls ?? target.album_urls;
-  const albumCheck = validateAlbumCountForPackage(target.package_type, nextAlbumUrls.length);
+  const albumCheck = validateAlbumCountForPackage(
+    target.package_type,
+    nextAlbumUrls.length,
+    target.custom_config,
+  );
   if (!albumCheck.valid) {
     return { data: null, error: albumCheck.error };
   }
 
+  // Giữ nguyên các cấu hình video và phân hạng gói chỉ do quản trị viên thiết lập
+  const mergedCustomConfig = patch.custom_config
+    ? {
+        ...patch.custom_config,
+        video_url: target.custom_config?.video_url,
+        video_title: target.custom_config?.video_title,
+        video_duration_seconds: target.custom_config?.video_duration_seconds,
+        package_tier_override: target.custom_config?.package_tier_override,
+      }
+    : target.custom_config;
+
   Object.assign(target, {
     ...patch,
+    custom_config: mergedCustomConfig,
     updated_at: new Date().toISOString(),
   });
 

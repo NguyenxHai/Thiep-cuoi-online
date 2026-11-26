@@ -1,6 +1,7 @@
 import {
   calculatePackageExpiresAt,
   isWeddingLinkExpired,
+  resolveEffectiveWeddingPackageType,
   validateAlbumCountForPackage,
 } from '../config/pricing-packages.js';
 import type { TypedSupabaseClient } from '../config/supabase-client.js';
@@ -11,6 +12,7 @@ import type {
   PublicWeddingRecord,
   PublicWeddingWithTemplate,
   UpdateWeddingInput,
+  WeddingCustomConfig,
   WeddingRecord,
   WeddingStatus,
 } from '../types/wedding.types.js';
@@ -23,6 +25,35 @@ import {
 const PUBLIC_WEDDING_COLUMNS =
   'id, slug, template_id, package_type, is_active, status, groom_info, bride_info, groom_event, bride_event, cover_image_url, og_image_url, album_urls, music_url, music_title, love_story, timeline, bank_info, custom_config, template_config_snapshot, published_at, expires_at, created_at, updated_at';
 
+const CORE_PUBLIC_WEDDING_COLUMNS =
+  'id, slug, template_id, package_type, is_active, status, groom_info, bride_info, groom_event, bride_event, cover_image_url, og_image_url, album_urls, music_url, music_title, love_story, timeline, bank_info, custom_config, published_at, expires_at, created_at, updated_at';
+
+function extractMissingColumnName(message: string | undefined): string | null {
+  if (!message) {
+    return null;
+  }
+  const postgrestMatch = message.match(/Could not find the '([^']+)' column/i);
+  if (postgrestMatch?.[1]) {
+    return postgrestMatch[1];
+  }
+  const postgresMatch = message.match(
+    /column (?:"([^"]+)"|[a-z0-9_]+\.([a-z0-9_]+))(?:\s+of relation "[^"]+")?\s+does not exist/i,
+  );
+  return postgresMatch?.[1] ?? postgresMatch?.[2] ?? null;
+}
+
+function isMissingPricingEnumError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) {
+    return false;
+  }
+  const msg = error.message || '';
+  return (
+    error.code === '22P02' ||
+    msg.includes('pricing_package') ||
+    /invalid input value for enum/i.test(msg)
+  );
+}
+
 interface RawPublicWeddingWithTemplate extends PublicWeddingRecord {
   template: TemplateRecord | TemplateRecord[] | null;
 }
@@ -30,19 +61,26 @@ interface RawPublicWeddingWithTemplate extends PublicWeddingRecord {
 function normalizeWeddingWithTemplate(
   raw: RawPublicWeddingWithTemplate,
 ): PublicWeddingWithTemplate | null {
-  const template = Array.isArray(raw.template) ? raw.template[0] : raw.template;
-  if (!template) {
+  const rawTemplate = Array.isArray(raw.template) ? raw.template[0] : raw.template;
+  if (!rawTemplate) {
     return null;
   }
 
+  const legacyIsActive = (rawTemplate as unknown as { is_active?: boolean }).is_active;
+  const resolvedStatus =
+    rawTemplate.status ?? (legacyIsActive === false ? 'archived' : 'published');
+
   // Cho phép render thiệp với cả mẫu đang mở bán (published) và mẫu đã ngừng bán (archived), chặn mẫu nháp (draft)
-  if (template.status !== 'published' && template.status !== 'archived') {
+  if (resolvedStatus !== 'published' && resolvedStatus !== 'archived') {
     return null;
   }
 
   return {
     ...raw,
-    template,
+    template: {
+      ...rawTemplate,
+      status: resolvedStatus,
+    },
   };
 }
 
@@ -71,20 +109,27 @@ export class WeddingRepository {
     const allowedStatuses = options.allowedStatuses ?? ['published', 'archived'];
     const onlyActive = options.onlyActive ?? true;
 
-    let query = this.client
-      .from('weddings')
-      .select(`${PUBLIC_WEDDING_COLUMNS}, template:templates(*)`)
-      .eq('slug', slug);
+    const buildQuery = (columns: string) => {
+      let query = this.client
+        .from('weddings')
+        .select(`${columns}, template:templates(*)`)
+        .eq('slug', slug);
 
-    if (onlyActive) {
-      query = query.eq('is_active', true);
+      if (onlyActive) {
+        query = query.eq('is_active', true);
+      }
+
+      if (allowedStatuses.length > 0) {
+        query = query.in('status', allowedStatuses);
+      }
+
+      return query.maybeSingle();
+    };
+
+    let { data, error } = await buildQuery(PUBLIC_WEDDING_COLUMNS);
+    if (error && extractMissingColumnName(error.message)) {
+      ({ data, error } = await buildQuery(CORE_PUBLIC_WEDDING_COLUMNS));
     }
-
-    if (allowedStatuses.length > 0) {
-      query = query.in('status', allowedStatuses);
-    }
-
-    const { data, error } = await query.maybeSingle();
 
     if (error) {
       return { data: null, error: `Không thể tải hồ sơ đám cưới: ${error.message}` };
@@ -112,11 +157,19 @@ export class WeddingRepository {
    * Tra cứu hồ sơ đám cưới theo mã định danh.
    */
   async getWeddingById(id: string): Promise<ServiceResult<PublicWeddingWithTemplate>> {
-    const { data, error } = await this.client
+    let { data, error } = await this.client
       .from('weddings')
       .select(`${PUBLIC_WEDDING_COLUMNS}, template:templates(*)`)
       .eq('id', id)
       .maybeSingle();
+
+    if (error && extractMissingColumnName(error.message)) {
+      ({ data, error } = await this.client
+        .from('weddings')
+        .select(`${CORE_PUBLIC_WEDDING_COLUMNS}, template:templates(*)`)
+        .eq('id', id)
+        .maybeSingle());
+    }
 
     if (error) {
       return { data: null, error: `Không thể tải hồ sơ đám cưới: ${error.message}` };
@@ -180,10 +233,21 @@ export class WeddingRepository {
       };
     }
 
-    const packageType = validated.package_type ?? 'basic';
+    const requestedPackageType = validated.package_type ?? 'basic';
+    const effectivePackageType = resolveEffectiveWeddingPackageType(
+      requestedPackageType,
+      validated.custom_config,
+    );
+    const nextCustomConfig: WeddingCustomConfig = {
+      ...(validated.custom_config ?? {}),
+      ...(effectivePackageType === 'vip' ? { package_tier_override: 'vip' as const } : {}),
+    };
+
+    const albumUrls = validated.album_urls ?? [];
     const albumCheck = validateAlbumCountForPackage(
-      packageType,
-      validated.album_urls?.length ?? 0,
+      effectivePackageType,
+      albumUrls.length,
+      nextCustomConfig,
     );
     if (!albumCheck.valid) {
       return { data: null, error: albumCheck.error };
@@ -191,24 +255,55 @@ export class WeddingRepository {
 
     const now = new Date();
     const publishedAt = validated.status === 'published' ? now.toISOString() : null;
-    const expiresAt = calculatePackageExpiresAt(packageType, now);
+    const expiresAt = calculatePackageExpiresAt(effectivePackageType, now);
 
-    const { data, error } = await this.client
-      .from('weddings')
-      .insert({
-        ...validated,
-        package_type: packageType,
-        published_at: publishedAt,
-        expires_at: expiresAt,
-      })
-      .select('*')
-      .single();
+    const insertPayload: Record<string, unknown> = {
+      ...validated,
+      custom_config: nextCustomConfig,
+      package_type: effectivePackageType,
+      published_at: publishedAt,
+      expires_at: expiresAt,
+    };
 
-    if (error) {
-      return { data: null, error: `Không thể tạo hồ sơ đám cưới: ${error.message}` };
+    let lastError: { code?: string; message: string } | null = null;
+
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const res = await this.client
+        .from('weddings')
+        .insert(insertPayload as never)
+        .select('*')
+        .single();
+
+      if (!res.error && res.data) {
+        return { data: stripPasscode(res.data), error: null };
+      }
+
+      lastError = res.error;
+      const missingCol = extractMissingColumnName(res.error?.message);
+      if (missingCol && missingCol in insertPayload) {
+        delete insertPayload[missingCol];
+        continue;
+      }
+
+      if (effectivePackageType === 'vip' && isMissingPricingEnumError(res.error)) {
+        if (albumUrls.length > 30) {
+          return {
+            data: null,
+            error:
+              'Gói Premium cho phép trên 30 ảnh nhưng hệ thống lưu trữ cần chạy thêm tệp cập nhật 024_add_vip_799k_and_video.sql trước.',
+          };
+        }
+        insertPayload.package_type = 'premium';
+        continue;
+      }
+
+      break;
     }
 
-    return { data: stripPasscode(data), error: null };
+    return {
+      data: null,
+      error: `Không thể tạo hồ sơ đám cưới: ${lastError?.message ?? 'Lỗi không xác định'}`,
+    };
   }
 
   /**
@@ -228,34 +323,67 @@ export class WeddingRepository {
       };
     }
 
-    const updatePayload: UpdateWeddingInput & { published_at?: string; expires_at?: string | null } = {
+    const updatePayload: Record<string, unknown> = {
       ...validated,
     };
 
-    if (validated.package_type !== undefined || validated.album_urls !== undefined) {
+    let nextEffectivePackageType = validated.package_type;
+    let nextAlbumCount = validated.album_urls?.length ?? 0;
+
+    if (
+      validated.package_type !== undefined ||
+      validated.album_urls !== undefined ||
+      validated.custom_config !== undefined
+    ) {
       const { data: current, error: currentError } = await this.client
         .from('weddings')
-        .select('package_type, album_urls')
+        .select('package_type, album_urls, custom_config')
         .eq('id', id)
         .maybeSingle();
 
       if (currentError) {
-        return { data: null, error: `Không thể kiểm tra gói dịch vụ hiện tại: ${currentError.message}` };
+        return {
+          data: null,
+          error: `Không thể kiểm tra gói dịch vụ hiện tại: ${currentError.message}`,
+        };
       }
 
       if (!current) {
         return { data: null, error: 'Không tìm thấy hồ sơ đám cưới tương ứng.' };
       }
 
-      const nextPackageType = validated.package_type ?? current.package_type;
+      const mergedCustomConfig: WeddingCustomConfig = {
+        ...(current.custom_config ?? {}),
+        ...(validated.custom_config ?? {}),
+      };
+
+      const rawNextPackage = validated.package_type ?? current.package_type;
+      nextEffectivePackageType =
+        validated.package_type && validated.package_type !== 'vip'
+          ? validated.package_type
+          : resolveEffectiveWeddingPackageType(rawNextPackage, mergedCustomConfig);
+
+      if (nextEffectivePackageType === 'vip') {
+        mergedCustomConfig.package_tier_override = 'vip';
+      } else if (validated.package_type !== undefined) {
+        delete mergedCustomConfig.package_tier_override;
+      }
+
       const nextAlbumUrls = validated.album_urls ?? current.album_urls ?? [];
-      const albumCheck = validateAlbumCountForPackage(nextPackageType, nextAlbumUrls.length);
+      nextAlbumCount = nextAlbumUrls.length;
+      const albumCheck = validateAlbumCountForPackage(
+        nextEffectivePackageType,
+        nextAlbumCount,
+        mergedCustomConfig,
+      );
       if (!albumCheck.valid) {
         return { data: null, error: albumCheck.error };
       }
 
-      if (validated.package_type !== undefined && validated.package_type !== current.package_type) {
-        updatePayload.expires_at = calculatePackageExpiresAt(nextPackageType);
+      updatePayload.custom_config = mergedCustomConfig;
+      if (validated.package_type !== undefined) {
+        updatePayload.package_type = nextEffectivePackageType;
+        updatePayload.expires_at = calculatePackageExpiresAt(nextEffectivePackageType);
       }
     }
 
@@ -263,18 +391,57 @@ export class WeddingRepository {
       updatePayload.published_at = new Date().toISOString();
     }
 
-    const { data, error } = await this.client
-      .from('weddings')
-      .update(updatePayload)
-      .eq('id', id)
-      .select('*')
-      .single();
+    let lastError: { code?: string; message: string } | null = null;
 
-    if (error) {
-      return { data: null, error: `Không thể cập nhật hồ sơ đám cưới: ${error.message}` };
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const res = await this.client
+        .from('weddings')
+        .update(updatePayload as never)
+        .eq('id', id)
+        .select('*')
+        .single();
+
+      if (!res.error && res.data) {
+        return { data: stripPasscode(res.data), error: null };
+      }
+
+      lastError = res.error;
+      const missingCol = extractMissingColumnName(res.error?.message);
+      if (missingCol && missingCol in updatePayload) {
+        delete updatePayload[missingCol];
+        continue;
+      }
+
+      if (nextEffectivePackageType === 'vip' && isMissingPricingEnumError(res.error)) {
+        if (nextAlbumCount > 30) {
+          return {
+            data: null,
+            error:
+              'Gói Premium cho phép trên 30 ảnh; vui lòng chạy tệp cập nhật 024_add_vip_799k_and_video.sql trong Supabase SQL Editor trước khi lưu hơn 30 ảnh.',
+          };
+        }
+        updatePayload.package_type = 'premium';
+        continue;
+      }
+
+      if (
+        nextEffectivePackageType === 'vip' &&
+        res.error?.message?.includes('chk_weddings_premium_max_30_photos')
+      ) {
+        return {
+          data: null,
+          error:
+            'Gói Premium hỗ trợ ảnh tùy chọn không giới hạn; vui lòng chạy tệp 024_add_vip_799k_and_video.sql trong Supabase SQL Editor để mở hạn mức trên 30 ảnh.',
+        };
+      }
+
+      break;
     }
 
-    return { data: stripPasscode(data), error: null };
+    return {
+      data: null,
+      error: `Không thể cập nhật hồ sơ đám cưới: ${lastError?.message ?? 'Lỗi không xác định'}`,
+    };
   }
 
   /**

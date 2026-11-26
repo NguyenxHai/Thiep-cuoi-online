@@ -1,8 +1,42 @@
-import { getPricingPackageSpec, type PricingPackageType } from '../config/pricing-packages.js';
+import {
+  getPricingPackageSpec,
+  type PricingPackageType,
+} from '../config/pricing-packages.js';
 import type { TypedSupabaseClient } from '../config/supabase-client.js';
 import type { ServiceResult } from '../types/common.types.js';
 import type { CreateOrderInput, OrderRecord } from '../types/order.types.js';
 import { validateCreateOrderInput } from '../validators/order.validator.js';
+
+const VIP_MARKER_TEXT = 'Gói Premium';
+const CUSTOM_IDEA_MARKER = 'Ý tưởng riêng:';
+
+function extractCustomIdeaFromClipboard(clipboardMessage: string | null | undefined): string | null {
+  if (!clipboardMessage) {
+    return null;
+  }
+  const idx = clipboardMessage.indexOf(CUSTOM_IDEA_MARKER);
+  if (idx === -1) {
+    return null;
+  }
+  const extracted = clipboardMessage.slice(idx + CUSTOM_IDEA_MARKER.length).trim();
+  return extracted || null;
+}
+
+/**
+ * Chuẩn hóa bản ghi đơn hàng khi hiển thị (tự nhận diện Gói 799k & ý tưởng riêng nếu chưa chạy migration).
+ */
+export function normalizeOrderRecord(record: OrderRecord): OrderRecord {
+  const isEffectiveVip =
+    record.package_type === 'vip' ||
+    record.package_price_vnd >= 700000 ||
+    Boolean(record.clipboard_message?.includes(VIP_MARKER_TEXT));
+
+  return {
+    ...record,
+    package_type: isEffectiveVip ? 'vip' : record.package_type,
+    custom_idea: record.custom_idea ?? extractCustomIdeaFromClipboard(record.clipboard_message),
+  };
+}
 
 /**
  * Tạo đoạn nội dung mẫu tự động sao chép vào bộ nhớ máy để khách dán ngay khi mở Zalo.
@@ -10,9 +44,16 @@ import { validateCreateOrderInput } from '../validators/order.validator.js';
 export function buildOrderClipboardMessage(
   templateName: string,
   packageType: PricingPackageType,
+  customIdea?: string | null,
 ): string {
   const spec = getPricingPackageSpec(packageType);
-  return `Mình muốn đặt mẫu ${templateName} - Gói ${spec.price_display}`;
+  const cleanIdea = customIdea?.trim();
+  const base =
+    packageType === 'vip'
+      ? `Mình muốn đặt mẫu ${templateName} - ${spec.name} (${spec.price_display})`
+      : `Mình muốn đặt mẫu ${templateName} - Gói ${spec.price_display}`;
+
+  return cleanIdea ? `${base}\n${CUSTOM_IDEA_MARKER} ${cleanIdea}` : base;
 }
 
 /**
@@ -36,12 +77,14 @@ export class OrderRepository {
     }
 
     const spec = getPricingPackageSpec(validated.package_type);
+    const customIdea = validated.custom_idea?.trim() || null;
     const clipboardMessage = buildOrderClipboardMessage(
       validated.template_name,
       validated.package_type,
+      customIdea,
     );
 
-    const { data, error } = await this.client
+    const primaryInsert = await this.client
       .from('orders')
       .insert({
         template_id: validated.template_id ?? null,
@@ -51,6 +94,7 @@ export class OrderRepository {
         package_price_vnd: spec.price_vnd,
         customer_name: validated.customer_name,
         customer_zalo_phone: validated.customer_zalo_phone,
+        ...(customIdea ? { custom_idea: customIdea } : {}),
         clipboard_message: clipboardMessage,
         status: 'pending',
         telegram_notified: false,
@@ -58,11 +102,51 @@ export class OrderRepository {
       .select('*')
       .single();
 
-    if (error) {
-      return { data: null, error: `Không thể lưu yêu cầu đặt thiệp: ${error.message}` };
+    if (!primaryInsert.error && primaryInsert.data) {
+      return { data: normalizeOrderRecord(primaryInsert.data), error: null };
     }
 
-    return { data, error: null };
+    // Dự phòng tương thích ngược khi Supabase chưa chạy SQL 024 (enum 'vip' hoặc cột custom_idea)
+    const errorMsg = primaryInsert.error?.message || '';
+    const isSchemaLag =
+      primaryInsert.error?.code === '22P02' ||
+      primaryInsert.error?.code === '42703' ||
+      primaryInsert.error?.code === 'PGRST204' ||
+      errorMsg.includes('custom_idea') ||
+      errorMsg.includes('pricing_package');
+
+    if (isSchemaLag) {
+      const fallbackInsert = await this.client
+        .from('orders')
+        .insert({
+          template_id: validated.template_id ?? null,
+          template_slug: validated.template_slug,
+          template_name: validated.template_name,
+          package_type: validated.package_type === 'vip' ? 'premium' : validated.package_type,
+          package_price_vnd: spec.price_vnd,
+          customer_name: validated.customer_name,
+          customer_zalo_phone: validated.customer_zalo_phone,
+          clipboard_message: clipboardMessage,
+          status: 'pending',
+          telegram_notified: false,
+        })
+        .select('*')
+        .single();
+
+      if (!fallbackInsert.error && fallbackInsert.data) {
+        return { data: normalizeOrderRecord(fallbackInsert.data), error: null };
+      }
+
+      return {
+        data: null,
+        error: `Không thể lưu yêu cầu đặt thiệp: ${fallbackInsert.error?.message || errorMsg}`,
+      };
+    }
+
+    return {
+      data: null,
+      error: `Không thể lưu yêu cầu đặt thiệp: ${primaryInsert.error?.message}`,
+    };
   }
 
   /**

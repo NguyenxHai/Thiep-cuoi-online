@@ -151,6 +151,11 @@ export const dresscodeConfigSchema = z.object({
 export const weddingCustomConfigSchema = z.object({
   customer_name: z.string().trim().max(120).nullable().optional(),
   customer_phone: z.string().trim().max(30).nullable().optional(),
+  custom_design_idea: z.string().trim().max(1000).nullable().optional(),
+  package_tier_override: z.enum(['basic', 'premium', 'vip']).nullable().optional(),
+  video_url: mediaPathOrUrlSchema.nullable().optional(),
+  video_title: z.string().trim().max(120).nullable().optional(),
+  video_duration_seconds: z.number().min(0).max(30.5).nullable().optional(),
   invitation_quote: z.string().trim().max(400).nullable().optional(),
   primary_color_override: z.string().trim().max(30).nullable().optional(),
   secondary_color_override: z.string().trim().max(30).nullable().optional(),
@@ -168,7 +173,7 @@ export const weddingCustomConfigSchema = z.object({
 const baseCreateWeddingSchema = z.object({
   slug: weddingSlugSchema,
   template_id: z.string().uuid('Định danh mẫu thiệp không hợp lệ'),
-  package_type: z.enum(['basic', 'premium']).optional(),
+  package_type: z.enum(['basic', 'premium', 'vip']).optional(),
   passcode: weddingPasscodeSchema,
   is_active: z.boolean().optional(),
   status: z.enum(['draft', 'published', 'archived']).optional(),
@@ -191,7 +196,7 @@ const baseCreateWeddingSchema = z.object({
 export const createWeddingSchema = baseCreateWeddingSchema.superRefine((data, ctx) => {
   const packageType = data.package_type ?? 'basic';
   const albumCount = data.album_urls?.length ?? 0;
-  const check = validateAlbumCountForPackage(packageType, albumCount);
+  const check = validateAlbumCountForPackage(packageType, albumCount, data.custom_config);
   if (!check.valid) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
@@ -203,7 +208,11 @@ export const createWeddingSchema = baseCreateWeddingSchema.superRefine((data, ct
 
 export const updateWeddingSchema = baseCreateWeddingSchema.partial().superRefine((data, ctx) => {
   if (data.package_type && data.album_urls) {
-    const check = validateAlbumCountForPackage(data.package_type, data.album_urls.length);
+    const check = validateAlbumCountForPackage(
+      data.package_type,
+      data.album_urls.length,
+      data.custom_config,
+    );
     if (!check.valid) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

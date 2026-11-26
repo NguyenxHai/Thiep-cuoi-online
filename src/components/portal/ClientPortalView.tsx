@@ -6,7 +6,10 @@ import { AlbumManagerField } from '@/components/shared/AlbumManagerField';
 import { MusicLibrarySelector } from '@/components/shared/MusicLibrarySelector';
 import { OgImageUploaderField } from '@/components/shared/OgImageUploaderField';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
-import type { PricingPackageSpec } from '@/config/pricing-packages';
+import {
+  resolveEffectiveWeddingPackageType,
+  type PricingPackageSpec,
+} from '@/config/pricing-packages';
 import type { AlbumPhoto, BankAccountDetail, PublicWeddingRecord } from '@/types/wedding.types';
 import type { RsvpAnalyticsSummary, WishRecord } from '@/types/wish.types';
 import {
@@ -917,15 +920,47 @@ export function ClientPortalView({
               portalPasscode={verifiedPasscode ?? undefined}
             />
 
-            {/* Album ảnh - Tự động khóa giới hạn tối đa theo Gói 199k / 399k */}
+            {/* Album ảnh - Tự động khóa giới hạn tối đa theo Gói dịch vụ */}
             <AlbumManagerField
               photos={albumPhotos}
               onChange={setAlbumPhotos}
-              packageType={wedding.package_type}
+              packageType={resolveEffectiveWeddingPackageType(
+                wedding.package_type,
+                wedding.custom_config,
+              )}
               maxAlbumPhotos={packageSpec.max_album_photos}
               weddingSlugHint={slug}
               portalPasscode={verifiedPasscode ?? undefined}
             />
+
+            {resolveEffectiveWeddingPackageType(
+              wedding.package_type,
+              wedding.custom_config,
+            ) === 'vip' && (
+              <div className="rounded-2xl border border-[#8C3B4A]/20 bg-[#FFF9FA] p-4 sm:p-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#8C3B4A]">
+                  Video kỷ niệm dưới 30 giây (Gói Premium)
+                </p>
+                {wedding.custom_config?.video_url ? (
+                  <div className="mt-2 space-y-2">
+                    <p className="text-xs leading-relaxed text-[#2D2426]/80">
+                      Cửa hàng đã gắn video kỷ niệm lên thiệp (hiển thị ngay bên trên phần gửi lời chúc và xác nhận tham dự). Nếu muốn thay video khác dưới 30 giây, vui lòng gửi video qua Zalo cho quản trị viên cập nhật giúp bạn.
+                    </p>
+                    <video
+                      src={wedding.custom_config.video_url}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="max-h-56 w-full rounded-xl bg-black object-contain"
+                    />
+                  </div>
+                ) : (
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#2D2426]/80">
+                    Gói Premium cho phép gắn thêm 1 video kỷ niệm dưới 30 giây ngay bên trên phần gửi lời chúc và xác nhận tham dự. Bạn chỉ cần gửi video qua Zalo cho cửa hàng để quản trị viên trực tiếp gắn lên thiệp giúp bạn.
+                  </p>
+                )}
+              </div>
+            )}
 
             {saveError && (
               <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">

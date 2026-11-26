@@ -100,28 +100,37 @@ export default async function HomePage() {
               className="mt-2 text-2xl font-semibold text-white sm:text-3xl"
               style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
             >
-              Hai Gói Dịch Vụ - Đầy Đủ Toàn Bộ Tính Năng
+              Ba Gói Dịch Vụ - Đầy Đủ Toàn Bộ Tính Năng
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-white/75">
               Mọi mẫu giao diện đều tích hợp sẵn toàn bộ tính năng (Nhạc nền, Mừng cưới trực tuyến,
-              Sổ lưu bút, Lịch tháng, Đếm ngược) và giữ nguyên cấu trúc thiết kế ở cả hai gói.
+              Sổ lưu bút, Lịch tháng, Đếm ngược). Riêng Gói Premium hỗ trợ tùy biến theo ý tưởng
+              riêng, tùy chọn số lượng ảnh và gắn thêm 1 video kỷ niệm dưới 30 giây.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
             {pricingPackages.map((pkg) => {
+              const isVip = pkg.code === 'vip';
               const isPremium = pkg.code === 'premium';
               return (
                 <div
                   key={pkg.code}
                   className={`flex flex-col justify-between rounded-2xl border p-6 ${
-                    isPremium
-                      ? 'border-[#E35B77]/65 bg-[#2B1B21]'
-                      : 'border-white/10 bg-[#241A1D]'
+                    isVip
+                      ? 'border-[#F06C88] bg-[#331D25] shadow-lg'
+                      : isPremium
+                        ? 'border-[#E35B77]/65 bg-[#2B1B21]'
+                        : 'border-white/10 bg-[#241A1D]'
                   }`}
                 >
                   <div>
-                    <div className="flex items-baseline justify-between gap-4">
+                    {isVip && (
+                      <span className="mb-2 inline-block rounded-full bg-[#E35B77] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                        Theo ý tưởng riêng + Video
+                      </span>
+                    )}
+                    <div className="flex items-baseline justify-between gap-3">
                       <h3
                         className="text-xl font-semibold text-white"
                         style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
@@ -139,6 +148,11 @@ export default async function HomePage() {
                       <span className="rounded-full border border-[#F06C88]/30 bg-[#F06C88]/15 px-3 py-1 text-xs font-medium text-[#FF9FB3]">
                         {pkg.retention_label}
                       </span>
+                      {pkg.allow_video && (
+                        <span className="rounded-full border border-[#F06C88]/40 bg-[#F06C88]/20 px-3 py-1 text-xs font-medium text-white">
+                          Kèm 1 video dưới 30s
+                        </span>
+                      )}
                     </div>
 
                     <ul className="mt-5 list-disc space-y-2 pl-5 text-xs leading-relaxed text-white/80">
@@ -152,7 +166,7 @@ export default async function HomePage() {
                     <Link
                       href={`/${sampleSlug}`}
                       className={`inline-flex w-full items-center justify-center rounded-full py-2.5 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90 ${
-                        isPremium
+                        isVip || isPremium
                           ? 'bg-[#E35B77] text-white'
                           : 'border border-[#F06C88]/50 text-[#F06C88] hover:bg-white/5'
                       }`}

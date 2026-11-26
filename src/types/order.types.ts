@@ -15,6 +15,7 @@ export interface OrderRecord {
   package_price_vnd: number;
   customer_name: string;
   customer_zalo_phone: string;
+  custom_idea?: string | null;
   clipboard_message: string;
   status: OrderStatus;
   telegram_notified: boolean;
@@ -29,4 +30,5 @@ export interface CreateOrderInput {
   package_type: PricingPackageType;
   customer_name: string;
   customer_zalo_phone: string;
+  custom_idea?: string | null;
 }

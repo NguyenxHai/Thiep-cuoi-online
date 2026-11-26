@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ClientPortalView } from '@/components/portal/ClientPortalView';
-import { getPricingPackageSpec, isWeddingLinkExpired } from '@/config/pricing-packages';
+import {
+  getPricingPackageSpec,
+  isWeddingLinkExpired,
+  resolveEffectiveWeddingPackageType,
+} from '@/config/pricing-packages';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import { findMockWeddingBySlugForOwner } from '@/data/mock-admin-store';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
@@ -40,12 +44,16 @@ export default async function ClientPortalPage({ params }: ClientPortalPageProps
       const client = createSupabaseAdminClient();
       const { data, error } = await client
         .from('weddings')
-        .select('groom_info, bride_info, package_type, expires_at')
+        .select('groom_info, bride_info, package_type, custom_config, expires_at')
         .eq('slug', slug)
         .maybeSingle();
 
       if (!error && data) {
-        const spec = getPricingPackageSpec(data.package_type);
+        const effectiveType = resolveEffectiveWeddingPackageType(
+          data.package_type,
+          data.custom_config,
+        );
+        const spec = getPricingPackageSpec(effectiveType);
         coupleHint = `${data.groom_info.short_name} & ${data.bride_info.short_name}`;
         packageSummaryLabel = `${spec.name} (${spec.photo_limit_label})`;
         isExpired = isWeddingLinkExpired(data.expires_at);
@@ -59,7 +67,11 @@ export default async function ClientPortalPage({ params }: ClientPortalPageProps
   if (!found) {
     const localWedding = findMockWeddingBySlugForOwner(slug);
     if (localWedding) {
-      const spec = getPricingPackageSpec(localWedding.package_type);
+      const effectiveType = resolveEffectiveWeddingPackageType(
+        localWedding.package_type,
+        localWedding.custom_config,
+      );
+      const spec = getPricingPackageSpec(effectiveType);
       coupleHint = `${localWedding.groom_info.short_name} & ${localWedding.bride_info.short_name}`;
       packageSummaryLabel = `${spec.name} (${spec.photo_limit_label})`;
       isExpired = isWeddingLinkExpired(localWedding.expires_at);

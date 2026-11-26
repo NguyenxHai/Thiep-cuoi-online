@@ -12,6 +12,7 @@ import {
   MOCK_WISHES_PHUONG_HUAN,
 } from '@/data/mock-weddings';
 import { listMockOrders } from '@/data/mock-order-store';
+import { normalizeOrderRecord } from '@/repositories/order.repository';
 import { TemplateRepository } from '@/repositories/template.repository';
 import { toPublicWishDto } from '@/repositories/wish.repository';
 import {
@@ -93,7 +94,7 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
         weddings = weddingRes.data;
       }
       if (!orderRes.error && orderRes.data) {
-        orders = orderRes.data;
+        orders = orderRes.data.map(normalizeOrderRecord);
       }
 
       supabaseSchemaReady = schemaOk;

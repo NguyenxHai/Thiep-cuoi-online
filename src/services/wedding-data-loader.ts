@@ -3,7 +3,7 @@ import { unstable_cache } from 'next/cache';
 import {
   buildPricingPackageSpec,
   getEffectivePricingPackageList,
-  PRICING_PACKAGES,
+  getPricingPackageSpec,
   type PricingPackageSpec,
   type PricingPackageType,
   updateRuntimePricingPackage,
@@ -234,11 +234,15 @@ const loadEffectivePricingPackageListPerRequest = cache(
 
       if (Array.isArray(data) && data.length > 0) {
         const byCode: Record<PricingPackageType, PricingPackageSpec> = {
-          basic: PRICING_PACKAGES.basic,
-          premium: PRICING_PACKAGES.premium,
+          basic: getPricingPackageSpec('basic'),
+          premium: getPricingPackageSpec('premium'),
+          vip: getPricingPackageSpec('vip'),
         };
 
         for (const row of data) {
+          if (row.package_type !== 'basic' && row.package_type !== 'premium' && row.package_type !== 'vip') {
+            continue;
+          }
           const patch = {
             name: row.name,
             price_vnd: row.price_vnd,
@@ -251,7 +255,7 @@ const loadEffectivePricingPackageListPerRequest = cache(
           byCode[row.package_type] = buildPricingPackageSpec(row.package_type, patch, updated);
         }
 
-        return [byCode.basic, byCode.premium];
+        return [byCode.basic, byCode.premium, byCode.vip];
       }
     }
 

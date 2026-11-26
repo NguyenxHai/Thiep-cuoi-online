@@ -81,6 +81,11 @@ export interface DresscodeConfig {
 export interface WeddingCustomConfig {
   customer_name?: string | null;
   customer_phone?: string | null;
+  custom_design_idea?: string | null;
+  package_tier_override?: PricingPackageType | null;
+  video_url?: string | null;
+  video_title?: string | null;
+  video_duration_seconds?: number | null;
   invitation_quote?: string | null;
   primary_color_override?: string | null;
   secondary_color_override?: string | null;

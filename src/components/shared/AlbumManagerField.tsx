@@ -218,7 +218,11 @@ export function AlbumManagerField({
           </h4>
           <p className="mt-0.5 text-xs text-[#2D2426]/70">
             {maxAlbumPhotos === null
-              ? `Đang có ${photos.length} ảnh (Tối đa 5 MB/ảnh)`
+              ? `Đang có ${photos.length} ảnh (${
+                  packageType === 'vip'
+                    ? 'Gói Premium - Số lượng ảnh tùy chọn không giới hạn'
+                    : 'Không giới hạn số ảnh'
+                } - Tối đa 5 MB/ảnh)`
               : `Đang có ${photos.length} / ${maxAlbumPhotos} ảnh (${
                   packageType === 'premium' ? 'Hạn mức Gói Nâng cao' : 'Hạn mức Gói Cơ bản'
                 } - Tối đa 5 MB/ảnh)`}

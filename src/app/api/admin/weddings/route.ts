@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { validateAlbumCountForPackage } from '@/config/pricing-packages';
+import { resolveEffectiveWeddingPackageType, validateAlbumCountForPackage } from '@/config/pricing-packages';
 import {
   DEFAULT_WEDDING_MUSIC_TRACK,
   sanitizeMediaPathOrUrl,
@@ -9,8 +9,10 @@ import { createSupabaseAdminClient } from '@/config/supabase-client';
 import {
   createMockWeddingRecord,
   getMockTemplateById,
+  listMockPublishedWeddingsForAdmin,
   listMockWeddingSlugs,
   toggleMockWeddingActive,
+  updateMockWeddingForAdmin,
 } from '@/data/mock-admin-store';
 import { TemplateRepository } from '@/repositories/template.repository';
 import { WeddingRepository } from '@/repositories/wedding.repository';
@@ -18,7 +20,12 @@ import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateWeddingCache } from '@/services/cache-revalidation';
 import { buildTemplateConfigSnapshot } from '@/services/template-lifecycle.service';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
-import { cleanupWeddingStorageFolder } from '@/storage/supabase-storage.service';
+import {
+  cleanupRemovedWeddingMedia,
+  cleanupWeddingStorageFolder,
+  collectWeddingMediaUrls,
+  MAX_VIDEO_DURATION_SECONDS,
+} from '@/storage/supabase-storage.service';
 import type { AlbumPhoto, CreateWeddingInput, WeddingBankInfo } from '@/types/wedding.types';
 import {
   generateSixDigitPasscode,
@@ -35,7 +42,7 @@ function hasAdminSupabase(): boolean {
 const adminCreateWeddingPayloadSchema = z
   .object({
     template_id: z.string().min(1, 'Vui lòng chọn mẫu thiệp'),
-    package_type: z.enum(['basic', 'premium']).default('basic'),
+    package_type: z.enum(['basic', 'premium', 'vip']).default('basic'),
     customer_name: z.string().trim().max(120).optional(),
     customer_phone: z.string().trim().max(30).optional(),
     groom_full_name: z.string().trim().max(120).optional(),
@@ -72,6 +79,15 @@ const adminCreateWeddingPayloadSchema = z
   bride_account_holder: z.string().trim().max(120).optional(),
   bride_qr_url: z.string().trim().optional(),
   og_image_url: z.string().trim().max(500).nullable().optional(),
+  custom_design_idea: z.string().trim().max(1000).nullable().optional(),
+  video_url: z.string().trim().max(500).nullable().optional(),
+  video_title: z.string().trim().max(120).nullable().optional(),
+  video_duration_seconds: z
+    .number()
+    .min(0.1)
+    .max(MAX_VIDEO_DURATION_SECONDS + 0.5, `Video kỷ niệm tối đa ${MAX_VIDEO_DURATION_SECONDS} giây.`)
+    .nullable()
+    .optional(),
   album_urls: z
     .array(
       z.object({
@@ -308,6 +324,15 @@ export async function POST(request: NextRequest) {
     custom_config: {
       customer_name: customerName || null,
       customer_phone: customerPhone || null,
+      custom_design_idea: data.custom_design_idea?.trim() || null,
+      ...(data.package_type === 'vip' ? { package_tier_override: 'vip' as const } : {}),
+      video_url:
+        data.package_type === 'vip' ? sanitizeMediaPathOrUrl(data.video_url) : null,
+      video_title: data.package_type === 'vip' ? data.video_title?.trim() || null : null,
+      video_duration_seconds:
+        data.package_type === 'vip' && typeof data.video_duration_seconds === 'number'
+          ? data.video_duration_seconds
+          : null,
       invitation_quote:
         data.invitation_quote ||
         'Sự hiện diện của Quý khách là niềm vinh hạnh lớn lao đối với gia đình chúng tôi.',
@@ -338,31 +363,47 @@ export async function POST(request: NextRequest) {
         template_config_snapshot: templateConfigSnapshot,
       });
       if (saved.error || !saved.data) {
+        if (
+          process.env.NODE_ENV !== 'production' &&
+          saved.error &&
+          /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(saved.error)
+        ) {
+          // Chuyển sang kho cục bộ trong môi trường phát triển khi mạng tạm thời không chạm được Supabase
+        } else {
+          return NextResponse.json(
+            { error: saved.error || 'Không thể xuất bản hồ sơ đám cưới.' },
+            { status: 400 },
+          );
+        }
+      } else {
+        revalidateWeddingCache({ slug: saved.data.slug, weddingId: saved.data.id });
+
         return NextResponse.json(
-          { error: saved.error || 'Không thể xuất bản hồ sơ đám cưới.' },
-          { status: 400 },
+          {
+            wedding: saved.data,
+            slug: saved.data.slug,
+            passcode: generatedPasscode,
+            wedding_url: `/${saved.data.slug}`,
+          },
+          { status: 201 },
         );
       }
-
-      revalidateWeddingCache({ slug: saved.data.slug, weddingId: saved.data.id });
-
-      return NextResponse.json(
-        {
-          wedding: saved.data,
-          slug: saved.data.slug,
-          passcode: generatedPasscode,
-          wedding_url: `/${saved.data.slug}`,
-        },
-        { status: 201 },
-      );
-    } catch {
-      return NextResponse.json(
-        {
-          error:
-            'Chưa lưu được hồ sơ thiệp lên Supabase. Vui lòng kiểm tra cấu trúc lưu trữ Supabase đã được khởi tạo chưa.',
-        },
-        { status: 500 },
-      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (
+        !(
+          process.env.NODE_ENV !== 'production' &&
+          /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(msg)
+        )
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              'Chưa lưu được hồ sơ thiệp lên Supabase. Vui lòng kiểm tra cấu trúc lưu trữ Supabase đã được khởi tạo chưa.',
+          },
+          { status: 500 },
+        );
+      }
     }
   }
 
@@ -389,13 +430,23 @@ export async function POST(request: NextRequest) {
   );
 }
 
-const toggleWeddingSchema = z.object({
+const adminPatchWeddingSchema = z.object({
   id: z.string().min(1),
-  is_active: z.boolean(),
+  is_active: z.boolean().optional(),
+  package_type: z.enum(['basic', 'premium', 'vip']).optional(),
+  custom_design_idea: z.string().trim().max(1000).nullable().optional(),
+  video_url: z.string().trim().max(500).nullable().optional(),
+  video_title: z.string().trim().max(120).nullable().optional(),
+  video_duration_seconds: z
+    .number()
+    .min(0.1)
+    .max(MAX_VIDEO_DURATION_SECONDS + 0.5, `Video kỷ niệm tối đa ${MAX_VIDEO_DURATION_SECONDS} giây.`)
+    .nullable()
+    .optional(),
 });
 
 /**
- * Bật hoặc tắt nhanh trạng thái hiển thị của thiệp cưới đã xuất bản.
+ * Bật/tắt nhanh trạng thái hiển thị hoặc gắn/đổi gói dịch vụ & video <30s cho thiệp đã xuất bản (chỉ Admin).
  */
 export async function PATCH(request: NextRequest) {
   const deniedResponse = await requireAdminApiAccess(request);
@@ -410,36 +461,229 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Dữ liệu không hợp lệ.' }, { status: 400 });
   }
 
-  const parsed = toggleWeddingSchema.safeParse(rawBody);
+  const parsed = adminPatchWeddingSchema.safeParse(rawBody);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Thiếu thông tin cập nhật trạng thái thiệp.' }, { status: 400 });
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || 'Thiếu thông tin cập nhật thiệp.' },
+      { status: 400 },
+    );
   }
+
+  const patchData = parsed.data;
+  const hasVideoOrPackagePatch =
+    patchData.package_type !== undefined ||
+    patchData.custom_design_idea !== undefined ||
+    patchData.video_url !== undefined ||
+    patchData.video_title !== undefined ||
+    patchData.video_duration_seconds !== undefined;
 
   if (hasAdminSupabase()) {
     try {
       const client = createSupabaseAdminClient();
       const repo = new WeddingRepository(client);
-      const res = await repo.updateWedding(parsed.data.id, { is_active: parsed.data.is_active });
-      if (res.error || !res.data) {
+
+      if (!hasVideoOrPackagePatch && patchData.is_active !== undefined) {
+        const res = await repo.updateWedding(patchData.id, { is_active: patchData.is_active });
+        if (res.error || !res.data) {
+          if (
+            process.env.NODE_ENV !== 'production' &&
+            res.error &&
+            /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(res.error)
+          ) {
+            // Chuyển sang kho cục bộ
+          } else {
+            return NextResponse.json(
+              { error: res.error || 'Chưa cập nhật được trạng thái thiệp trên Supabase.' },
+              { status: 400 },
+            );
+          }
+        } else {
+          revalidateWeddingCache({ slug: res.data.slug, weddingId: res.data.id });
+          return NextResponse.json({ wedding: res.data });
+        }
+      }
+
+      const { data: currentRow, error: currentErr } = await client
+        .from('weddings')
+        .select('*')
+        .eq('id', patchData.id)
+        .maybeSingle();
+
+      if (
+        process.env.NODE_ENV !== 'production' &&
+        currentErr &&
+        /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(currentErr.message)
+      ) {
+        // Rút về kho cục bộ khi phát triển offline
+      } else if (currentErr || !currentRow) {
         return NextResponse.json(
-          { error: res.error || 'Chưa cập nhật được trạng thái thiệp trên Supabase.' },
+          { error: 'Không tìm thấy thiệp cưới cần cập nhật.' },
+          { status: 404 },
+        );
+      } else {
+
+      const nextEffectivePackage =
+        patchData.package_type ??
+        resolveEffectiveWeddingPackageType(currentRow.package_type, currentRow.custom_config);
+
+      const nextVideoUrl =
+        patchData.video_url !== undefined
+          ? sanitizeMediaPathOrUrl(patchData.video_url)
+          : currentRow.custom_config?.video_url ?? null;
+
+      if (nextVideoUrl && nextEffectivePackage !== 'vip') {
+        return NextResponse.json(
+          { error: 'Chỉ thiệp Gói Premium (799.000 đ) mới được gắn video kỷ niệm.' },
           { status: 400 },
         );
       }
+
+      const nextCustomConfig = {
+        ...(currentRow.custom_config ?? {}),
+        ...(patchData.custom_design_idea !== undefined
+          ? { custom_design_idea: patchData.custom_design_idea?.trim() || null }
+          : {}),
+        ...(nextEffectivePackage === 'vip' ? { package_tier_override: 'vip' as const } : {}),
+        video_url: nextEffectivePackage === 'vip' ? nextVideoUrl : null,
+        video_title:
+          nextEffectivePackage === 'vip'
+            ? patchData.video_title !== undefined
+              ? patchData.video_title?.trim() || null
+              : currentRow.custom_config?.video_title ?? null
+            : null,
+        video_duration_seconds:
+          nextEffectivePackage === 'vip'
+            ? patchData.video_duration_seconds !== undefined
+              ? patchData.video_duration_seconds
+              : currentRow.custom_config?.video_duration_seconds ?? null
+            : null,
+      };
+      if (nextEffectivePackage !== 'vip') {
+        delete nextCustomConfig.package_tier_override;
+      }
+
+      const previousMedia = collectWeddingMediaUrls(
+        currentRow.cover_image_url,
+        Array.isArray(currentRow.album_urls) ? currentRow.album_urls : [],
+        currentRow.og_image_url,
+        currentRow.custom_config?.video_url,
+      );
+
+      const res = await repo.updateWedding(patchData.id, {
+        ...(patchData.is_active !== undefined ? { is_active: patchData.is_active } : {}),
+        ...(patchData.package_type !== undefined ? { package_type: patchData.package_type } : {}),
+        custom_config: nextCustomConfig,
+      });
+
+      if (res.error || !res.data) {
+        return NextResponse.json(
+          { error: res.error || 'Chưa cập nhật được thông tin thiệp trên Supabase.' },
+          { status: 400 },
+        );
+      }
+
+      const nextMedia = collectWeddingMediaUrls(
+        res.data.cover_image_url,
+        res.data.album_urls,
+        res.data.og_image_url,
+        res.data.custom_config?.video_url,
+      );
+      await cleanupRemovedWeddingMedia(previousMedia, nextMedia);
       revalidateWeddingCache({ slug: res.data.slug, weddingId: res.data.id });
       return NextResponse.json({ wedding: res.data });
-    } catch {
-      return NextResponse.json(
-        { error: 'Lỗi kết nối khi cập nhật trạng thái thiệp lên Supabase.' },
-        { status: 500 },
-      );
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (
+        !(
+          process.env.NODE_ENV !== 'production' &&
+          /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(msg)
+        )
+      ) {
+        return NextResponse.json(
+          { error: 'Lỗi kết nối khi cập nhật thông tin thiệp lên Supabase.' },
+          { status: 500 },
+        );
+      }
     }
   }
 
-  const updated = toggleMockWeddingActive(parsed.data.id, parsed.data.is_active);
+  const localCurrent = listMockPublishedWeddingsForAdmin().find((w) => w.id === patchData.id);
+  if (!localCurrent) {
+    return NextResponse.json({ error: 'Không tìm thấy thiệp cưới.' }, { status: 404 });
+  }
+
+  if (!hasVideoOrPackagePatch && patchData.is_active !== undefined) {
+    const updated = toggleMockWeddingActive(patchData.id, patchData.is_active);
+    if (!updated) {
+      return NextResponse.json({ error: 'Không tìm thấy thiệp cưới.' }, { status: 404 });
+    }
+    return NextResponse.json({ wedding: updated });
+  }
+
+  const nextPackage =
+    patchData.package_type ??
+    resolveEffectiveWeddingPackageType(localCurrent.package_type, localCurrent.custom_config);
+  const nextVideoUrl =
+    patchData.video_url !== undefined
+      ? sanitizeMediaPathOrUrl(patchData.video_url)
+      : localCurrent.custom_config?.video_url ?? null;
+
+  if (nextVideoUrl && nextPackage !== 'vip') {
+    return NextResponse.json(
+      { error: 'Chỉ thiệp Gói Premium (799.000 đ) mới được gắn video kỷ niệm.' },
+      { status: 400 },
+    );
+  }
+
+  const nextCustomConfig = {
+    ...(localCurrent.custom_config ?? {}),
+    ...(patchData.custom_design_idea !== undefined
+      ? { custom_design_idea: patchData.custom_design_idea?.trim() || null }
+      : {}),
+    ...(nextPackage === 'vip' ? { package_tier_override: 'vip' as const } : {}),
+    video_url: nextPackage === 'vip' ? nextVideoUrl : null,
+    video_title:
+      nextPackage === 'vip'
+        ? patchData.video_title !== undefined
+          ? patchData.video_title?.trim() || null
+          : localCurrent.custom_config?.video_title ?? null
+        : null,
+    video_duration_seconds:
+      nextPackage === 'vip'
+        ? patchData.video_duration_seconds !== undefined
+          ? patchData.video_duration_seconds
+          : localCurrent.custom_config?.video_duration_seconds ?? null
+        : null,
+  };
+  if (nextPackage !== 'vip') {
+    delete nextCustomConfig.package_tier_override;
+  }
+
+  const previousLocalMedia = collectWeddingMediaUrls(
+    localCurrent.cover_image_url,
+    localCurrent.album_urls,
+    localCurrent.og_image_url,
+    localCurrent.custom_config?.video_url,
+  );
+
+  const updated = updateMockWeddingForAdmin(patchData.id, {
+    ...(patchData.is_active !== undefined ? { is_active: patchData.is_active } : {}),
+    ...(patchData.package_type !== undefined ? { package_type: patchData.package_type } : {}),
+    custom_config: nextCustomConfig,
+  });
   if (!updated) {
     return NextResponse.json({ error: 'Không tìm thấy thiệp cưới.' }, { status: 404 });
   }
+
+  const nextLocalMedia = collectWeddingMediaUrls(
+    updated.cover_image_url,
+    updated.album_urls,
+    updated.og_image_url,
+    updated.custom_config?.video_url,
+  );
+  await cleanupRemovedWeddingMedia(previousLocalMedia, nextLocalMedia);
+  revalidateWeddingCache({ slug: updated.slug, weddingId: updated.id });
 
   return NextResponse.json({ wedding: updated });
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import { WeddingVideoShowcase } from './WeddingVideoShowcase';
 import { useRsvpForm } from '@/hooks/useRsvpForm';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { EventSide } from '@/types/common.types';
@@ -102,7 +103,13 @@ export function RsvpWishSection({
   };
 
   return (
-    <section className="px-4 py-14">
+    <>
+      <WeddingVideoShowcase
+        theme={theme}
+        revealOnScroll={revealOnScroll}
+        revealReady={revealReady}
+      />
+      <section className="px-4 py-14">
       <div className="mx-auto max-w-5xl">
         <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
           <div className="text-center">
@@ -408,5 +415,6 @@ export function RsvpWishSection({
         </div>
       </div>
     </section>
+    </>
   );
 }

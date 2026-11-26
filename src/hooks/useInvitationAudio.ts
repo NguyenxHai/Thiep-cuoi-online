@@ -101,6 +101,14 @@ export function useInvitationAudio({
     setIsPlaying(false);
   }, []);
 
+  const pauseMusic = useCallback(() => {
+    const audioEl = audioRef.current;
+    if (audioEl && !audioEl.paused) {
+      audioEl.pause();
+    }
+    setIsPlaying(false);
+  }, []);
+
   return {
     audioRef,
     isOpened,
@@ -108,6 +116,7 @@ export function useInvitationAudio({
     isPlaying,
     openInvitation,
     toggleMusic,
+    pauseMusic,
     handleAudioInactive,
   };
 }

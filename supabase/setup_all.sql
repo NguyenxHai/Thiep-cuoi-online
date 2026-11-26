@@ -35,7 +35,7 @@ END $$;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'pricing_package') THEN
-    CREATE TYPE public.pricing_package AS ENUM ('basic', 'premium');
+    CREATE TYPE public.pricing_package AS ENUM ('basic', 'premium', 'vip');
   END IF;
 END $$;
 
@@ -166,7 +166,7 @@ CREATE TABLE IF NOT EXISTS public.weddings (
   CONSTRAINT chk_weddings_album_array CHECK (jsonb_typeof(album_urls) = 'array'),
   CONSTRAINT chk_weddings_basic_max_10_photos CHECK (package_type <> 'basic' OR jsonb_array_length(album_urls) <= 10),
   CONSTRAINT chk_weddings_premium_max_30_photos CHECK (package_type <> 'premium' OR jsonb_array_length(album_urls) <= 30),
-  CONSTRAINT chk_weddings_premium_no_expiry CHECK (package_type <> 'premium' OR expires_at IS NULL)
+  CONSTRAINT chk_weddings_premium_no_expiry CHECK (package_type NOT IN ('premium', 'vip') OR expires_at IS NULL)
 );
 
 ALTER TABLE public.weddings ADD COLUMN IF NOT EXISTS og_image_url TEXT NULL;
@@ -226,6 +226,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
   package_price_vnd INTEGER NOT NULL CHECK (package_price_vnd >= 0),
   customer_name VARCHAR(120) NOT NULL,
   customer_zalo_phone VARCHAR(30) NOT NULL,
+  custom_idea TEXT NULL,
   clipboard_message TEXT NOT NULL,
   status public.order_status NOT NULL DEFAULT 'pending',
   telegram_notified BOOLEAN NOT NULL DEFAULT false,
@@ -279,17 +280,26 @@ VALUES
     NULL,
     'Lưu giữ trọn vẹn bộ ảnh cưới chất lượng cao lên tới 30 tấm và bảo toàn kỷ niệm vĩnh viễn.',
     '["Áp dụng cho mọi mẫu giao diện trong kho","Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược","Tối đa 30 ảnh cưới trong thư viện ảnh","Giữ liên kết hoạt động vĩnh viễn làm kỷ niệm"]'::jsonb
+  ),
+  (
+    'vip',
+    'Gói Premium',
+    799000,
+    NULL,
+    NULL,
+    'Tùy biến thiết kế & số lượng ảnh theo ý tưởng riêng, tặng kèm 1 video kỷ niệm dưới 30 giây.',
+    '["Thiết kế & tùy chỉnh bố cục theo ý tưởng riêng của hai bạn","Số lượng ảnh cưới trong album tùy chọn không giới hạn","Thêm 1 video kỷ niệm dưới 30 giây ngay trên phần lời chúc","Đội ngũ hỗ trợ dựng và gắn video trực tiếp khi nhận video từ bạn","Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược","Giữ liên kết hoạt động vĩnh viễn làm kỷ niệm"]'::jsonb
   )
 ON CONFLICT (package_type) DO NOTHING;
 
--- 7. Bucket công khai lưu ảnh cưới & nhạc nền (Supabase Storage)
+-- 7. Bucket công khai lưu ảnh cưới, nhạc nền & video (Supabase Storage)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'wedding-media',
   'wedding-media',
   true,
-  15728640,
-  ARRAY['image/jpeg','image/png','image/webp','image/heic','audio/mpeg','audio/wav','audio/x-wav','audio/mp4','audio/m4a','audio/ogg']
+  36700160,
+  ARRAY['image/jpeg','image/png','image/webp','image/heic','audio/mpeg','audio/wav','audio/x-wav','audio/mp4','audio/m4a','audio/ogg','video/mp4','video/webm','video/quicktime']
 )
 ON CONFLICT (id) DO NOTHING;
 

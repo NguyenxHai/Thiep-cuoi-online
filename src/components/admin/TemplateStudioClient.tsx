@@ -331,7 +331,7 @@ export function TemplateStudioClient({
   const [pricingPackages, setPricingPackages] = useState<PricingPackageSpec[]>([]);
   const [isLoadingPricing, setIsLoadingPricing] = useState(true);
   const [pricingError, setPricingError] = useState<string | null>(null);
-  const [selectedPricingCode, setSelectedPricingCode] = useState<'basic' | 'premium'>('basic');
+  const [selectedPricingCode, setSelectedPricingCode] = useState<PricingPackageSpec['code']>('basic');
 
   const [isGeneratingQr, setIsGeneratingQr] = useState(false);
   const [mobileQrModal, setMobileQrModal] = useState<{
@@ -1321,7 +1321,7 @@ export function TemplateStudioClient({
               )}
 
               {pricingPackages.length > 0 && (
-                <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="grid gap-2.5 sm:grid-cols-3">
                   {pricingPackages.map((pkg) => {
                     const isSelected = selectedPricingCode === pkg.code;
                     return (

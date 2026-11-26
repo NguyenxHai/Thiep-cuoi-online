@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AnimationProfileProvider } from '@/components/shared/ScrollReveal';
+import { resolveEffectiveWeddingPackageType } from '@/config/pricing-packages';
 import {
   getFontPairVariableClasses,
   getStaticTemplateFontVariableClasses,
@@ -17,6 +18,7 @@ import {
 } from '@/utils/guest-personalization';
 import { MusicPlayerButton } from './MusicPlayerButton';
 import { SplashEnvelope } from './SplashEnvelope';
+import { WeddingVideoContext } from './WeddingVideoShowcase';
 import {
   buildWeddingThemeCssVars,
   WeddingThemeCssVarsProvider,
@@ -108,6 +110,7 @@ export function WeddingInvitationShell({
     isPlaying,
     openInvitation,
     toggleMusic,
+    pauseMusic,
     handleAudioInactive,
   } = useInvitationAudio({
     musicUrl: wedding.music_url,
@@ -116,11 +119,11 @@ export function WeddingInvitationShell({
       layoutVariant === 'love-letter-toast'
         ? 1750
         : layoutVariant === 'long-phung-red' ||
-            layoutVariant === 'baroque-crimson' ||
-            layoutVariant === 'long-phung-green' ||
-            layoutVariant === 'livestream-on-air' ||
-            layoutVariant === 'vintage-collage' ||
-            layoutVariant === 'crimson-double-happiness'
+          layoutVariant === 'baroque-crimson' ||
+          layoutVariant === 'long-phung-green' ||
+          layoutVariant === 'livestream-on-air' ||
+          layoutVariant === 'vintage-collage' ||
+          layoutVariant === 'crimson-double-happiness'
           ? 750
           : 650,
   });
@@ -191,10 +194,32 @@ export function WeddingInvitationShell({
     aiConfig: effectiveAiConfig,
   });
 
+  const effectivePackageType = resolveEffectiveWeddingPackageType(
+    wedding.package_type,
+    wedding.custom_config,
+  );
+  const videoContextValue = useMemo(
+    () => ({
+      allowVideo: effectivePackageType === 'vip',
+      videoUrl: wedding.custom_config?.video_url?.trim() || null,
+      videoTitle: wedding.custom_config?.video_title?.trim() || null,
+      videoDurationSeconds: wedding.custom_config?.video_duration_seconds ?? null,
+      pauseBackgroundMusic: pauseMusic,
+    }),
+    [
+      effectivePackageType,
+      wedding.custom_config?.video_url,
+      wedding.custom_config?.video_title,
+      wedding.custom_config?.video_duration_seconds,
+      pauseMusic,
+    ],
+  );
+
   return (
     <WeddingThemeCssVarsProvider cssVars={cssVars} fontClassName={fontClassName}>
       <AnimationProfileProvider profile={effectiveAiConfig?.animationProfile ?? 'editorial-slide'}>
-        <div
+        <WeddingVideoContext.Provider value={videoContextValue}>
+          <div
           data-wedding-theme-root="true"
           className={`relative min-h-[100dvh] overflow-x-clip transition-colors duration-300 ${fontClassName}`}
           style={{
@@ -253,14 +278,15 @@ export function WeddingInvitationShell({
               hidden={isTypingOrKeyboardOpen}
               position={
                 layoutVariant === 'love-letter-toast' ||
-                layoutVariant === 'vintage-collage' ||
-                layoutVariant === 'crimson-double-happiness'
+                  layoutVariant === 'vintage-collage' ||
+                  layoutVariant === 'crimson-double-happiness'
                   ? 'top-right'
                   : 'bottom-right'
               }
             />
           )}
         </div>
+        </WeddingVideoContext.Provider>
       </AnimationProfileProvider>
     </WeddingThemeCssVarsProvider>
   );

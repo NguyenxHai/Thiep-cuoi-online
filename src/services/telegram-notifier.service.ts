@@ -147,15 +147,20 @@ async function dispatchNotification(
 export async function sendOrderTelegramNotification(
   order: OrderRecord,
 ): Promise<TelegramNotifyResult> {
-  const pkgSpec = getPricingPackageSpec(order.package_type);
+  const effectivePkgType =
+    order.package_type === 'vip' || order.package_price_vnd >= 700000
+      ? 'vip'
+      : order.package_type;
+  const pkgSpec = getPricingPackageSpec(effectivePkgType);
   const subject = `[Đơn Thiệp Mới] ${order.customer_name} - ${order.template_name}`;
   const messageLines = [
     `Khách hàng: ${order.customer_name}`,
     `Số Zalo liên hệ: ${order.customer_zalo_phone}`,
     `Mẫu chọn: ${order.template_name}`,
     `Gói dịch vụ: ${pkgSpec.name} (${pkgSpec.price_display})`,
+    order.custom_idea ? `Ý tưởng thiết kế / ghi chú: ${order.custom_idea}` : null,
     `Thời gian đặt: ${new Date(order.created_at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}`,
-  ];
+  ].filter(Boolean) as string[];
 
   return dispatchNotification(subject, messageLines);
 }
