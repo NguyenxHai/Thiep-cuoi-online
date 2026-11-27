@@ -85,6 +85,12 @@ npm run dev
 | Trang không tồn tại | `/khong-ton-tai-abc` |
 | Quản trị | `/admin`, `/admin/studio` |
 
+Cách vào hai trang cần mã khi chạy trên máy (chỉ dùng ở `http://localhost:3000`, không dùng cho môi trường thật):
+
+- **Trang quản lý của cặp đôi**: mã PIN của thiệp mẫu `phuong-huan-wedding` được đặt sẵn trong dữ liệu mock, xem `src/data/mock-admin-store.ts:51`. Nhập sai 5 lần trong 15 phút sẽ bị khóa tạm (`src/security/portal-passcode-guard.ts:17-20`); khi đó khởi động lại `npm run dev`.
+- **Quản trị**: khi máy chưa có tệp `.env.local` khai báo `ADMIN_ACCESS_PASSWORD` hoặc `ADMIN_ACCESS_PIN`, hệ thống dùng mật khẩu mặc định cho môi trường máy cục bộ, xem `src/config/env.ts:312-319`. Không tự tạo `.env.local` có các biến này, vì khi đó mật khẩu mặc định không còn tác dụng.
+- Dữ liệu mock chỉ nằm trong bộ nhớ: mọi thay đổi lưu khi kiểm tra (lời chúc, cấu hình thiệp, mẫu) mất sau khi khởi động lại `npm run dev`. Không cần dọn dữ liệu sau khi kiểm tra.
+
 ### 2.3. Kích thước màn hình bắt buộc
 
 375 px (điện thoại), 768 px (máy tính bảng), 1280 px (máy tính). Mỗi nhiệm vụ có thay đổi hiển thị phải chụp ảnh **trước và sau** ở cả ba kích thước cho các trang bị ảnh hưởng.
@@ -609,6 +615,6 @@ Câu hỏi cần chủ dự án trả lời:
 
 Các phần dưới đây mới chỉ được xem qua mã nguồn, chưa xem trên trình duyệt. Trước khi làm nhiệm vụ liên quan, agy cần xem trực tiếp, chụp ảnh hiện trạng và bổ sung vấn đề phát hiện thêm vào báo cáo (đặt mã tiếp theo HT-34, HT-35...):
 
-- Khu quản trị `/admin` và `/admin/studio` (cần cách đăng nhập trong môi trường phát triển).
-- Trang quản lý của cặp đôi sau khi mở khóa bằng PIN (dữ liệu mock chưa có PIN thử).
+- Khu quản trị `/admin` và `/admin/studio` (cách đăng nhập khi chạy trên máy: mục 2.2).
+- Trang quản lý của cặp đôi sau khi mở khóa bằng PIN (mã PIN thử: mục 2.2).
 - Toàn bộ 12 mẫu thiệp ở 375 px (mới xem một phần).
