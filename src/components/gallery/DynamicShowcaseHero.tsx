@@ -247,9 +247,8 @@ export function DynamicShowcaseHero({
                 Bắt đầu
               </SmoothScrollLink>
               <ZaloConsultButton
-                variant="outline"
+                variant="outline-dark"
                 label="Nhắn Zalo tư vấn"
-                className="border-white/30 bg-white/10 text-white hover:border-white/60 hover:bg-white/20"
               />
             </div>
           </div>

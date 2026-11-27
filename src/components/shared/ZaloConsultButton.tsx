@@ -1,6 +1,6 @@
 import { SITE_CONTACT_INFO } from '@/config/site-contact';
 
-export type ZaloButtonVariant = 'primary' | 'outline' | 'floating';
+export type ZaloButtonVariant = 'primary' | 'outline' | 'outline-dark' | 'floating';
 
 interface ZaloConsultButtonProps {
   href?: string;
@@ -18,6 +18,8 @@ const VARIANT_CLASSES: Record<ZaloButtonVariant, string> = {
     'inline-flex min-h-[44px] items-center justify-center rounded-full bg-zalo px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90',
   outline:
     'inline-flex min-h-[44px] items-center justify-center rounded-full border border-zalo bg-transparent px-5 py-2.5 text-sm font-semibold text-zalo transition hover:bg-zalo/10',
+  'outline-dark':
+    'inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white/70 hover:bg-white/20',
   floating:
     'inline-flex min-h-[44px] items-center justify-center rounded-full bg-zalo px-5 py-2.5 text-sm font-semibold text-white shadow-lg ring-2 ring-white transition hover:scale-[1.02] hover:opacity-95',
 };
