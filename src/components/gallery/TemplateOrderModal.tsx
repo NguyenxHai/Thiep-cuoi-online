@@ -3,6 +3,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import {
+  Button,
+  Dialog,
+  Field,
+  FieldHint,
+  Input,
+  Label,
+  Notice,
+  PriceTag,
+  Textarea,
+} from '@/components/ui';
+import {
   PRICING_PACKAGE_LIST,
   type PricingPackageSpec,
   type PricingPackageType,
@@ -27,7 +38,7 @@ interface SubmittedOrderState {
 
 /**
  * Cửa sổ nổi tiếp nhận yêu cầu đặt làm mẫu thiệp:
- * - Lưu thông tin đơn hàng (Gói 199k/399k, Tên, Số Zalo) xuống máy chủ và báo về Telegram Bot.
+ * - Lưu thông tin đơn hàng (Gói 199k/399k/799k, Tên, Số Zalo) xuống máy chủ và báo về Telegram Bot.
  * - Tự động sao chép ngữ cảnh "Mình muốn đặt mẫu [Tên mẫu] - Gói [Giá]" vào bộ nhớ máy để khách dán ngay khi mở Zalo.
  */
 export function TemplateOrderModal({
@@ -51,26 +62,10 @@ export function TemplateOrderModal({
     setSelectedPackage(initialPackageType);
   }, [initialPackageType, isOpen]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) {
-    return null;
-  }
-
-  const primaryColor = template.default_config.primary_color ?? '#8C3B4A';
+  const hasUnsavedInput = Boolean(
+    !submittedState &&
+      (customerName.trim() || customerPhone.trim() || customIdea.trim()),
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -138,198 +133,141 @@ export function TemplateOrderModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="order-modal-title"
-      onClick={handleResetAndClose}
+    <Dialog
+      open={isOpen}
+      onClose={handleResetAndClose}
+      title={template.name}
+      description="Đặt làm mẫu thiệp cưới trực tuyến"
+      closeOnBackdropClick={!hasUnsavedInput}
     >
-      <div
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4 border-b border-black/10 pb-4">
-          <div>
-            <p
-              className="text-xs font-semibold uppercase tracking-[0.2em]"
-              style={{ color: primaryColor }}
-            >
-              Đặt Làm Mẫu Thiệp
-            </p>
-            <h3
-              id="order-modal-title"
-              className="mt-1 text-xl font-semibold text-[#2D2426] sm:text-2xl"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-            >
-              {template.name}
-            </h3>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleResetAndClose}
-            className="rounded-full border border-black/15 px-3.5 py-1.5 text-xs font-semibold text-[#2D2426] transition hover:bg-black/5"
-          >
-            Đóng
-          </button>
-        </div>
-
-        {!submittedState ? (
-          <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-            {/* Bước 1: Chọn gói dịch vụ */}
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#2D2426]/80">
-                Chọn gói dịch vụ
-              </p>
-              <div className="mt-2.5 grid gap-2.5">
-                {pricingPackages.map((pkg) => {
-                  const isSelected = selectedPackage === pkg.code;
-                  return (
-                    <button
-                      key={pkg.code}
-                      type="button"
-                      onClick={() => setSelectedPackage(pkg.code)}
-                      aria-pressed={isSelected}
-                      className={`rounded-2xl border p-3.5 text-left transition ${
-                        isSelected
-                          ? 'border-[#8C3B4A] bg-[#FFF9FA] ring-1 ring-[#8C3B4A]'
-                          : 'border-black/15 bg-[#FAF8F5] hover:border-black/30'
-                      }`}
-                    >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#2D2426]">{pkg.name}</span>
-                        <span className="text-sm font-bold text-[#8C3B4A]">
-                          {pkg.price_display}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-[#2D2426]/75">
-                        {pkg.photo_limit_label} - {pkg.retention_label}
-                        {pkg.allow_video ? ' - Kèm 1 video dưới 30s' : ''}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
+      {!submittedState ? (
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Bước 1: Chọn gói dịch vụ */}
+          <fieldset className="space-y-2.5">
+            <legend className="text-sm font-semibold text-site-ink">
+              Chọn gói dịch vụ
+            </legend>
+            <div className="grid gap-2.5">
+              {pricingPackages.map((pkg) => {
+                const isSelected = selectedPackage === pkg.code;
+                return (
+                  <button
+                    key={pkg.code}
+                    type="button"
+                    onClick={() => setSelectedPackage(pkg.code)}
+                    aria-pressed={isSelected}
+                    className={`rounded-2xl border p-3.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-surface ${
+                      isSelected
+                        ? 'border-site-accent bg-site-accent-soft/50 ring-1 ring-site-accent'
+                        : 'border-site-line-strong bg-site-surface-soft hover:border-site-accent/60'
+                    }`}
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-sm font-semibold text-site-ink">{pkg.name}</span>
+                      <PriceTag
+                        priceText={pkg.price_display}
+                        size="sm"
+                        className="text-site-accent-text"
+                      />
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-site-muted">
+                      {pkg.photo_limit_label} - {pkg.retention_label}
+                      {pkg.allow_video ? ' - Kèm 1 video dưới 30s' : ''}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
+          </fieldset>
 
-            {selectedPackage === 'vip' && (
-              <div className="rounded-2xl border border-[#8C3B4A]/25 bg-[#FFF9FA] p-4">
-                <label
-                  htmlFor="order-custom-idea"
-                  className="block text-xs font-semibold text-[#2D2426]"
-                >
+          {selectedPackage === 'vip' && (
+            <div className="rounded-2xl border border-site-line bg-site-accent-soft/40 p-4">
+              <Field id="order-custom-idea">
+                <Label>
                   Ý tưởng làm thiệp theo yêu cầu (tùy chọn số lượng ảnh &amp; video dưới 30s)
-                </label>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#2D2426]/70">
+                </Label>
+                <FieldHint>
                   Bạn có thể mô tả phong cách mong muốn, dự kiến số lượng ảnh và video sẽ gửi qua Zalo để cửa hàng hoàn thiện và gắn video lên thiệp cho bạn.
-                </p>
-                <textarea
-                  id="order-custom-idea"
+                </FieldHint>
+                <Textarea
                   rows={3}
                   maxLength={1000}
                   value={customIdea}
                   onChange={(event) => setCustomIdea(event.target.value)}
                   placeholder="Ví dụ: Thiết kế theo tông đỏ truyền thống, khoảng 40 ảnh cưới và gắn 1 video kỷ niệm 25 giây ở trên phần lời chúc..."
-                  className="mt-2 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-xs outline-none focus:border-[#8C3B4A]"
                 />
-              </div>
-            )}
-
-            {/* Bước 2: Nhập Tên và Số điện thoại (Zalo) */}
-            <div>
-              <label
-                htmlFor="order-customer-name"
-                className="block text-xs font-semibold text-[#2D2426]"
-              >
-                Tên của bạn (hoặc tên cặp đôi)
-              </label>
-              <input
-                id="order-customer-name"
-                type="text"
-                required
-                value={customerName}
-                onChange={(event) => setCustomerName(event.target.value)}
-                placeholder="Ví dụ: Nguyễn Văn Huấn"
-                className="mt-1.5 w-full rounded-xl border border-black/15 px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
-              />
+              </Field>
             </div>
+          )}
 
-            <div>
-              <label
-                htmlFor="order-customer-phone"
-                className="block text-xs font-semibold text-[#2D2426]"
-              >
-                Số điện thoại (Zalo) để nhận tư vấn và nhận thiệp
-              </label>
-              <input
-                id="order-customer-phone"
-                type="tel"
-                required
-                value={customerPhone}
-                onChange={(event) => setCustomerPhone(event.target.value)}
-                placeholder="Ví dụ: 0912345678"
-                className="mt-1.5 w-full rounded-xl border border-black/15 px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
-              />
-            </div>
-
-            {errorMessage && (
-              <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
-                {errorMessage}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="inline-flex w-full items-center justify-center rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:opacity-90 disabled:opacity-60"
-              style={{ backgroundColor: primaryColor }}
-            >
-              {isSubmitting ? 'Đang gửi yêu cầu...' : 'Gửi Yêu Cầu'}
-            </button>
-          </form>
-        ) : (
-          <div className="mt-6 space-y-5">
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">
-              Đã gửi thông tin! Chuyển sang Zalo để nhận tư vấn...
-            </div>
-
-            <div className="rounded-2xl border border-black/10 bg-[#FAF8F5] p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-[#2D2426]/80">
-                  {submittedState.copiedAutomatically
-                    ? 'Nội dung đã được tự động sao chép, bạn chỉ cần Dán vào khung chat Zalo:'
-                    : 'Vui lòng sao chép nội dung dưới đây và Dán vào khung chat Zalo:'}
-                </p>
-                <button
-                  type="button"
-                  onClick={handleCopyAgain}
-                  className="shrink-0 rounded-full border border-black/15 bg-white px-3 py-1 text-[11px] font-semibold text-[#2D2426] transition hover:border-[#8C3B4A]"
-                >
-                  {manualCopied ? 'Đã sao chép' : 'Sao chép lại'}
-                </button>
-              </div>
-              <p className="mt-2.5 rounded-xl border border-black/10 bg-white p-3 text-xs font-medium text-[#2D2426]">
-                {submittedState.clipboardMessage}
-              </p>
-            </div>
-
-            <ZaloConsultButton
-              href={submittedState.zaloUrl}
-              label="Nhắn Zalo ngay"
-              className="w-full py-3.5"
+          {/* Bước 2: Nhập Tên và Số điện thoại (Zalo) */}
+          <Field id="order-customer-name" required>
+            <Label>Tên của bạn (hoặc tên cặp đôi)</Label>
+            <Input
+              type="text"
+              data-autofocus
+              value={customerName}
+              onChange={(event) => setCustomerName(event.target.value)}
+              placeholder="Ví dụ: Nguyễn Văn Huấn"
             />
+          </Field>
 
-            <button
-              type="button"
-              onClick={handleResetAndClose}
-              className="inline-flex w-full items-center justify-center rounded-full border border-black/15 px-6 py-2.5 text-xs font-semibold text-[#2D2426] transition hover:bg-black/5"
-            >
-              Đóng cửa sổ
-            </button>
+          <Field id="order-customer-phone" required>
+            <Label>Số điện thoại (Zalo) để nhận tư vấn và nhận thiệp</Label>
+            <Input
+              type="tel"
+              value={customerPhone}
+              onChange={(event) => setCustomerPhone(event.target.value)}
+              placeholder="Ví dụ: 0912345678"
+            />
+          </Field>
+
+          {errorMessage && <Notice variant="danger">{errorMessage}</Notice>}
+
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            fullWidth
+            loading={isSubmitting}
+            loadingLabel="Đang gửi yêu cầu..."
+          >
+            Gửi yêu cầu
+          </Button>
+        </form>
+      ) : (
+        <div className="space-y-5">
+          <Notice variant="success">
+            Đã gửi thông tin thành công. Bạn có thể mở Zalo để cửa hàng tư vấn và tiếp nhận thông tin cưới ngay.
+          </Notice>
+
+          <div className="rounded-2xl border border-site-line bg-site-surface-soft p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-site-ink">
+                {submittedState.copiedAutomatically
+                  ? 'Nội dung đã được tự động sao chép, bạn chỉ cần Dán vào khung chat Zalo:'
+                  : 'Vui lòng sao chép nội dung dưới đây và Dán vào khung chat Zalo:'}
+              </p>
+              <Button variant="secondary" size="sm" onClick={handleCopyAgain}>
+                {manualCopied ? 'Đã sao chép' : 'Sao chép lại'}
+              </Button>
+            </div>
+            <p className="mt-2.5 rounded-xl border border-site-line bg-site-surface p-3 text-sm font-medium text-site-ink">
+              {submittedState.clipboardMessage}
+            </p>
           </div>
-        )}
-      </div>
-    </div>
+
+          <ZaloConsultButton
+            href={submittedState.zaloUrl}
+            label="Nhắn Zalo ngay"
+            className="w-full"
+          />
+
+          <Button variant="secondary" size="md" fullWidth onClick={handleResetAndClose}>
+            Đóng cửa sổ
+          </Button>
+        </div>
+      )}
+    </Dialog>
   );
 }
