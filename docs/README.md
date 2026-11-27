@@ -12,3 +12,5 @@ Thư mục này tập hợp các tài liệu thiết kế hệ thống và chu�
 
 1. **Tài liệu kiến trúc hệ thống**: Phân tích chi tiết mô hình Một Mẫu giao diện - Nhiều Đám cưới, quy trình nạp nội dung theo đường dẫn riêng và cơ chế chuyển đổi mẫu thiệp không mất nội dung. Xem chi tiết tại [Kiến trúc hệ thống](architecture.md).
 2. **Tài liệu đặc tả nghiệp vụ đám cưới Việt Nam**: Định nghĩa chi tiết cấu trúc thông tin Nhà Trai - Nhà Gái, thông tin phụ huynh, lịch âm dương, tài khoản mừng cưới hai bên, câu chuyện tình yêu, vòng đời thiệp và kiểm duyệt sổ lưu bút. Xem chi tiết tại [Đặc tả nghiệp vụ](domain-specifications.md).
+3. **Quy chuẩn phong cách giao diện**: Bảng màu, kiểu chữ, bố cục, thành phần dùng chung, khả năng tiếp cận, giọng văn và quy ước tối thiểu cho các mẫu thiệp. Mọi thay đổi giao diện phải tuân theo tài liệu này. Xem chi tiết tại [Quy chuẩn giao diện](design-system.md).
+4. **Kế hoạch cải thiện giao diện**: Hiện trạng đã khảo sát, các quyết định đã chốt của chủ dự án, danh sách nhiệm vụ theo giai đoạn kèm tiêu chí nghiệm thu và mẫu báo cáo. Xem chi tiết tại [Kế hoạch cải thiện giao diện](ui-improvement-plan.md).
