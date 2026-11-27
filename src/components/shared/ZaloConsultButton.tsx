@@ -5,17 +5,21 @@ export type ZaloButtonVariant = 'primary' | 'outline' | 'floating';
 interface ZaloConsultButtonProps {
   href?: string;
   label?: string;
+  ariaLabel?: string;
   variant?: ZaloButtonVariant;
   className?: string;
 }
 
+const FOCUS_RING =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg';
+
 const VARIANT_CLASSES: Record<ZaloButtonVariant, string> = {
   primary:
-    'inline-flex items-center justify-center rounded-full bg-[#0068FF] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-sm transition hover:opacity-90',
+    'inline-flex min-h-[44px] items-center justify-center rounded-full bg-zalo px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90',
   outline:
-    'inline-flex items-center justify-center rounded-full border border-[#0068FF] bg-white px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#0068FF] transition hover:bg-[#0068FF]/5',
+    'inline-flex min-h-[44px] items-center justify-center rounded-full border border-zalo bg-transparent px-5 py-2.5 text-sm font-semibold text-zalo transition hover:bg-zalo/10',
   floating:
-    'inline-flex items-center justify-center rounded-full bg-[#0068FF] px-5 py-3 text-xs font-semibold text-white shadow-lg ring-2 ring-white transition hover:scale-[1.02] hover:opacity-95',
+    'inline-flex min-h-[44px] items-center justify-center rounded-full bg-zalo px-5 py-2.5 text-sm font-semibold text-white shadow-lg ring-2 ring-white transition hover:scale-[1.02] hover:opacity-95',
 };
 
 /**
@@ -24,6 +28,7 @@ const VARIANT_CLASSES: Record<ZaloButtonVariant, string> = {
 export function ZaloConsultButton({
   href = SITE_CONTACT_INFO.zaloHref,
   label = 'Nhắn Zalo ngay',
+  ariaLabel,
   variant = 'primary',
   className = '',
 }: ZaloConsultButtonProps) {
@@ -32,7 +37,8 @@ export function ZaloConsultButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${VARIANT_CLASSES[variant]} ${className}`.trim()}
+      aria-label={ariaLabel ?? `${label} (mở trong cửa sổ mới)`}
+      className={`${VARIANT_CLASSES[variant]} ${FOCUS_RING} ${className}`.trim()}
     >
       {label}
     </a>

@@ -1,72 +1,54 @@
-import Link from 'next/link';
 import { AdminAccessTrigger } from '@/components/shared/AdminAccessTrigger';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
+import { ButtonLink, Eyebrow } from '@/components/ui';
 import { SITE_CONTACT_INFO } from '@/config/site-contact';
+import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
 
 interface SiteFooterProps {
   tone?: 'light' | 'dark';
+  sampleSlug?: string;
+  hideFloatingZalo?: boolean;
 }
+
+const LINK_FOCUS =
+  'rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg';
 
 /**
  * Chân trang thông tin liên hệ dùng chung cho Trang chủ và Trang Chi tiết Mẫu thiệp.
  */
-export function SiteFooter({ tone = 'light' }: SiteFooterProps) {
+export function SiteFooter({
+  tone = 'light',
+  sampleSlug = MOCK_WEDDING_PHUONG_HUAN.slug,
+  hideFloatingZalo = false,
+}: SiteFooterProps) {
   const isDark = tone === 'dark';
 
   return (
     <>
       <footer
         id="lien-he"
-        className={`mt-16 scroll-mt-6 border-t pb-24 sm:pb-12 ${
-          isDark
-            ? 'border-white/10 bg-[#120C0E] text-white'
-            : 'border-black/10 bg-white text-[#2D2426]'
-        }`}
+        data-tone={isDark ? 'dark' : undefined}
+        className="mt-16 scroll-mt-6 border-t border-site-line bg-site-surface pb-28 text-site-ink sm:pb-14"
       >
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:py-12">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
           <div className="grid gap-8 md:grid-cols-12">
             <div className="md:col-span-5">
-              <p
-                className={`text-xs font-semibold uppercase tracking-[0.22em] ${
-                  isDark ? 'text-[#F06C88]' : 'text-[#8C3B4A]'
-                }`}
-              >
-                Thông Tin Liên Hệ
-              </p>
-              <h2
-                className={`mt-2 text-xl font-semibold ${isDark ? 'text-white' : 'text-[#2D2426]'}`}
-                style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-              >
+              <Eyebrow>Thông tin liên hệ</Eyebrow>
+              <h2 className="font-serifEditorial mt-2 text-xl font-semibold text-site-ink">
                 {SITE_CONTACT_INFO.brandName}
               </h2>
-              <p
-                className={`mt-2.5 text-xs leading-relaxed ${
-                  isDark ? 'text-white/70' : 'text-[#2D2426]/75'
-                }`}
-              >
+              <p className="mt-2.5 text-sm leading-relaxed text-site-muted">
                 {SITE_CONTACT_INFO.tagline}
               </p>
             </div>
 
-            <div
-              className={`space-y-2 text-xs md:col-span-4 ${
-                isDark ? 'text-white/80' : 'text-[#2D2426]/85'
-              }`}
-            >
-              <p
-                className={`font-semibold uppercase tracking-wider ${
-                  isDark ? 'text-white' : 'text-[#2D2426]'
-                }`}
-              >
-                Kênh hỗ trợ cặp đôi
-              </p>
+            <div className="space-y-2 text-sm text-site-muted md:col-span-4">
+              <p className="font-semibold text-site-ink">Kênh hỗ trợ cặp đôi</p>
               <p>
                 Hotline:{' '}
                 <a
                   href={SITE_CONTACT_INFO.phoneHref}
-                  className={`font-semibold hover:underline ${
-                    isDark ? 'text-[#F06C88]' : 'text-[#8C3B4A]'
-                  }`}
+                  className={`font-semibold text-site-accent-text hover:underline ${LINK_FOCUS}`}
                 >
                   {SITE_CONTACT_INFO.phoneDisplay}
                 </a>
@@ -77,9 +59,7 @@ export function SiteFooter({ tone = 'light' }: SiteFooterProps) {
                   href={SITE_CONTACT_INFO.zaloHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`font-semibold hover:underline ${
-                    isDark ? 'text-[#F06C88]' : 'text-[#8C3B4A]'
-                  }`}
+                  className={`font-semibold text-site-accent-text hover:underline ${LINK_FOCUS}`}
                 >
                   {SITE_CONTACT_INFO.zaloDisplay}
                 </a>
@@ -88,9 +68,7 @@ export function SiteFooter({ tone = 'light' }: SiteFooterProps) {
                 Hộp thư:{' '}
                 <a
                   href={`mailto:${SITE_CONTACT_INFO.email}`}
-                  className={`font-medium hover:underline ${
-                    isDark ? 'hover:text-[#F06C88]' : 'hover:text-[#8C3B4A]'
-                  }`}
+                  className={`font-medium text-site-ink hover:text-site-accent-text hover:underline ${LINK_FOCUS}`}
                 >
                   {SITE_CONTACT_INFO.email}
                 </a>
@@ -101,58 +79,26 @@ export function SiteFooter({ tone = 'light' }: SiteFooterProps) {
                   href={SITE_CONTACT_INFO.facebookHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`font-medium hover:underline ${
-                    isDark ? 'hover:text-[#F06C88]' : 'hover:text-[#8C3B4A]'
-                  }`}
+                  className={`font-medium text-site-ink hover:text-site-accent-text hover:underline ${LINK_FOCUS}`}
                 >
                   {SITE_CONTACT_INFO.facebookLabel}
                 </a>
               </p>
             </div>
 
-            <div
-              className={`space-y-2 text-xs md:col-span-3 ${
-                isDark ? 'text-white/80' : 'text-[#2D2426]/85'
-              }`}
-            >
-              <p
-                className={`font-semibold uppercase tracking-wider ${
-                  isDark ? 'text-white' : 'text-[#2D2426]'
-                }`}
-              >
-                Văn phòng &amp; Thời gian làm việc
-              </p>
+            <div className="space-y-2 text-sm text-site-muted md:col-span-3">
+              <p className="font-semibold text-site-ink">Văn phòng &amp; Thời gian làm việc</p>
               <p className="leading-relaxed">{SITE_CONTACT_INFO.address}</p>
-              <p
-                className={`leading-relaxed ${
-                  isDark ? 'text-white/65' : 'text-[#2D2426]/70'
-                }`}
-              >
-                {SITE_CONTACT_INFO.workingHours}
-              </p>
+              <p className="leading-relaxed text-site-muted">{SITE_CONTACT_INFO.workingHours}</p>
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                <Link
-                  href="/phuong-huan-wedding"
-                  className={`inline-flex rounded-full border px-4 py-1.5 text-[11px] font-semibold transition ${
-                    isDark
-                      ? 'border-white/25 text-white hover:border-[#F06C88] hover:text-[#F06C88]'
-                      : 'border-[#8C3B4A] text-[#8C3B4A] hover:bg-[#FFF9FA]'
-                  }`}
-                >
+                <ButtonLink href={`/${sampleSlug}`} variant="secondary" size="md">
                   Xem thiệp mẫu thực tế
-                </Link>
-                <ZaloConsultButton className="px-4 py-1.5 text-[11px] normal-case tracking-normal" />
+                </ButtonLink>
               </div>
             </div>
           </div>
 
-          <div
-            className={`mt-8 flex flex-col items-center justify-between gap-3 border-t pt-5 text-[11px] sm:flex-row ${
-              isDark
-                ? 'border-white/10 text-white/55'
-                : 'border-black/10 text-[#2D2426]/60'
-            }`}
-          >
+          <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-site-line pt-5 text-xs text-site-muted sm:flex-row">
             <p>{SITE_CONTACT_INFO.brandName} — Đồng hành cùng ngày trọng đại của hai bạn.</p>
             <AdminAccessTrigger
               variant={isDark ? 'header-dark' : 'footer'}
@@ -163,9 +109,17 @@ export function SiteFooter({ tone = 'light' }: SiteFooterProps) {
       </footer>
 
       {/* Nút nhắn Zalo nổi giúp khách hàng liên hệ tư vấn nhanh từ mọi vị trí trên trang giới thiệu */}
-      <div className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6">
-        <ZaloConsultButton variant="floating" />
-      </div>
+      {!hideFloatingZalo && (
+        <div
+          data-tone={isDark ? 'dark' : undefined}
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:right-6"
+        >
+          <ZaloConsultButton
+            variant="floating"
+            ariaLabel="Nhắn Zalo tư vấn ngay"
+          />
+        </div>
+      )}
     </>
   );
 }

@@ -65,10 +65,10 @@ export function AdminAccessTrigger({
 
   const triggerClassName =
     variant === 'footer'
-      ? 'inline-flex items-center justify-center rounded-full border border-black/15 bg-white px-4 py-1.5 text-[11px] font-semibold text-[#2D2426] transition hover:border-[#8C3B4A] hover:text-[#8C3B4A] disabled:opacity-60'
+      ? 'inline-flex min-h-[44px] items-center justify-center rounded-full border border-site-line-strong bg-site-surface px-4 py-2 text-xs font-semibold text-site-ink transition hover:bg-site-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg disabled:opacity-60'
       : variant === 'header-dark'
-        ? 'inline-flex items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-medium text-white/85 transition hover:bg-white/10 hover:text-white disabled:opacity-60'
-        : 'inline-flex items-center justify-center rounded-full border border-[#8C3B4A]/30 bg-white px-4 py-2 text-xs font-semibold text-[#8C3B4A] transition hover:border-[#8C3B4A] hover:bg-[#FFF9FA] disabled:opacity-60';
+        ? 'inline-flex min-h-[44px] items-center justify-center rounded-full px-4 py-2 text-xs font-medium text-site-muted transition hover:bg-site-surface-soft hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg disabled:opacity-60'
+        : 'inline-flex min-h-[44px] items-center justify-center rounded-full border border-site-accent/40 bg-site-surface px-4 py-2 text-xs font-semibold text-site-accent-text transition hover:border-site-accent hover:bg-site-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg disabled:opacity-60';
 
   return (
     <>
