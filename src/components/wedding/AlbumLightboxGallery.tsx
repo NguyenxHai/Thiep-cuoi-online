@@ -1,7 +1,9 @@
 'use client';
 
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import { useBodyScrollLock, useFocusTrap } from '@/hooks';
 import {
   resolveAlbumThumbUrl,
   useAlbumLightbox,
@@ -56,6 +58,10 @@ export function AlbumLightboxGallery({
     handleTouchEnd,
   } = useAlbumLightbox(photos);
   const themeContext = useWeddingThemeContext();
+  const lightboxRef = useRef<HTMLDivElement>(null);
+  const lightboxOpen = Boolean(activePhoto && activeIndex !== null);
+  useBodyScrollLock(lightboxOpen);
+  useFocusTrap(lightboxRef, lightboxOpen);
   const portalCssVars = themeContext?.cssVars ?? buildWeddingThemeCssVars({ theme, styleCategory });
   const portalFontClass = themeContext?.fontClassName ?? '';
 
@@ -205,10 +211,16 @@ export function AlbumLightboxGallery({
         typeof document !== 'undefined' &&
         createPortal(
           <div
+            ref={lightboxRef}
             className={`fixed inset-0 z-50 flex flex-col items-center justify-center overscroll-contain bg-black/92 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${portalFontClass}`}
             role="dialog"
             aria-modal="true"
             aria-label="Trình xem ảnh cưới phóng to"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                close();
+              }
+            }}
             style={{
               ...portalCssVars,
               fontFamily: 'var(--t-font-body)',

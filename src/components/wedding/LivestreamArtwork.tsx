@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useBodyScrollLock, useFocusTrap } from '@/hooks';
 import type { AlbumPhoto } from '@/types/wedding.types';
 import { CloseIcon } from './ButtonIcons';
 
@@ -80,7 +81,28 @@ export function LivestreamFannedAlbum({ photos }: { photos: AlbumPhoto[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const touchStartXRef = useRef<number | null>(null);
+  const lightboxRef = useRef<HTMLDivElement>(null);
   const total = photos.length;
+
+  useBodyScrollLock(lightboxIndex !== null);
+  useFocusTrap(lightboxRef, lightboxIndex !== null);
+
+  useEffect(() => {
+    if (lightboxIndex === null) {
+      return undefined;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (event.key === 'ArrowRight') {
+        setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % total));
+      } else if (event.key === 'ArrowLeft') {
+        setLightboxIndex((prev) => (prev === null ? null : (prev - 1 + total) % total));
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [lightboxIndex, total]);
 
   useEffect(() => {
     if (total <= 1 || lightboxIndex !== null) {
@@ -203,7 +225,8 @@ export function LivestreamFannedAlbum({ photos }: { photos: AlbumPhoto[] }) {
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-black/90 px-4 py-6 text-white"
+            ref={lightboxRef}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-between overscroll-contain bg-black/90 px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white"
             role="dialog"
             aria-modal="true"
             aria-label="Xem ảnh hậu trường kích thước lớn"
@@ -217,7 +240,7 @@ export function LivestreamFannedAlbum({ photos }: { photos: AlbumPhoto[] }) {
                 type="button"
                 aria-label="Đóng trình xem ảnh"
                 onClick={() => setLightboxIndex(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <CloseIcon className="h-5 w-5" />
               </button>

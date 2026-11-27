@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import { useBodyScrollLock, useFocusTrap } from '@/hooks';
 import { useClipboardCopy } from '@/hooks/useClipboardCopy';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
@@ -39,10 +40,28 @@ export function GiftBoxModal({
   const [isOpen, setIsOpen] = useState(false);
   const [downloadingSide, setDownloadingSide] = useState<string | null>(null);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
+  const modalPanelRef = useRef<HTMLDivElement>(null);
   const { copiedKey, notice: copyNotice, copy } = useClipboardCopy();
   const themeContext = useWeddingThemeContext();
   const portalCssVars = themeContext?.cssVars ?? buildWeddingThemeCssVars({ theme, styleCategory });
   const portalFontClass = themeContext?.fontClassName ?? '';
+
+  useBodyScrollLock(isOpen);
+  useFocusTrap(modalPanelRef, isOpen);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
   if (!bankInfo || bankInfo.length === 0) {
     return null;
@@ -135,15 +154,21 @@ export function GiftBoxModal({
         createPortal(
           <div
             className={`fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/70 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${portalFontClass}`}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Thông tin chuyển khoản mừng cưới"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                setIsOpen(false);
+              }
+            }}
             style={{
               ...portalCssVars,
               fontFamily: 'var(--t-font-body)',
             }}
           >
             <div
+              ref={modalPanelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Thông tin chuyển khoản mừng cưới"
               className="relative max-h-[88dvh] w-full max-w-2xl overflow-y-auto overscroll-contain p-6 shadow-2xl sm:p-8"
               style={{
                 backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
@@ -255,8 +280,8 @@ export function GiftBoxModal({
 
                       <div className="mt-3 space-y-1 text-sm">
                         <p className="font-semibold">{account.bank_name}</p>
-                        <p className="text-xs opacity-75">{account.account_holder}</p>
-                        {account.branch && <p className="text-xs opacity-65">{account.branch}</p>}
+                        <p className="text-sm font-medium opacity-80">{account.account_holder}</p>
+                        {account.branch && <p className="text-sm opacity-70">{account.branch}</p>}
                         <p
                           className="select-all pt-1 font-mono text-base font-semibold tracking-wider"
                           style={{ color: `var(--t-accent, ${theme.primary_color})` }}

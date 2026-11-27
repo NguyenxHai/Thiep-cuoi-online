@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useBodyScrollLock, useFocusTrap } from '@/hooks';
 import type { AlbumPhoto } from '@/types/wedding.types';
 import { CloseIcon } from './ButtonIcons';
 
@@ -26,6 +27,10 @@ export function BurgundyCoverflowAlbum({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [isUserInteracting, setIsUserInteracting] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
+  const lightboxRef = useRef<HTMLDivElement>(null);
+
+  useBodyScrollLock(lightboxIndex !== null);
+  useFocusTrap(lightboxRef, lightboxIndex !== null);
 
   const total = photos.length;
 
@@ -266,7 +271,8 @@ export function BurgundyCoverflowAlbum({
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-black/90 px-3 py-5 text-white"
+            ref={lightboxRef}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-between overscroll-contain bg-black/90 px-3 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white"
             role="dialog"
             aria-modal="true"
             aria-label="Xem ảnh cưới kích thước đầy đủ"
@@ -280,7 +286,7 @@ export function BurgundyCoverflowAlbum({
                 type="button"
                 aria-label="Đóng trình xem ảnh"
                 onClick={() => setLightboxIndex(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <CloseIcon className="h-5 w-5" />
               </button>
@@ -295,7 +301,7 @@ export function BurgundyCoverflowAlbum({
                   type="button"
                   aria-label="Ảnh trước"
                   onClick={() => setLightboxIndex((lightboxIndex - 1 + total) % total)}
-                  className="absolute left-1 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/30"
+                  className="absolute left-1 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
