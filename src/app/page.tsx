@@ -153,7 +153,7 @@ export default async function HomePage() {
                         size="md"
                         fullWidth
                       >
-                        Liên hệ tư vấn
+                        Liên hệ
                       </ButtonLink>
                     ) : (
                       <>
