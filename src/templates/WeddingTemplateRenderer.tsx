@@ -61,6 +61,9 @@ const HoaLuaNauTemplate = dynamic(() =>
 const AnhDaoHongTemplate = dynamic(() =>
   import('./AnhDaoHongTemplate').then((mod) => mod.AnhDaoHongTemplate),
 );
+const ChibiChuHyCamTemplate = dynamic(() =>
+  import('./ChibiChuHyCamTemplate').then((mod) => mod.ChibiChuHyCamTemplate),
+);
 
 interface WeddingTemplateRendererProps {
   payload: RenderedWeddingPayload;
@@ -90,6 +93,19 @@ export function WeddingTemplateRenderer({
 
   const styleCategory = payload.template.style_category;
   const layoutVariant = payload.template.default_config?.layout_variant;
+
+  if (
+    layoutVariant === 'chibi-chu-hy-cam' ||
+    payload.template.slug === 'chibi-chu-hy-cam'
+  ) {
+    return (
+      <ChibiChuHyCamTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (
     layoutVariant === 'anh-dao-hong' ||
