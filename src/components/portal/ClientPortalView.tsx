@@ -11,16 +11,17 @@ import {
   Tabs,
 } from '@/components/ui';
 import type { PricingPackageSpec } from '@/config/pricing-packages';
-import type { AlbumPhoto, BankAccountDetail, PublicWeddingRecord } from '@/types/wedding.types';
+import type { PublicWeddingRecord } from '@/types/wedding.types';
 import type { RsvpAnalyticsSummary, WishRecord } from '@/types/wish.types';
+import {
+  buildPortalSavePayload,
+  EMPTY_PORTAL_FORM_VALUES,
+  mapWeddingToPortalFormValues,
+  type PortalWeddingFormValues,
+} from './portal-wedding-mapper';
 import { PersonalizedInviteGenerator } from './PersonalizedInviteGenerator';
 import { PortalEditWeddingTab } from './PortalEditWeddingTab';
 import { PortalLockScreen } from './PortalLockScreen';
-import type {
-  BankSideFormState,
-  EventSideFormState,
-  FamilySideFormState,
-} from './PortalWeddingFormSections';
 import { RsvpWishesManager } from './RsvpWishesManager';
 
 interface ClientPortalViewProps {
@@ -31,44 +32,6 @@ interface ClientPortalViewProps {
 }
 
 type PortalTabKey = 'edit-info' | 'invite-links' | 'wishes-rsvp';
-
-const EMPTY_FAMILY: FamilySideFormState = {
-  shortName: '',
-  fullName: '',
-  fatherName: '',
-  motherName: '',
-  familyAddress: '',
-};
-
-const EMPTY_EVENT: EventSideFormState = {
-  solarDate: '',
-  lunarDate: '',
-  timeRange: '',
-  venueName: '',
-  address: '',
-  mapUrl: '',
-};
-
-const EMPTY_BANK: BankSideFormState = {
-  bankName: '',
-  accountNumber: '',
-  accountHolder: '',
-};
-
-function findBankBySide(
-  bankInfo: BankAccountDetail[],
-  side: 'groom' | 'bride',
-): BankAccountDetail {
-  return (
-    bankInfo.find((item) => item.side === side) ?? {
-      side,
-      bank_name: '',
-      account_number: '',
-      account_holder: '',
-      qr_image_url: '',
-    }
-  );
-}
 
 /**
  * Cổng tự quản lý và chỉnh sửa thiệp cưới dành riêng cho Cô dâu & Chú rể (/quan-ly/[slug]).
@@ -92,81 +55,10 @@ export function ClientPortalView({
   const [activeTab, setActiveTab] = useState<PortalTabKey>('edit-info');
 
   // Form states sau khi mở khóa
-  const [isActive, setIsActive] = useState(true);
-  const [groomFamily, setGroomFamily] = useState<FamilySideFormState>(EMPTY_FAMILY);
-  const [brideFamily, setBrideFamily] = useState<FamilySideFormState>(EMPTY_FAMILY);
-  const [groomEvent, setGroomEvent] = useState<EventSideFormState>(EMPTY_EVENT);
-  const [brideEvent, setBrideEvent] = useState<EventSideFormState>(EMPTY_EVENT);
-  const [groomBank, setGroomBank] = useState<BankSideFormState>(EMPTY_BANK);
-  const [brideBank, setBrideBank] = useState<BankSideFormState>(EMPTY_BANK);
-  const [groomQrUrl, setGroomQrUrl] = useState('');
-  const [brideQrUrl, setBrideQrUrl] = useState('');
-
-  const [musicUrl, setMusicUrl] = useState('');
-  const [musicTitle, setMusicTitle] = useState('');
-  const [invitationQuote, setInvitationQuote] = useState('');
-  const [ogImageUrl, setOgImageUrl] = useState('');
-  const [albumPhotos, setAlbumPhotos] = useState<AlbumPhoto[]>([]);
-
+  const [formValues, setFormValues] = useState<PortalWeddingFormValues>(EMPTY_PORTAL_FORM_VALUES);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
-
-  function hydrateFormFromWedding(record: PublicWeddingRecord) {
-    setIsActive(record.is_active);
-    setGroomFamily({
-      shortName: record.groom_info.short_name || '',
-      fullName: record.groom_info.full_name || '',
-      fatherName: record.groom_info.father_name || '',
-      motherName: record.groom_info.mother_name || '',
-      familyAddress: record.groom_info.family_address || '',
-    });
-    setBrideFamily({
-      shortName: record.bride_info.short_name || '',
-      fullName: record.bride_info.full_name || '',
-      fatherName: record.bride_info.father_name || '',
-      motherName: record.bride_info.mother_name || '',
-      familyAddress: record.bride_info.family_address || '',
-    });
-    setGroomEvent({
-      solarDate: record.groom_event.solar_date || '',
-      lunarDate: record.groom_event.lunar_date || '',
-      timeRange: record.groom_event.time_range || '',
-      venueName: record.groom_event.venue_name || '',
-      address: record.groom_event.address_text || record.groom_event.address || '',
-      mapUrl: record.groom_event.map_url || '',
-    });
-    setBrideEvent({
-      solarDate: record.bride_event.solar_date || '',
-      lunarDate: record.bride_event.lunar_date || '',
-      timeRange: record.bride_event.time_range || '',
-      venueName: record.bride_event.venue_name || '',
-      address: record.bride_event.address_text || record.bride_event.address || '',
-      mapUrl: record.bride_event.map_url || '',
-    });
-
-    const foundGroomBank = findBankBySide(record.bank_info ?? [], 'groom');
-    setGroomBank({
-      bankName: foundGroomBank.bank_name || '',
-      accountNumber: foundGroomBank.account_number || '',
-      accountHolder: foundGroomBank.account_holder || '',
-    });
-    setGroomQrUrl(foundGroomBank.qr_image_url || '');
-
-    const foundBrideBank = findBankBySide(record.bank_info ?? [], 'bride');
-    setBrideBank({
-      bankName: foundBrideBank.bank_name || '',
-      accountNumber: foundBrideBank.account_number || '',
-      accountHolder: foundBrideBank.account_holder || '',
-    });
-    setBrideQrUrl(foundBrideBank.qr_image_url || '');
-
-    setMusicUrl(record.music_url || '');
-    setMusicTitle(record.music_title || '');
-    setInvitationQuote(record.custom_config?.invitation_quote || '');
-    setOgImageUrl(record.og_image_url || '');
-    setAlbumPhotos([...(record.album_urls ?? [])].sort((a, b) => a.order - b.order));
-  }
 
   async function handleUnlockPortal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -200,7 +92,7 @@ export function ClientPortalView({
       setVerifiedPasscode(trimmedPin);
       setWedding(body.wedding);
       setPackageSpec(body.package_spec);
-      hydrateFormFromWedding(body.wedding);
+      setFormValues(mapWeddingToPortalFormValues(body.wedding));
 
       // Tải danh sách xác nhận tham dự đầy đủ từ cổng kiểm tra Header passcode
       try {
@@ -239,34 +131,6 @@ export function ClientPortalView({
     setSaveSuccess(null);
     setIsSaving(true);
 
-    const bankInfo: BankAccountDetail[] = [];
-    if (
-      groomBank.bankName.trim() &&
-      groomBank.accountNumber.trim() &&
-      groomBank.accountHolder.trim()
-    ) {
-      bankInfo.push({
-        side: 'groom',
-        bank_name: groomBank.bankName.trim(),
-        account_number: groomBank.accountNumber.trim(),
-        account_holder: groomBank.accountHolder.trim(),
-        qr_image_url: groomQrUrl.trim() || null,
-      });
-    }
-    if (
-      brideBank.bankName.trim() &&
-      brideBank.accountNumber.trim() &&
-      brideBank.accountHolder.trim()
-    ) {
-      bankInfo.push({
-        side: 'bride',
-        bank_name: brideBank.bankName.trim(),
-        account_number: brideBank.accountNumber.trim(),
-        account_holder: brideBank.accountHolder.trim(),
-        qr_image_url: brideQrUrl.trim() || null,
-      });
-    }
-
     try {
       const res = await fetch(`/api/weddings/${encodeURIComponent(wedding.id)}`, {
         method: 'PUT',
@@ -274,54 +138,7 @@ export function ClientPortalView({
           'Content-Type': 'application/json',
           'x-wedding-passcode': verifiedPasscode,
         },
-        body: JSON.stringify({
-          is_active: isActive,
-          groom_info: {
-            ...wedding.groom_info,
-            full_name: groomFamily.fullName,
-            short_name: groomFamily.shortName,
-            father_name: groomFamily.fatherName || null,
-            mother_name: groomFamily.motherName || null,
-            family_address: groomFamily.familyAddress || null,
-          },
-          bride_info: {
-            ...wedding.bride_info,
-            full_name: brideFamily.fullName,
-            short_name: brideFamily.shortName,
-            father_name: brideFamily.fatherName || null,
-            mother_name: brideFamily.motherName || null,
-            family_address: brideFamily.familyAddress || null,
-          },
-          groom_event: {
-            ...wedding.groom_event,
-            solar_date: groomEvent.solarDate,
-            lunar_date: groomEvent.lunarDate,
-            time_range: groomEvent.timeRange,
-            venue_name: groomEvent.venueName,
-            address: groomEvent.address,
-            address_text: groomEvent.address,
-            map_url: groomEvent.mapUrl.trim() || null,
-          },
-          bride_event: {
-            ...wedding.bride_event,
-            solar_date: brideEvent.solarDate,
-            lunar_date: brideEvent.lunarDate,
-            time_range: brideEvent.timeRange,
-            venue_name: brideEvent.venueName,
-            address: brideEvent.address,
-            address_text: brideEvent.address,
-            map_url: brideEvent.mapUrl.trim() || null,
-          },
-          music_url: musicUrl.trim() || null,
-          music_title: musicTitle || null,
-          bank_info: bankInfo,
-          og_image_url: ogImageUrl.trim() || null,
-          album_urls: albumPhotos,
-          custom_config: {
-            ...wedding.custom_config,
-            invitation_quote: invitationQuote || null,
-          },
-        }),
+        body: JSON.stringify(buildPortalSavePayload(wedding, formValues)),
       });
 
       const body = (await res.json()) as {
@@ -450,35 +267,76 @@ export function ClientPortalView({
               wedding={wedding}
               packageSpec={packageSpec}
               verifiedPasscode={verifiedPasscode}
-              isActive={isActive}
-              groomFamily={groomFamily}
-              brideFamily={brideFamily}
-              groomEvent={groomEvent}
-              brideEvent={brideEvent}
-              groomBank={groomBank}
-              brideBank={brideBank}
-              musicUrl={musicUrl}
-              musicTitle={musicTitle}
-              invitationQuote={invitationQuote}
-              ogImageUrl={ogImageUrl}
-              albumPhotos={albumPhotos}
+              isActive={formValues.isActive}
+              groomFamily={formValues.groomFamily}
+              brideFamily={formValues.brideFamily}
+              groomEvent={formValues.groomEvent}
+              brideEvent={formValues.brideEvent}
+              groomBank={formValues.groomBank}
+              brideBank={formValues.brideBank}
+              musicUrl={formValues.musicUrl}
+              musicTitle={formValues.musicTitle}
+              invitationQuote={formValues.invitationQuote}
+              ogImageUrl={formValues.ogImageUrl}
+              albumPhotos={formValues.albumPhotos}
               isSaving={isSaving}
               saveError={saveError}
               saveSuccess={saveSuccess}
-              onToggleActive={() => setIsActive((prev) => !prev)}
-              onChangeGroomFamily={(patch) => setGroomFamily((prev) => ({ ...prev, ...patch }))}
-              onChangeBrideFamily={(patch) => setBrideFamily((prev) => ({ ...prev, ...patch }))}
-              onChangeGroomEvent={(patch) => setGroomEvent((prev) => ({ ...prev, ...patch }))}
-              onChangeBrideEvent={(patch) => setBrideEvent((prev) => ({ ...prev, ...patch }))}
-              onChangeGroomBank={(patch) => setGroomBank((prev) => ({ ...prev, ...patch }))}
-              onChangeBrideBank={(patch) => setBrideBank((prev) => ({ ...prev, ...patch }))}
-              onChangeMusic={(nextUrl, nextTitle) => {
-                setMusicUrl(nextUrl);
-                setMusicTitle(nextTitle);
-              }}
-              onChangeInvitationQuote={setInvitationQuote}
-              onChangeOgImageUrl={setOgImageUrl}
-              onChangeAlbumPhotos={setAlbumPhotos}
+              onToggleActive={() =>
+                setFormValues((prev) => ({ ...prev, isActive: !prev.isActive }))
+              }
+              onChangeGroomFamily={(patch) =>
+                setFormValues((prev) => ({
+                  ...prev,
+                  groomFamily: { ...prev.groomFamily, ...patch },
+                }))
+              }
+              onChangeBrideFamily={(patch) =>
+                setFormValues((prev) => ({
+                  ...prev,
+                  brideFamily: { ...prev.brideFamily, ...patch },
+                }))
+              }
+              onChangeGroomEvent={(patch) =>
+                setFormValues((prev) => ({
+                  ...prev,
+                  groomEvent: { ...prev.groomEvent, ...patch },
+                }))
+              }
+              onChangeBrideEvent={(patch) =>
+                setFormValues((prev) => ({
+                  ...prev,
+                  brideEvent: { ...prev.brideEvent, ...patch },
+                }))
+              }
+              onChangeGroomBank={(patch) =>
+                setFormValues((prev) => ({
+                  ...prev,
+                  groomBank: { ...prev.groomBank, ...patch },
+                }))
+              }
+              onChangeBrideBank={(patch) =>
+                setFormValues((prev) => ({
+                  ...prev,
+                  brideBank: { ...prev.brideBank, ...patch },
+                }))
+              }
+              onChangeMusic={(nextUrl, nextTitle) =>
+                setFormValues((prev) => ({
+                  ...prev,
+                  musicUrl: nextUrl,
+                  musicTitle: nextTitle,
+                }))
+              }
+              onChangeInvitationQuote={(value) =>
+                setFormValues((prev) => ({ ...prev, invitationQuote: value }))
+              }
+              onChangeOgImageUrl={(value) =>
+                setFormValues((prev) => ({ ...prev, ogImageUrl: value }))
+              }
+              onChangeAlbumPhotos={(photos) =>
+                setFormValues((prev) => ({ ...prev, albumPhotos: photos }))
+              }
               onSubmit={handleSaveChanges}
             />
           </TabPanel>
