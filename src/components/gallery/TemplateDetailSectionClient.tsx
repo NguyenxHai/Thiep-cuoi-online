@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Badge, Button, Card, PriceTag, SectionHeading } from '@/components/ui';
+import { Badge, Button, ButtonLink, Card, PriceTag, SectionHeading } from '@/components/ui';
 import {
   PRICING_PACKAGE_LIST,
   PRICING_PACKAGES,
@@ -162,14 +162,25 @@ export function TemplateDetailSectionClient({
                 </div>
 
                 <div className="mt-6 border-t border-site-line pt-4">
-                  <Button
-                    variant={isVip || isPremium ? 'primary' : 'secondary'}
-                    size="md"
-                    fullWidth
-                    onClick={() => handleOpenOrderModal(pkg.code)}
-                  >
-                    Đặt làm mẫu này - {pkg.name}
-                  </Button>
+                  {isVip ? (
+                    <ButtonLink
+                      href={zaloUrl}
+                      variant="primary"
+                      size="md"
+                      fullWidth
+                    >
+                      Liên hệ tư vấn
+                    </ButtonLink>
+                  ) : (
+                    <Button
+                      variant={isPremium ? 'primary' : 'secondary'}
+                      size="md"
+                      fullWidth
+                      onClick={() => handleOpenOrderModal(pkg.code)}
+                    >
+                      Đặt làm mẫu này - {pkg.name}
+                    </Button>
+                  )}
                 </div>
               </Card>
             );

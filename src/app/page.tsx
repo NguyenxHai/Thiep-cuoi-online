@@ -11,6 +11,7 @@ import {
   SectionHeading,
   buildButtonClasses,
 } from '@/components/ui';
+import { getZaloConsultUrl } from '@/config/env';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
 import {
   loadEffectivePricingPackageList,
@@ -145,19 +146,32 @@ export default async function HomePage() {
                   </div>
 
                   <div className="mt-6 space-y-2 border-t border-site-line pt-4">
-                    <SmoothScrollLink
-                      href="#danh-sach-mau"
-                      className={buildButtonClasses({
-                        variant: isVip || isPremium ? 'primary' : 'secondary',
-                        size: 'md',
-                        fullWidth: true,
-                      })}
-                    >
-                      Chọn mẫu thiệp
-                    </SmoothScrollLink>
-                    <ButtonLink href={`/${sampleSlug}`} variant="ghost" size="md" fullWidth>
-                      Xem thiệp mẫu
-                    </ButtonLink>
+                    {isVip ? (
+                      <ButtonLink
+                        href={getZaloConsultUrl()}
+                        variant="primary"
+                        size="md"
+                        fullWidth
+                      >
+                        Liên hệ tư vấn
+                      </ButtonLink>
+                    ) : (
+                      <>
+                        <SmoothScrollLink
+                          href="#danh-sach-mau"
+                          className={buildButtonClasses({
+                            variant: isPremium ? 'primary' : 'secondary',
+                            size: 'md',
+                            fullWidth: true,
+                          })}
+                        >
+                          Chọn mẫu thiệp
+                        </SmoothScrollLink>
+                        <ButtonLink href={`/${sampleSlug}`} variant="ghost" size="md" fullWidth>
+                          Xem thiệp mẫu
+                        </ButtonLink>
+                      </>
+                    )}
                   </div>
                 </Card>
               );
