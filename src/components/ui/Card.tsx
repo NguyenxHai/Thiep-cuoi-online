@@ -4,7 +4,7 @@ export type CardVariant = 'surface' | 'soft' | 'highlight';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   variant?: CardVariant;
-  as?: 'div' | 'article' | 'section' | 'aside';
+  as?: 'div' | 'article' | 'section' | 'aside' | 'header';
   children: ReactNode;
 }
 

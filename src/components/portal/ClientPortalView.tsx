@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { AlbumManagerField } from '@/components/shared/AlbumManagerField';
 import { MusicLibrarySelector } from '@/components/shared/MusicLibrarySelector';
@@ -15,6 +14,8 @@ import {
   Label,
   Notice,
   SectionHeading,
+  TabPanel,
+  Tabs,
 } from '@/components/ui';
 import {
   resolveEffectiveWeddingPackageType,
@@ -431,97 +432,66 @@ export function ClientPortalView({
 
   // -------------------- GIAO DIỆN TỰ CHỈNH SỬA SAU KHI MỞ KHÓA --------------------
   return (
-    <div className="min-h-screen bg-[#FAF8F5] px-4 py-8 text-[#2D2426] sm:py-10">
+    <div className="min-h-screen bg-site-bg px-4 py-8 text-site-ink sm:px-6 sm:py-10">
       <div className="mx-auto max-w-5xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-black/10 bg-white px-6 py-5 shadow-xs">
+        <Card
+          as="header"
+          variant="surface"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-3xl"
+        >
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8C3B4A]">
-              Trang Tự Chỉnh Sửa Thiệp Cưới
-            </p>
-            <h1
-              className="mt-1 text-2xl font-semibold sm:text-3xl"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-            >
-              {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
-            </h1>
-            <p className="mt-1 text-xs text-[#2D2426]/75">
-              Đang sử dụng: <span className="font-semibold">{packageSpec.name}</span> (
+            <SectionHeading
+              as="h1"
+              eyebrow="Trang tự chỉnh sửa thiệp cưới"
+              title={`${wedding.groom_info.short_name} & ${wedding.bride_info.short_name}`}
+            />
+            <p className="mt-1 text-sm text-site-muted">
+              Đang sử dụng: <span className="font-semibold text-site-ink">{packageSpec.name}</span> (
               {packageSpec.photo_limit_label} - {packageSpec.retention_label})
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <ZaloConsultButton
-              variant="outline"
-              className="px-4 py-2.5 text-xs normal-case tracking-normal"
-            />
-            <Link
-              href={`/${slug}`}
-              target="_blank"
-              className="rounded-full bg-[#8C3B4A] px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
-            >
+          <div className="flex flex-wrap items-center gap-2.5">
+            <ZaloConsultButton variant="outline" />
+            <ButtonLink href={`/${slug}`} external variant="primary" size="md">
               Xem thiệp của bạn
-            </Link>
-            <button
-              type="button"
+            </ButtonLink>
+            <Button
+              variant="secondary"
+              size="md"
               onClick={() => {
                 setVerifiedPasscode(null);
                 setWedding(null);
                 setPasscodeInput('');
               }}
-              className="rounded-full border border-black/15 px-4 py-2.5 text-xs font-semibold text-[#2D2426] hover:bg-black/5"
             >
               Khóa lại
-            </button>
+            </Button>
           </div>
-        </header>
+        </Card>
 
         {/* Thanh chuyển mục */}
-        <div className="flex flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={() => setActiveTab('edit-info')}
-            aria-pressed={activeTab === 'edit-info'}
-            className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${activeTab === 'edit-info'
-              ? 'bg-[#8C3B4A] text-white'
-              : 'border border-black/15 bg-white text-[#2D2426]'
-              }`}
-          >
-            Tự sửa thông tin &amp; Album ảnh
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('invite-links')}
-            aria-pressed={activeTab === 'invite-links'}
-            className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${activeTab === 'invite-links'
-              ? 'bg-[#8C3B4A] text-white'
-              : 'border border-black/15 bg-white text-[#2D2426]'
-              }`}
-          >
-            Tạo link mời cá nhân hóa
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('wishes-rsvp')}
-            aria-pressed={activeTab === 'wishes-rsvp'}
-            className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${activeTab === 'wishes-rsvp'
-              ? 'bg-[#8C3B4A] text-white'
-              : 'border border-black/15 bg-white text-[#2D2426]'
-              }`}
-          >
-            Khách xác nhận tham dự &amp; Lời chúc ({wishes.length})
-          </button>
-        </div>
+        <Tabs
+          value={activeTab}
+          onChange={(tabId) => setActiveTab(tabId as PortalTabKey)}
+          ariaLabel="Khu vực tự quản lý thiệp cưới"
+          items={[
+            { id: 'edit-info', label: 'Tự sửa thông tin & Album ảnh' },
+            { id: 'invite-links', label: 'Tạo liên kết mời cá nhân hóa' },
+            { id: 'wishes-rsvp', label: 'Xác nhận tham dự & Lời chúc', badge: wishes.length },
+          ]}
+        >
+          {/* TAB 2: TRÌNH TẠO LINK MỜI CÁ NHÂN HÓA */}
+          <TabPanel id="invite-links">
+            <PersonalizedInviteGenerator slug={slug} />
+          </TabPanel>
 
-        {/* TAB 2: TRÌNH TẠO LINK MỜI CÁ NHÂN HÓA */}
-        {activeTab === 'invite-links' && <PersonalizedInviteGenerator slug={slug} />}
-
-        {/* TAB 1: FORM TỰ CHỈNH SỬA THÔNG TIN CƠ BẢN + ALBUM GIỚI HẠN THEO GÓI */}
-        {activeTab === 'edit-info' && (
-          <form
-            onSubmit={handleSaveChanges}
-            className="space-y-8 rounded-3xl border border-black/10 bg-white p-6 shadow-xs sm:p-8"
-          >
+          {/* TAB 1: FORM TỰ CHỈNH SỬA THÔNG TIN CƠ BẢN + ALBUM GIỚI HẠN THEO GÓI */}
+          <TabPanel id="edit-info">
+            <form
+              onSubmit={handleSaveChanges}
+              className="space-y-8 rounded-3xl border border-site-line bg-site-surface p-5 shadow-sm sm:p-8"
+            >
             {/* Công tắc Bật/Tắt thiệp */}
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/10 bg-[#FAF8F5] p-4">
               <div>
@@ -977,18 +947,19 @@ export function ClientPortalView({
                 {isSaving ? 'Đang lưu thay đổi...' : 'Lưu'}
               </button>
             </div>
-          </form>
-        )}
+            </form>
+          </TabPanel>
 
-        {/* TAB 3: BẢNG QUẢN LÝ LỜI CHÚC & ĐIỂM DANH RSVP */}
-        {activeTab === 'wishes-rsvp' && (
-          <RsvpWishesManager
-            slug={slug}
-            wishes={wishes}
-            analytics={analytics}
-            onToggleWishApproval={handleToggleWishApproval}
-          />
-        )}
+          {/* TAB 3: BẢNG QUẢN LÝ LỜI CHÚC & ĐIỂM DANH RSVP */}
+          <TabPanel id="wishes-rsvp">
+            <RsvpWishesManager
+              slug={slug}
+              wishes={wishes}
+              analytics={analytics}
+              onToggleWishApproval={handleToggleWishApproval}
+            />
+          </TabPanel>
+        </Tabs>
       </div>
     </div>
   );
