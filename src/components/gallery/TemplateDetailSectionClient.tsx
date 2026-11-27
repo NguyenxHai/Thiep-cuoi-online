@@ -122,7 +122,7 @@ export function TemplateDetailSectionClient({
         {/* Ba thẻ gói tổng quan */}
         <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-6">
           {pricingPackages.map((pkg) => {
-            const isVip = pkg.code === 'vip';
+            const isVip = pkg.code === 'vip' || pkg.name.toLowerCase().includes('premium');
             const isPremium = pkg.code === 'premium';
             return (
               <Card

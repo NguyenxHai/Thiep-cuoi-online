@@ -46,6 +46,9 @@ const ModernElegantTemplate = dynamic(() =>
 const KhungDemDiuEmTemplate = dynamic(() =>
   import('./KhungDemDiuEmTemplate').then((mod) => mod.KhungDemDiuEmTemplate),
 );
+const NgayThanhDoiTemplate = dynamic(() =>
+  import('./NgayThanhDoiTemplate').then((mod) => mod.NgayThanhDoiTemplate),
+);
 
 interface WeddingTemplateRendererProps {
   payload: RenderedWeddingPayload;
@@ -75,6 +78,19 @@ export function WeddingTemplateRenderer({
 
   const styleCategory = payload.template.style_category;
   const layoutVariant = payload.template.default_config?.layout_variant;
+
+  if (
+    layoutVariant === 'ngay-thanh-doi' ||
+    payload.template.slug === 'ngay-thanh-doi'
+  ) {
+    return (
+      <NgayThanhDoiTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (
     layoutVariant === 'khung-dem-diu-em' ||
