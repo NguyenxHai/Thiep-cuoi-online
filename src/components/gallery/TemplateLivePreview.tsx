@@ -80,13 +80,7 @@ export function TemplateLivePreview({
     const timer = window.setTimeout(() => {
       setDebouncedGuestName(guestName);
     }, 280);
-    async function handleCopyDemoLink() {
-    const absoluteUrl =
-      typeof window !== 'undefined' ? `${window.location.origin}${liveDemoUrl}` : liveDemoUrl;
-    await copyPreviewLink(absoluteUrl, 'demo-link', 'liên kết xem thử');
-  }
-
-  return () => window.clearTimeout(timer);
+    return () => window.clearTimeout(timer);
   }, [guestName]);
 
   const trimmedName = debouncedGuestName.trim();
@@ -163,13 +157,7 @@ export function TemplateLivePreview({
     }
 
     void syncAndRecordView();
-    async function handleCopyDemoLink() {
-    const absoluteUrl =
-      typeof window !== 'undefined' ? `${window.location.origin}${liveDemoUrl}` : liveDemoUrl;
-    await copyPreviewLink(absoluteUrl, 'demo-link', 'liên kết xem thử');
-  }
-
-  return () => {
+    return () => {
       cancelled = true;
     };
   }, [template.slug]);
@@ -185,13 +173,7 @@ export function TemplateLivePreview({
     syncMatches();
 
     mediaQuery.addEventListener('change', syncMatches);
-    async function handleCopyDemoLink() {
-    const absoluteUrl =
-      typeof window !== 'undefined' ? `${window.location.origin}${liveDemoUrl}` : liveDemoUrl;
-    await copyPreviewLink(absoluteUrl, 'demo-link', 'liên kết xem thử');
-  }
-
-  return () => mediaQuery.removeEventListener('change', syncMatches);
+    return () => mediaQuery.removeEventListener('change', syncMatches);
   }, []);
 
   // Sinh mã QR ngay tại trình duyệt cho liên kết xem trên điện thoại thật (chỉ chạy trên máy tính)
@@ -221,13 +203,7 @@ export function TemplateLivePreview({
         }
       });
 
-    async function handleCopyDemoLink() {
-    const absoluteUrl =
-      typeof window !== 'undefined' ? `${window.location.origin}${liveDemoUrl}` : liveDemoUrl;
-    await copyPreviewLink(absoluteUrl, 'demo-link', 'liên kết xem thử');
-  }
-
-  return () => {
+    return () => {
       active = false;
     };
   }, [isDesktopViewport, liveDemoUrl]);
