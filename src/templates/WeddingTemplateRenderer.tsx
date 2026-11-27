@@ -165,7 +165,8 @@ export function WeddingTemplateRenderer({
 
   if (
     layoutVariant === 'phong-do-i-love-you' ||
-    payload.template.slug === 'phong-do-i-love-you'
+    payload.template.slug === 'phong-do-i-love-you' ||
+    payload.template.slug === 'thiep-cuoi-18'
   ) {
     return (
       <PhongDoILoveYouTemplate
