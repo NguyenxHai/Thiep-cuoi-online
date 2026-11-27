@@ -38,7 +38,7 @@ export function MusicPlayerButton({
         type="button"
         onClick={onToggle}
         aria-pressed={isPlaying}
-        className="flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium shadow-lg transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 sm:gap-2.5 sm:px-4 sm:py-2.5"
+        className="flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium shadow-lg transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2 sm:gap-2.5 sm:px-4 sm:py-2.5"
         style={{
           backgroundColor: `var(--t-bg-surface, ${theme.background_color})`,
           borderColor: 'var(--t-border-color)',

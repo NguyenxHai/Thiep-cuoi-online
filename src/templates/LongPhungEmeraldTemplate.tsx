@@ -684,7 +684,7 @@ export function LongPhungEmeraldTemplate({
                       <button
                         type="button"
                         onClick={openModal}
-                        className="group mt-3 flex flex-col items-center rounded-2xl border-none bg-transparent p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9CE9E]"
+                        className="group mt-3 flex flex-col items-center rounded-2xl border-none bg-transparent p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)]"
                       >
                         <EmeraldGoldEnvelopesTrigger />
                         <span className="mt-1 text-xs font-medium tracking-wider text-[#D9BC86] underline-offset-4 group-hover:underline">

@@ -793,7 +793,7 @@ export function BaroqueCrimsonTemplate({
                       <button
                         type="button"
                         onClick={openModal}
-                        className="group mt-3 flex flex-col items-center rounded-2xl border-none bg-transparent p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFDFAF]"
+                        className="group mt-3 flex flex-col items-center rounded-2xl border-none bg-transparent p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)]"
                       >
                         <BaroqueRedEnvelopeGiftTrigger />
                         <span className="mt-1 text-xs font-medium tracking-wider text-[#FFEFD6]/85 underline-offset-4 group-hover:underline">

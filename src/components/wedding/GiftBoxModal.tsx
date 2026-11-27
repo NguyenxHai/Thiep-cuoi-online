@@ -114,7 +114,7 @@ export function GiftBoxModal({
                 <button
                   type="button"
                   onClick={() => setIsOpen(true)}
-                  className="inline-flex items-center gap-2.5 px-7 py-3 text-sm font-medium shadow-md transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2"
+                  className="inline-flex items-center gap-2.5 px-7 py-3 text-sm font-medium shadow-md transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
                   style={{
                     backgroundColor: `var(--t-accent, ${theme.primary_color})`,
                     color: 'var(--t-accent-text, #FFFFFF)',
@@ -176,7 +176,7 @@ export function GiftBoxModal({
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border transition hover:bg-black/5 focus:outline-none"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border transition hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
                   style={{ borderColor: 'var(--t-border-muted)' }}
                   aria-label="Đóng hộp mừng cưới"
                 >
@@ -271,7 +271,7 @@ export function GiftBoxModal({
                           onClick={() =>
                             copy(account.account_number, accountKey, 'số tài khoản')
                           }
-                          className="inline-flex w-full items-center justify-center gap-2 border px-4 py-2 text-xs font-medium transition hover:opacity-90 focus:outline-none"
+                          className="inline-flex w-full items-center justify-center gap-2 border px-4 py-2 text-xs font-medium transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
                           style={{
                             borderColor: `var(--t-accent, ${theme.primary_color})`,
                             backgroundColor: isCopied
@@ -307,7 +307,7 @@ export function GiftBoxModal({
                                 account.account_number,
                               )
                             }
-                            className="inline-flex w-full items-center justify-center gap-2 border bg-black/[0.03] px-4 py-2 text-xs font-medium transition hover:bg-black/[0.07] focus:outline-none disabled:opacity-60"
+                            className="inline-flex w-full items-center justify-center gap-2 border bg-black/[0.03] px-4 py-2 text-xs font-medium transition hover:bg-black/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2 disabled:opacity-60"
                             style={{
                               borderColor: 'var(--t-border-muted)',
                               borderRadius: 'var(--t-radius-button, 9999px)',

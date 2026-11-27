@@ -169,7 +169,7 @@ export function RsvpWishSection({
                       onChange={(e) => setGuestName(e.target.value)}
                       aria-describedby={feedback?.type === 'error' ? feedbackId : undefined}
                       placeholder={`Ví dụ: Anh Tuấn, Chị Lan (tối đa ${maxGuestNameLength} ký tự)...`}
-                      className="mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-base outline-none transition focus:border-black/40 sm:text-sm"
+                      className="mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-base transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] sm:text-sm"
                       style={inputStyle}
                     />
                   </div>
@@ -188,7 +188,7 @@ export function RsvpWishSection({
                       value={guestPhone}
                       onChange={(e) => setGuestPhone(e.target.value)}
                       placeholder="Giúp gia đình phân biệt khi trùng tên"
-                      className="mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-base outline-none transition focus:border-black/40 sm:text-sm"
+                      className="mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-base transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] sm:text-sm"
                       style={inputStyle}
                     />
                   </div>
@@ -283,7 +283,7 @@ export function RsvpWishSection({
                         id={guestsCountId}
                         value={numberOfGuests}
                         onChange={(e) => setNumberOfGuests(Number(e.target.value))}
-                        className="mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-base outline-none sm:text-sm"
+                        className="mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] sm:text-sm"
                         style={inputStyle}
                       >
                         {[1, 2, 3, 4, 5, 6].map((n) => (
@@ -315,7 +315,7 @@ export function RsvpWishSection({
                       onChange={(e) => setMessage(e.target.value)}
                       aria-describedby={feedback?.type === 'error' ? feedbackId : undefined}
                       placeholder="Viết lời chúc tốt đẹp hoặc bỏ trống nếu bạn chỉ xác nhận tham dự..."
-                      className="mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-base outline-none transition focus:border-black/40 sm:text-sm"
+                      className="mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-base transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] sm:text-sm"
                       style={inputStyle}
                     />
                   </div>

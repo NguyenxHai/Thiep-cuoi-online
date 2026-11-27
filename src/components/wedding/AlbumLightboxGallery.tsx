@@ -136,7 +136,7 @@ export function AlbumLightboxGallery({
                 <button
                   type="button"
                   onClick={() => openAt(index)}
-                  className={`group relative w-full overflow-hidden text-left transition-transform duration-300 focus:outline-none focus:ring-2 ${polaroidRotation} ${isPolaroid ? 'p-2.5 pb-6 shadow-md' : isTraditional ? 'p-1.5' : ''
+                  className={`group relative w-full overflow-hidden text-left transition-transform duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] ${polaroidRotation} ${isPolaroid ? 'p-2.5 pb-6 shadow-md' : isTraditional ? 'p-1.5' : ''
                     }`}
                   style={{
                     backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
@@ -223,7 +223,7 @@ export function AlbumLightboxGallery({
               <button
                 type="button"
                 onClick={close}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 focus:outline-none"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 aria-label="Đóng trình xem ảnh"
               >
                 <CloseIcon className="h-5 w-5" />
@@ -234,7 +234,7 @@ export function AlbumLightboxGallery({
               <button
                 type="button"
                 onClick={showPrev}
-                className="absolute left-1 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-black/80 focus:outline-none sm:left-3"
+                className="absolute left-1 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-3"
                 aria-label="Xem ảnh trước"
               >
                 <ChevronLeftIcon className="h-6 w-6" />
@@ -263,7 +263,7 @@ export function AlbumLightboxGallery({
               <button
                 type="button"
                 onClick={showNext}
-                className="absolute right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/75 focus:outline-none sm:right-4"
+                className="absolute right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-4"
                 aria-label="Xem ảnh tiếp theo"
               >
                 <ChevronRightIcon className="h-6 w-6" />

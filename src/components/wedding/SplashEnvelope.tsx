@@ -230,7 +230,7 @@ export function SplashEnvelope({
         <button
           type="button"
           onClick={handleOpenClick}
-          className={`relative z-10 mt-6 inline-flex items-center gap-2.5 rounded-full px-9 py-3 text-sm font-bold uppercase tracking-wider text-white shadow-[0_0_28px_rgba(255,77,141,0.5)] transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4DD6FF] ${
+          className={`relative z-10 mt-6 inline-flex items-center gap-2.5 rounded-full px-9 py-3 text-sm font-bold uppercase tracking-wider text-white shadow-[0_0_28px_rgba(255,77,141,0.5)] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2 ${
             isOpening ? 'opacity-0' : 'opacity-100'
           }`}
           style={{ backgroundImage: 'linear-gradient(90deg, #B91C1C 0%, #FF4D8D 100%)' }}
@@ -502,7 +502,7 @@ export function SplashEnvelope({
             <button
               type="button"
               onClick={handleOpenClick}
-              className="mt-7 rounded-full px-10 py-2.5 text-base font-semibold tracking-wide text-[#162614] shadow-[0_0_24px_rgba(233,206,158,0.38)] transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9CE9E]"
+              className="mt-7 rounded-full px-10 py-2.5 text-base font-semibold tracking-wide text-[#162614] shadow-[0_0_24px_rgba(233,206,158,0.38)] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
               style={{
                 backgroundImage:
                   'linear-gradient(90deg, #E9CE9E 0%, #F8E7C8 50%, #E9CE9E 100%)',
@@ -619,7 +619,7 @@ export function SplashEnvelope({
             <button
               type="button"
               onClick={handleOpenClick}
-              className="mt-7 rounded-full px-9 py-2.5 text-base font-semibold tracking-wide text-[#2B0303] shadow-[0_0_26px_rgba(255,223,175,0.42)] transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFDFAF]"
+              className="mt-7 rounded-full px-9 py-2.5 text-base font-semibold tracking-wide text-[#2B0303] shadow-[0_0_26px_rgba(255,223,175,0.42)] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
               style={{
                 backgroundImage:
                   'linear-gradient(90deg, #FFDFAF 0%, #FFF4E2 50%, #FFDFAF 100%)',
@@ -727,7 +727,7 @@ export function SplashEnvelope({
             <button
               type="button"
               onClick={handleOpenClick}
-              className="mt-7 rounded-full px-9 py-2.5 text-base font-semibold tracking-wide text-[#7A0014] shadow-[0_0_24px_rgba(255,190,137,0.45)] transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE89]"
+              className="mt-7 rounded-full px-9 py-2.5 text-base font-semibold tracking-wide text-[#7A0014] shadow-[0_0_24px_rgba(255,190,137,0.45)] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
               style={{
                 backgroundImage:
                   'linear-gradient(90deg, #FFBE89 0%, #FFE4CA 50%, #FFBE89 100%)',
@@ -790,7 +790,7 @@ export function SplashEnvelope({
           type="button"
           onClick={handleOpenClick}
           aria-label="Chạm vào con dấu để mở hai cánh cửa thiệp"
-          className="absolute left-1/2 top-1/2 z-20 h-28 w-28 -translate-x-1/2 -translate-y-1/2 cursor-pointer border-none bg-transparent p-0 transition-transform duration-300 hover:scale-105 focus:outline-none"
+          className="absolute left-1/2 top-1/2 z-20 h-28 w-28 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-none bg-transparent p-0 transition-transform duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)]"
           style={{
             animation: isOpening
               ? 'zen-door-seal-fade 0.55s ease-out forwards'
@@ -821,7 +821,7 @@ export function SplashEnvelope({
           <button
             type="button"
             onClick={handleOpenClick}
-            className="mt-5 rounded-full px-8 py-2.5 text-sm font-semibold uppercase tracking-wider shadow-lg transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBF4E4]"
+            className="mt-5 rounded-full px-8 py-2.5 text-sm font-semibold uppercase tracking-wider shadow-lg transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
             style={{
               backgroundColor: '#F0D497',
               color: '#2A3A29',
@@ -887,7 +887,7 @@ export function SplashEnvelope({
             type="button"
             onClick={handleOpenClick}
             aria-label="Chạm dấu sáp để mở thiệp"
-            className="absolute left-1/2 top-[50px] z-30 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border border-[#C9A24A]/65 focus:outline-none"
+            className="absolute left-1/2 top-[50px] z-30 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border border-[#C9A24A]/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
             style={{
               background: 'radial-gradient(circle at 30% 30%, #511419, #330000)',
               animation: isOpening
@@ -1008,7 +1008,7 @@ export function SplashEnvelope({
               <button
                 type="button"
                 onClick={handleOpenClick}
-                className="relative mx-auto mt-6 flex w-fit items-center justify-center overflow-hidden rounded-full bg-[#511419] px-9 py-2.5 text-base font-semibold text-[#F3E8DE] shadow-lg transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A]"
+                className="relative mx-auto mt-6 flex w-fit items-center justify-center overflow-hidden rounded-full bg-[#511419] px-9 py-2.5 text-base font-semibold text-[#F3E8DE] shadow-lg transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
                 style={{
                   fontFamily: 'var(--font-lora), Georgia, serif',
                   boxShadow: '0 6px 18px rgba(81, 20, 25, 0.35)',
@@ -1115,7 +1115,7 @@ export function SplashEnvelope({
           <button
             type="button"
             onClick={handleOpenClick}
-            className="group relative flex h-24 w-24 animate-seal-pulse select-none flex-col items-center justify-center rounded-full shadow-lg transition-transform duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2"
+            className="group relative flex h-24 w-24 animate-seal-pulse select-none flex-col items-center justify-center rounded-full shadow-lg transition-transform duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
             style={{
               backgroundColor: `var(--t-splash-button-bg, ${theme.primary_color})`,
               color: 'var(--t-splash-button-text, #FFFFFF)',

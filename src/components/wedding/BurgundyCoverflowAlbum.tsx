@@ -196,7 +196,7 @@ export function BurgundyCoverflowAlbum({
                     }
                   }}
                   aria-label={isCenter ? `Phóng to ${photo.caption || `ảnh cưới ${index + 1}`}` : `Chọn ảnh ${index + 1}`}
-                  className={`absolute h-[92%] cursor-pointer overflow-hidden rounded-2xl border-2 shadow-xl transition-all focus:outline-none ${
+                  className={`absolute h-[92%] cursor-pointer overflow-hidden rounded-2xl border-2 shadow-xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] ${
                     variant === 'long-phung'
                       ? isCenter
                         ? 'border-[#FFBE89]'

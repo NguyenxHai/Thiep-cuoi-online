@@ -707,7 +707,7 @@ export function LongPhungTemplate({
                       <button
                         type="button"
                         onClick={openModal}
-                        className="group mt-4 flex flex-col items-center rounded-2xl border-none bg-transparent p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE89]"
+                        className="group mt-4 flex flex-col items-center rounded-2xl border-none bg-transparent p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)]"
                       >
                         <LongPhungGiftBoxTrigger />
                         <span className="mt-1 text-xs font-medium tracking-wider text-[#FFBE89]/85 underline-offset-4 group-hover:underline">

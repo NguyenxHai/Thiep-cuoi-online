@@ -725,7 +725,7 @@ export function CrimsonDoubleHappinessTemplate({
                             type="button"
                             onClick={openModal}
                             aria-label="Mở phong bì hộp quà mừng cưới"
-                            className="mx-auto block cursor-pointer transition hover:scale-105 focus:outline-none"
+                            className="mx-auto block cursor-pointer rounded-2xl transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
                             style={{ animation: 'kh-wax-float 4.2s ease-in-out infinite' }}
                           >
                             <BotanicalWaxEnvelopeArtwork />

@@ -148,7 +148,7 @@ export function LivestreamFannedAlbum({ photos }: { photos: AlbumPhoto[] }) {
                   }
                 }}
                 aria-label={isCenter ? `Phóng to ảnh ${index + 1}` : `Chọn ảnh ${index + 1}`}
-                className="absolute h-[268px] w-[198px] cursor-pointer overflow-hidden rounded-2xl border-[3px] border-white bg-[#1C1540] shadow-[0_18px_36px_rgba(6,4,18,0.68)] transition-all duration-500 focus:outline-none sm:h-[296px] sm:w-[218px]"
+                className="absolute h-[268px] w-[198px] cursor-pointer overflow-hidden rounded-2xl border-[3px] border-white bg-[#1C1540] shadow-[0_18px_36px_rgba(6,4,18,0.68)] transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] sm:h-[296px] sm:w-[218px]"
                 style={{
                   transform: `translate3d(${translateX}px, ${translateY}px, 0) rotate(${rotateDeg}deg) scale(${scale})`,
                   opacity: visible ? opacity : 0,
