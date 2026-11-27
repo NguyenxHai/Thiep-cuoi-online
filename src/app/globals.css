@@ -26,6 +26,40 @@
   --t-radius-button: 9999px;
   --t-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   --t-overlay-opacity: 0.35;
+
+  /* Nhóm token ngữ nghĩa cho lớp nền tảng (tông sáng mặc định) */
+  --site-bg: 250 248 245;
+  --site-surface: 255 255 255;
+  --site-surface-soft: 245 240 235;
+  --site-ink: 45 36 38;
+  --site-muted: 106 92 95;
+  --site-line: 232 225 221;
+  --site-line-strong: 148 130 125;
+  --site-accent: 140 59 74;
+  --site-accent-hover: 110 35 50;
+  --site-on-accent: 255 255 255;
+  --site-accent-text: 140 59 74;
+  --site-accent-soft: 248 236 238;
+  --site-accent-soft-text: 140 59 74;
+  --site-focus: 140 59 74;
+}
+
+/* Ghi đè token lớp nền tảng cho tông tối */
+[data-tone='dark'] {
+  --site-bg: 22 15 18;
+  --site-surface: 36 26 29;
+  --site-surface-soft: 42 30 34;
+  --site-ink: 255 255 255;
+  --site-muted: 190 181 184;
+  --site-line: 58 44 49;
+  --site-line-strong: 125 106 113;
+  --site-accent: 184 59 88;
+  --site-accent-hover: 140 59 74;
+  --site-on-accent: 255 255 255;
+  --site-accent-text: 240 108 136;
+  --site-accent-soft: 67 38 45;
+  --site-accent-soft-text: 255 159 179;
+  --site-focus: 255 159 179;
 }
 
 html {
