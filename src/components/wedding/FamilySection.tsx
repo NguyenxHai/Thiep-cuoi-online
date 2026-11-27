@@ -100,8 +100,8 @@ export function FamilySection({
 
                 {profile.family_address && (
                   <p
-                    className="mt-1.5 text-xs"
-                    style={{ color: 'var(--t-text-muted)', opacity: 0.78 }}
+                    className="mt-1.5 text-sm leading-relaxed"
+                    style={{ color: 'var(--t-text-muted)', opacity: 0.8 }}
                   >
                     {profile.family_address}
                   </p>

@@ -77,7 +77,7 @@ export function CalendarHighlight({
             {calendar.weekdayHeaders.map((dayName) => (
               <div
                 key={dayName}
-                className="pb-2 text-[11px] font-semibold uppercase tracking-wider"
+                className="pb-2 text-xs font-semibold uppercase tracking-wider"
                 style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.65 }}
               >
                 {dayName}

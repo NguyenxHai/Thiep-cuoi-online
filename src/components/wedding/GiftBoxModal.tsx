@@ -185,7 +185,7 @@ export function GiftBoxModal({
               >
                 <div>
                   <p
-                    className="text-[11px] uppercase tracking-[0.24em]"
+                    className="text-xs uppercase tracking-[0.24em]"
                     style={{ color: `var(--t-accent, ${theme.primary_color})` }}
                   >
                     Quà mừng trực tuyến
@@ -272,7 +272,7 @@ export function GiftBoxModal({
                               className="h-48 w-40 object-contain"
                             />
                           </div>
-                          <p className="mt-1.5 text-[11px] opacity-60">
+                          <p className="mt-1.5 text-xs opacity-70">
                             Nhấn giữ ảnh để lưu trực tiếp trên điện thoại
                           </p>
                         </div>

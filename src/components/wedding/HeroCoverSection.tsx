@@ -96,7 +96,7 @@ export function HeroCoverSection({
             >
               {groomShortName} <span className="font-normal italic">&amp;</span> {brideShortName}
             </h1>
-            <p className="mt-2 text-xs tracking-widest opacity-85">
+            <p className="mt-2 text-sm tracking-widest opacity-85">
               {solarDate} | {lunarDate}
             </p>
           </ScrollReveal>
@@ -111,7 +111,7 @@ export function HeroCoverSection({
                 borderRadius: 'var(--t-radius-card)',
               }}
             >
-              <p className="text-[11px] uppercase tracking-[0.22em]" style={{ color: 'var(--t-accent)' }}>
+              <p className="text-xs uppercase tracking-[0.22em]" style={{ color: 'var(--t-accent)' }}>
                 {invitationHeadline}
               </p>
               <p className="mt-1 break-words text-xl font-semibold">{guestName}</p>
@@ -154,7 +154,7 @@ export function HeroCoverSection({
                 {brideShortName}
               </h1>
               <p
-                className="mt-2 text-xs tracking-wider"
+                className="mt-2 text-sm tracking-wider"
                 style={{ color: 'var(--t-text-muted)', opacity: 0.8 }}
               >
                 {solarDate} ({lunarDate})
@@ -242,7 +242,7 @@ export function HeroCoverSection({
             {brideFullName}
           </h1>
           <p
-            className="mt-3 text-xs tracking-widest"
+            className="mt-3 text-sm tracking-widest"
             style={{ color: 'var(--t-text-muted)', opacity: 0.8 }}
           >
             {solarDate} | {lunarDate}
@@ -283,7 +283,7 @@ export function HeroCoverSection({
               borderRadius: 'calc(var(--t-radius-card, 16px) * 0.75)',
             }}
           >
-            <p className="text-[11px] uppercase tracking-[0.22em]" style={{ color: 'var(--t-accent)' }}>
+            <p className="text-xs uppercase tracking-[0.22em]" style={{ color: 'var(--t-accent)' }}>
               {invitationHeadline}
             </p>
             <p className="mt-1 break-words text-xl font-semibold">{guestName}</p>

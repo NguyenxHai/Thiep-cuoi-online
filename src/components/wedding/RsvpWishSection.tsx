@@ -303,7 +303,7 @@ export function RsvpWishSection({
                       >
                         Lời chúc gửi cô dâu chú rể (có thể để trống)
                       </label>
-                      <span className="text-[11px] opacity-60">
+                      <span className="text-xs opacity-65">
                         {message.length}/{maxMessageLength}
                       </span>
                     </div>
@@ -364,7 +364,7 @@ export function RsvpWishSection({
                   </h3>
                   {connectionMode !== 'idle' && (
                     <span
-                      className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                      className="rounded-full px-2 py-0.5 text-xs font-medium"
                       style={{
                         backgroundColor: `var(--t-accent-soft, ${theme.secondary_color})`,
                         color: `var(--t-accent, ${theme.primary_color})`,
@@ -415,7 +415,7 @@ export function RsvpWishSection({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h4 className="text-sm font-semibold">{wish.guest_name}</h4>
                           <span
-                            className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                            className="rounded-full px-2.5 py-0.5 text-xs font-medium"
                             style={{
                               backgroundColor: `var(--t-accent-soft, ${theme.secondary_color})`,
                               color: `var(--t-accent, ${theme.primary_color})`,

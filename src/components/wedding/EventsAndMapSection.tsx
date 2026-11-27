@@ -100,7 +100,7 @@ export function EventsAndMapSection({
                 </span>
                 {preferredSide === item.key && (
                   <span
-                    className="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+                    className="rounded-full border px-2.5 py-0.5 text-xs font-semibold"
                     style={{
                       borderColor: `var(--t-accent, ${theme.primary_color})`,
                       color: `var(--t-accent, ${theme.primary_color})`,

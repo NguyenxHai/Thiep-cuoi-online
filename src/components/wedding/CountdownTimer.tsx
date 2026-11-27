@@ -93,7 +93,7 @@ export function CountdownTimer({
                   {hasMounted ? String(unit.value).padStart(2, '0') : '--'}
                 </span>
                 <span
-                  className="mt-1.5 text-[11px] uppercase tracking-[0.18em]"
+                  className="mt-1.5 text-xs uppercase tracking-[0.18em]"
                   style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.75 }}
                 >
                   {unit.label}

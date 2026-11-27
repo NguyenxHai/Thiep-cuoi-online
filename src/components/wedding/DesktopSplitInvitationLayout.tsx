@@ -105,7 +105,7 @@ export function DesktopSplitInvitationLayout({
         <aside className="hidden lg:sticky lg:top-8 lg:block">
           <div className="p-5 text-center" style={surfaceCardStyle}>
             <p
-              className="text-[11px] font-semibold uppercase tracking-[0.22em]"
+              className="text-xs font-semibold uppercase tracking-[0.22em]"
               style={{ color: `var(--t-accent, ${theme.primary_color})` }}
             >
               Ngày Chung Đôi
@@ -121,13 +121,13 @@ export function DesktopSplitInvitationLayout({
             </p>
             <p className="mt-1 text-xs font-medium opacity-80">{ceremonyName}</p>
             <p
-              className="mt-0.5 text-xs font-semibold"
+              className="mt-0.5 text-sm font-semibold"
               style={{ color: `var(--t-accent, ${theme.primary_color})` }}
             >
               {solarDate}
             </p>
             <p
-              className="mt-0.5 text-[11px]"
+              className="mt-0.5 text-sm"
               style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.78 }}
             >
               {lunarDate}
@@ -150,7 +150,7 @@ export function DesktopSplitInvitationLayout({
                   >
                     {hasMounted ? String(unit.value).padStart(2, '0') : '--'}
                   </p>
-                  <p className="text-[10px] opacity-70">{unit.label}</p>
+                  <p className="text-xs opacity-70">{unit.label}</p>
                 </div>
               ))}
             </div>
@@ -166,7 +166,7 @@ export function DesktopSplitInvitationLayout({
                         : 'so-luu-but-mung-cuoi',
                     )
                   }
-                  className="w-full py-2 text-[11px] font-semibold uppercase tracking-wider transition hover:opacity-90"
+                  className="w-full py-2 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90"
                   style={{
                     backgroundColor: `var(--t-accent, ${theme.primary_color})`,
                     color: 'var(--t-accent-text, #FFFFFF)',
@@ -186,7 +186,7 @@ export function DesktopSplitInvitationLayout({
                         : 'so-luu-but-mung-cuoi',
                     )
                   }
-                  className="w-full border py-2 text-[11px] font-semibold uppercase tracking-wider transition hover:opacity-85"
+                  className="w-full border py-2 text-xs font-semibold uppercase tracking-wider transition hover:opacity-85"
                   style={{
                     borderColor: `var(--t-accent, ${theme.primary_color})`,
                     color: `var(--t-accent, ${theme.primary_color})`,
@@ -218,7 +218,7 @@ export function DesktopSplitInvitationLayout({
         <aside className="hidden lg:sticky lg:top-8 lg:block">
           <nav aria-label="Mục lục nhanh thiệp cưới" className="p-5" style={surfaceCardStyle}>
             <p
-              className="text-[11px] font-semibold uppercase tracking-[0.22em]"
+              className="text-xs font-semibold uppercase tracking-[0.22em]"
               style={{ color: `var(--t-accent, ${theme.primary_color})` }}
             >
               Mục Lục Nhanh

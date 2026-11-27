@@ -363,18 +363,18 @@ export function VintageMapCard({
           </svg>
 
           {/* Nhãn tên địa điểm bên cạnh ghim */}
-          <div className="pointer-events-none absolute left-[162px] top-[80px] max-w-[140px] rounded-md bg-white/85 px-2 py-1 text-left shadow-sm backdrop-blur-[2px]">
-            <p className="truncate text-[11px] font-bold leading-tight text-[#913636]">
+          <div className="pointer-events-none absolute left-[162px] top-[76px] max-w-[168px] rounded-md bg-white/90 px-2.5 py-1.5 text-left shadow-sm backdrop-blur-[2px]">
+            <p className="truncate text-xs font-bold leading-tight text-[#913636]">
               {venueName}
             </p>
-            <p className="truncate text-[9px] text-[#5B3A3A]">{address}</p>
+            <p className="truncate text-sm leading-snug text-[#5B3A3A]">{address}</p>
           </div>
 
           <a
             href={mapUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#1D4ED8] shadow transition hover:bg-white"
+            className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded bg-white/95 px-2.5 py-1 text-xs font-medium text-[#1D4ED8] shadow transition hover:bg-white"
           >
             <span>Mở bản đồ</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3 w-3" aria-hidden="true">

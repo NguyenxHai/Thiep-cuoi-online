@@ -37,7 +37,7 @@ export function StudioEqualizerBars({ color = '#FF4D8D' }: { color?: string }) {
  */
 export function StudioSectionBadge({ label }: { label: string }) {
   return (
-    <div className="inline-flex items-center gap-2 rounded-full border border-[#FF4D8D]/40 bg-[#FF4D8D]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#FF85B3]">
+    <div className="inline-flex items-center gap-2 rounded-full border border-[#FF4D8D]/40 bg-[#FF4D8D]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#FF85B3]">
       <span
         aria-hidden="true"
         className="h-2 w-2 rounded-full bg-[#FF4D8D] shadow-[0_0_8px_#FF4D8D]"

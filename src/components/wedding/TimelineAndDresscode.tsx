@@ -125,7 +125,7 @@ export function TimelineAndDresscode({
                         </span>
                         {item.side && (
                           <span
-                            className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                            className="rounded-full px-2.5 py-0.5 text-xs font-medium"
                             style={{
                               backgroundColor: `var(--t-accent-soft, ${theme.secondary_color})`,
                               color: `var(--t-text-primary, ${theme.text_color})`,

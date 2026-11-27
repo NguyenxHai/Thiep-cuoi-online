@@ -187,7 +187,7 @@ export function SplashEnvelope({
           {/* Hàng trạng thái Sắp Lên Sóng & cột sóng âm */}
           <div className="flex w-full items-center justify-between">
             <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-md"
               style={{ backgroundImage: 'linear-gradient(90deg, #C81D25 0%, #FF4D8D 100%)' }}
             >
               <span
@@ -213,7 +213,7 @@ export function SplashEnvelope({
           </h2>
 
           <div className="mt-6 w-full rounded-xl border border-dashed border-[#FFC24D]/45 bg-[#FFC24D]/[0.07] px-4 py-3.5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#C9BFE6]">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#C9BFE6]">
               KHÁCH MỜI VIP
             </p>
             <p className="mt-1 text-base font-bold uppercase tracking-wider text-[#FFC24D]">
@@ -221,7 +221,7 @@ export function SplashEnvelope({
             </p>
           </div>
 
-          <p className="mt-5 text-xs font-semibold tracking-[0.26em] text-[#E9E2FA]">
+          <p className="mt-5 text-sm font-semibold tracking-[0.26em] text-[#E9E2FA]">
             {dotDateText}
           </p>
           <span aria-hidden="true" className="mt-4 h-0.5 w-full rounded-full bg-white/15" />
@@ -268,7 +268,7 @@ export function SplashEnvelope({
         <div className="relative w-full max-w-[356px] overflow-hidden rounded-2xl border border-[#E5BA7D]/55 bg-[#ECDFD6] text-center text-[#680E0E] shadow-[0_24px_60px_rgba(36,4,4,0.6)]">
           {/* Dải hoa văn Song Long mạ vàng viền trên & dưới */}
           <div className="bg-[#882925] px-5 py-3 text-[#F9E7CB]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.26em]">
+            <p className="text-xs font-semibold uppercase tracking-[0.26em]">
               LỄ THÀNH HÔN TRUYỀN THỐNG
             </p>
           </div>
@@ -283,7 +283,7 @@ export function SplashEnvelope({
               {groomInitial} &amp; {brideInitial}
             </div>
 
-            <p className="mt-4 text-[11px] uppercase tracking-[0.26em] text-[#680E0E]/85">
+            <p className="mt-4 text-xs uppercase tracking-[0.26em] text-[#680E0E]/85">
               TRÂN TRỌNG KÍNH MỜI
             </p>
             <p className="mt-1 text-lg font-bold text-[#680E0E]">{guestName}</p>
@@ -304,7 +304,7 @@ export function SplashEnvelope({
               {brideName}
             </h2>
 
-            <p className="mt-4 text-xs font-semibold tracking-[0.22em] text-[#882925]">
+            <p className="mt-4 text-sm font-semibold tracking-[0.22em] text-[#882925]">
               {vnDateText}
             </p>
 
@@ -367,7 +367,7 @@ export function SplashEnvelope({
               We&apos;re Married
             </p>
 
-            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#913636]/80">
+            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.26em] text-[#913636]/80">
               TRÂN TRỌNG KÍNH MỜI
             </p>
             <p className="mt-1 text-base font-bold text-[#6E1F1F]">{guestName}</p>
@@ -1106,7 +1106,7 @@ export function SplashEnvelope({
           </p>
         </div>
 
-        <div className="mt-5 space-y-1 text-xs opacity-80">
+        <div className="mt-5 space-y-1 text-sm opacity-80">
           <p>{solarDate}</p>
           <p>{lunarDate}</p>
         </div>
@@ -1127,7 +1127,7 @@ export function SplashEnvelope({
               aria-hidden="true"
             />
             <SealCrestIcon className="h-6 w-6 transition-transform duration-300 group-hover:-translate-y-0.5" />
-            <span className="mt-1 text-[10px] font-medium uppercase tracking-widest">
+            <span className="mt-1 text-xs font-medium uppercase tracking-widest">
               Mở thiệp
             </span>
           </button>
