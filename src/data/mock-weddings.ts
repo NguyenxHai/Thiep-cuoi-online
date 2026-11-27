@@ -12,6 +12,37 @@ import type { PublicWishDto, WishRecord } from '../types/wish.types.js';
 
 export const MOCK_TEMPLATES: TemplateRecord[] = [
   {
+    id: '6e5d423c-c524-5df2-9ac6-288c02f56d09',
+    name: 'Trắng Xám - Nơ Đỏ',
+    slug: 'trang-xam-no-do',
+    description:
+      'Thiệp cưới phong cách studio Hàn Quốc nền trắng xám thanh lịch, điểm nhấn nơ đỏ ruy băng xinh xắn, khung vòm cổ điển và bố cục tạp chí hiện đại.',
+    thumbnail_url: '/templates/trang-xam-no-do/thumb.webp',
+    demo_url: '/phuong-huan-wedding?template=trang-xam-no-do',
+    style_category: 'modern',
+    features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
+    default_config: {
+      primary_color: '#D32F2F',
+      secondary_color: '#F8F9FA',
+      background_color: '#F8F9FA',
+      text_color: '#212529',
+      heading_font: 'Playfair Display',
+      body_font: 'Be Vietnam Pro',
+      layout_variant: 'trang-xam-no-do',
+    },
+    status: 'published',
+    render_mode: 'static',
+    schema_version: 1,
+    config: {},
+    background_path: null,
+    sort_order: 1,
+    view_count: 86400,
+    like_count: 0,
+    share_count: 6120,
+    created_at: '2026-11-28T00:00:00.000Z',
+    updated_at: '2026-11-28T00:00:00.000Z',
+  },
+  {
     id: '5d4c312b-b413-4ce1-8fb5-177b02f56d08',
     name: 'Phong Bì Xanh Rêu - Ảnh Polaroid',
     slug: 'phong-bi-xanh-reu',
