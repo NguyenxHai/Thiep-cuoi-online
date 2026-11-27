@@ -362,7 +362,7 @@ export function SplashEnvelope({
           >
             <p
               className="text-3xl italic text-[#913636]"
-              style={{ fontFamily: 'var(--font-dancing), Georgia, serif', transform: 'rotate(-2deg)' }}
+              style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive', transform: 'rotate(-2deg)' }}
             >
               We&apos;re Married
             </p>
