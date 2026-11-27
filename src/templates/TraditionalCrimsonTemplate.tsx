@@ -14,6 +14,7 @@ import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
 import { TimelineAndDresscode } from '@/components/wedding/TimelineAndDresscode';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
+import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 
 interface TemplateProps {
@@ -114,7 +115,7 @@ export function TraditionalCrimsonTemplate({
                         </p>
                         <p className="mt-1.5 text-xs leading-relaxed opacity-80">
                           Đến dự bữa cơm thân mật chung vui cùng gia đình chúng tôi vào ngày{' '}
-                          {primaryEvent.solar_date} ({primaryEvent.lunar_date})
+                          {formatVietnamSolarDateDisplay(primaryEvent.solar_date)} ({primaryEvent.lunar_date})
                         </p>
                       </div>
                     </ScrollReveal>

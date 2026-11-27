@@ -3,6 +3,7 @@ import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { EventVariant } from '@/types/ai-template.types';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import type { WeddingEventDetail } from '@/types/wedding.types';
+import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 
 interface EventsAndMapSectionProps {
@@ -124,7 +125,7 @@ export function EventsAndMapSection({
                 </p>
                 <p>
                   <span className="font-semibold">Dương lịch: </span>
-                  {item.event.solar_date}
+                  {formatVietnamSolarDateDisplay(item.event.solar_date)}
                 </p>
                 <p style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.8 }}>
                   <span className="font-semibold">Âm lịch: </span>

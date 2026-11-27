@@ -9,6 +9,7 @@ import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
 import { TimelineAndDresscode } from '@/components/wedding/TimelineAndDresscode';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
+import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 
 interface TemplateProps {
@@ -44,7 +45,7 @@ export function ModernElegantTemplate({
                   className="text-xs uppercase tracking-[0.28em]"
                   style={{ color: theme.primary_color }}
                 >
-                  Save The Date - {primaryEvent.solar_date}
+                  Save The Date - {formatVietnamSolarDateDisplay(primaryEvent.solar_date)}
                 </p>
 
                 <h1
@@ -233,7 +234,7 @@ export function ModernElegantTemplate({
               <CountdownTimer
                 solarDate={primaryEvent.solar_date}
                 timeRange={primaryEvent.time_range}
-                ceremonyLabel={`${primaryEvent.ceremony_name} (${primaryEvent.solar_date})`}
+                ceremonyLabel={`${primaryEvent.ceremony_name} (${formatVietnamSolarDateDisplay(primaryEvent.solar_date)})`}
                 theme={theme}
                 styleCategory={template.style_category}
               />

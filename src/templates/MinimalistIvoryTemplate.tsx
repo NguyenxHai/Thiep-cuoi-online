@@ -9,6 +9,7 @@ import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
 import { TimelineAndDresscode } from '@/components/wedding/TimelineAndDresscode';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
+import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 
 interface TemplateProps {
@@ -54,7 +55,7 @@ export function MinimalistIvoryTemplate({
               </h1>
 
               <p className="mt-4 text-sm tracking-widest opacity-70">
-                {primaryEvent.solar_date} | {primaryEvent.lunar_date}
+                {formatVietnamSolarDateDisplay(primaryEvent.solar_date)} | {primaryEvent.lunar_date}
               </p>
 
               {wedding.cover_image_url && (
@@ -138,7 +139,7 @@ export function MinimalistIvoryTemplate({
               <CountdownTimer
                 solarDate={primaryEvent.solar_date}
                 timeRange={primaryEvent.time_range}
-                ceremonyLabel={`${primaryEvent.ceremony_name} - ${primaryEvent.solar_date}`}
+                ceremonyLabel={`${primaryEvent.ceremony_name} - ${formatVietnamSolarDateDisplay(primaryEvent.solar_date)}`}
                 theme={theme}
                 styleCategory={template.style_category}
               />
