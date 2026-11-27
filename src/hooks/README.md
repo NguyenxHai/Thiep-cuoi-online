@@ -11,3 +11,5 @@ Thư mục này tập hợp toàn bộ logic tương tác của thiệp cưới 
 5. **Xử lý sao chép số tài khoản**: Thực hiện sao chép số tài khoản kèm cơ chế dự phòng cho trình duyệt cũ hoặc chưa có chứng chỉ bảo mật và trả về thông báo xác nhận.
 6. **Xử lý thư viện ảnh phóng to**: Điều khiển đóng mở hộp xem ảnh, chuyển ảnh trước sau, lắng nghe phím điều hướng và vuốt cảm ứng.
 7. **Xử lý biểu mẫu xác nhận tham dự và đồng bộ thời gian thực**: Quản lý trạng thái nhập liệu, đồng bộ số người đi cùng theo lựa chọn tham dự, gửi phản hồi tới cổng tiếp nhận và tự động cập nhật ngay các lời chúc mới hoặc trạng thái kiểm duyệt theo thời gian thực mà không cần tải lại trang.
+8. **Xử lý bẫy tiêu điểm bàn phím (`useFocusTrap`)**: Giữ điều hướng phím Tab và Shift+Tab xoay vòng bên trong hộp thoại hoặc trình xem ảnh đang mở, đồng thời trả tiêu điểm về phần tử đã mở khi đóng.
+9. **Xử lý khóa cuộn trang nền (`useBodyScrollLock`)**: Khóa cuộn trang nền theo cơ chế đếm số hộp thoại đang mở lồng nhau và tự động bù độ rộng thanh cuộn dọc để tránh giật bố cục.
