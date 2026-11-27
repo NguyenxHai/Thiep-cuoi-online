@@ -11,7 +11,7 @@ import type { TemplateStyleCategory, TemplateSummary } from '@/types/template.ty
 import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
 
-type StyleFilterKey = 'all' | 'modern' | 'traditional' | 'chibi';
+type StyleFilterKey = 'all' | 'modern' | 'traditional' | 'chibi' | 'minimalist';
 
 interface StyleFilterTab {
   key: StyleFilterKey;
@@ -21,6 +21,7 @@ interface StyleFilterTab {
 const STYLE_FILTER_TABS: StyleFilterTab[] = [
   { key: 'all', label: 'Tất cả' },
   { key: 'modern', label: 'Hiện đại' },
+  { key: 'minimalist', label: 'Tối giản' },
   { key: 'traditional', label: 'Truyền thống' },
   { key: 'chibi', label: 'Chibi' },
 ];
