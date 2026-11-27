@@ -1,8 +1,8 @@
-import Link from 'next/link';
 import { DynamicShowcaseHero } from '@/components/gallery/DynamicShowcaseHero';
 import { SiteFooter } from '@/components/gallery/SiteFooter';
 import { TemplateCatalogSection } from '@/components/gallery/TemplateCatalogSection';
 import { TemplateShowcaseActions } from '@/components/gallery/TemplateShowcaseActions';
+import { Badge, ButtonLink } from '@/components/ui';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
 import {
   loadEffectivePricingPackageList,
@@ -126,9 +126,9 @@ export default async function HomePage() {
                 >
                   <div>
                     {isVip && (
-                      <span className="mb-2 inline-block rounded-full bg-[#E35B77] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                      <Badge variant="accent" className="mb-2">
                         Theo ý tưởng riêng + Video
-                      </span>
+                      </Badge>
                     )}
                     <div className="flex items-baseline justify-between gap-3">
                       <h3
@@ -162,17 +162,15 @@ export default async function HomePage() {
                     </ul>
                   </div>
 
-                  <div className="mt-6 border-t border-white/10 pt-4">
-                    <Link
+                  <div className="mt-6 border-t border-site-line pt-4">
+                    <ButtonLink
                       href={`/${sampleSlug}`}
-                      className={`inline-flex w-full items-center justify-center rounded-full px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-wider leading-snug transition hover:opacity-90 ${
-                        isVip || isPremium
-                          ? 'bg-[#E35B77] text-white'
-                          : 'border border-[#F06C88]/50 text-[#F06C88] hover:bg-white/5'
-                      }`}
+                      variant={isVip || isPremium ? 'primary' : 'secondary'}
+                      size="md"
+                      fullWidth
                     >
                       Trải nghiệm thiệp mẫu với {pkg.name}
-                    </Link>
+                    </ButtonLink>
                   </div>
                 </div>
               );

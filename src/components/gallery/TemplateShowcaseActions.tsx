@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
+import { ButtonLink } from '@/components/ui';
 import type { TemplateSummary } from '@/types/template.types';
 
 interface TemplateShowcaseActionsProps {
@@ -67,12 +67,9 @@ export function TemplateShowcaseActions({
         </div>
 
         <div className="flex items-end sm:col-span-3">
-          <Link
-            href={previewHref}
-            className="inline-flex w-full items-center justify-center rounded-lg bg-[#E35B77] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#EC6D87]"
-          >
+          <ButtonLink href={previewHref} variant="primary" size="md" fullWidth>
             Mở xem thiệp
-          </Link>
+          </ButtonLink>
         </div>
       </div>
 

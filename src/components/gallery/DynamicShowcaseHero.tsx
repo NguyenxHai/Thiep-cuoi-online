@@ -238,7 +238,11 @@ export function DynamicShowcaseHero({
             <div className="pointer-events-auto mt-7 flex flex-wrap items-center justify-center gap-3">
               <SmoothScrollLink
                 href="#danh-sach-mau"
-                className="inline-flex items-center justify-center rounded-full bg-[#E35B77] px-7 py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-lg transition hover:bg-[#EC6D87] sm:text-sm"
+                className={buildButtonClasses({
+                  variant: 'primary',
+                  size: 'lg',
+                  className: 'px-7 shadow-lg',
+                })}
               >
                 Bắt đầu
               </SmoothScrollLink>

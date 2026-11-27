@@ -123,10 +123,10 @@ export function TemplateCatalogSection({
               type="button"
               onClick={() => setActiveFilter(tab.key)}
               aria-pressed={isSelected}
-              className={`rounded-full px-5 py-2 text-xs font-semibold tracking-wide transition ${
+              className={`rounded-full px-5 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg ${
                 isSelected
-                  ? 'bg-[#E35B77] text-white shadow-sm'
-                  : 'border border-white/15 bg-[#241A1D] text-white/85 hover:border-[#F06C88]/60 hover:text-white'
+                  ? 'bg-site-accent text-site-on-accent shadow-sm'
+                  : 'border border-site-line-strong bg-site-surface text-site-ink hover:bg-site-surface-soft'
               }`}
             >
               {tab.label}
