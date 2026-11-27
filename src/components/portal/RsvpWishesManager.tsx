@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Badge, Button, Card, Notice } from '@/components/ui';
 import type { EventSide } from '@/types/common.types';
 import type { AttendanceStatus, RsvpAnalyticsSummary, WishRecord } from '@/types/wish.types';
 
@@ -32,10 +33,10 @@ function escapeCsvCell(value: string | number | null | undefined): string {
 }
 
 /**
- * Bảng Quản lý Lời chúc & Điểm danh RSVP dành riêng cho Cô dâu & Chú rể (Client Portal):
+ * Bảng Quản lý Lời chúc & Xác nhận tham dự dành riêng cho Cô dâu & Chú rể (Cổng cặp đôi):
  * - 3 chỉ số tổng quan nổi bật: Tổng lời chúc, Tổng người dự Nhà Trai, Tổng người dự Nhà Gái.
  * - Hai bộ lọc tách biệt theo Bên gia đình và theo Trạng thái tham dự / Chỉ gửi lời chúc.
- * - Nút gạt Ẩn/Hiện lời chúc an toàn (đã xác thực PIN) và nút Xuất danh sách ra Excel (.csv).
+ * - Nút gạt Ẩn/Hiện lời chúc an toàn (đã xác thực PIN) và nút Xuất danh sách (.csv).
  */
 export function RsvpWishesManager({
   slug,
@@ -158,87 +159,76 @@ export function RsvpWishesManager({
   ];
 
   return (
-    <div className="space-y-6 rounded-3xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
+    <Card variant="surface" className="space-y-6 rounded-3xl p-5 sm:p-8">
       {/* 1. Thống kê tổng quan 3 con số to rõ ở đầu trang */}
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-black/10 bg-[#FAF8F5] p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#2D2426]/70">
+        <Card variant="soft" className="border border-site-line p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-site-muted">
             Tổng số lời chúc
           </p>
-          <p
-            className="mt-2 text-4xl font-bold text-[#8C3B4A]"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-          >
-            {totalWishesWithText}
+          <p className="font-serifEditorial mt-2 text-4xl font-bold text-site-accent-text tabular-nums">
+            {totalWishesWithText.toLocaleString('vi-VN')}
           </p>
-          <p className="mt-1 text-xs text-[#2D2426]/65">
+          <p className="mt-1 text-xs text-site-muted">
             Trên tổng {wishes.length} lượt phản hồi của khách mời
           </p>
-        </div>
+        </Card>
 
-        <div className="rounded-2xl border border-black/10 bg-[#FAF8F5] p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#2D2426]/70">
-            Tổng người tham dự Nhà Trai
+        <Card variant="soft" className="border border-site-line p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-site-muted">
+            Tổng người dự Nhà Trai
           </p>
-          <p
-            className="mt-2 text-4xl font-bold text-[#2D2426]"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-          >
-            {groomGuestsCount}
+          <p className="font-serifEditorial mt-2 text-4xl font-bold text-site-ink tabular-nums">
+            {groomGuestsCount.toLocaleString('vi-VN')}
           </p>
-          <p className="mt-1 text-xs text-[#2D2426]/65">
+          <p className="mt-1 text-xs text-site-muted">
             {bothSideGuestsCount > 0
               ? `Chưa tính ${bothSideGuestsCount} khách dự chung hai họ`
               : 'Tính theo số người đi cùng khách đã xác nhận'}
           </p>
-        </div>
+        </Card>
 
-        <div className="rounded-2xl border border-black/10 bg-[#FAF8F5] p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#2D2426]/70">
-            Tổng người tham dự Nhà Gái
+        <Card variant="soft" className="border border-site-line p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-site-muted">
+            Tổng người dự Nhà Gái
           </p>
-          <p
-            className="mt-2 text-4xl font-bold text-[#2D2426]"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-          >
-            {brideGuestsCount}
+          <p className="font-serifEditorial mt-2 text-4xl font-bold text-site-ink tabular-nums">
+            {brideGuestsCount.toLocaleString('vi-VN')}
           </p>
-          <p className="mt-1 text-xs text-[#2D2426]/65">
+          <p className="mt-1 text-xs text-site-muted">
             {bothSideGuestsCount > 0
               ? `Chưa tính ${bothSideGuestsCount} khách dự chung hai họ`
               : 'Tính theo số người đi cùng khách đã xác nhận'}
           </p>
-        </div>
+        </Card>
       </div>
 
-      {/* 2. Bộ lọc tách biệt & Nút xuất Excel */}
-      <div className="space-y-4 rounded-2xl border border-black/10 bg-[#FAF8F5] p-4 sm:p-5">
+      {/* 2. Bộ lọc tách biệt & Nút xuất tệp danh sách */}
+      <Card variant="soft" className="space-y-4 border border-site-line p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#2D2426]">
-            Lọc danh sách khách mời &amp; xuất file in bàn tiệc
+          <p className="text-sm font-semibold text-site-ink">
+            Lọc danh sách khách mời &amp; xuất danh sách in bàn tiệc
           </p>
 
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="md"
             onClick={handleExportExcelCsv}
             disabled={filteredWishes.length === 0}
-            className="rounded-full bg-[#8C3B4A] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:opacity-90 disabled:opacity-45"
           >
-            Xuất file Excel (.csv)
-          </button>
+            Xuất danh sách (.csv)
+          </Button>
         </div>
 
         {isInAppBrowser && (
-          <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900">
-            Bạn đang mở trang bằng trình duyệt tích hợp trong Zalo hoặc Messenger. Nếu bấm tải file
-            danh sách Excel chưa tự lưu về máy, vui lòng bấm biểu tượng dấu ba chấm ở góc màn hình
-            và chọn <strong>Mở bằng trình duyệt Chrome / Safari</strong>.
-          </p>
+          <Notice variant="warning">
+            Bạn đang mở trang bằng trình duyệt tích hợp trong Zalo hoặc Messenger. Nếu bấm tải danh sách chưa tự lưu về máy, hãy mở trang bằng trình duyệt Chrome hoặc Safari.
+          </Notice>
         )}
 
         {/* Lọc theo Bên */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-medium text-[#2D2426]/70">Theo bên:</span>
+          <span className="mr-1 text-xs font-medium text-site-muted">Theo bên:</span>
           {sideFilterTabs.map((tab) => {
             const active = sideFilter === tab.key;
             return (
@@ -247,10 +237,10 @@ export function RsvpWishesManager({
                 type="button"
                 onClick={() => setSideFilter(tab.key)}
                 aria-pressed={active}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`min-h-[44px] rounded-full px-4 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg ${
                   active
-                    ? 'bg-[#8C3B4A] text-white'
-                    : 'border border-black/15 bg-white text-[#2D2426] hover:border-[#8C3B4A]'
+                    ? 'bg-site-accent text-site-on-accent'
+                    : 'border border-site-line-strong bg-site-surface text-site-ink hover:bg-site-surface-soft'
                 }`}
               >
                 {tab.label}
@@ -261,7 +251,7 @@ export function RsvpWishesManager({
 
         {/* Lọc theo Trạng thái */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-medium text-[#2D2426]/70">Theo trạng thái:</span>
+          <span className="mr-1 text-xs font-medium text-site-muted">Theo trạng thái:</span>
           {statusFilterTabs.map((tab) => {
             const active = statusFilter === tab.key;
             return (
@@ -270,10 +260,10 @@ export function RsvpWishesManager({
                 type="button"
                 onClick={() => setStatusFilter(tab.key)}
                 aria-pressed={active}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`min-h-[44px] rounded-full px-4 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg ${
                   active
-                    ? 'bg-[#2D2426] text-white'
-                    : 'border border-black/15 bg-white text-[#2D2426] hover:border-[#2D2426]'
+                    ? 'bg-site-ink text-site-surface'
+                    : 'border border-site-line-strong bg-site-surface text-site-ink hover:bg-site-surface-soft'
                 }`}
               >
                 {tab.label}
@@ -281,80 +271,119 @@ export function RsvpWishesManager({
             );
           })}
         </div>
-      </div>
+      </Card>
 
       {/* 3. Bảng chi tiết khách mời kèm nút gạt Ẩn/Hiện lời chúc */}
-      <div className="flex items-center justify-between text-xs text-[#2D2426]/70">
+      <div className="flex items-center justify-between text-xs text-site-muted">
         <span>
-          Đang hiển thị <strong className="text-[#2D2426]">{filteredWishes.length}</strong> /{' '}
+          Đang hiển thị <strong className="text-site-ink">{filteredWishes.length}</strong> /{' '}
           {wishes.length} lượt phản hồi
         </span>
       </div>
 
       {filteredWishes.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-black/15 py-10 text-center text-xs text-[#2D2426]/65">
+        <Notice variant="info" className="text-center">
           Không có lượt phản hồi nào khớp với bộ lọc hiện tại.
-        </div>
+        </Notice>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-black/10">
-          <table className="w-full min-w-[740px] border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-black/10 bg-[#FAF8F5]">
-                <th className="px-3.5 py-3 font-semibold">Khách mời</th>
-                <th className="px-3.5 py-3 font-semibold">Bên tiệc</th>
-                <th className="px-3.5 py-3 font-semibold">Trạng thái</th>
-                <th className="px-3.5 py-3 font-semibold">Số người</th>
-                <th className="px-3.5 py-3 font-semibold">Lời chúc</th>
-                <th className="px-3.5 py-3 font-semibold">Ẩn / Hiện lời chúc</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-black/10 bg-white">
-              {filteredWishes.map((wish) => {
-                const hasText = Boolean(wish.message?.trim());
-                const isBusy = togglingWishId === wish.id;
-
-                return (
-                  <tr key={wish.id} className={!wish.is_approved && hasText ? 'bg-neutral-50/75' : ''}>
-                    <td className="px-3.5 py-3">
-                      <p className="font-semibold text-[#2D2426]">{wish.guest_name}</p>
+        <>
+          <div className="space-y-3 md:hidden">
+            {filteredWishes.map((wish) => {
+              const hasText = Boolean(wish.message?.trim());
+              const isBusy = togglingWishId === wish.id;
+              return (
+                <Card key={`card-${wish.id}`} variant="soft" className="space-y-2.5 border border-site-line p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-semibold text-site-ink">{wish.guest_name}</p>
                       {wish.guest_phone && (
-                        <p className="mt-0.5 text-[11px] text-[#2D2426]/70">{wish.guest_phone}</p>
+                        <p className="text-xs text-site-muted">{wish.guest_phone}</p>
                       )}
-                    </td>
-                    <td className="px-3.5 py-3">{SIDE_LABELS[wish.event_side]}</td>
-                    <td className="px-3.5 py-3">{ATTENDANCE_LABELS[wish.attendance_status]}</td>
-                    <td className="px-3.5 py-3 font-medium">{wish.number_of_guests}</td>
-                    <td className="max-w-xs px-3.5 py-3 leading-relaxed text-[#2D2426]/85">
-                      {wish.message?.trim() || (
-                        <span className="italic text-[#2D2426]/50">Không viết lời chúc</span>
-                      )}
-                    </td>
-                    <td className="px-3.5 py-3">
-                      {hasText ? (
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => handleToggle(wish)}
-                          aria-pressed={wish.is_approved}
-                          className={`rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition disabled:opacity-50 ${
-                            wish.is_approved
-                              ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                              : 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
-                          }`}
-                        >
-                          {wish.is_approved ? 'Đang hiện (Bấm để ẩn)' : 'Đã ẩn (Bấm để hiện)'}
-                        </button>
-                      ) : (
-                        <span className="text-[11px] text-[#2D2426]/45">Không áp dụng</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    </div>
+                    <Badge variant="neutral">{SIDE_LABELS[wish.event_side]}</Badge>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-xs text-site-muted">
+                    <span>{ATTENDANCE_LABELS[wish.attendance_status]}</span>
+                    <span>• {wish.number_of_guests} người</span>
+                  </div>
+                  {hasText && <p className="text-sm leading-relaxed text-site-ink">{wish.message?.trim()}</p>}
+                  {hasText && (
+                    <Button
+                      variant={wish.is_approved ? 'secondary' : 'danger-outline'}
+                      size="sm"
+                      fullWidth
+                      disabled={isBusy}
+                      aria-pressed={wish.is_approved}
+                      onClick={() => handleToggle(wish)}
+                    >
+                      {wish.is_approved ? 'Đang hiện (Bấm để ẩn)' : 'Đã ẩn (Bấm để hiện)'}
+                    </Button>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-2xl border border-site-line md:block">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-site-line bg-site-surface-soft">
+                  <th className="px-3.5 py-3 font-semibold text-site-ink">Khách mời</th>
+                  <th className="px-3.5 py-3 font-semibold text-site-ink">Bên tiệc</th>
+                  <th className="px-3.5 py-3 font-semibold text-site-ink">Trạng thái</th>
+                  <th className="px-3.5 py-3 font-semibold text-site-ink">Số người</th>
+                  <th className="px-3.5 py-3 font-semibold text-site-ink">Lời chúc</th>
+                  <th className="px-3.5 py-3 font-semibold text-site-ink">Ẩn / Hiện lời chúc</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-site-line bg-site-surface">
+                {filteredWishes.map((wish) => {
+                  const hasText = Boolean(wish.message?.trim());
+                  const isBusy = togglingWishId === wish.id;
+
+                  return (
+                    <tr key={wish.id} className={!wish.is_approved && hasText ? 'bg-site-surface-soft/60' : ''}>
+                      <td className="px-3.5 py-3">
+                        <p className="font-semibold text-site-ink">{wish.guest_name}</p>
+                        {wish.guest_phone && (
+                          <p className="mt-0.5 text-xs text-site-muted">{wish.guest_phone}</p>
+                        )}
+                      </td>
+                      <td className="px-3.5 py-3 text-site-ink">{SIDE_LABELS[wish.event_side]}</td>
+                      <td className="px-3.5 py-3 text-site-ink">{ATTENDANCE_LABELS[wish.attendance_status]}</td>
+                      <td className="px-3.5 py-3 font-medium tabular-nums text-site-ink">{wish.number_of_guests}</td>
+                      <td className="max-w-xs px-3.5 py-3 leading-relaxed text-site-muted">
+                        {wish.message?.trim() || (
+                          <span className="italic">Không viết lời chúc</span>
+                        )}
+                      </td>
+                      <td className="px-3.5 py-3">
+                        {hasText ? (
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleToggle(wish)}
+                            aria-pressed={wish.is_approved}
+                            className={`min-h-[36px] rounded-full border px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-surface disabled:opacity-50 ${
+                              wish.is_approved
+                                ? 'border-success/30 bg-success-soft text-success hover:opacity-90'
+                                : 'border-danger/30 bg-danger-soft text-danger hover:opacity-90'
+                            }`}
+                          >
+                            {wish.is_approved ? 'Đang hiện (Bấm để ẩn)' : 'Đã ẩn (Bấm để hiện)'}
+                          </button>
+                        ) : (
+                          <span className="text-xs text-site-muted">Không áp dụng</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
-    </div>
+    </Card>
   );
 }

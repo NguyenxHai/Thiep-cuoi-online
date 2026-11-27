@@ -1,6 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  Field,
+  Label,
+  Notice,
+  Textarea,
+} from '@/components/ui';
 import { copyTextToClipboard } from '@/utils/clipboard';
 
 type InviteSideOption = 'trai' | 'gai';
@@ -36,10 +46,10 @@ function parseGuestNamesList(rawText: string): string[] {
 }
 
 /**
- * Trình tạo link mời cá nhân hóa trong Cổng chủ thiệp:
+ * Trình tạo liên kết mời cá nhân hóa trong Cổng chủ thiệp:
  * - Chọn nhánh Khách Nhà Trai (&side=trai) hoặc Khách Nhà Gái (&side=gai).
- * - Dán danh sách tên từ Excel và tự động lưu tạm vào localStorage tránh mất dữ liệu khi tải lại trang.
- * - Hai chế độ sao chép ("Copy Link" và "Copy kèm lời mời") kèm đánh dấu "Đã copy" trực quan trên từng dòng.
+ * - Dán danh sách tên từ Excel và tự động lưu tạm vào bộ nhớ trình duyệt tránh mất danh sách khi tải lại trang.
+ * - Hai chế độ sao chép ("Sao chép liên kết" và "Sao chép kèm lời mời") kèm đánh dấu "Đã sao chép" trực quan trên từng dòng.
  */
 export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGeneratorProps) {
   const [selectedSide, setSelectedSide] = useState<InviteSideOption>('trai');
@@ -47,7 +57,10 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
   const [copiedKeys, setCopiedKeys] = useState<string[]>([]);
   const [origin, setOrigin] = useState<string>('');
   const [hasHydrated, setHasHydrated] = useState(false);
-  const [recentActionNotice, setRecentActionNotice] = useState<string | null>(null);
+  const [recentActionNotice, setRecentActionNotice] = useState<{
+    variant: 'success' | 'danger';
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -122,17 +135,22 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
 
     const ok = await copyTextToClipboard(textToCopy);
     if (!ok) {
-      setRecentActionNotice('Trình duyệt chưa cấp quyền sao chép tự động. Vui lòng thử lại.');
+      setRecentActionNotice({
+        variant: 'danger',
+        text: 'Trình duyệt chưa cấp quyền sao chép tự động. Vui lòng thử lại.',
+      });
       return;
     }
 
     const rowKey = getRowKey(index, guestName);
     setCopiedKeys((prev) => (prev.includes(rowKey) ? prev : [...prev, rowKey]));
-    setRecentActionNotice(
-      mode === 'with-greeting'
-        ? `Đã sao chép lời mời kèm đường dẫn cho ${guestName}.`
-        : `Đã sao chép đường dẫn riêng cho ${guestName}.`,
-    );
+    setRecentActionNotice({
+      variant: 'success',
+      text:
+        mode === 'with-greeting'
+          ? `Đã sao chép lời mời kèm liên kết cho ${guestName}.`
+          : `Đã sao chép liên kết riêng cho ${guestName}.`,
+    });
   }
 
   function handleToggleRowMarked(index: number, guestName: string) {
@@ -145,15 +163,19 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
   function handleNormalizeTextarea() {
     const cleanedNames = parseGuestNamesList(rawNamesText);
     setRawNamesText(cleanedNames.join('\n'));
-    setRecentActionNotice(
-      `Đã cắt khoảng trắng thừa và loại bỏ dòng trống (${cleanedNames.length} khách mời hợp lệ).`,
-    );
+    setRecentActionNotice({
+      variant: 'success',
+      text: `Đã cắt khoảng trắng thừa và loại bỏ dòng trống (${cleanedNames.length} khách mời hợp lệ).`,
+    });
   }
 
   function handleClearAllDraft() {
     setRawNamesText('');
     setCopiedKeys([]);
-    setRecentActionNotice('Đã xóa danh sách tạm và đặt lại trạng thái gửi.');
+    setRecentActionNotice({
+      variant: 'success',
+      text: 'Đã xóa danh sách tạm và đặt lại trạng thái gửi.',
+    });
   }
 
   const copiedCountInCurrentSide = guestNames.filter((name, idx) =>
@@ -161,116 +183,95 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
   ).length;
 
   return (
-    <div className="space-y-6 rounded-3xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
-      <div className="border-b border-black/10 pb-4">
-        <h2
-          className="text-xl font-semibold sm:text-2xl"
-          style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-        >
-          Trình Tạo Link Mời Cá Nhân Hóa Theo Danh Sách
+    <Card variant="surface" className="space-y-6 rounded-3xl p-5 sm:p-8">
+      <div className="border-b border-site-line pb-4">
+        <h2 className="font-serifEditorial text-xl font-semibold text-site-ink sm:text-2xl">
+          Tạo liên kết mời cá nhân hóa theo danh sách
         </h2>
-        <p className="mt-1 text-xs leading-relaxed text-[#2D2426]/75">
-          Dán trực tiếp danh sách tên khách mời từ Excel vào khung bên dưới. Hệ thống tự động lưu tạm vào trình duyệt để tránh mất danh sách nếu lỡ tay tải lại trang.
+        <p className="mt-1 text-sm leading-relaxed text-site-muted">
+          Dán trực tiếp danh sách tên khách mời từ Excel vào khung bên dưới. Hệ thống tự động lưu tạm vào trình duyệt để tránh mất danh sách nếu tải lại trang.
         </p>
       </div>
 
       {/* Bước 1: Chọn nhánh Khách Nhà Trai / Khách Nhà Gái */}
-      <div className="rounded-2xl border border-black/10 bg-[#FAF8F5] p-4 sm:p-5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#2D2426]">
+      <Card variant="soft" className="p-4 sm:p-5">
+        <p className="text-sm font-semibold text-site-ink">
           Bước 1: Chọn nhánh khách mời ưu tiên lịch trình &amp; mã chuyển khoản
         </p>
         <div className="mt-3 flex flex-wrap gap-3">
-          <button
+          <Button
             type="button"
-            onClick={() => setSelectedSide('trai')}
+            variant={selectedSide === 'trai' ? 'primary' : 'secondary'}
+            size="md"
             aria-pressed={selectedSide === 'trai'}
-            className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${
-              selectedSide === 'trai'
-                ? 'bg-[#8C3B4A] text-white shadow-xs'
-                : 'border border-black/15 bg-white text-[#2D2426] hover:border-[#8C3B4A]'
-            }`}
+            onClick={() => setSelectedSide('trai')}
           >
             Khách Nhà Trai
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            onClick={() => setSelectedSide('gai')}
+            variant={selectedSide === 'gai' ? 'primary' : 'secondary'}
+            size="md"
             aria-pressed={selectedSide === 'gai'}
-            className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${
-              selectedSide === 'gai'
-                ? 'bg-[#8C3B4A] text-white shadow-xs'
-                : 'border border-black/15 bg-white text-[#2D2426] hover:border-[#8C3B4A]'
-            }`}
+            onClick={() => setSelectedSide('gai')}
           >
             Khách Nhà Gái
-          </button>
+          </Button>
         </div>
-        <p className="mt-2.5 text-xs text-[#2D2426]/70">
-          Đường dẫn tạo ra sẽ tự động gắn ưu tiên{' '}
-          <span className="font-semibold text-[#8C3B4A]">
+        <p className="mt-2.5 text-sm text-site-muted">
+          Liên kết tạo ra sẽ tự động ưu tiên{' '}
+          <span className="font-semibold text-site-accent-text">
             {selectedSide === 'trai' ? 'Khách Nhà Trai' : 'Khách Nhà Gái'}
           </span>{' '}
           để khi khách mở thiệp sẽ thấy ngay giờ tiệc và hộp mừng cưới của gia đình tương ứng.
         </p>
-      </div>
+      </Card>
 
       {/* Bước 2: Dán danh sách tên từ Excel */}
-      <div>
+      <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor="excel-guest-names" className="text-xs font-semibold text-[#2D2426]">
+          <span className="text-sm font-medium text-site-ink">
             Bước 2: Dán danh sách tên khách mời (mỗi dòng 1 khách hoặc 1 gia đình)
-          </label>
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={handleNormalizeTextarea}
-              className="text-xs font-medium text-[#8C3B4A] underline hover:opacity-80"
-            >
+          </span>
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="sm" onClick={handleNormalizeTextarea}>
               Làm sạch dòng trống
-            </button>
-            <button
-              type="button"
-              onClick={handleClearAllDraft}
-              className="text-xs font-medium text-red-700 underline hover:opacity-80"
-            >
+            </Button>
+            <Button variant="danger-outline" size="sm" onClick={handleClearAllDraft}>
               Xóa danh sách tạm
-            </button>
+            </Button>
           </div>
         </div>
-        <textarea
-          id="excel-guest-names"
-          rows={5}
-          value={rawNamesText}
-          onChange={(event) => setRawNamesText(event.target.value)}
-          placeholder="Dán cột tên từ Excel vào đây, mỗi dòng một khách mời..."
-          className="mt-2 w-full rounded-2xl border border-black/15 bg-white p-3.5 text-sm leading-relaxed outline-none focus:border-[#8C3B4A]"
-        />
+        <Field id="excel-guest-names">
+          <Label className="sr-only">Danh sách tên khách mời</Label>
+          <Textarea
+            rows={5}
+            value={rawNamesText}
+            onChange={(event) => setRawNamesText(event.target.value)}
+            placeholder="Dán cột tên từ Excel vào đây, mỗi dòng một khách mời..."
+          />
+        </Field>
       </div>
 
       {recentActionNotice && (
-        <div
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900"
-        >
-          {recentActionNotice}
-        </div>
+        <Notice variant={recentActionNotice.variant}>{recentActionNotice.text}</Notice>
       )}
 
-      {/* Bước 3: Danh sách link đã tạo kèm hai nút Sao chép và đánh dấu Đã copy */}
+      {/* Bước 3: Danh sách link đã tạo kèm hai nút Sao chép và đánh dấu Đã sao chép */}
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-[#2D2426]">
-            Bước 3: Danh sách đường dẫn cá nhân hóa ({guestNames.length} khách)
+          <h3 className="text-sm font-semibold text-site-ink">
+            Bước 3: Danh sách lời mời cá nhân hóa ({guestNames.length} khách)
           </h3>
-          <span className="rounded-full bg-[#FAF8F5] px-3 py-1 text-xs font-semibold text-[#8C3B4A]">
+          <Badge variant="accent">
             Đã đánh dấu gửi: {copiedCountInCurrentSide} / {guestNames.length}
-          </span>
+          </Badge>
         </div>
 
         {guestNames.length === 0 ? (
-          <div className="mt-3 rounded-2xl border border-dashed border-black/15 py-8 text-center text-xs text-[#2D2426]/65">
-            Chưa có tên khách mời nào. Hãy nhập hoặc dán danh sách từ Excel vào khung phía trên.
-          </div>
+          <Notice variant="info" className="mt-3 text-center">
+            Chưa có tên khách mời nào. Bạn hãy nhập hoặc dán danh sách từ Excel vào khung phía trên.
+          </Notice>
         ) : (
           <div className="mt-3 space-y-2.5">
             {guestNames.map((guestName, index) => {
@@ -283,46 +284,44 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
                   key={`${index}-${guestName}`}
                   className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 transition sm:px-4 ${
                     isCopied
-                      ? 'border-emerald-300 bg-emerald-50/90'
-                      : 'border-black/10 bg-white'
+                      ? 'border-success/40 bg-success-soft/60'
+                      : 'border-site-line bg-site-surface'
                   }`}
                 >
-                  <div className="min-w-[210px] flex-1">
+                  <div className="min-w-[180px] flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-medium opacity-60">#{index + 1}</span>
-                      <span className="text-sm font-semibold text-[#2D2426]">{guestName}</span>
-                      {isCopied && (
-                        <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                          Đã copy
-                        </span>
-                      )}
+                      <span className="text-xs font-medium text-site-muted">#{index + 1}</span>
+                      <span className="text-sm font-semibold text-site-ink">{guestName}</span>
+                      {isCopied && <Badge variant="success">Đã sao chép</Badge>}
                     </div>
-                    <p className="mt-1 break-all text-[11px] text-[#2D2426]/65">{inviteUrl}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
+                    <ButtonLink href={inviteUrl} external variant="ghost" size="sm">
+                      Mở thiệp
+                    </ButtonLink>
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={() => handleCopyRow('link-only', index, guestName)}
-                      className="rounded-full border border-black/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#2D2426] transition hover:border-[#8C3B4A] hover:text-[#8C3B4A]"
                     >
-                      Copy Link
-                    </button>
-                    <button
-                      type="button"
+                      Sao chép liên kết
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleCopyRow('with-greeting', index, guestName)}
-                      className="rounded-full bg-[#8C3B4A] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
                     >
-                      Copy kèm lời mời
-                    </button>
+                      Sao chép kèm lời mời
+                    </Button>
                     {isCopied && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleToggleRowMarked(index, guestName)}
-                        className="rounded-full px-2.5 py-1.5 text-[11px] font-medium text-[#2D2426]/65 underline hover:text-[#2D2426]"
                       >
                         Bỏ đánh dấu
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -331,6 +330,6 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
           </div>
         )}
       </div>
-    </div>
+    </Card>
   );
 }

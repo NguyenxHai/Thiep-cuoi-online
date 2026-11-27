@@ -16,6 +16,7 @@ import {
   SectionHeading,
   TabPanel,
   Tabs,
+  Textarea,
 } from '@/components/ui';
 import {
   resolveEffectiveWeddingPackageType,
@@ -493,156 +494,144 @@ export function ClientPortalView({
               className="space-y-8 rounded-3xl border border-site-line bg-site-surface p-5 shadow-sm sm:p-8"
             >
             {/* Công tắc Bật/Tắt thiệp */}
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/10 bg-[#FAF8F5] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-site-line bg-site-surface-soft p-4">
               <div>
-                <p className="text-sm font-semibold">Trạng thái hiển thị thiệp công khai</p>
-                <p className="mt-0.5 text-xs text-[#2D2426]/70">
+                <p className="text-sm font-semibold text-site-ink">Trạng thái hiển thị thiệp công khai</p>
+                <p className="mt-0.5 text-sm text-site-muted">
                   {isActive
                     ? 'Thiệp đang mở để khách mời truy cập và gửi lời chúc.'
                     : 'Thiệp đang tạm đóng.'}
                 </p>
               </div>
-              <button
+              <Button
                 type="button"
+                variant={isActive ? 'primary' : 'secondary'}
+                size="md"
+                aria-pressed={isActive}
                 onClick={() => setIsActive((prev) => !prev)}
-                className={`rounded-full px-5 py-2 text-xs font-semibold transition ${isActive
-                  ? 'bg-emerald-700 text-white'
-                  : 'border border-black/20 bg-white text-[#2D2426]'
-                  }`}
               >
                 {isActive ? 'Đang bật (Bấm để đóng thiệp)' : 'Đang đóng (Bấm để mở lại)'}
-              </button>
+              </Button>
             </div>
 
             {/* Tên cô dâu chú rể & tên bố mẹ hai bên */}
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-3 rounded-2xl border border-black/10 p-4">
-                <h2 className="text-sm font-semibold text-[#8C3B4A]">Gia đình Nhà Trai</h2>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">Tên gọi chú rể</label>
-                    <input
+              <Card variant="surface" className="space-y-3 p-4">
+                <h2 className="font-serifEditorial text-base font-semibold text-site-accent-text">
+                  Gia đình Nhà Trai
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field required>
+                    <Label>Tên gọi chú rể</Label>
+                    <Input
                       type="text"
-                      required
                       value={groomShortName}
                       onChange={(e) => setGroomShortName(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">Họ tên đầy đủ</label>
-                    <input
+                  </Field>
+                  <Field required>
+                    <Label>Họ tên đầy đủ</Label>
+                    <Input
                       type="text"
-                      required
                       value={groomFullName}
                       onChange={(e) => setGroomFullName(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                     />
-                  </div>
+                  </Field>
                 </div>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">Tên bố chú rể</label>
-                    <input
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field>
+                    <Label>Tên bố chú rể</Label>
+                    <Input
                       type="text"
                       value={groomFatherName}
                       onChange={(e) => setGroomFatherName(e.target.value)}
                       placeholder="Ông Nguyễn Văn..."
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">Tên mẹ chú rể</label>
-                    <input
+                  </Field>
+                  <Field>
+                    <Label>Tên mẹ chú rể</Label>
+                    <Input
                       type="text"
                       value={groomMotherName}
                       onChange={(e) => setGroomMotherName(e.target.value)}
                       placeholder="Bà Trần Thị..."
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                     />
-                  </div>
+                  </Field>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-medium opacity-75">Địa chỉ gia đình</label>
-                  <input
+                <Field>
+                  <Label>Địa chỉ gia đình</Label>
+                  <Input
                     type="text"
                     value={groomFamilyAddress}
                     onChange={(e) => setGroomFamilyAddress(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                   />
-                </div>
-              </div>
+                </Field>
+              </Card>
 
-              <div className="space-y-3 rounded-2xl border border-black/10 p-4">
-                <h2 className="text-sm font-semibold text-[#8C3B4A]">Gia đình Nhà Gái</h2>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">Tên gọi cô dâu</label>
-                    <input
+              <Card variant="surface" className="space-y-3 p-4">
+                <h2 className="font-serifEditorial text-base font-semibold text-site-accent-text">
+                  Gia đình Nhà Gái
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field required>
+                    <Label>Tên gọi cô dâu</Label>
+                    <Input
                       type="text"
-                      required
                       value={brideShortName}
                       onChange={(e) => setBrideShortName(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">Họ tên đầy đủ</label>
-                    <input
+                  </Field>
+                  <Field required>
+                    <Label>Họ tên đầy đủ</Label>
+                    <Input
                       type="text"
-                      required
                       value={brideFullName}
                       onChange={(e) => setBrideFullName(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                     />
-                  </div>
+                  </Field>
                 </div>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">Tên bố cô dâu</label>
-                    <input
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field>
+                    <Label>Tên bố cô dâu</Label>
+                    <Input
                       type="text"
                       value={brideFatherName}
                       onChange={(e) => setBrideFatherName(e.target.value)}
                       placeholder="Ông Lê Văn..."
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">Tên mẹ cô dâu</label>
-                    <input
+                  </Field>
+                  <Field>
+                    <Label>Tên mẹ cô dâu</Label>
+                    <Input
                       type="text"
                       value={brideMotherName}
                       onChange={(e) => setBrideMotherName(e.target.value)}
                       placeholder="Bà Phạm Thị..."
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                     />
-                  </div>
+                  </Field>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-medium opacity-75">Địa chỉ gia đình</label>
-                  <input
+                <Field>
+                  <Label>Địa chỉ gia đình</Label>
+                  <Input
                     type="text"
                     value={brideFamilyAddress}
                     onChange={(e) => setBrideFamilyAddress(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                   />
-                </div>
-              </div>
+                </Field>
+              </Card>
             </div>
 
             {/* Giờ đón khách, ngày cưới, địa chỉ tổ chức */}
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-3 rounded-2xl border border-black/10 p-4">
-                <h2 className="text-sm font-semibold">Thời gian &amp; Địa điểm Nhà Trai</h2>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">
-                      Ngày giờ khai tiệc chuẩn (chọn lịch)
-                    </label>
-                    <input
+              <Card variant="surface" className="space-y-3 p-4">
+                <h2 className="font-serifEditorial text-base font-semibold text-site-ink">
+                  Thời gian &amp; Địa điểm Nhà Trai
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field required>
+                    <Label>Ngày giờ khai tiệc</Label>
+                    <Input
                       type="datetime-local"
-                      required
                       value={toDateTimeLocalValue(groomSolarDate, groomTimeRange)}
                       onChange={(e) => {
                         const { solarDate, startTime } = splitDateTimeLocalValue(e.target.value);
@@ -651,14 +640,11 @@ export function ClientPortalView({
                           formatCeremonyTimeRange(startTime, extractEndTimeValue(groomTimeRange)),
                         );
                       }}
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">
-                      Giờ kết thúc dự kiến (tùy chọn)
-                    </label>
-                    <input
+                  </Field>
+                  <Field>
+                    <Label>Giờ kết thúc dự kiến</Label>
+                    <Input
                       type="time"
                       value={extractEndTimeValue(groomTimeRange)}
                       onChange={(e) => {
@@ -667,65 +653,54 @@ export function ClientPortalView({
                         );
                         setGroomTimeRange(formatCeremonyTimeRange(startTime, e.target.value));
                       }}
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                     />
-                  </div>
+                  </Field>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-medium opacity-75">Ngày âm lịch</label>
-                  <input
+                <Field required>
+                  <Label>Ngày âm lịch</Label>
+                  <Input
                     type="text"
-                    required
                     value={groomLunarDate}
                     onChange={(e) => setGroomLunarDate(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                   />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium opacity-75">Tên địa điểm</label>
-                  <input
+                </Field>
+                <Field required>
+                  <Label>Tên địa điểm</Label>
+                  <Input
                     type="text"
-                    required
                     value={groomVenueName}
                     onChange={(e) => setGroomVenueName(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                   />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium opacity-75">Địa chỉ ghi bằng chữ</label>
-                  <input
+                </Field>
+                <Field required>
+                  <Label>Địa chỉ ghi bằng chữ</Label>
+                  <Input
                     type="text"
-                    required
                     value={groomAddress}
                     onChange={(e) => setGroomAddress(e.target.value)}
                     placeholder="Số nhà, tên đường, phường/xã, quận/huyện..."
-                    className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                   />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium opacity-75">
-                    Link Google Maps (tùy chọn, gắn vào nút Mở bản đồ chỉ đường)
-                  </label>
-                  <input
+                </Field>
+                <Field>
+                  <Label>Liên kết bản đồ chỉ đường</Label>
+                  <Input
                     type="url"
                     value={groomMapUrl}
                     onChange={(e) => setGroomMapUrl(e.target.value)}
-                    placeholder="https://maps.app.goo.gl/... hoặc link Google Maps"
-                    className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
+                    placeholder="https://maps.app.goo.gl/..."
                   />
-                </div>
-              </div>
+                </Field>
+              </Card>
 
-              <div className="space-y-3 rounded-2xl border border-black/10 p-4">
-                <h2 className="text-sm font-semibold">Thời gian &amp; Địa điểm Nhà Gái</h2>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">
-                      Ngày giờ khai tiệc chuẩn (chọn lịch)
-                    </label>
-                    <input
+              <Card variant="surface" className="space-y-3 p-4">
+                <h2 className="font-serifEditorial text-base font-semibold text-site-ink">
+                  Thời gian &amp; Địa điểm Nhà Gái
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field required>
+                    <Label>Ngày giờ khai tiệc</Label>
+                    <Input
                       type="datetime-local"
-                      required
                       value={toDateTimeLocalValue(brideSolarDate, brideTimeRange)}
                       onChange={(e) => {
                         const { solarDate, startTime } = splitDateTimeLocalValue(e.target.value);
@@ -734,14 +709,11 @@ export function ClientPortalView({
                           formatCeremonyTimeRange(startTime, extractEndTimeValue(brideTimeRange)),
                         );
                       }}
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">
-                      Giờ kết thúc dự kiến (tùy chọn)
-                    </label>
-                    <input
+                  </Field>
+                  <Field>
+                    <Label>Giờ kết thúc dự kiến</Label>
+                    <Input
                       type="time"
                       value={extractEndTimeValue(brideTimeRange)}
                       onChange={(e) => {
@@ -750,112 +722,118 @@ export function ClientPortalView({
                         );
                         setBrideTimeRange(formatCeremonyTimeRange(startTime, e.target.value));
                       }}
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                     />
-                  </div>
+                  </Field>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-medium opacity-75">Ngày âm lịch</label>
-                  <input
+                <Field required>
+                  <Label>Ngày âm lịch</Label>
+                  <Input
                     type="text"
-                    required
                     value={brideLunarDate}
                     onChange={(e) => setBrideLunarDate(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                   />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium opacity-75">Tên địa điểm</label>
-                  <input
+                </Field>
+                <Field required>
+                  <Label>Tên địa điểm</Label>
+                  <Input
                     type="text"
-                    required
                     value={brideVenueName}
                     onChange={(e) => setBrideVenueName(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                   />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium opacity-75">Địa chỉ ghi bằng chữ</label>
-                  <input
+                </Field>
+                <Field required>
+                  <Label>Địa chỉ ghi bằng chữ</Label>
+                  <Input
                     type="text"
-                    required
                     value={brideAddress}
                     onChange={(e) => setBrideAddress(e.target.value)}
                     placeholder="Số nhà, tên đường, phường/xã, quận/huyện..."
-                    className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
                   />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium opacity-75">
-                    Link Google Maps (tùy chọn, gắn vào nút Mở bản đồ chỉ đường)
-                  </label>
-                  <input
+                </Field>
+                <Field>
+                  <Label>Liên kết bản đồ chỉ đường</Label>
+                  <Input
                     type="url"
                     value={brideMapUrl}
                     onChange={(e) => setBrideMapUrl(e.target.value)}
-                    placeholder="https://maps.app.goo.gl/... hoặc link Google Maps"
-                    className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
+                    placeholder="https://maps.app.goo.gl/..."
                   />
-                </div>
-              </div>
+                </Field>
+              </Card>
             </div>
 
             {/* Số tài khoản mừng cưới hai họ */}
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-3 rounded-2xl border border-black/10 p-4">
-                <h2 className="text-sm font-semibold">Số tài khoản mừng cưới Chú rể</h2>
-                <input
-                  type="text"
-                  value={groomBankName}
-                  onChange={(e) => setGroomBankName(e.target.value)}
-                  placeholder="Tên ngân hàng"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
-                />
-                <input
-                  type="text"
-                  value={groomAccountNumber}
-                  onChange={(e) => setGroomAccountNumber(e.target.value)}
-                  placeholder="Số tài khoản"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
-                />
-                <input
-                  type="text"
-                  value={groomAccountHolder}
-                  onChange={(e) => setGroomAccountHolder(e.target.value)}
-                  placeholder="Tên chủ tài khoản"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
-                />
-              </div>
+              <Card variant="surface" className="space-y-3 p-4">
+                <h2 className="font-serifEditorial text-base font-semibold text-site-ink">
+                  Số tài khoản mừng cưới Chú rể
+                </h2>
+                <Field>
+                  <Label>Tên ngân hàng</Label>
+                  <Input
+                    type="text"
+                    value={groomBankName}
+                    onChange={(e) => setGroomBankName(e.target.value)}
+                    placeholder="Ví dụ: Vietcombank"
+                  />
+                </Field>
+                <Field>
+                  <Label>Số tài khoản</Label>
+                  <Input
+                    type="text"
+                    value={groomAccountNumber}
+                    onChange={(e) => setGroomAccountNumber(e.target.value)}
+                    placeholder="Nhập số tài khoản"
+                  />
+                </Field>
+                <Field>
+                  <Label>Tên chủ tài khoản</Label>
+                  <Input
+                    type="text"
+                    value={groomAccountHolder}
+                    onChange={(e) => setGroomAccountHolder(e.target.value)}
+                    placeholder="Nhập họ tên chủ tài khoản"
+                  />
+                </Field>
+              </Card>
 
-              <div className="space-y-3 rounded-2xl border border-black/10 p-4">
-                <h2 className="text-sm font-semibold">Số tài khoản mừng cưới Cô dâu</h2>
-                <input
-                  type="text"
-                  value={brideBankName}
-                  onChange={(e) => setBrideBankName(e.target.value)}
-                  placeholder="Tên ngân hàng"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
-                />
-                <input
-                  type="text"
-                  value={brideAccountNumber}
-                  onChange={(e) => setBrideAccountNumber(e.target.value)}
-                  placeholder="Số tài khoản"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
-                />
-                <input
-                  type="text"
-                  value={brideAccountHolder}
-                  onChange={(e) => setBrideAccountHolder(e.target.value)}
-                  placeholder="Tên chủ tài khoản"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs"
-                />
-              </div>
+              <Card variant="surface" className="space-y-3 p-4">
+                <h2 className="font-serifEditorial text-base font-semibold text-site-ink">
+                  Số tài khoản mừng cưới Cô dâu
+                </h2>
+                <Field>
+                  <Label>Tên ngân hàng</Label>
+                  <Input
+                    type="text"
+                    value={brideBankName}
+                    onChange={(e) => setBrideBankName(e.target.value)}
+                    placeholder="Ví dụ: Techcombank"
+                  />
+                </Field>
+                <Field>
+                  <Label>Số tài khoản</Label>
+                  <Input
+                    type="text"
+                    value={brideAccountNumber}
+                    onChange={(e) => setBrideAccountNumber(e.target.value)}
+                    placeholder="Nhập số tài khoản"
+                  />
+                </Field>
+                <Field>
+                  <Label>Tên chủ tài khoản</Label>
+                  <Input
+                    type="text"
+                    value={brideAccountHolder}
+                    onChange={(e) => setBrideAccountHolder(e.target.value)}
+                    placeholder="Nhập họ tên chủ tài khoản"
+                  />
+                </Field>
+              </Card>
             </div>
 
             {/* Nhạc nền từ kho chuẩn & Lời ngỏ */}
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="rounded-2xl border border-black/10 p-4">
+              <Card variant="surface" className="p-4">
                 <MusicLibrarySelector
                   musicUrl={musicUrl}
                   musicTitle={musicTitle}
@@ -864,16 +842,17 @@ export function ClientPortalView({
                     setMusicTitle(nextTitle);
                   }}
                 />
-              </div>
-              <div className="rounded-2xl border border-black/10 p-4">
-                <label className="block text-xs font-semibold">Lời ngỏ trang trọng đầu thiệp</label>
-                <textarea
-                  rows={3}
-                  value={invitationQuote}
-                  onChange={(e) => setInvitationQuote(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-black/15 px-3.5 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                />
-              </div>
+              </Card>
+              <Card variant="surface" className="p-4">
+                <Field>
+                  <Label>Lời ngỏ trang trọng đầu thiệp</Label>
+                  <Textarea
+                    rows={3}
+                    value={invitationQuote}
+                    onChange={(e) => setInvitationQuote(e.target.value)}
+                  />
+                </Field>
+              </Card>
             </div>
 
             {/* Ảnh bìa chia sẻ OpenGraph 1200x630 (.jpg < 300KB) khi gửi link qua Zalo / Messenger */}
@@ -902,13 +881,13 @@ export function ClientPortalView({
               wedding.package_type,
               wedding.custom_config,
             ) === 'vip' && (
-              <div className="rounded-2xl border border-[#8C3B4A]/20 bg-[#FFF9FA] p-4 sm:p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#8C3B4A]">
-                  Video kỷ niệm dưới 30 giây (Gói Premium)
+              <div className="rounded-2xl border border-site-line bg-site-accent-soft/40 p-4 sm:p-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-site-accent-text">
+                  Video kỷ niệm dưới 30 giây ({packageSpec.name})
                 </p>
                 {wedding.custom_config?.video_url ? (
                   <div className="mt-2 space-y-2">
-                    <p className="text-xs leading-relaxed text-[#2D2426]/80">
+                    <p className="text-sm leading-relaxed text-site-muted">
                       Cửa hàng đã gắn video kỷ niệm lên thiệp (hiển thị ngay bên trên phần gửi lời chúc và xác nhận tham dự). Nếu muốn thay video khác dưới 30 giây, vui lòng gửi video qua Zalo cho quản trị viên cập nhật giúp bạn.
                     </p>
                     <video
@@ -920,32 +899,26 @@ export function ClientPortalView({
                     />
                   </div>
                 ) : (
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#2D2426]/80">
-                    Gói Premium cho phép gắn thêm 1 video kỷ niệm dưới 30 giây ngay bên trên phần gửi lời chúc và xác nhận tham dự. Bạn chỉ cần gửi video qua Zalo cho cửa hàng để quản trị viên trực tiếp gắn lên thiệp giúp bạn.
+                  <p className="mt-1.5 text-sm leading-relaxed text-site-muted">
+                    Gói hiện tại cho phép gắn thêm 1 video kỷ niệm dưới 30 giây ngay bên trên phần gửi lời chúc và xác nhận tham dự. Bạn chỉ cần gửi video qua Zalo cho cửa hàng để quản trị viên trực tiếp gắn lên thiệp giúp bạn.
                   </p>
                 )}
               </div>
             )}
 
-            {saveError && (
-              <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
-                {saveError}
-              </p>
-            )}
-            {saveSuccess && (
-              <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900">
-                {saveSuccess}
-              </p>
-            )}
+            {saveError && <Notice variant="danger">{saveError}</Notice>}
+            {saveSuccess && <Notice variant="success">{saveSuccess}</Notice>}
 
-            <div className="flex justify-end border-t border-black/10 pt-5">
-              <button
+            <div className="flex justify-end border-t border-site-line pt-5">
+              <Button
                 type="submit"
-                disabled={isSaving}
-                className="rounded-full bg-[#8C3B4A] px-8 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:opacity-90 disabled:opacity-50"
+                variant="primary"
+                size="lg"
+                loading={isSaving}
+                loadingLabel="Đang lưu thay đổi..."
               >
-                {isSaving ? 'Đang lưu thay đổi...' : 'Lưu'}
-              </button>
+                Lưu thay đổi
+              </Button>
             </div>
             </form>
           </TabPanel>
