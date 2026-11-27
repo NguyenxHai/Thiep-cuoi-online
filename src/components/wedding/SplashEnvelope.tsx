@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from 'react';
 import { ViewportAnimationPause } from '@/components/shared/ViewportAnimationPause';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
+import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import { SealCrestIcon } from './ButtonIcons';
 import {
   StudioEqualizerBars,
@@ -816,7 +817,7 @@ export function SplashEnvelope({
             className="mt-1 text-lg font-medium text-[#FBF4E4]"
             style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
           >
-            {groomName} &amp; {brideName} — {solarDate}
+            {groomName} &amp; {brideName} — {formatVietnamSolarDateDisplay(solarDate)}
           </p>
           <button
             type="button"
@@ -981,7 +982,7 @@ export function SplashEnvelope({
                 className="text-base tracking-wide text-[#511419]/80"
                 style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
               >
-                {solarDate}
+                {formatVietnamSolarDateDisplay(solarDate)}
               </p>
               <p
                 className="mt-0.5 text-xs text-[#511419]/65"
@@ -1107,7 +1108,7 @@ export function SplashEnvelope({
         </div>
 
         <div className="mt-5 space-y-1 text-sm opacity-80">
-          <p>{solarDate}</p>
+          <p>{formatVietnamSolarDateDisplay(solarDate)}</p>
           <p>{lunarDate}</p>
         </div>
 

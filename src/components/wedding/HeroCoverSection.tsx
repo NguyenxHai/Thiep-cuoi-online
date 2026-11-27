@@ -1,5 +1,6 @@
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import type { HeroVariant, TemplateStyleCopy } from '@/types/ai-template.types';
+import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 
 interface HeroCoverSectionProps {
   variant: HeroVariant;
@@ -97,7 +98,7 @@ export function HeroCoverSection({
               {groomShortName} <span className="font-normal italic">&amp;</span> {brideShortName}
             </h1>
             <p className="mt-2 text-sm tracking-widest opacity-85">
-              {solarDate} | {lunarDate}
+              {formatVietnamSolarDateDisplay(solarDate)} | {lunarDate}
             </p>
           </ScrollReveal>
 
@@ -157,7 +158,7 @@ export function HeroCoverSection({
                 className="mt-2 text-sm tracking-wider"
                 style={{ color: 'var(--t-text-muted)', opacity: 0.8 }}
               >
-                {solarDate} ({lunarDate})
+                {formatVietnamSolarDateDisplay(solarDate)} ({lunarDate})
               </p>
             </ScrollReveal>
 
@@ -245,7 +246,7 @@ export function HeroCoverSection({
             className="mt-3 text-sm tracking-widest"
             style={{ color: 'var(--t-text-muted)', opacity: 0.8 }}
           >
-            {solarDate} | {lunarDate}
+            {formatVietnamSolarDateDisplay(solarDate)} | {lunarDate}
           </p>
         </ScrollReveal>
 

@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useCountdownTimer } from '@/hooks/useCountdownTimer';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
+import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 
 export interface QuickTocSectionItem {
   id: string;
@@ -124,7 +125,7 @@ export function DesktopSplitInvitationLayout({
               className="mt-0.5 text-sm font-semibold"
               style={{ color: `var(--t-accent, ${theme.primary_color})` }}
             >
-              {solarDate}
+              {formatVietnamSolarDateDisplay(solarDate)}
             </p>
             <p
               className="mt-0.5 text-sm"
