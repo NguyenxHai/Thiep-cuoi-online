@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import { ClientPortalView } from '@/components/portal/ClientPortalView';
 import {
   getPricingPackageSpec,
@@ -14,6 +15,12 @@ interface ClientPortalPageProps {
   params: Promise<{ slug: string }>;
 }
 
+interface PortalSummaryData {
+  coupleHint: string;
+  packageSummaryLabel: string;
+  isExpired: boolean;
+}
+
 export const dynamic = 'force-dynamic';
 
 function hasAdminSupabase(): boolean {
@@ -23,22 +30,7 @@ function hasAdminSupabase(): boolean {
   );
 }
 
-export async function generateMetadata({ params }: ClientPortalPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  return {
-    title: `Quản lý & Tự chỉnh sửa thiệp (${slug})`,
-    robots: { index: false, follow: false },
-  };
-}
-
-export default async function ClientPortalPage({ params }: ClientPortalPageProps) {
-  const { slug } = await params;
-
-  let coupleHint = '';
-  let packageSummaryLabel = '';
-  let isExpired = false;
-  let found = false;
-
+const loadPortalSummary = cache(async (slug: string): Promise<PortalSummaryData | null> => {
   if (hasAdminSupabase()) {
     try {
       const client = createSupabaseAdminClient();
@@ -54,41 +46,60 @@ export default async function ClientPortalPage({ params }: ClientPortalPageProps
           data.custom_config,
         );
         const spec = getPricingPackageSpec(effectiveType);
-        coupleHint = `${data.groom_info.short_name} & ${data.bride_info.short_name}`;
-        packageSummaryLabel = `${spec.name} (${spec.photo_limit_label})`;
-        isExpired = isWeddingLinkExpired(data.expires_at);
-        found = true;
+        return {
+          coupleHint: `${data.groom_info.short_name} & ${data.bride_info.short_name}`,
+          packageSummaryLabel: `${spec.name} (${spec.photo_limit_label})`,
+          isExpired: isWeddingLinkExpired(data.expires_at),
+        };
       }
     } catch {
       // Rút về nguồn cục bộ
     }
   }
 
-  if (!found) {
-    const localWedding = findMockWeddingBySlugForOwner(slug);
-    if (localWedding) {
-      const effectiveType = resolveEffectiveWeddingPackageType(
-        localWedding.package_type,
-        localWedding.custom_config,
-      );
-      const spec = getPricingPackageSpec(effectiveType);
-      coupleHint = `${localWedding.groom_info.short_name} & ${localWedding.bride_info.short_name}`;
-      packageSummaryLabel = `${spec.name} (${spec.photo_limit_label})`;
-      isExpired = isWeddingLinkExpired(localWedding.expires_at);
-      found = true;
-    }
+  const localWedding = findMockWeddingBySlugForOwner(slug);
+  if (localWedding) {
+    const effectiveType = resolveEffectiveWeddingPackageType(
+      localWedding.package_type,
+      localWedding.custom_config,
+    );
+    const spec = getPricingPackageSpec(effectiveType);
+    return {
+      coupleHint: `${localWedding.groom_info.short_name} & ${localWedding.bride_info.short_name}`,
+      packageSummaryLabel: `${spec.name} (${spec.photo_limit_label})`,
+      isExpired: isWeddingLinkExpired(localWedding.expires_at),
+    };
   }
 
-  if (!found) {
+  return null;
+});
+
+export async function generateMetadata({ params }: ClientPortalPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const summary = await loadPortalSummary(slug);
+
+  return {
+    title: summary?.coupleHint
+      ? `Quản lý thiệp cưới - ${summary.coupleHint}`
+      : 'Quản lý thiệp cưới',
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function ClientPortalPage({ params }: ClientPortalPageProps) {
+  const { slug } = await params;
+  const summary = await loadPortalSummary(slug);
+
+  if (!summary) {
     notFound();
   }
 
   return (
     <ClientPortalView
       slug={slug}
-      coupleHint={coupleHint}
-      packageSummaryLabel={packageSummaryLabel}
-      isExpired={isExpired}
+      coupleHint={summary.coupleHint}
+      packageSummaryLabel={summary.packageSummaryLabel}
+      isExpired={summary.isExpired}
     />
   );
 }

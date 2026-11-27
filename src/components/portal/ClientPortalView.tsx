@@ -7,6 +7,16 @@ import { MusicLibrarySelector } from '@/components/shared/MusicLibrarySelector';
 import { OgImageUploaderField } from '@/components/shared/OgImageUploaderField';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import {
+  Button,
+  ButtonLink,
+  Card,
+  Field,
+  Input,
+  Label,
+  Notice,
+  SectionHeading,
+} from '@/components/ui';
+import {
   resolveEffectiveWeddingPackageType,
   type PricingPackageSpec,
 } from '@/config/pricing-packages';
@@ -360,76 +370,61 @@ export function ClientPortalView({
   // -------------------- GIAO DIỆN MÀN HÌNH ĐĂNG NHẬP BẰNG MÃ PIN --------------------
   if (!wedding || !packageSpec) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4 py-12 text-[#2D2426]">
-        <div className="w-full max-w-md rounded-3xl border border-black/10 bg-white p-7 shadow-sm sm:p-9">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#8C3B4A]">
-            Cổng Quản Lý Của Cô Dâu &amp; Chú Rể
-          </p>
-          <h1
-            className="mt-2 text-2xl font-semibold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-          >
-            {coupleHint}
-          </h1>
-          <p className="mt-2 text-xs leading-relaxed text-[#2D2426]/75">
-            {packageSummaryLabel}. Nhập mã PIN 6 số được cấp để mở khóa trang tự sửa nội dung thiệp và xem danh sách khách xác nhận tham dự.
-          </p>
+      <div className="flex min-h-screen items-center justify-center bg-site-bg px-4 py-12 text-site-ink">
+        <Card variant="surface" className="w-full max-w-md rounded-3xl p-6 sm:p-8">
+          <SectionHeading
+            as="h1"
+            eyebrow="Cổng quản lý cặp đôi"
+            title={coupleHint}
+            description={`${packageSummaryLabel}. Nhập mã PIN 6 chữ số được cấp để mở khóa trang tự sửa nội dung thiệp và xem danh sách khách xác nhận tham dự.`}
+          />
 
           {isExpired ? (
-            <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs leading-relaxed text-red-800">
+            <Notice variant="danger" className="mt-6">
               Liên kết thiệp cưới này đã hết thời hạn lưu trữ theo gói dịch vụ. Vui lòng liên hệ để được hỗ trợ gia hạn.
-            </div>
+            </Notice>
           ) : (
             <form onSubmit={handleUnlockPortal} className="mt-6 space-y-4">
-              <div>
-                <label
-                  htmlFor="portal-passcode-input"
-                  className="block text-xs font-semibold text-[#2D2426]"
-                >
-                  Mã PIN bảo mật (6 số)
-                </label>
-                <input
-                  id="portal-passcode-input"
+              <Field id="portal-passcode-input" required>
+                <Label>Mã PIN (6 chữ số)</Label>
+                <Input
                   type="password"
                   inputMode="numeric"
+                  maxLength={6}
                   autoComplete="one-time-code"
-                  required
                   value={passcodeInput}
                   onChange={(e) => setPasscodeInput(e.target.value)}
                   placeholder="Nhập mã PIN 6 chữ số"
-                  className="mt-1.5 w-full rounded-2xl border border-black/15 px-4 py-3 text-center text-lg font-semibold tracking-[0.35em] outline-none focus:border-[#8C3B4A]"
+                  className={
+                    passcodeInput.length > 0
+                      ? 'h-12 text-center text-lg font-semibold tracking-[0.28em]'
+                      : 'h-12 text-center'
+                  }
                 />
-              </div>
+              </Field>
 
-              {authError && (
-                <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
-                  {authError}
-                </p>
-              )}
+              {authError && <Notice variant="danger">{authError}</Notice>}
 
-              <button
+              <Button
                 type="submit"
-                disabled={isAuthenticating}
-                className="w-full rounded-full bg-[#8C3B4A] py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:opacity-90 disabled:opacity-50"
+                variant="primary"
+                size="lg"
+                fullWidth
+                loading={isAuthenticating}
+                loadingLabel="Đang kiểm tra..."
               >
-                {isAuthenticating ? 'Đang kiểm tra...' : 'Mở khóa quản lý thiệp'}
-              </button>
+                Mở khóa quản lý thiệp
+              </Button>
             </form>
           )}
 
-          <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-black/10 pt-4 sm:flex-row">
-            <Link
-              href={`/${slug}`}
-              className="text-xs font-medium text-[#8C3B4A] underline hover:opacity-80"
-            >
+          <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-site-line pt-4 sm:flex-row">
+            <ButtonLink href={`/${slug}`} variant="ghost" size="sm">
               Quay lại xem trang thiệp cưới
-            </Link>
-            <ZaloConsultButton
-              variant="outline"
-              className="px-4 py-2 text-[11px] normal-case tracking-normal"
-            />
+            </ButtonLink>
+            <ZaloConsultButton variant="outline" />
           </div>
-        </div>
+        </Card>
       </div>
     );
   }
