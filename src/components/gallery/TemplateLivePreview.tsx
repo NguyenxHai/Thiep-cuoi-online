@@ -19,6 +19,7 @@ import {
   resolveTemplateEngagementMetrics,
   type TemplateEngagementMetrics,
 } from '@/config/template-metrics';
+import { useClipboardCopy } from '@/hooks/useClipboardCopy';
 import type { TemplateStyleCategory, TemplateSummary } from '@/types/template.types';
 import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
 
@@ -71,13 +72,21 @@ export function TemplateLivePreview({
   const [isUpdatingLike, setIsUpdatingLike] = useState(false);
   const [isUpdatingShare, setIsUpdatingShare] = useState(false);
   const [shareNotice, setShareNotice] = useState<string | null>(null);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(false);
   const [mobileQrDataUrl, setMobileQrDataUrl] = useState<string | null>(null);
+  const { copiedKey, notice: copyLinkNotice, copy: copyPreviewLink } = useClipboardCopy();
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setDebouncedGuestName(guestName);
     }, 280);
-    return () => window.clearTimeout(timer);
+    async function handleCopyDemoLink() {
+    const absoluteUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}${liveDemoUrl}` : liveDemoUrl;
+    await copyPreviewLink(absoluteUrl, 'demo-link', 'liên kết xem thử');
+  }
+
+  return () => window.clearTimeout(timer);
   }, [guestName]);
 
   const trimmedName = debouncedGuestName.trim();
@@ -154,13 +163,44 @@ export function TemplateLivePreview({
     }
 
     void syncAndRecordView();
-    return () => {
+    async function handleCopyDemoLink() {
+    const absoluteUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}${liveDemoUrl}` : liveDemoUrl;
+    await copyPreviewLink(absoluteUrl, 'demo-link', 'liên kết xem thử');
+  }
+
+  return () => {
       cancelled = true;
     };
   }, [template.slug]);
 
-  // Sinh mã QR ngay tại trình duyệt cho liên kết xem trên điện thoại thật
+  // Theo dõi kích thước màn hình để chỉ sinh mã QR khi hiển thị trên máy tính (>= 1024 px)
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+
+    const mediaQuery = window.matchMedia('(min-width: 1024px)');
+    const syncMatches = () => setIsDesktopViewport(mediaQuery.matches);
+    syncMatches();
+
+    mediaQuery.addEventListener('change', syncMatches);
+    async function handleCopyDemoLink() {
+    const absoluteUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}${liveDemoUrl}` : liveDemoUrl;
+    await copyPreviewLink(absoluteUrl, 'demo-link', 'liên kết xem thử');
+  }
+
+  return () => mediaQuery.removeEventListener('change', syncMatches);
+  }, []);
+
+  // Sinh mã QR ngay tại trình duyệt cho liên kết xem trên điện thoại thật (chỉ chạy trên máy tính)
+  useEffect(() => {
+    if (!isDesktopViewport) {
+      setMobileQrDataUrl(null);
+      return;
+    }
+
     let active = true;
     const absoluteTarget =
       typeof window !== 'undefined' ? `${window.location.origin}${liveDemoUrl}` : liveDemoUrl;
@@ -181,10 +221,16 @@ export function TemplateLivePreview({
         }
       });
 
-    return () => {
+    async function handleCopyDemoLink() {
+    const absoluteUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}${liveDemoUrl}` : liveDemoUrl;
+    await copyPreviewLink(absoluteUrl, 'demo-link', 'liên kết xem thử');
+  }
+
+  return () => {
       active = false;
     };
-  }, [liveDemoUrl]);
+  }, [isDesktopViewport, liveDemoUrl]);
 
   async function handleToggleLike() {
     if (isUpdatingLike) {
@@ -288,6 +334,12 @@ export function TemplateLivePreview({
     } finally {
       setIsUpdatingShare(false);
     }
+  }
+
+  async function handleCopyDemoLink() {
+    const absoluteUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}${liveDemoUrl}` : liveDemoUrl;
+    await copyPreviewLink(absoluteUrl, 'demo-link', 'liên kết xem thử');
   }
 
   return (
@@ -414,9 +466,9 @@ export function TemplateLivePreview({
             </Field>
           </div>
 
-          {/* Khối quét QR xem trực tiếp trên điện thoại */}
+          {/* Khối quét QR xem trực tiếp trên điện thoại (chỉ hiển thị từ 1024 px trở lên) */}
           {mobileQrDataUrl && (
-            <div className="mt-4 flex items-center gap-4 rounded-2xl border border-site-line bg-site-surface p-3.5">
+            <div className="mt-4 hidden items-center gap-4 rounded-2xl border border-site-line bg-site-surface p-3.5 lg:flex">
               <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-site-line bg-white p-1">
                 <img
                   data-qr-image="true"
@@ -433,6 +485,28 @@ export function TemplateLivePreview({
               </div>
             </div>
           )}
+
+          {/* Trên điện thoại và máy tính bảng (< 1024 px): thay mã QR bằng nút mở thiệp mẫu và sao chép liên kết */}
+          <div className="mt-4 space-y-2.5 lg:hidden">
+            <div className="grid grid-cols-2 gap-2.5">
+              <ButtonLink href={liveDemoUrl} external variant="secondary" size="md" fullWidth>
+                Mở thiệp mẫu
+              </ButtonLink>
+              <Button variant="secondary" size="md" fullWidth onClick={handleCopyDemoLink}>
+                Sao chép liên kết
+              </Button>
+            </div>
+            {copiedKey === 'demo-link' && copyLinkNotice?.type === 'success' && (
+              <Notice variant="success">
+                Đã sao chép liên kết xem thử mẫu thiệp.
+              </Notice>
+            )}
+            {copyLinkNotice?.type === 'error' && (
+              <Notice variant="danger">
+                Thiết bị chưa hỗ trợ tự sao chép, bạn hãy chọn Mở thiệp mẫu để xem trực tiếp.
+              </Notice>
+            )}
+          </div>
 
           {/* Giao diện Điện thoại (Mobile): Ẩn hoàn toàn iframe, hiển thị ảnh tĩnh */}
           <div className="mt-6 space-y-3 md:hidden">
