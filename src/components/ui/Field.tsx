@@ -22,6 +22,7 @@ interface FieldContextValue {
   required: boolean;
   hasHint: boolean;
   hasError: boolean;
+  setControlId: (customId: string | null) => void;
   setHasHint: (present: boolean) => void;
   setHasError: (present: boolean) => void;
 }
@@ -46,7 +47,8 @@ export function Field({
   children,
 }: FieldProps) {
   const generatedId = useId();
-  const inputId = id ?? `field-${generatedId}`;
+  const [controlId, setControlId] = useState<string | null>(null);
+  const inputId = id ?? controlId ?? `field-${generatedId}`;
   const hintId = `${inputId}-hint`;
   const errorId = `${inputId}-error`;
   const [hasHint, setHasHint] = useState(false);
@@ -60,6 +62,7 @@ export function Field({
       required,
       hasHint,
       hasError,
+      setControlId,
       setHasHint,
       setHasError,
     }),
@@ -136,6 +139,23 @@ function mergeDescribedBy(
   return ids.length > 0 ? ids.join(' ') : undefined;
 }
 
+function useSyncFieldControlId(
+  explicitId: string | undefined,
+  ctx: FieldContextValue | null,
+): void {
+  const setControlId = ctx?.setControlId;
+
+  useEffect(() => {
+    if (!explicitId || !setControlId) {
+      return;
+    }
+    setControlId(explicitId);
+    return () => {
+      setControlId(null);
+    };
+  }, [explicitId, setControlId]);
+}
+
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
 }
@@ -159,6 +179,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const ctx = useContext(FieldContext);
   const isInvalid = Boolean(invalid ?? ariaInvalid ?? ctx?.hasError);
   const resolvedDescribedBy = mergeDescribedBy(ariaDescribedBy, ctx);
+  useSyncFieldControlId(id, ctx);
 
   return (
     <input
@@ -203,6 +224,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   const ctx = useContext(FieldContext);
   const isInvalid = Boolean(invalid ?? ariaInvalid ?? ctx?.hasError);
   const resolvedDescribedBy = mergeDescribedBy(ariaDescribedBy, ctx);
+  useSyncFieldControlId(id, ctx);
 
   return (
     <select
@@ -248,6 +270,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   const ctx = useContext(FieldContext);
   const isInvalid = Boolean(invalid ?? ariaInvalid ?? ctx?.hasError);
   const resolvedDescribedBy = mergeDescribedBy(ariaDescribedBy, ctx);
+  useSyncFieldControlId(id, ctx);
 
   return (
     <textarea
