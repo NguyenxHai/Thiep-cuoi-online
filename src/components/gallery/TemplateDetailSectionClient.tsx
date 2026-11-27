@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { SectionHeading } from '@/components/ui';
+import { Card, SectionHeading } from '@/components/ui';
 import {
   PRICING_PACKAGE_LIST,
   PRICING_PACKAGES,
@@ -191,24 +191,51 @@ export function TemplateDetailSectionClient({
           })}
         </div>
 
-        {/* Bảng đối chiếu quyền lợi chi tiết */}
-        <div className="mt-8 overflow-x-auto rounded-2xl border border-black/10">
-          <table className="w-full min-w-[680px] border-collapse text-left text-xs sm:text-sm">
+        {/* Bảng đối chiếu quyền lợi chi tiết: dưới 768 px hiển thị dạng thẻ, từ 768 px hiển thị dạng bảng từ cùng nguồn dữ liệu */}
+        <div className="mt-8 space-y-4 md:hidden">
+          {pricingPackages.map((pkg) => (
+            <Card
+              key={`compare-card-${pkg.code}`}
+              variant={pkg.code === 'vip' ? 'highlight' : 'soft'}
+              className="p-4"
+            >
+              <div className="mb-3 flex items-baseline justify-between gap-2 border-b border-site-line pb-2.5">
+                <h3 className="font-serifEditorial text-lg font-semibold text-site-ink">
+                  {pkg.name}
+                </h3>
+                <span className="whitespace-nowrap text-sm font-bold text-site-accent-text tabular-nums">
+                  {pkg.price_display.replace(/\s+đ$/u, '\u00A0đ')}
+                </span>
+              </div>
+              <dl className="space-y-2.5 text-sm">
+                {comparisonRows.map((row) => (
+                  <div key={`${pkg.code}-${row.label}`} className="border-b border-site-line/60 pb-2 last:border-b-0 last:pb-0">
+                    <dt className="text-xs font-semibold text-site-muted">{row.label}</dt>
+                    <dd className="mt-0.5 text-site-ink">{row[pkg.code]}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Card>
+          ))}
+        </div>
+
+        <div className="mt-8 hidden overflow-x-auto rounded-2xl border border-site-line md:block">
+          <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-black/10 bg-[#FAF8F5]">
-                <th className="px-4 py-3.5 font-semibold text-[#2D2426]">Tiêu chí quyền lợi</th>
-                <th className="px-4 py-3.5 font-semibold text-[#2D2426]">{basicPkg.name}</th>
-                <th className="px-4 py-3.5 font-semibold text-[#8C3B4A]">{premiumPkg.name}</th>
-                <th className="px-4 py-3.5 font-semibold text-[#6E2332]">{vipPkg.name}</th>
+              <tr className="border-b border-site-line bg-site-surface-soft">
+                <th className="px-4 py-3.5 font-semibold text-site-ink">Tiêu chí quyền lợi</th>
+                <th className="px-4 py-3.5 font-semibold text-site-ink">{basicPkg.name}</th>
+                <th className="px-4 py-3.5 font-semibold text-site-accent-text">{premiumPkg.name}</th>
+                <th className="px-4 py-3.5 font-semibold text-site-accent-text">{vipPkg.name}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-black/10 bg-white">
+            <tbody className="divide-y divide-site-line bg-site-surface">
               {comparisonRows.map((row) => (
                 <tr key={row.label}>
-                  <td className="px-4 py-3.5 font-medium text-[#2D2426]">{row.label}</td>
-                  <td className="px-4 py-3.5 text-[#2D2426]/80">{row.basic}</td>
-                  <td className="px-4 py-3.5 font-medium text-[#8C3B4A]">{row.premium}</td>
-                  <td className="px-4 py-3.5 font-semibold text-[#6E2332]">{row.vip}</td>
+                  <td className="px-4 py-3.5 font-medium text-site-ink">{row.label}</td>
+                  <td className="px-4 py-3.5 text-site-muted">{row.basic}</td>
+                  <td className="px-4 py-3.5 font-medium text-site-accent-text">{row.premium}</td>
+                  <td className="px-4 py-3.5 font-semibold text-site-ink">{row.vip}</td>
                 </tr>
               ))}
             </tbody>
