@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { Button, Field, FieldHint, Input, Label, Notice } from '@/components/ui';
 
 interface AdminLoginFormProps {
   onSuccess?: () => void;
@@ -56,49 +57,43 @@ export function AdminLoginForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <label htmlFor={inputId} className="block text-xs font-semibold text-[#2D2426]">
-          Mật khẩu hoặc mã PIN quản trị
-        </label>
-        <div className="relative mt-1.5">
-          <input
-            id={inputId}
+      <Field id={inputId} required>
+        <Label>Mật khẩu hoặc mã PIN quản trị</Label>
+        <div className="relative">
+          <Input
             type={showCredential ? 'text' : 'password'}
-            required
             autoFocus={autoFocus}
             autoComplete="current-password"
             value={credential}
             onChange={(event) => setCredential(event.target.value)}
-            placeholder="Nhập mật khẩu hoặc mã PIN quản trị"
-            className="w-full rounded-2xl border border-black/15 bg-white px-4 py-3 pr-16 text-base outline-none focus:border-[#8C3B4A] sm:text-sm"
+            placeholder="Nhập mật khẩu hoặc mã PIN"
+            className="h-12 pr-20"
           />
           <button
             type="button"
             onClick={() => setShowCredential((prev) => !prev)}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full border border-black/10 bg-[#FAF8F5] px-3 py-1 text-[11px] font-semibold text-[#2D2426] transition hover:border-[#8C3B4A]"
+            className="absolute right-2 top-1/2 min-h-[36px] -translate-y-1/2 rounded-full border border-site-line-strong bg-site-surface-soft px-3 text-xs font-semibold text-site-ink transition hover:bg-site-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus"
           >
             {showCredential ? 'Ẩn' : 'Hiện'}
           </button>
         </div>
-      </div>
+        <FieldHint>
+          Chỉ quản trị viên mới cần đăng nhập. Hệ thống tự động tạm khóa 15 phút nếu nhập sai quá 5 lần liên tiếp.
+        </FieldHint>
+      </Field>
 
-      {errorMessage && (
-        <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
-          {errorMessage}
-        </p>
-      )}
+      {errorMessage && <Notice variant="danger">{errorMessage}</Notice>}
 
-      <p className="text-[11px] leading-relaxed text-[#2D2426]/65">
-        Chỉ quản trị viên mới cần đăng nhập. Hệ thống tự động tạm khóa 15 phút nếu nhập sai quá 5 lần liên tiếp.
-      </p>
-
-      <button
+      <Button
         type="submit"
-        disabled={isSubmitting}
-        className="w-full rounded-full bg-[#8C3B4A] py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:opacity-90 disabled:opacity-50"
+        variant="primary"
+        size="lg"
+        fullWidth
+        loading={isSubmitting}
+        loadingLabel="Đang xác thực..."
       >
-        {isSubmitting ? 'Đang xác thực...' : 'Đăng nhập quản trị'}
-      </button>
+        Đăng nhập quản trị
+      </Button>
     </form>
   );
 }

@@ -1,13 +1,33 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { AlbumManagerField } from '@/components/shared/AlbumManagerField';
+import { MusicLibrarySelector } from '@/components/shared/MusicLibrarySelector';
+import { OgImageUploaderField } from '@/components/shared/OgImageUploaderField';
+import { VideoManagerField, type VideoManagerValue } from '@/components/shared/VideoManagerField';
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  Dialog,
+  Field,
+  FieldHint,
+  Input,
+  Label,
+  Notice,
+  SectionHeading,
+  Select,
+  TabPanel,
+  Tabs,
+  Textarea,
+} from '@/components/ui';
 import {
   resolveEffectiveWeddingPackageType,
   type PricingPackageSpec,
   type PricingPackageType,
 } from '@/config/pricing-packages';
+import { DEFAULT_WEDDING_MUSIC_TRACK } from '@/config/wedding-music-library';
 import type { OrderRecord, OrderStatus } from '@/types/order.types';
 import type { TemplateRecord, TemplateStyleCategory } from '@/types/template.types';
 import type { AlbumPhoto, WeddingRecord } from '@/types/wedding.types';
@@ -18,11 +38,7 @@ import {
   splitDateTimeLocalValue,
   toDateTimeLocalValue,
 } from '@/utils/date-calendar';
-import { AlbumManagerField } from '@/components/shared/AlbumManagerField';
-import { MusicLibrarySelector } from '@/components/shared/MusicLibrarySelector';
-import { OgImageUploaderField } from '@/components/shared/OgImageUploaderField';
-import { VideoManagerField, type VideoManagerValue } from '@/components/shared/VideoManagerField';
-import { DEFAULT_WEDDING_MUSIC_TRACK } from '@/config/wedding-music-library';
+import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
 
 type AdminTabKey = 'create-wedding' | 'templates' | 'pricing' | 'weddings-list' | 'orders-list';
 
@@ -70,10 +86,10 @@ export function AdminDashboardClient({
   supabaseConfigured = false,
   supabaseSchemaReady = true,
 }: AdminDashboardClientProps) {
-  const router = useRouter();
   const [activeTab, setActiveTab] = useState<AdminTabKey>('create-wedding');
   const [templates, setTemplates] = useState<TemplateRecord[]>(initialTemplates);
-  const [pricingPackages, setPricingPackages] = useState<PricingPackageSpec[]>(initialPricingPackages);
+  const [pricingPackages, setPricingPackages] =
+    useState<PricingPackageSpec[]>(initialPricingPackages);
   const [weddings, setWeddings] = useState<WeddingRecord[]>(initialWeddings);
   const [orders, setOrders] = useState<OrderRecord[]>(initialOrders);
   const [linkedOrder, setLinkedOrder] = useState<OrderRecord | null>(null);
@@ -145,6 +161,8 @@ export function AdminDashboardClient({
     video_duration_seconds: null,
   });
   const [isSavingModalVideo, setIsSavingModalVideo] = useState(false);
+  const [cleanupConfirmWedding, setCleanupConfirmWedding] = useState<WeddingRecord | null>(null);
+  const [isCleaningStorage, setIsCleaningStorage] = useState(false);
 
   // ---------------- STATE TAB 2: QUẢN LÝ KHO MẪU ----------------
   const [tplName, setTplName] = useState('');
@@ -570,14 +588,18 @@ export function AdminDashboardClient({
     }
   }
 
-  async function handleCleanupWeddingStorage(wedding: WeddingRecord) {
+  async function handleConfirmCleanupStorage() {
+    if (!cleanupConfirmWedding) {
+      return;
+    }
     setGlobalError(null);
     setGlobalNotice(null);
+    setIsCleaningStorage(true);
     try {
       const res = await fetch('/api/admin/weddings', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug: wedding.slug }),
+        body: JSON.stringify({ slug: cleanupConfirmWedding.slug }),
       });
       const body = (await res.json()) as { deleted_files?: number; error?: string };
       if (!res.ok) {
@@ -587,8 +609,11 @@ export function AdminDashboardClient({
       setGlobalNotice(
         `Đã dọn sạch ${body.deleted_files ?? 0} tệp ảnh và nhạc dư thừa trong kho lưu trữ ảnh của thiệp.`,
       );
+      setCleanupConfirmWedding(null);
     } catch {
       setGlobalError('Lỗi kết nối khi dọn thư mục lưu trữ.');
+    } finally {
+      setIsCleaningStorage(false);
     }
   }
 
@@ -637,169 +662,129 @@ export function AdminDashboardClient({
     setActiveTab('create-wedding');
   }
 
-  async function handleAdminLogout() {
-    await fetch('/api/admin/auth', { method: 'DELETE' });
-    router.refresh();
-  }
-
-  const tabs: Array<{ key: AdminTabKey; label: string }> = [
-    { key: 'create-wedding', label: 'Khởi tạo thiệp mới' },
-    { key: 'templates', label: `Kho mẫu (${templates.length})` },
-    { key: 'pricing', label: 'Bảng giá chung' },
-    { key: 'weddings-list', label: `Thiệp đã xuất bản (${weddings.length})` },
-    { key: 'orders-list', label: `Danh sách Yêu cầu đặt thiệp (${orders.length})` },
-  ];
-
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Tiêu đề tổng quan bảng điều khiển */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-black/10 bg-white px-6 py-5 shadow-xs">
+      <Card
+        as="section"
+        variant="surface"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-3xl"
+      >
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#8C3B4A]">
-            Khu Vực Quản Trị Hệ Thống
-          </p>
-          <h1
-            className="mt-1 text-2xl font-semibold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-          >
-            Bảng Điều Khiển Quản Lý Thiệp Cưới
-          </h1>
-          <p className="mt-1 text-xs text-[#2D2426]/65">
+          <SectionHeading
+            as="h1"
+            eyebrow="Khu vực quản trị hệ thống"
+            title="Bảng điều khiển quản lý thiệp cưới"
+          />
+          <p className="mt-1 text-sm text-site-muted">
             Chế độ lưu trữ hiện tại:{' '}
-            {storageSource === 'supabase' ? 'Kết nối hệ thống trực tuyến' : 'Kho tạm cục bộ để thử nghiệm'}
+            {storageSource === 'supabase'
+              ? 'Kết nối hệ thống trực tuyến'
+              : 'Kho tạm cục bộ để thử nghiệm'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/admin/studio"
-            className="rounded-full bg-[#8C3B4A] px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
-          >
-            Mở Xưởng Tạo Mẫu Mới
-          </Link>
+          <ButtonLink href="/admin/studio" variant="primary" size="md">
+            Mở xưởng tạo mẫu mới
+          </ButtonLink>
         </div>
-      </section>
+      </Card>
 
-        {/* Hàng nút chuyển phân hệ */}
-        <nav className="flex flex-wrap gap-2">
-          {tabs.map((tab) => {
-            const isSelected = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setActiveTab(tab.key)}
-                aria-pressed={isSelected}
-                className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${isSelected
-                  ? 'bg-[#8C3B4A] text-white shadow-xs'
-                  : 'border border-black/15 bg-white text-[#2D2426] hover:border-[#8C3B4A]'
-                  }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </nav>
+      {supabaseConfigured && !supabaseSchemaReady && (
+        <Notice variant="danger">
+          Cảnh báo: Hệ thống lưu trữ dữ liệu chưa được khởi tạo đầy đủ nên các chỉnh sửa hiện tại chưa thể lưu vĩnh viễn khi tải lại trang. Vui lòng chạy bước khởi tạo hệ thống lưu trữ một lần rồi tải lại trang này.
+        </Notice>
+      )}
 
-        {supabaseConfigured && !supabaseSchemaReady && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-xs leading-relaxed text-red-800">
-            Cảnh báo: Hệ thống lưu trữ dữ liệu chưa được khởi tạo đầy đủ nên các chỉnh sửa hiện tại chưa thể lưu vĩnh viễn khi tải lại trang. Vui lòng chạy bước khởi tạo hệ thống lưu trữ một lần rồi tải lại trang này.
-          </div>
-        )}
+      {globalNotice && <Notice variant="success">{globalNotice}</Notice>}
+      {globalError && <Notice variant="danger">{globalError}</Notice>}
 
-        {globalNotice && (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-xs font-medium text-emerald-900">
-            {globalNotice}
-          </div>
-        )}
-        {globalError && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-3.5 text-xs font-medium text-red-700">
-            {globalError}
-          </div>
-        )}
-
+      {/* Hàng nút chuyển phân hệ */}
+      <Tabs
+        value={activeTab}
+        onChange={(tabId) => setActiveTab(tabId as AdminTabKey)}
+        ariaLabel="Phân hệ quản trị"
+        items={[
+          { id: 'create-wedding', label: 'Khởi tạo thiệp mới' },
+          { id: 'templates', label: 'Kho mẫu', badge: templates.length },
+          { id: 'pricing', label: 'Bảng giá chung' },
+          { id: 'weddings-list', label: 'Thiệp đã xuất bản', badge: weddings.length },
+          { id: 'orders-list', label: 'Yêu cầu đặt thiệp', badge: orders.length },
+        ]}
+      >
         {/* TAB 1: FORM KHỞI TẠO THIỆP MỚI + QUẢN LÝ ALBUM ẢNH */}
-        {activeTab === 'create-wedding' && (
+        <TabPanel id="create-wedding">
           <form
             onSubmit={handlePublishWedding}
-            className="space-y-8 rounded-3xl border border-black/10 bg-white p-6 shadow-xs sm:p-8"
+            className="space-y-8 rounded-3xl border border-site-line bg-site-surface p-5 shadow-sm sm:p-8"
           >
-            <div className="border-b border-black/10 pb-4">
-              <h2
-                className="text-xl font-semibold sm:text-2xl"
-                style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-              >
-                Khởi Tạo &amp; Xuất Bản Thiệp Cưới Mới
+            <div className="border-b border-site-line pb-4">
+              <h2 className="font-serifEditorial text-xl font-semibold text-site-ink sm:text-2xl">
+                Khởi tạo &amp; xuất bản thiệp cưới mới
               </h2>
-              <p className="mt-1 text-xs text-[#2D2426]/70">
+              <p className="mt-1 text-sm text-site-muted">
                 Khi bấm Xuất bản, hệ thống tự sinh đường dẫn riêng không trùng lặp và một mã PIN bảo mật 6 số.
               </p>
               {linkedOrder && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#8C3B4A]/25 bg-[#FFF9FA] px-4 py-2.5 text-xs">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-site-line bg-site-accent-soft/40 px-4 py-2.5 text-sm">
                   <span>
                     Đang tạo thiệp từ yêu cầu của <strong>{linkedOrder.customer_name}</strong> (Zalo:{' '}
                     <strong>{linkedOrder.customer_zalo_phone}</strong>)
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setLinkedOrder(null)}
-                    className="font-semibold text-[#8C3B4A] underline"
-                  >
+                  <Button variant="ghost" size="sm" onClick={() => setLinkedOrder(null)}>
                     Hủy liên kết đơn
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
 
             {publishedOutcome && (
-              <div className="rounded-2xl border border-[#8C3B4A]/30 bg-[#FFF9FA] p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#8C3B4A]">
+              <Card variant="highlight" className="space-y-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-site-accent-text">
                   Đã xuất bản thiệp cưới hoàn chỉnh
                 </p>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl bg-white p-3.5">
-                    <p className="text-[11px] text-[#2D2426]/65">Trạng thái thiệp</p>
-                    <p className="mt-1 text-sm font-semibold text-[#8C3B4A]">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-site-line bg-site-surface-soft p-3.5">
+                    <p className="text-xs text-site-muted">Trạng thái thiệp</p>
+                    <p className="mt-1 text-sm font-semibold text-site-accent-text">
                       Sẵn sàng gửi tới khách mời
                     </p>
                   </div>
-                  <div className="rounded-xl bg-white p-3.5">
-                    <p className="text-[11px] text-[#2D2426]/65">Mã PIN bảo mật (6 số)</p>
-                    <p className="mt-1 text-lg font-bold tracking-[0.25em] text-[#2D2426]">
+                  <div className="rounded-xl border border-site-line bg-site-surface-soft p-3.5">
+                    <p className="text-xs text-site-muted">Mã PIN bảo mật (6 số)</p>
+                    <p className="mt-1 text-lg font-bold tracking-[0.25em] text-site-ink">
                       {publishedOutcome.passcode}
                     </p>
                   </div>
                 </div>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <a
+                <div className="flex flex-wrap gap-3">
+                  <ButtonLink
                     href={publishedOutcome.wedding_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full bg-[#8C3B4A] px-5 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                    external
+                    variant="primary"
+                    size="md"
                   >
                     Mở xem thiệp vừa xuất bản
-                  </a>
-                  <button
-                    type="button"
+                  </ButtonLink>
+                  <Button
+                    variant="secondary"
+                    size="md"
                     onClick={() => handleCopyHandoverInfo(publishedOutcome)}
-                    className="rounded-full border border-[#8C3B4A] bg-white px-5 py-2 text-xs font-semibold text-[#8C3B4A]"
                   >
                     {copiedHandover ? 'Đã sao chép thông tin bàn giao' : 'Sao chép liên kết và mã PIN'}
-                  </button>
+                  </Button>
                 </div>
-              </div>
+              </Card>
             )}
 
             {/* Chọn mẫu & gói */}
             <div className="grid gap-5 md:grid-cols-2">
-              <div>
-                <label className="block text-xs font-semibold text-[#2D2426]">
-                  Chọn mẫu giao diện áp dụng
-                </label>
-                <select
+              <Field>
+                <Label>Chọn mẫu giao diện áp dụng</Label>
+                <Select
                   value={selectedTemplateId}
                   onChange={(e) => setSelectedTemplateId(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
                 >
                   {templates.map((tpl) => (
                     <option key={tpl.id} value={tpl.id}>
@@ -808,20 +793,18 @@ export function AdminDashboardClient({
                         ? ' - Bản nháp'
                         : tpl.status === 'archived'
                           ? ' - Đang ẩn'
-                          : ''})
+                          : ''}
+                      )
                     </option>
                   ))}
-                </select>
-              </div>
+                </Select>
+              </Field>
 
-              <div>
-                <label className="block text-xs font-semibold text-[#2D2426]">
-                  Chọn gói dịch vụ áp dụng
-                </label>
-                <select
+              <Field>
+                <Label>Chọn gói dịch vụ áp dụng</Label>
+                <Select
                   value={selectedPackageType}
                   onChange={(e) => setSelectedPackageType(e.target.value as PricingPackageType)}
-                  className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
                 >
                   {pricingPackages.map((pkg) => (
                     <option key={pkg.code} value={pkg.code}>
@@ -829,884 +812,893 @@ export function AdminDashboardClient({
                       {pkg.retention_label}
                     </option>
                   ))}
-                </select>
-              </div>
+                </Select>
+              </Field>
             </div>
 
             {/* Thông tin khách hàng (bắt buộc tối thiểu để xuất bản nhanh) */}
-            <div className="rounded-2xl border border-[#8C3B4A]/20 bg-[#FFF9FA] p-4 sm:p-5">
+            <Card variant="soft" className="border border-site-line">
               <div className="mb-3">
-                <h3 className="text-sm font-semibold text-[#8C3B4A]">
+                <h3 className="text-sm font-semibold text-site-accent-text">
                   Thông tin khách hàng (Chỉ cần mục này để xuất bản ngay)
                 </h3>
-                <p className="mt-0.5 text-xs text-[#2D2426]/70">
-                  Sau khi xuất bản, bạn gửi đường dẫn quản lý và mã PIN 6 số để khách tự điền đầy đủ thông tin cưới.
+                <p className="mt-0.5 text-sm text-site-muted">
+                  Sau khi xuất bản, bạn gửi liên kết quản lý và mã PIN 6 số để khách tự điền đầy đủ thông tin cưới.
                 </p>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold text-[#2D2426]">
-                    Họ tên khách hàng
-                  </label>
-                  <input
+                <Field required>
+                  <Label>Họ tên khách hàng</Label>
+                  <Input
                     type="text"
-                    required
                     minLength={2}
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="VD: Nguyễn Văn Huấn"
-                    className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
+                    placeholder="Ví dụ: Nguyễn Văn Huấn"
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#2D2426]">
-                    Số điện thoại / Zalo khách hàng
-                  </label>
-                  <input
+                </Field>
+                <Field required>
+                  <Label>Số điện thoại / Zalo khách hàng</Label>
+                  <Input
                     type="tel"
-                    required
                     minLength={6}
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="VD: 0912345678"
-                    className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
+                    placeholder="Ví dụ: 0912345678"
                   />
-                </div>
+                </Field>
               </div>
-            </div>
+            </Card>
 
             {/* Tùy biến theo ý tưởng riêng & Video kỷ niệm <30s cho Gói Premium (799k) */}
             {selectedPackageType === 'vip' && (
-              <div className="space-y-4 rounded-2xl border border-[#8C3B4A]/30 bg-[#FFF9FA] p-4 sm:p-5">
+              <Card variant="soft" className="space-y-4 border border-site-line">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#8C3B4A]">
+                  <h3 className="text-sm font-semibold text-site-accent-text">
                     Yêu cầu thiết kế riêng &amp; Video kỷ niệm (&lt;30s)
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#2D2426]/70">
-                    Gói Premium hỗ trợ số lượng ảnh cưới tùy chọn không giới hạn và 1 video dưới 30 giây gắn phía trên phần lời chúc.
+                  <p className="mt-0.5 text-sm text-site-muted">
+                    Gói cao cấp hỗ trợ số lượng ảnh cưới tùy chọn không giới hạn và 1 video dưới 30 giây gắn phía trên phần lời chúc.
                   </p>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#2D2426]">
-                    Ghi chú ý tưởng làm thiệp theo yêu cầu (tùy chọn)
-                  </label>
-                  <textarea
+                <Field>
+                  <Label>Ghi chú ý tưởng làm thiệp theo yêu cầu (tùy chọn)</Label>
+                  <Textarea
                     rows={2}
                     maxLength={1000}
                     value={customDesignIdea}
                     onChange={(e) => setCustomDesignIdea(e.target.value)}
                     placeholder="Ghi chú số lượng ảnh dự kiến, phong cách màu sắc, yêu cầu đặc biệt từ khách..."
-                    className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                   />
-                </div>
+                </Field>
 
                 <VideoManagerField
                   weddingSlug={`${groomShortName || customerName || 'wedding'}-${brideShortName || 'vip'}`}
                   value={videoValue}
                   onChange={setVideoValue}
                 />
-              </div>
+              </Card>
             )}
 
             {/* Thông tin chi tiết thiệp (Không bắt buộc - khách tự điền sau bằng mã PIN) */}
-            <details className="rounded-2xl border border-black/10 bg-[#FAF8F5]/50 p-4 sm:p-5">
-              <summary className="cursor-pointer select-none text-sm font-semibold text-[#2D2426]">
+            <details className="rounded-2xl border border-site-line bg-site-surface-soft/50 p-4 sm:p-5">
+              <summary className="cursor-pointer select-none text-sm font-semibold text-site-ink">
                 Thông tin chi tiết thiệp (Tùy chọn — bỏ qua nếu để khách tự điền)
               </summary>
               <div className="mt-5 space-y-6">
-            {/* Thông tin Chú rể & Cô dâu */}
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-3 rounded-2xl border border-black/10 bg-[#FAF8F5] p-4">
-                <h3 className="text-sm font-semibold text-[#8C3B4A]">Thông tin Chú rể &amp; Nhà Trai</h3>
-                <input
-                  type="text"
-                  value={groomFullName}
-                  onChange={(e) => setGroomFullName(e.target.value)}
-                  placeholder="Họ tên đầy đủ chú rể (VD: Nguyễn Văn Huấn)"
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#8C3B4A]"
-                />
-                <input
-                  type="text"
-                  value={groomShortName}
-                  onChange={(e) => setGroomShortName(e.target.value)}
-                  placeholder="Tên gọi ngắn dùng tạo đường dẫn (VD: Văn Huấn)"
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#8C3B4A]"
-                />
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    value={groomFatherName}
-                    onChange={(e) => setGroomFatherName(e.target.value)}
-                    placeholder="Tên thân phụ (Ông...)"
-                    className="w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                  />
-                  <input
-                    type="text"
-                    value={groomMotherName}
-                    onChange={(e) => setGroomMotherName(e.target.value)}
-                    placeholder="Tên thân mẫu (Bà...)"
-                    className="w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                  />
-                </div>
-                <input
-                  type="text"
-                  value={groomFamilyAddress}
-                  onChange={(e) => setGroomFamilyAddress(e.target.value)}
-                  placeholder="Địa chỉ gia đình Nhà Trai"
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                />
-              </div>
+                {/* Thông tin Chú rể & Cô dâu */}
+                <div className="grid gap-6 md:grid-cols-2">
+                  <Card variant="soft" className="space-y-3 border border-site-line p-4">
+                    <h3 className="text-sm font-semibold text-site-accent-text">
+                      Thông tin Chú rể &amp; Nhà Trai
+                    </h3>
+                    <Field>
+                      <Label>Họ tên đầy đủ chú rể</Label>
+                      <Input
+                        type="text"
+                        value={groomFullName}
+                        onChange={(e) => setGroomFullName(e.target.value)}
+                        placeholder="Ví dụ: Nguyễn Văn Huấn"
+                      />
+                    </Field>
+                    <Field>
+                      <Label>Tên gọi ngắn chú rể</Label>
+                      <Input
+                        type="text"
+                        value={groomShortName}
+                        onChange={(e) => setGroomShortName(e.target.value)}
+                        placeholder="Ví dụ: Văn Huấn"
+                      />
+                    </Field>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field>
+                        <Label>Tên thân phụ</Label>
+                        <Input
+                          type="text"
+                          value={groomFatherName}
+                          onChange={(e) => setGroomFatherName(e.target.value)}
+                          placeholder="Ông..."
+                        />
+                      </Field>
+                      <Field>
+                        <Label>Tên thân mẫu</Label>
+                        <Input
+                          type="text"
+                          value={groomMotherName}
+                          onChange={(e) => setGroomMotherName(e.target.value)}
+                          placeholder="Bà..."
+                        />
+                      </Field>
+                    </div>
+                    <Field>
+                      <Label>Địa chỉ gia đình Nhà Trai</Label>
+                      <Input
+                        type="text"
+                        value={groomFamilyAddress}
+                        onChange={(e) => setGroomFamilyAddress(e.target.value)}
+                        placeholder="Địa chỉ gia đình Nhà Trai"
+                      />
+                    </Field>
+                  </Card>
 
-              <div className="space-y-3 rounded-2xl border border-black/10 bg-[#FAF8F5] p-4">
-                <h3 className="text-sm font-semibold text-[#8C3B4A]">Thông tin Cô dâu &amp; Nhà Gái</h3>
-                <input
-                  type="text"
-                  value={brideFullName}
-                  onChange={(e) => setBrideFullName(e.target.value)}
-                  placeholder="Họ tên đầy đủ cô dâu (VD: Lê Thu Phương)"
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#8C3B4A]"
-                />
-                <input
-                  type="text"
-                  value={brideShortName}
-                  onChange={(e) => setBrideShortName(e.target.value)}
-                  placeholder="Tên gọi ngắn dùng tạo đường dẫn (VD: Thu Phương)"
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#8C3B4A]"
-                />
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    value={brideFatherName}
-                    onChange={(e) => setBrideFatherName(e.target.value)}
-                    placeholder="Tên thân phụ (Ông...)"
-                    className="w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                  />
-                  <input
-                    type="text"
-                    value={brideMotherName}
-                    onChange={(e) => setBrideMotherName(e.target.value)}
-                    placeholder="Tên thân mẫu (Bà...)"
-                    className="w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                  />
+                  <Card variant="soft" className="space-y-3 border border-site-line p-4">
+                    <h3 className="text-sm font-semibold text-site-accent-text">
+                      Thông tin Cô dâu &amp; Nhà Gái
+                    </h3>
+                    <Field>
+                      <Label>Họ tên đầy đủ cô dâu</Label>
+                      <Input
+                        type="text"
+                        value={brideFullName}
+                        onChange={(e) => setBrideFullName(e.target.value)}
+                        placeholder="Ví dụ: Lê Thu Phương"
+                      />
+                    </Field>
+                    <Field>
+                      <Label>Tên gọi ngắn cô dâu</Label>
+                      <Input
+                        type="text"
+                        value={brideShortName}
+                        onChange={(e) => setBrideShortName(e.target.value)}
+                        placeholder="Ví dụ: Thu Phương"
+                      />
+                    </Field>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field>
+                        <Label>Tên thân phụ</Label>
+                        <Input
+                          type="text"
+                          value={brideFatherName}
+                          onChange={(e) => setBrideFatherName(e.target.value)}
+                          placeholder="Ông..."
+                        />
+                      </Field>
+                      <Field>
+                        <Label>Tên thân mẫu</Label>
+                        <Input
+                          type="text"
+                          value={brideMotherName}
+                          onChange={(e) => setBrideMotherName(e.target.value)}
+                          placeholder="Bà..."
+                        />
+                      </Field>
+                    </div>
+                    <Field>
+                      <Label>Địa chỉ gia đình Nhà Gái</Label>
+                      <Input
+                        type="text"
+                        value={brideFamilyAddress}
+                        onChange={(e) => setBrideFamilyAddress(e.target.value)}
+                        placeholder="Địa chỉ gia đình Nhà Gái"
+                      />
+                    </Field>
+                  </Card>
                 </div>
-                <input
-                  type="text"
-                  value={brideFamilyAddress}
-                  onChange={(e) => setBrideFamilyAddress(e.target.value)}
-                  placeholder="Địa chỉ gia đình Nhà Gái"
-                  className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                />
-              </div>
-            </div>
 
-            {/* Sự kiện Lễ Thành Hôn & Lễ Vu Quy */}
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-3 rounded-2xl border border-black/10 p-4">
-                <h3 className="text-sm font-semibold">Lễ Thành Hôn (Nhà Trai)</h3>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">
-                      Ngày giờ khai tiệc Nhà Trai
-                    </label>
-                    <input
-                      type="datetime-local"
-                      value={toDateTimeLocalValue(groomSolarDate, groomTimeRange)}
-                      onChange={(e) => {
-                        const { solarDate, startTime } = splitDateTimeLocalValue(e.target.value);
-                        setGroomSolarDate(solarDate);
-                        setGroomTimeRange(
-                          formatCeremonyTimeRange(startTime, extractEndTimeValue(groomTimeRange)),
-                        );
+                {/* Sự kiện Lễ Thành Hôn & Lễ Vu Quy */}
+                <div className="grid gap-6 md:grid-cols-2">
+                  <Card variant="surface" className="space-y-3 p-4">
+                    <h3 className="text-sm font-semibold text-site-ink">Lễ Thành Hôn (Nhà Trai)</h3>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field>
+                        <Label>Ngày giờ khai tiệc Nhà Trai</Label>
+                        <Input
+                          type="datetime-local"
+                          value={toDateTimeLocalValue(groomSolarDate, groomTimeRange)}
+                          onChange={(e) => {
+                            const { solarDate, startTime } = splitDateTimeLocalValue(e.target.value);
+                            setGroomSolarDate(solarDate);
+                            setGroomTimeRange(
+                              formatCeremonyTimeRange(startTime, extractEndTimeValue(groomTimeRange)),
+                            );
+                          }}
+                        />
+                      </Field>
+                      <Field>
+                        <Label>Giờ kết thúc (tùy chọn)</Label>
+                        <Input
+                          type="time"
+                          value={extractEndTimeValue(groomTimeRange)}
+                          onChange={(e) => {
+                            const { startTime } = splitDateTimeLocalValue(
+                              toDateTimeLocalValue(groomSolarDate, groomTimeRange),
+                            );
+                            setGroomTimeRange(formatCeremonyTimeRange(startTime, e.target.value));
+                          }}
+                        />
+                      </Field>
+                    </div>
+                    <Field>
+                      <Label>Ngày âm lịch</Label>
+                      <Input
+                        type="text"
+                        value={groomLunarDate}
+                        onChange={(e) => setGroomLunarDate(e.target.value)}
+                        placeholder="Ngày âm lịch"
+                      />
+                    </Field>
+                    <Field>
+                      <Label>Tên địa điểm Nhà Trai</Label>
+                      <Input
+                        type="text"
+                        value={groomVenueName}
+                        onChange={(e) => setGroomVenueName(e.target.value)}
+                        placeholder="Tên nhà hàng hoặc tư gia Nhà Trai"
+                      />
+                    </Field>
+                    <Field>
+                      <Label>Địa chỉ Nhà Trai</Label>
+                      <Input
+                        type="text"
+                        value={groomAddress}
+                        onChange={(e) => setGroomAddress(e.target.value)}
+                        placeholder="Địa chỉ ghi bằng chữ (Nhà Trai)"
+                      />
+                    </Field>
+                    <Field>
+                      <Label>Liên kết bản đồ Nhà Trai</Label>
+                      <Input
+                        type="url"
+                        value={groomMapUrl}
+                        onChange={(e) => setGroomMapUrl(e.target.value)}
+                        placeholder="https://maps.app.goo.gl/..."
+                      />
+                    </Field>
+                  </Card>
+
+                  <Card variant="surface" className="space-y-3 p-4">
+                    <h3 className="text-sm font-semibold text-site-ink">Lễ Vu Quy (Nhà Gái)</h3>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field>
+                        <Label>Ngày giờ khai tiệc Nhà Gái</Label>
+                        <Input
+                          type="datetime-local"
+                          value={toDateTimeLocalValue(brideSolarDate, brideTimeRange)}
+                          onChange={(e) => {
+                            const { solarDate, startTime } = splitDateTimeLocalValue(e.target.value);
+                            setBrideSolarDate(solarDate);
+                            setBrideTimeRange(
+                              formatCeremonyTimeRange(startTime, extractEndTimeValue(brideTimeRange)),
+                            );
+                          }}
+                        />
+                      </Field>
+                      <Field>
+                        <Label>Giờ kết thúc (tùy chọn)</Label>
+                        <Input
+                          type="time"
+                          value={extractEndTimeValue(brideTimeRange)}
+                          onChange={(e) => {
+                            const { startTime } = splitDateTimeLocalValue(
+                              toDateTimeLocalValue(brideSolarDate, brideTimeRange),
+                            );
+                            setBrideTimeRange(formatCeremonyTimeRange(startTime, e.target.value));
+                          }}
+                        />
+                      </Field>
+                    </div>
+                    <Field>
+                      <Label>Ngày âm lịch</Label>
+                      <Input
+                        type="text"
+                        value={brideLunarDate}
+                        onChange={(e) => setBrideLunarDate(e.target.value)}
+                        placeholder="Ngày âm lịch"
+                      />
+                    </Field>
+                    <Field>
+                      <Label>Tên địa điểm Nhà Gái</Label>
+                      <Input
+                        type="text"
+                        value={brideVenueName}
+                        onChange={(e) => setBrideVenueName(e.target.value)}
+                        placeholder="Tên nhà hàng hoặc tư gia Nhà Gái"
+                      />
+                    </Field>
+                    <Field>
+                      <Label>Địa chỉ Nhà Gái</Label>
+                      <Input
+                        type="text"
+                        value={brideAddress}
+                        onChange={(e) => setBrideAddress(e.target.value)}
+                        placeholder="Địa chỉ ghi bằng chữ (Nhà Gái)"
+                      />
+                    </Field>
+                    <Field>
+                      <Label>Liên kết bản đồ Nhà Gái</Label>
+                      <Input
+                        type="url"
+                        value={brideMapUrl}
+                        onChange={(e) => setBrideMapUrl(e.target.value)}
+                        placeholder="https://maps.app.goo.gl/..."
+                      />
+                    </Field>
+                  </Card>
+                </div>
+
+                {/* Nhạc nền, lời mời & ngân hàng mừng cưới */}
+                <div className="grid gap-6 md:grid-cols-2">
+                  <Card variant="surface" className="space-y-3 p-4">
+                    <h3 className="text-sm font-semibold text-site-ink">Nhạc nền &amp; Lời ngỏ</h3>
+                    <MusicLibrarySelector
+                      musicUrl={musicUrl}
+                      musicTitle={musicTitle}
+                      onChangeMusic={(nextUrl, nextTitle) => {
+                        setMusicUrl(nextUrl);
+                        setMusicTitle(nextTitle);
                       }}
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">
-                      Giờ kết thúc (tùy chọn)
-                    </label>
-                    <input
-                      type="time"
-                      value={extractEndTimeValue(groomTimeRange)}
-                      onChange={(e) => {
-                        const { startTime } = splitDateTimeLocalValue(
-                          toDateTimeLocalValue(groomSolarDate, groomTimeRange),
-                        );
-                        setGroomTimeRange(formatCeremonyTimeRange(startTime, e.target.value));
-                      }}
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                    />
-                  </div>
+                    <Field>
+                      <Label>Lời mời trang trọng đầu thiệp</Label>
+                      <Textarea
+                        rows={2}
+                        value={invitationQuote}
+                        onChange={(e) => setInvitationQuote(e.target.value)}
+                        placeholder="Câu trích dẫn hoặc lời mời trân trọng hiển thị đầu thiệp"
+                      />
+                    </Field>
+                  </Card>
+
+                  <Card variant="surface" className="space-y-3 p-4">
+                    <h3 className="text-sm font-semibold text-site-ink">
+                      Hộp mừng cưới hai họ (Tùy chọn)
+                    </h3>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <Field>
+                        <Label>Ngân hàng Chú rể</Label>
+                        <Input
+                          type="text"
+                          value={groomBankName}
+                          onChange={(e) => setGroomBankName(e.target.value)}
+                          placeholder="Vietcombank"
+                        />
+                      </Field>
+                      <Field>
+                        <Label>Số tài khoản</Label>
+                        <Input
+                          type="text"
+                          value={groomAccountNumber}
+                          onChange={(e) => setGroomAccountNumber(e.target.value)}
+                          placeholder="Số tài khoản"
+                        />
+                      </Field>
+                      <Field>
+                        <Label>Chủ tài khoản</Label>
+                        <Input
+                          type="text"
+                          value={groomAccountHolder}
+                          onChange={(e) => setGroomAccountHolder(e.target.value)}
+                          placeholder="Họ và tên"
+                        />
+                      </Field>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <Field>
+                        <Label>Ngân hàng Cô dâu</Label>
+                        <Input
+                          type="text"
+                          value={brideBankName}
+                          onChange={(e) => setBrideBankName(e.target.value)}
+                          placeholder="Techcombank"
+                        />
+                      </Field>
+                      <Field>
+                        <Label>Số tài khoản</Label>
+                        <Input
+                          type="text"
+                          value={brideAccountNumber}
+                          onChange={(e) => setBrideAccountNumber(e.target.value)}
+                          placeholder="Số tài khoản"
+                        />
+                      </Field>
+                      <Field>
+                        <Label>Chủ tài khoản</Label>
+                        <Input
+                          type="text"
+                          value={brideAccountHolder}
+                          onChange={(e) => setBrideAccountHolder(e.target.value)}
+                          placeholder="Họ và tên"
+                        />
+                      </Field>
+                    </div>
+                  </Card>
                 </div>
-                <input
-                  type="text"
-                  value={groomLunarDate}
-                  onChange={(e) => setGroomLunarDate(e.target.value)}
-                  placeholder="Ngày âm lịch"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                />
-                <input
-                  type="text"
-                  value={groomVenueName}
-                  onChange={(e) => setGroomVenueName(e.target.value)}
-                  placeholder="Tên nhà hàng hoặc tư gia Nhà Trai"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                />
-                <input
-                  type="text"
-                  value={groomAddress}
-                  onChange={(e) => setGroomAddress(e.target.value)}
-                  placeholder="Địa chỉ ghi bằng chữ (Nhà Trai)"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                />
-                <input
-                  type="url"
-                  value={groomMapUrl}
-                  onChange={(e) => setGroomMapUrl(e.target.value)}
-                  placeholder="Link Google Maps Nhà Trai (VD: https://maps.app.goo.gl/...)"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                />
-              </div>
 
-              <div className="space-y-3 rounded-2xl border border-black/10 p-4">
-                <h3 className="text-sm font-semibold">Lễ Vu Quy (Nhà Gái)</h3>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">
-                      Ngày giờ khai tiệc Nhà Gái
-                    </label>
-                    <input
-                      type="datetime-local"
-                      value={toDateTimeLocalValue(brideSolarDate, brideTimeRange)}
-                      onChange={(e) => {
-                        const { solarDate, startTime } = splitDateTimeLocalValue(e.target.value);
-                        setBrideSolarDate(solarDate);
-                        setBrideTimeRange(
-                          formatCeremonyTimeRange(startTime, extractEndTimeValue(brideTimeRange)),
-                        );
-                      }}
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium opacity-75">
-                      Giờ kết thúc (tùy chọn)
-                    </label>
-                    <input
-                      type="time"
-                      value={extractEndTimeValue(brideTimeRange)}
-                      onChange={(e) => {
-                        const { startTime } = splitDateTimeLocalValue(
-                          toDateTimeLocalValue(brideSolarDate, brideTimeRange),
-                        );
-                        setBrideTimeRange(formatCeremonyTimeRange(startTime, e.target.value));
-                      }}
-                      className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                    />
-                  </div>
-                </div>
-                <input
-                  type="text"
-                  value={brideLunarDate}
-                  onChange={(e) => setBrideLunarDate(e.target.value)}
-                  placeholder="Ngày âm lịch"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
+                {/* Ảnh bìa chia sẻ liên kết 1200x630 khi gửi qua Zalo / Messenger */}
+                <OgImageUploaderField
+                  ogImageUrl={ogImageUrl}
+                  onChange={setOgImageUrl}
+                  weddingSlugHint={`${groomShortName || 'wedding'}-${brideShortName || 'new'}`}
+                  coupleLabelHint={`${groomShortName} ${brideShortName}`.trim()}
                 />
-                <input
-                  type="text"
-                  value={brideVenueName}
-                  onChange={(e) => setBrideVenueName(e.target.value)}
-                  placeholder="Tên nhà hàng hoặc tư gia Nhà Gái"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                />
-                <input
-                  type="text"
-                  value={brideAddress}
-                  onChange={(e) => setBrideAddress(e.target.value)}
-                  placeholder="Địa chỉ ghi bằng chữ (Nhà Gái)"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                />
-                <input
-                  type="url"
-                  value={brideMapUrl}
-                  onChange={(e) => setBrideMapUrl(e.target.value)}
-                  placeholder="Link Google Maps Nhà Gái (VD: https://maps.app.goo.gl/...)"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                />
-              </div>
-            </div>
 
-            {/* Nhạc nền, lời mời & ngân hàng mừng cưới */}
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-3 rounded-2xl border border-black/10 p-4">
-                <h3 className="text-sm font-semibold">Nhạc nền &amp; Lời ngỏ</h3>
-                <MusicLibrarySelector
-                  musicUrl={musicUrl}
-                  musicTitle={musicTitle}
-                  onChangeMusic={(nextUrl, nextTitle) => {
-                    setMusicUrl(nextUrl);
-                    setMusicTitle(nextTitle);
-                  }}
+                {/* Khung quản lý Album ảnh (tải lên kho lưu trữ ảnh, xóa lẻ, kéo thả, chọn ảnh bìa / ảnh giữa) */}
+                <AlbumManagerField
+                  photos={albumPhotos}
+                  onChange={setAlbumPhotos}
+                  packageType={selectedPackageType}
+                  maxAlbumPhotos={selectedPackageSpec?.max_album_photos ?? null}
+                  weddingSlugHint={`${groomShortName || customerName || 'wedding'}-${brideShortName || 'new'}`}
                 />
-                <textarea
-                  rows={2}
-                  value={invitationQuote}
-                  onChange={(e) => setInvitationQuote(e.target.value)}
-                  placeholder="Câu trích dẫn hoặc lời mời trân trọng hiển thị đầu thiệp"
-                  className="w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                />
-              </div>
-
-              <div className="space-y-3 rounded-2xl border border-black/10 p-4">
-                <h3 className="text-sm font-semibold">Hộp mừng cưới hai họ (Tùy chọn)</h3>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  <input
-                    type="text"
-                    value={groomBankName}
-                    onChange={(e) => setGroomBankName(e.target.value)}
-                    placeholder="Ngân hàng Chú rể"
-                    className="rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                  />
-                  <input
-                    type="text"
-                    value={groomAccountNumber}
-                    onChange={(e) => setGroomAccountNumber(e.target.value)}
-                    placeholder="Số tài khoản"
-                    className="rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                  />
-                  <input
-                    type="text"
-                    value={groomAccountHolder}
-                    onChange={(e) => setGroomAccountHolder(e.target.value)}
-                    placeholder="Tên chủ tài khoản"
-                    className="rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                  />
-                </div>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  <input
-                    type="text"
-                    value={brideBankName}
-                    onChange={(e) => setBrideBankName(e.target.value)}
-                    placeholder="Ngân hàng Cô dâu"
-                    className="rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                  />
-                  <input
-                    type="text"
-                    value={brideAccountNumber}
-                    onChange={(e) => setBrideAccountNumber(e.target.value)}
-                    placeholder="Số tài khoản"
-                    className="rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                  />
-                  <input
-                    type="text"
-                    value={brideAccountHolder}
-                    onChange={(e) => setBrideAccountHolder(e.target.value)}
-                    placeholder="Tên chủ tài khoản"
-                    className="rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Ảnh bìa chia sẻ OpenGraph 1200x630 (.jpg < 300KB) khi gửi link Zalo / Messenger */}
-            <OgImageUploaderField
-              ogImageUrl={ogImageUrl}
-              onChange={setOgImageUrl}
-              weddingSlugHint={`${groomShortName || 'wedding'}-${brideShortName || 'new'}`}
-              coupleLabelHint={`${groomShortName} ${brideShortName}`.trim()}
-            />
-
-            {/* Khung quản lý Album ảnh (tải lên Supabase Storage, xóa lẻ, kéo thả, chọn ảnh bìa / ảnh giữa) */}
-            <AlbumManagerField
-              photos={albumPhotos}
-              onChange={setAlbumPhotos}
-              packageType={selectedPackageType}
-              maxAlbumPhotos={selectedPackageSpec?.max_album_photos ?? null}
-              weddingSlugHint={`${groomShortName || customerName || 'wedding'}-${brideShortName || 'new'}`}
-            />
               </div>
             </details>
 
-            <div className="flex justify-end border-t border-black/10 pt-5">
-              <button
+            <div className="flex justify-end border-t border-site-line pt-5">
+              <Button
                 type="submit"
-                disabled={isPublishingWedding}
-                className="rounded-full bg-[#8C3B4A] px-8 py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-sm transition hover:opacity-90 disabled:opacity-50"
+                variant="primary"
+                size="lg"
+                loading={isPublishingWedding}
+                loadingLabel="Đang xuất bản thiệp..."
               >
-                {isPublishingWedding ? 'Đang xuất bản thiệp...' : 'Xuất bản'}
-              </button>
+                Xuất bản
+              </Button>
             </div>
           </form>
-        )}
+        </TabPanel>
 
         {/* TAB 2: QUẢN LÝ KHO MẪU (KHAI BÁO + GẠT ẨN/HIỆN, KHÔNG CÓ NÚT XÓA) */}
-        {activeTab === 'templates' && (
+        <TabPanel id="templates">
           <div className="space-y-8">
             <form
               onSubmit={handleCreateTemplate}
-              className="space-y-5 rounded-3xl border border-black/10 bg-white p-6 shadow-xs sm:p-8"
+              className="space-y-5 rounded-3xl border border-site-line bg-site-surface p-5 shadow-sm sm:p-8"
             >
               <div>
-                <h2
-                  className="text-xl font-semibold"
-                  style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-                >
-                  Khai Báo Thông Tin Mẫu Đã Thiết Kế
+                <h2 className="font-serifEditorial text-xl font-semibold text-site-ink">
+                  Khai báo thông tin mẫu đã thiết kế
                 </h2>
-                <p className="mt-1 text-xs text-[#2D2426]/70">
+                <p className="mt-1 text-sm text-site-muted">
                   Mọi mẫu áp dụng chung Bảng giá các gói dịch vụ, không khai báo giá riêng cho từng mẫu.
                 </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <input
-                  type="text"
-                  required
-                  value={tplName}
-                  onChange={(e) => setTplName(e.target.value)}
-                  placeholder="Tên mẫu hiển thị"
-                  className="rounded-xl border border-black/15 px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
-                />
-                <input
-                  type="text"
-                  required
-                  value={tplSlug}
-                  onChange={(e) => setTplSlug(e.target.value)}
-                  placeholder="Đường dẫn riêng mẫu thiệp (VD: co-dien-hoa-hong)"
-                  className="rounded-xl border border-black/15 px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
-                />
-                <select
-                  value={tplStyle}
-                  onChange={(e) => setTplStyle(e.target.value as TemplateStyleCategory)}
-                  className="rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
-                >
-                  <option value="modern">Hiện đại</option>
-                  <option value="traditional">Truyền thống</option>
-                  <option value="chibi">Chibi</option>
-                  <option value="minimalist">Tối giản</option>
-                </select>
+                <Field required>
+                  <Label>Tên mẫu hiển thị</Label>
+                  <Input
+                    type="text"
+                    value={tplName}
+                    onChange={(e) => setTplName(e.target.value)}
+                    placeholder="Tên mẫu hiển thị"
+                  />
+                </Field>
+                <Field required>
+                  <Label>Đường dẫn riêng mẫu thiệp</Label>
+                  <Input
+                    type="text"
+                    value={tplSlug}
+                    onChange={(e) => setTplSlug(e.target.value)}
+                    placeholder="co-dien-hoa-hong"
+                  />
+                </Field>
+                <Field>
+                  <Label>Phong cách mẫu</Label>
+                  <Select
+                    value={tplStyle}
+                    onChange={(e) => setTplStyle(e.target.value as TemplateStyleCategory)}
+                  >
+                    <option value="modern">Hiện đại</option>
+                    <option value="traditional">Truyền thống</option>
+                    <option value="chibi">Chibi</option>
+                    <option value="minimalist">Tối giản</option>
+                  </Select>
+                </Field>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <input
-                  type="text"
-                  required
-                  value={tplThumbUrl}
-                  onChange={(e) => setTplThumbUrl(e.target.value)}
-                  placeholder="Đường dẫn ảnh xem trước"
-                  className="rounded-xl border border-black/15 px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
-                />
-                <input
-                  type="text"
-                  value={tplDescription}
-                  onChange={(e) => setTplDescription(e.target.value)}
-                  placeholder="Mô tả ngắn phong cách mẫu"
-                  className="rounded-xl border border-black/15 px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
-                />
+                <Field required>
+                  <Label>Đường dẫn ảnh xem trước</Label>
+                  <Input
+                    type="text"
+                    value={tplThumbUrl}
+                    onChange={(e) => setTplThumbUrl(e.target.value)}
+                    placeholder="/assets/weddings/phuong-huan/cover.svg"
+                  />
+                </Field>
+                <Field>
+                  <Label>Mô tả ngắn phong cách mẫu</Label>
+                  <Input
+                    type="text"
+                    value={tplDescription}
+                    onChange={(e) => setTplDescription(e.target.value)}
+                    placeholder="Mô tả ngắn phong cách mẫu"
+                  />
+                </Field>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-4">
-                <label className="text-xs font-medium">
-                  Màu chủ đạo
-                  <input
+                <Field>
+                  <Label>Màu chủ đạo</Label>
+                  <Input
                     type="color"
                     value={tplPrimaryColor}
                     onChange={(e) => setTplPrimaryColor(e.target.value)}
-                    className="mt-1 block h-9 w-full cursor-pointer rounded-lg border border-black/15"
+                    className="h-11 cursor-pointer p-1"
                   />
-                </label>
-                <label className="text-xs font-medium">
-                  Màu phụ
-                  <input
+                </Field>
+                <Field>
+                  <Label>Màu phụ</Label>
+                  <Input
                     type="color"
                     value={tplSecondaryColor}
                     onChange={(e) => setTplSecondaryColor(e.target.value)}
-                    className="mt-1 block h-9 w-full cursor-pointer rounded-lg border border-black/15"
+                    className="h-11 cursor-pointer p-1"
                   />
-                </label>
-                <label className="text-xs font-medium">
-                  Màu nền
-                  <input
+                </Field>
+                <Field>
+                  <Label>Màu nền</Label>
+                  <Input
                     type="color"
                     value={tplBgColor}
                     onChange={(e) => setTplBgColor(e.target.value)}
-                    className="mt-1 block h-9 w-full cursor-pointer rounded-lg border border-black/15"
+                    className="h-11 cursor-pointer p-1"
                   />
-                </label>
-                <label className="text-xs font-medium">
-                  Màu chữ
-                  <input
+                </Field>
+                <Field>
+                  <Label>Màu chữ</Label>
+                  <Input
                     type="color"
                     value={tplTextColor}
                     onChange={(e) => setTplTextColor(e.target.value)}
-                    className="mt-1 block h-9 w-full cursor-pointer rounded-lg border border-black/15"
+                    className="h-11 cursor-pointer p-1"
                   />
-                </label>
+                </Field>
               </div>
 
               <div className="flex justify-end">
-                <button
+                <Button
                   type="submit"
-                  disabled={isSavingTemplate}
-                  className="rounded-full bg-[#8C3B4A] px-6 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                  variant="primary"
+                  size="md"
+                  loading={isSavingTemplate}
+                  loadingLabel="Đang lưu mẫu..."
                 >
-                  {isSavingTemplate ? 'Đang lưu mẫu...' : 'Khai báo mẫu vào kho'}
-                </button>
+                  Khai báo mẫu vào kho
+                </Button>
               </div>
             </form>
 
             {/* Danh sách Kho mẫu hiện có với nút gạt Ẩn/Hiện */}
-            <div className="rounded-3xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
-              <h3 className="text-lg font-semibold">Danh sách kho mẫu — Bật hoặc tắt hiển thị từng mẫu</h3>
-              <p className="mt-1 text-xs text-[#2D2426]/65">
-                Khi ngừng bán một mẫu cũ, hãy gạt sang trạng thái Ẩn để bảo vệ toàn bộ thiệp cưới đã phát hành trước đó.
+            <Card variant="surface" className="rounded-3xl p-5 sm:p-8">
+              <h3 className="text-lg font-semibold text-site-ink">
+                Danh sách kho mẫu — Bật hoặc tắt hiển thị từng mẫu
+              </h3>
+              <p className="mt-1 text-sm text-site-muted">
+                Khi ngừng bán một mẫu cũ, hãy chuyển sang trạng thái Ẩn để bảo vệ toàn bộ thiệp cưới đã phát hành trước đó.
               </p>
 
-              <div className="mt-5 divide-y divide-black/10">
-                {templates.map((tpl) => (
-                  <div
-                    key={tpl.id}
-                    className="flex flex-wrap items-center justify-between gap-4 py-4"
-                  >
-                    <div className="flex items-center gap-4">
-                      <img
-                        src={tpl.thumbnail_url}
-                        alt={tpl.name}
-                        className="h-16 w-16 rounded-xl border border-black/10 object-cover"
-                      />
-                      <div>
-                        <p className="text-sm font-semibold">{tpl.name}</p>
-                        <p className="mt-0.5 text-xs text-[#2D2426]/65">
-                          Phong cách: {STYLE_LABELS[tpl.style_category]} | Đường dẫn riêng: {tpl.slug}
-                        </p>
+              <div className="mt-5 divide-y divide-site-line">
+                {templates.map((tpl) => {
+                  const thumbSrc =
+                    resolveTemplateAssetPublicUrl(tpl.thumbnail_url) || tpl.thumbnail_url;
+                  return (
+                    <div
+                      key={tpl.id}
+                      className="flex flex-wrap items-center justify-between gap-4 py-4"
+                    >
+                      <div className="flex items-center gap-4">
+                        <img
+                          src={thumbSrc}
+                          alt={tpl.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-16 w-16 rounded-xl border border-site-line object-cover"
+                        />
+                        <div>
+                          <p className="text-sm font-semibold text-site-ink">{tpl.name}</p>
+                          <p className="mt-0.5 text-xs text-site-muted">
+                            Phong cách: {STYLE_LABELS[tpl.style_category]} | Đường dẫn riêng:{' '}
+                            {tpl.slug}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          variant={
+                            tpl.status === 'published'
+                              ? 'success'
+                              : tpl.status === 'draft'
+                                ? 'warning'
+                                : 'neutral'
+                          }
+                        >
+                          {tpl.status === 'published'
+                            ? 'Đang mở bán'
+                            : tpl.status === 'draft'
+                              ? 'Bản nháp'
+                              : 'Đã lưu trữ'}
+                        </Badge>
+
+                        <ButtonLink
+                          href={`/admin/studio?id=${encodeURIComponent(tpl.id)}`}
+                          variant="secondary"
+                          size="sm"
+                        >
+                          {tpl.status === 'draft' ? 'Sửa trong xưởng' : 'Nhân bản ở xưởng'}
+                        </ButtonLink>
+
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => handleCloneTemplate(tpl)}
+                        >
+                          Nhân bản bản nháp
+                        </Button>
+
+                        <Button
+                          variant={tpl.status === 'published' ? 'secondary' : 'primary'}
+                          size="sm"
+                          onClick={() => handleToggleTemplateStatus(tpl)}
+                        >
+                          {tpl.status === 'published' ? 'Lưu trữ (Ẩn)' : 'Mở bán công khai'}
+                        </Button>
                       </div>
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          tpl.status === 'published'
-                            ? 'bg-emerald-50 text-emerald-800'
-                            : tpl.status === 'draft'
-                              ? 'bg-amber-50 text-amber-800'
-                              : 'bg-neutral-100 text-neutral-600'
-                        }`}
-                      >
-                        {tpl.status === 'published'
-                          ? 'Đang mở bán'
-                          : tpl.status === 'draft'
-                            ? 'Bản nháp'
-                            : 'Đã lưu trữ'}
-                      </span>
-
-                      <Link
-                        href={`/admin/studio?id=${encodeURIComponent(tpl.id)}`}
-                        className="rounded-full border border-[#8C3B4A]/40 bg-[#FFF9FA] px-4 py-2 text-xs font-semibold text-[#8C3B4A] transition hover:bg-[#8C3B4A] hover:text-white"
-                      >
-                        {tpl.status === 'draft' ? 'Sửa trong Xưởng' : 'Mở nhân bản ở Xưởng'}
-                      </Link>
-
-                      <button
-                        type="button"
-                        onClick={() => handleCloneTemplate(tpl)}
-                        className="rounded-full border border-black/15 bg-white px-4 py-2 text-xs font-semibold text-[#2D2426] transition hover:border-[#8C3B4A] hover:text-[#8C3B4A]"
-                      >
-                        Nhân bản bản nháp
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleToggleTemplateStatus(tpl)}
-                        className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
-                          tpl.status === 'published'
-                            ? 'border-black/20 bg-white text-[#2D2426] hover:bg-neutral-100'
-                            : 'border-[#8C3B4A] bg-[#8C3B4A] text-white hover:opacity-90'
-                        }`}
-                      >
-                        {tpl.status === 'published' ? 'Lưu trữ (Ẩn)' : 'Mở bán công khai'}
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
-            </div>
+            </Card>
           </div>
-        )}
+        </TabPanel>
 
         {/* TAB 3: CẤU HÌNH BẢNG GIÁ CHUNG */}
-        {activeTab === 'pricing' && (
+        <TabPanel id="pricing">
           <div className="grid gap-6 md:grid-cols-3">
             {/* Gói Cơ bản */}
-            <div className="space-y-4 rounded-3xl border border-black/10 bg-white p-6 shadow-xs">
-              <h2
-                className="text-xl font-semibold"
-                style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-              >
-                Cấu Hình Gói Cơ Bản
+            <Card variant="surface" className="space-y-4 rounded-3xl">
+              <h2 className="font-serifEditorial text-xl font-semibold text-site-ink">
+                Cấu hình {basicName}
               </h2>
-              <div>
-                <label className="block text-xs font-medium">Tên hiển thị gói</label>
-                <input
+              <Field>
+                <Label>Tên hiển thị gói</Label>
+                <Input
                   type="text"
                   value={basicName}
                   onChange={(e) => setBasicName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-black/15 px-3.5 py-2 text-sm"
                 />
-              </div>
+              </Field>
               <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="block text-xs font-medium">Giá bán (VNĐ)</label>
-                  <input
+                <Field>
+                  <Label>Giá bán (VNĐ)</Label>
+                  <Input
                     type="number"
                     min={0}
                     value={basicPrice}
                     onChange={(e) => setBasicPrice(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-sm"
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium">Số ảnh tối đa</label>
-                  <input
+                </Field>
+                <Field>
+                  <Label>Số ảnh tối đa</Label>
+                  <Input
                     type="number"
                     min={1}
                     value={basicMaxPhotos}
                     onChange={(e) => setBasicMaxPhotos(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-sm"
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium">Thời hạn</label>
-                  <input
-                    type="text"
-                    disabled
-                    value="Vĩnh viễn"
-                    className="mt-1 w-full rounded-xl border border-black/10 bg-black/5 px-3 py-2 text-xs text-[#2D2426]/70"
-                  />
-                </div>
+                </Field>
+                <Field>
+                  <Label>Thời hạn</Label>
+                  <Input type="text" disabled value="Vĩnh viễn" />
+                </Field>
               </div>
-              <div>
-                <label className="block text-xs font-medium">Mô tả tóm tắt</label>
-                <textarea
+              <Field>
+                <Label>Mô tả tóm tắt</Label>
+                <Textarea
                   rows={2}
                   value={basicSummary}
                   onChange={(e) => setBasicSummary(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-black/15 px-3.5 py-2 text-xs"
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-medium">Danh sách quyền lợi (mỗi dòng 1 ý)</label>
-                <textarea
+              </Field>
+              <Field>
+                <Label>Danh sách quyền lợi (mỗi dòng 1 ý)</Label>
+                <Textarea
                   rows={4}
                   value={basicHighlights}
                   onChange={(e) => setBasicHighlights(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-black/15 px-3.5 py-2 text-xs"
                 />
-              </div>
-              <button
-                type="button"
-                disabled={isSavingPricing}
+              </Field>
+              <Button
+                variant="primary"
+                size="md"
+                fullWidth
+                loading={isSavingPricing}
+                loadingLabel="Đang lưu..."
                 onClick={() => handleSavePricingPackage('basic')}
-                className="w-full rounded-full bg-[#8C3B4A] py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
               >
-                Lưu cấu hình Gói Cơ bản
-              </button>
-            </div>
+                Lưu cấu hình gói 1
+              </Button>
+            </Card>
 
             {/* Gói Nâng cao */}
-            <div className="space-y-4 rounded-3xl border border-[#8C3B4A]/35 bg-[#FFF9FA] p-6 shadow-xs">
-              <h2
-                className="text-xl font-semibold text-[#8C3B4A]"
-                style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-              >
-                Cấu Hình Gói Nâng Cao
+            <Card variant="soft" className="space-y-4 rounded-3xl border border-site-line">
+              <h2 className="font-serifEditorial text-xl font-semibold text-site-accent-text">
+                Cấu hình {premiumName}
               </h2>
-              <div>
-                <label className="block text-xs font-medium">Tên hiển thị gói</label>
-                <input
+              <Field>
+                <Label>Tên hiển thị gói</Label>
+                <Input
                   type="text"
                   value={premiumName}
                   onChange={(e) => setPremiumName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm"
                 />
-              </div>
+              </Field>
               <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="block text-xs font-medium">Giá bán (VNĐ)</label>
-                  <input
+                <Field>
+                  <Label>Giá bán (VNĐ)</Label>
+                  <Input
                     type="number"
                     min={0}
                     value={premiumPrice}
                     onChange={(e) => setPremiumPrice(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-sm"
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium">Số ảnh tối đa</label>
-                  <input
+                </Field>
+                <Field>
+                  <Label>Số ảnh tối đa</Label>
+                  <Input
                     type="number"
                     min={1}
                     max={200}
                     value={premiumMaxPhotos}
                     onChange={(e) => setPremiumMaxPhotos(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-sm"
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium">Thời hạn</label>
-                  <input
-                    type="text"
-                    disabled
-                    value="Vĩnh viễn"
-                    className="mt-1 w-full rounded-xl border border-black/10 bg-black/5 px-3 py-2 text-xs text-[#2D2426]/70"
-                  />
-                </div>
+                </Field>
+                <Field>
+                  <Label>Thời hạn</Label>
+                  <Input type="text" disabled value="Vĩnh viễn" />
+                </Field>
               </div>
-              <div>
-                <label className="block text-xs font-medium">Mô tả tóm tắt</label>
-                <textarea
+              <Field>
+                <Label>Mô tả tóm tắt</Label>
+                <Textarea
                   rows={2}
                   value={premiumSummary}
                   onChange={(e) => setPremiumSummary(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs"
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-medium">Danh sách quyền lợi (mỗi dòng 1 ý)</label>
-                <textarea
+              </Field>
+              <Field>
+                <Label>Danh sách quyền lợi (mỗi dòng 1 ý)</Label>
+                <Textarea
                   rows={4}
                   value={premiumHighlights}
                   onChange={(e) => setPremiumHighlights(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs"
                 />
-              </div>
-              <button
-                type="button"
-                disabled={isSavingPricing}
+              </Field>
+              <Button
+                variant="primary"
+                size="md"
+                fullWidth
+                loading={isSavingPricing}
+                loadingLabel="Đang lưu..."
                 onClick={() => handleSavePricingPackage('premium')}
-                className="w-full rounded-full bg-[#8C3B4A] py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
               >
-                Lưu cấu hình Gói Nâng cao
-              </button>
-            </div>
+                Lưu cấu hình gói 2
+              </Button>
+            </Card>
 
             {/* Gói Premium (799k) */}
-            <div className="space-y-4 rounded-3xl border border-[#6E2332]/40 bg-gradient-to-b from-[#FFF5F7] to-white p-6 shadow-xs">
-              <h2
-                className="text-xl font-semibold text-[#6E2332]"
-                style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-              >
-                Cấu Hình Gói Premium
+            <Card variant="highlight" className="space-y-4 rounded-3xl">
+              <h2 className="font-serifEditorial text-xl font-semibold text-site-accent-text">
+                Cấu hình {vipName}
               </h2>
-              <div>
-                <label className="block text-xs font-medium">Tên hiển thị gói</label>
-                <input
+              <Field>
+                <Label>Tên hiển thị gói</Label>
+                <Input
                   type="text"
                   value={vipName}
                   onChange={(e) => setVipName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm"
                 />
-              </div>
+              </Field>
               <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="block text-xs font-medium">Giá bán (VNĐ)</label>
-                  <input
+                <Field>
+                  <Label>Giá bán (VNĐ)</Label>
+                  <Input
                     type="number"
                     min={0}
                     value={vipPrice}
                     onChange={(e) => setVipPrice(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-sm"
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium">Số ảnh tối đa</label>
-                  <input
-                    type="text"
-                    disabled
-                    value="Tùy chọn"
-                    className="mt-1 w-full rounded-xl border border-black/10 bg-black/5 px-3 py-2 text-xs text-[#2D2426]/70"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium">Video gắn kèm</label>
-                  <input
-                    type="text"
-                    disabled
-                    value="1 video <30s"
-                    className="mt-1 w-full rounded-xl border border-black/10 bg-black/5 px-3 py-2 text-xs text-[#2D2426]/70"
-                  />
-                </div>
+                </Field>
+                <Field>
+                  <Label>Số ảnh tối đa</Label>
+                  <Input type="text" disabled value="Tùy chọn" />
+                </Field>
+                <Field>
+                  <Label>Video gắn kèm</Label>
+                  <Input type="text" disabled value="1 video <30s" />
+                </Field>
               </div>
-              <div>
-                <label className="block text-xs font-medium">Mô tả tóm tắt</label>
-                <textarea
+              <Field>
+                <Label>Mô tả tóm tắt</Label>
+                <Textarea
                   rows={2}
                   value={vipSummary}
                   onChange={(e) => setVipSummary(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs"
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-medium">Danh sách quyền lợi (mỗi dòng 1 ý)</label>
-                <textarea
+              </Field>
+              <Field>
+                <Label>Danh sách quyền lợi (mỗi dòng 1 ý)</Label>
+                <Textarea
                   rows={4}
                   value={vipHighlights}
                   onChange={(e) => setVipHighlights(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs"
                 />
-              </div>
-              <button
-                type="button"
-                disabled={isSavingPricing}
+              </Field>
+              <Button
+                variant="primary"
+                size="md"
+                fullWidth
+                loading={isSavingPricing}
+                loadingLabel="Đang lưu..."
                 onClick={() => handleSavePricingPackage('vip')}
-                className="w-full rounded-full bg-[#6E2332] py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
               >
-                Lưu cấu hình Gói Premium
-              </button>
-            </div>
+                Lưu cấu hình gói 3
+              </Button>
+            </Card>
           </div>
-        )}
+        </TabPanel>
 
         {/* TAB 4: DANH SÁCH THIỆP ĐÃ XUẤT BẢN (CHỈ ADMIN XEM) */}
-        {activeTab === 'weddings-list' && (
-          <div className="rounded-3xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
-            <h2
-              className="text-xl font-semibold"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-            >
-              Danh Sách Thiệp Cưới Đã Xuất Bản
+        <TabPanel id="weddings-list">
+          <Card variant="surface" className="rounded-3xl p-5 sm:p-8">
+            <h2 className="font-serifEditorial text-xl font-semibold text-site-ink">
+              Danh sách thiệp cưới đã xuất bản
             </h2>
-            <p className="mt-1 text-xs text-[#2D2426]/65">
+            <p className="mt-1 text-sm text-site-muted">
               Theo dõi liên kết, mã PIN bảo mật 6 số của từng cặp đôi và bật/tắt trạng thái hiển thị thiệp.
             </p>
 
             <div className="mt-5 overflow-x-auto">
-              <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+              <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-black/10 bg-[#FAF8F5]">
-                    <th className="px-3.5 py-3 font-semibold">Cặp đôi</th>
-                    <th className="px-3.5 py-3 font-semibold">Đường dẫn</th>
-                    <th className="px-3.5 py-3 font-semibold">Gói &amp; Số ảnh</th>
-                    <th className="px-3.5 py-3 font-semibold">Mã PIN (6 số)</th>
-                    <th className="px-3.5 py-3 font-semibold">Trạng thái</th>
-                    <th className="px-3.5 py-3 font-semibold">Thao tác</th>
+                  <tr className="border-b border-site-line bg-site-surface-soft">
+                    <th className="px-3.5 py-3 font-semibold text-site-ink">Cặp đôi</th>
+                    <th className="px-3.5 py-3 font-semibold text-site-ink">Liên kết nhanh</th>
+                    <th className="px-3.5 py-3 font-semibold text-site-ink">Gói &amp; Số ảnh</th>
+                    <th className="px-3.5 py-3 font-semibold text-site-ink">Mã PIN (6 số)</th>
+                    <th className="px-3.5 py-3 font-semibold text-site-ink">Trạng thái</th>
+                    <th className="px-3.5 py-3 font-semibold text-site-ink">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/10">
+                <tbody className="divide-y divide-site-line">
                   {weddings.map((w) => {
                     const effectivePkg = resolveEffectiveWeddingPackageType(
                       w.package_type,
                       w.custom_config,
                     );
                     const hasVideo = Boolean(w.custom_config?.video_url);
+                    const matchedPkgSpec = pricingPackages.find((p) => p.code === effectivePkg);
+
                     return (
                       <tr key={w.id}>
-                        <td className="px-3.5 py-3.5 font-medium">
+                        <td className="px-3.5 py-3.5 font-medium text-site-ink">
                           <div>
                             {w.groom_info.short_name} &amp; {w.bride_info.short_name}
                           </div>
                           {(w.custom_config?.customer_name || w.custom_config?.customer_phone) && (
-                            <div className="mt-0.5 text-[11px] font-normal text-[#2D2426]/65">
+                            <div className="mt-0.5 text-xs font-normal text-site-muted">
                               Khách: {w.custom_config.customer_name || 'Chưa rõ'}
                               {w.custom_config.customer_phone
                                 ? ` - ${w.custom_config.customer_phone}`
@@ -1714,86 +1706,82 @@ export function AdminDashboardClient({
                             </div>
                           )}
                           {w.custom_config?.custom_design_idea && (
-                            <div className="mt-1 max-w-[230px] truncate text-[11px] font-normal text-[#8C3B4A]" title={w.custom_config.custom_design_idea}>
+                            <div
+                              className="mt-1 max-w-[230px] truncate text-xs font-normal text-site-accent-text"
+                              title={w.custom_config.custom_design_idea}
+                            >
                               Ý tưởng: {w.custom_config.custom_design_idea}
                             </div>
                           )}
                         </td>
                         <td className="px-3.5 py-3.5">
                           <div className="flex flex-wrap gap-2">
-                            <a
-                              href={`/${w.slug}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center rounded-full border border-[#8C3B4A]/35 px-3 py-1 text-xs font-semibold text-[#8C3B4A] hover:bg-[#8C3B4A] hover:text-white"
-                            >
+                            <ButtonLink href={`/${w.slug}`} external variant="secondary" size="sm">
                               Mở thiệp
-                            </a>
-                            <a
+                            </ButtonLink>
+                            <ButtonLink
                               href={`/quan-ly/${w.slug}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center rounded-full border border-black/15 px-3 py-1 text-xs font-semibold text-[#2D2426] hover:border-[#8C3B4A]"
+                              external
+                              variant="secondary"
+                              size="sm"
                             >
                               Trang quản lý
-                            </a>
-                            <button
-                              type="button"
+                            </ButtonLink>
+                            <Button
+                              variant="ghost"
+                              size="sm"
                               onClick={() => {
-                                const origin = typeof window !== 'undefined' ? window.location.origin : '';
+                                const origin =
+                                  typeof window !== 'undefined' ? window.location.origin : '';
                                 void copyTextToClipboard(`${origin}/${w.slug}`);
                                 setGlobalNotice('Đã sao chép liên kết thiệp cưới.');
                               }}
-                              className="inline-flex items-center rounded-full border border-black/15 px-3 py-1 text-xs font-semibold text-[#2D2426] hover:border-[#8C3B4A]"
                             >
                               Sao chép liên kết
-                            </button>
+                            </Button>
                           </div>
                         </td>
-                        <td className="px-3.5 py-3.5">
+                        <td className="px-3.5 py-3.5 text-site-ink">
                           <div>
-                            {effectivePkg === 'vip'
-                              ? 'Gói Premium (799k)'
-                              : effectivePkg === 'premium'
-                                ? 'Gói Nâng cao'
-                                : 'Gói Cơ bản'}{' '}
-                            ({w.album_urls.length} ảnh)
+                            {matchedPkgSpec?.name ?? effectivePkg} ({w.album_urls.length} ảnh)
                           </div>
                           {effectivePkg === 'vip' && (
-                            <div className="mt-1 text-[11px] font-medium text-[#8C3B4A]">
+                            <div className="mt-1 text-xs font-medium text-site-accent-text">
                               {hasVideo ? 'Đã gắn video (<30s)' : 'Chưa gắn video'}
                             </div>
                           )}
                         </td>
-                        <td className="px-3.5 py-3.5 font-mono font-bold tracking-widest">
+                        <td className="px-3.5 py-3.5 font-mono font-bold tracking-widest text-site-ink">
                           {w.passcode}
                         </td>
                         <td className="px-3.5 py-3.5">
-                          {w.is_active ? 'Đang hoạt động' : 'Đã đóng'}
+                          <Badge variant={w.is_active ? 'success' : 'neutral'}>
+                            {w.is_active ? 'Đang hoạt động' : 'Đã đóng'}
+                          </Badge>
                         </td>
                         <td className="px-3.5 py-3.5">
                           <div className="flex flex-wrap gap-2">
-                            <button
-                              type="button"
+                            <Button
+                              variant="secondary"
+                              size="sm"
                               onClick={() => handleOpenWeddingVideoModal(w)}
-                              className="rounded-full border border-[#8C3B4A]/40 bg-[#FFF9FA] px-3 py-1 text-[11px] font-semibold text-[#8C3B4A] hover:bg-[#8C3B4A] hover:text-white"
                             >
                               Gắn video &amp; gói
-                            </button>
-                            <button
-                              type="button"
+                            </Button>
+                            <Button
+                              variant="secondary"
+                              size="sm"
                               onClick={() => handleToggleWeddingActive(w)}
-                              className="rounded-full border border-black/15 px-3 py-1 text-[11px] font-semibold hover:border-[#8C3B4A]"
                             >
                               {w.is_active ? 'Tạm đóng thiệp' : 'Mở lại thiệp'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleCleanupWeddingStorage(w)}
-                              className="rounded-full border border-red-200 px-3 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50"
+                            </Button>
+                            <Button
+                              variant="danger-outline"
+                              size="sm"
+                              onClick={() => setCleanupConfirmWedding(w)}
                             >
                               Dọn ảnh lưu trữ
-                            </button>
+                            </Button>
                           </div>
                         </td>
                       </tr>
@@ -1802,173 +1790,173 @@ export function AdminDashboardClient({
                 </tbody>
               </table>
             </div>
-          </div>
-        )}
+          </Card>
+        </TabPanel>
 
         {/* TAB 5: DANH SÁCH ĐƠN ĐẶT LÀM THIỆP MỚI (CHỈ ADMIN XEM) */}
-        {activeTab === 'orders-list' && (
-          <div className="rounded-3xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
-            <h2
-              className="text-xl font-semibold"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-            >
-              Danh Sách Yêu Cầu Đặt Làm Thiệp Mới
+        <TabPanel id="orders-list">
+          <Card variant="surface" className="rounded-3xl p-5 sm:p-8">
+            <h2 className="font-serifEditorial text-xl font-semibold text-site-ink">
+              Danh sách yêu cầu đặt làm thiệp mới
             </h2>
-            <p className="mt-1 text-xs text-[#2D2426]/65">
+            <p className="mt-1 text-sm text-site-muted">
               Tổng hợp toàn bộ yêu cầu khách hàng gửi từ nút Đặt làm mẫu này kèm số Zalo liên hệ.
             </p>
 
             {orders.length === 0 ? (
-              <div className="mt-6 rounded-2xl border border-dashed border-black/15 py-10 text-center text-xs text-[#2D2426]/65">
+              <Notice variant="info" className="mt-6 text-center">
                 Chưa có đơn đặt làm thiệp nào được ghi nhận trong phiên hiện tại.
-              </div>
+              </Notice>
             ) : (
               <div className="mt-5 overflow-x-auto">
-                <table className="w-full min-w-[740px] border-collapse text-left text-xs">
+                <table className="w-full min-w-[740px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-black/10 bg-[#FAF8F5]">
-                      <th className="px-3.5 py-3 font-semibold">Khách hàng</th>
-                      <th className="px-3.5 py-3 font-semibold">Số Zalo</th>
-                      <th className="px-3.5 py-3 font-semibold">Mẫu chọn</th>
-                      <th className="px-3.5 py-3 font-semibold">Gói</th>
-                      <th className="px-3.5 py-3 font-semibold">Thời gian gửi</th>
-                      <th className="px-3.5 py-3 font-semibold">Trạng thái xử lý</th>
-                      <th className="px-3.5 py-3 font-semibold">Thao tác</th>
+                    <tr className="border-b border-site-line bg-site-surface-soft">
+                      <th className="px-3.5 py-3 font-semibold text-site-ink">Khách hàng</th>
+                      <th className="px-3.5 py-3 font-semibold text-site-ink">Số Zalo</th>
+                      <th className="px-3.5 py-3 font-semibold text-site-ink">Mẫu chọn</th>
+                      <th className="px-3.5 py-3 font-semibold text-site-ink">Gói</th>
+                      <th className="px-3.5 py-3 font-semibold text-site-ink">Thời gian gửi</th>
+                      <th className="px-3.5 py-3 font-semibold text-site-ink">Trạng thái xử lý</th>
+                      <th className="px-3.5 py-3 font-semibold text-site-ink">Thao tác</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-black/10">
-                    {orders.map((order) => (
-                      <tr key={order.id}>
-                        <td className="px-3.5 py-3.5 font-medium">
-                          <div>{order.customer_name}</div>
-                          {order.custom_idea && (
-                            <p className="mt-1 max-w-[260px] text-[11px] font-normal leading-relaxed text-[#8C3B4A]">
-                              Ý tưởng riêng: {order.custom_idea}
-                            </p>
-                          )}
-                        </td>
-                        <td className="px-3.5 py-3.5 font-semibold text-[#8C3B4A]">
-                          {order.customer_zalo_phone}
-                        </td>
-                        <td className="px-3.5 py-3.5">{order.template_name}</td>
-                        <td className="px-3.5 py-3.5">
-                          <div className="font-semibold">
-                            {order.package_type === 'vip' || order.package_price_vnd >= 700000
-                              ? 'Gói Premium'
-                              : order.package_type === 'premium'
-                                ? 'Gói Nâng cao'
-                                : 'Gói Cơ bản'}
-                          </div>
-                          <div className="text-[11px] text-[#2D2426]/70">
-                            {order.package_price_vnd.toLocaleString('vi-VN')} đ
-                          </div>
-                        </td>
-                        <td className="px-3.5 py-3.5">
-                          {new Date(order.created_at).toLocaleString('vi-VN', {
-                            timeZone: 'Asia/Ho_Chi_Minh',
-                          })}
-                        </td>
-                        <td className="px-3.5 py-3.5">
-                          <select
-                            value={order.status}
-                            onChange={(e) =>
-                              handleChangeOrderStatus(order.id, e.target.value as OrderStatus)
-                            }
-                            className="rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-xs"
-                          >
-                            {Object.entries(ORDER_STATUS_LABELS).map(([key, label]) => (
-                              <option key={key} value={key}>
-                                {label}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td className="px-3.5 py-3.5">
-                          <button
-                            type="button"
-                            onClick={() => handleStartCreateFromOrder(order)}
-                            className="rounded-full bg-[#8C3B4A] px-3.5 py-1.5 text-[11px] font-semibold text-white transition hover:opacity-90"
-                          >
-                            Khởi tạo thiệp ngay
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                  <tbody className="divide-y divide-site-line">
+                    {orders.map((order) => {
+                      const matchedOrderPkg = pricingPackages.find(
+                        (p) => p.code === order.package_type,
+                      );
+                      return (
+                        <tr key={order.id}>
+                          <td className="px-3.5 py-3.5 font-medium text-site-ink">
+                            <div>{order.customer_name}</div>
+                            {order.custom_idea && (
+                              <p className="mt-1 max-w-[260px] text-xs font-normal leading-relaxed text-site-accent-text">
+                                Ý tưởng riêng: {order.custom_idea}
+                              </p>
+                            )}
+                          </td>
+                          <td className="px-3.5 py-3.5 font-semibold text-site-accent-text">
+                            {order.customer_zalo_phone}
+                          </td>
+                          <td className="px-3.5 py-3.5 text-site-ink">{order.template_name}</td>
+                          <td className="px-3.5 py-3.5 text-site-ink">
+                            <div className="font-semibold">
+                              {matchedOrderPkg?.name ?? order.package_type}
+                            </div>
+                            <div className="text-xs text-site-muted tabular-nums">
+                              {order.package_price_vnd.toLocaleString('vi-VN')} đ
+                            </div>
+                          </td>
+                          <td className="px-3.5 py-3.5 text-site-muted">
+                            {new Date(order.created_at).toLocaleString('vi-VN', {
+                              timeZone: 'Asia/Ho_Chi_Minh',
+                            })}
+                          </td>
+                          <td className="px-3.5 py-3.5">
+                            <Field>
+                              <Label className="sr-only">Trạng thái đơn hàng</Label>
+                              <Select
+                                value={order.status}
+                                onChange={(e) =>
+                                  handleChangeOrderStatus(order.id, e.target.value as OrderStatus)
+                                }
+                                className="h-9 min-w-[140px] text-xs"
+                              >
+                                {Object.entries(ORDER_STATUS_LABELS).map(([key, label]) => (
+                                  <option key={key} value={key}>
+                                    {label}
+                                  </option>
+                                ))}
+                              </Select>
+                            </Field>
+                          </td>
+                          <td className="px-3.5 py-3.5">
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              onClick={() => handleStartCreateFromOrder(order)}
+                            >
+                              Khởi tạo thiệp ngay
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             )}
-          </div>
-        )}
+          </Card>
+        </TabPanel>
+      </Tabs>
 
       {/* Hộp thoại quản trị gắn/sửa video <30s & nâng cấp gói trên thiệp đã xuất bản */}
-      {editingVideoWedding && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-wedding-video-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
-          onClick={() => !isSavingModalVideo && setEditingVideoWedding(null)}
-        >
-          <div
-            className="max-h-[90vh] w-full max-w-xl space-y-5 overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-7"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-black/10 pb-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8C3B4A]">
-                  Quản trị gói &amp; Video kỷ niệm
-                </p>
-                <h3
-                  id="modal-wedding-video-title"
-                  className="mt-1 text-lg font-semibold text-[#2D2426]"
-                >
-                  {editingVideoWedding.groom_info.short_name} &amp;{' '}
-                  {editingVideoWedding.bride_info.short_name}
-                </h3>
-              </div>
-              <button
-                type="button"
-                disabled={isSavingModalVideo}
-                onClick={() => setEditingVideoWedding(null)}
-                className="rounded-full border border-black/15 px-3 py-1 text-xs font-semibold text-[#2D2426] hover:bg-black/5"
-              >
-                Đóng
-              </button>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#2D2426]">
-                Gói dịch vụ áp dụng
-              </label>
-              <select
+      <Dialog
+        open={Boolean(editingVideoWedding)}
+        onClose={() => {
+          if (!isSavingModalVideo) {
+            setEditingVideoWedding(null);
+          }
+        }}
+        closeOnBackdropClick={!isSavingModalVideo}
+        maxWidthClassName="sm:max-w-xl"
+        title={
+          editingVideoWedding
+            ? `${editingVideoWedding.groom_info.short_name} & ${editingVideoWedding.bride_info.short_name}`
+            : ''
+        }
+        description="Quản trị gói dịch vụ & Video kỷ niệm"
+        footer={
+          <div className="flex justify-end gap-2.5">
+            <Button
+              variant="secondary"
+              size="md"
+              disabled={isSavingModalVideo}
+              onClick={() => setEditingVideoWedding(null)}
+            >
+              Hủy
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              loading={isSavingModalVideo}
+              loadingLabel="Đang lưu..."
+              onClick={handleSaveWeddingVideoModal}
+            >
+              Lưu thay đổi
+            </Button>
+          </div>
+        }
+      >
+        {editingVideoWedding && (
+          <div className="space-y-5">
+            <Field>
+              <Label>Gói dịch vụ áp dụng</Label>
+              <Select
                 value={modalPackageType}
                 disabled={isSavingModalVideo}
                 onChange={(e) => setModalPackageType(e.target.value as PricingPackageType)}
-                className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
               >
                 {pricingPackages.map((pkg) => (
                   <option key={pkg.code} value={pkg.code}>
                     {pkg.name} ({pkg.price_display}) - {pkg.photo_limit_label}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#2D2426]">
-                Ghi chú ý tưởng làm thiệp theo yêu cầu (tùy chọn)
-              </label>
-              <textarea
+            <Field>
+              <Label>Ghi chú ý tưởng làm thiệp theo yêu cầu (tùy chọn)</Label>
+              <Textarea
                 rows={2}
                 maxLength={1000}
                 disabled={isSavingModalVideo}
                 value={modalCustomIdea}
                 onChange={(e) => setModalCustomIdea(e.target.value)}
                 placeholder="Ghi chú riêng của khách hàng về số lượng ảnh hoặc bố cục thiệp..."
-                className="mt-1.5 w-full rounded-xl border border-black/15 px-3.5 py-2 text-xs outline-none focus:border-[#8C3B4A]"
               />
-            </div>
+            </Field>
 
             {modalPackageType === 'vip' ? (
               <VideoManagerField
@@ -1978,32 +1966,55 @@ export function AdminDashboardClient({
                 disabled={isSavingModalVideo}
               />
             ) : (
-              <p className="rounded-xl border border-black/10 bg-[#FAF8F5] px-4 py-3 text-xs text-[#2D2426]/75">
-                Chuyển gói dịch vụ sang Gói Premium (799.000 đ) để gắn video kỷ niệm dưới 30 giây và mở tùy chọn số lượng ảnh không giới hạn.
-              </p>
+              <Notice variant="info">
+                Chuyển sang gói cao cấp kèm video để gắn video kỷ niệm dưới 30 giây và mở tùy chọn số lượng ảnh không giới hạn.
+              </Notice>
             )}
-
-            <div className="flex justify-end gap-2.5 border-t border-black/10 pt-4">
-              <button
-                type="button"
-                disabled={isSavingModalVideo}
-                onClick={() => setEditingVideoWedding(null)}
-                className="rounded-full border border-black/15 px-5 py-2.5 text-xs font-semibold text-[#2D2426] hover:bg-black/5"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                disabled={isSavingModalVideo}
-                onClick={handleSaveWeddingVideoModal}
-                className="rounded-full bg-[#8C3B4A] px-6 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
-              >
-                {isSavingModalVideo ? 'Đang lưu...' : 'Lưu thay đổi'}
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
+
+      {/* Hộp thoại xác nhận dọn tệp lưu trữ dư thừa của thiệp cưới */}
+      <Dialog
+        open={Boolean(cleanupConfirmWedding)}
+        onClose={() => {
+          if (!isCleaningStorage) {
+            setCleanupConfirmWedding(null);
+          }
+        }}
+        closeOnBackdropClick={!isCleaningStorage}
+        title="Xác nhận dọn kho lưu trữ ảnh"
+        description={
+          cleanupConfirmWedding
+            ? `Thao tác này sẽ xóa toàn bộ tệp ảnh và nhạc không còn sử dụng của thiệp ${cleanupConfirmWedding.groom_info.short_name} & ${cleanupConfirmWedding.bride_info.short_name}.`
+            : undefined
+        }
+        footer={
+          <div className="flex justify-end gap-2.5">
+            <Button
+              variant="secondary"
+              size="md"
+              disabled={isCleaningStorage}
+              onClick={() => setCleanupConfirmWedding(null)}
+            >
+              Hủy
+            </Button>
+            <Button
+              variant="danger"
+              size="md"
+              loading={isCleaningStorage}
+              loadingLabel="Đang dọn..."
+              onClick={handleConfirmCleanupStorage}
+            >
+              Xác nhận dọn ảnh
+            </Button>
+          </div>
+        }
+      >
+        <Notice variant="warning">
+          Các tệp đang hiển thị trên thiệp sẽ được giữ nguyên, chỉ các tệp cũ dư thừa bị xóa khỏi kho lưu trữ ảnh.
+        </Notice>
+      </Dialog>
     </div>
   );
 }

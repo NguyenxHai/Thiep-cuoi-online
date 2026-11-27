@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { TemplateBackgroundUploaderField } from '@/components/shared/TemplateBackgroundUploaderField';
 import { StudioPhonePreviewPane } from '@/components/admin/StudioPhonePreviewPane';
@@ -8,6 +8,22 @@ import type {
   StudioPreviewMessage,
   StudioPreviewSyncMessage,
 } from '@/components/admin/StudioPreviewFrameClient';
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  Dialog,
+  Field,
+  FieldHint,
+  Input,
+  Label,
+  Notice,
+  PriceTag,
+  SectionHeading,
+  Select,
+  Textarea,
+} from '@/components/ui';
 import { evaluateStudioLiveContrast } from '@/utils/color-contrast';
 import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
 import type { PricingPackageSpec } from '@/config/pricing-packages';
@@ -222,6 +238,7 @@ export function TemplateStudioClient({
   requestedTemplateId,
 }: TemplateStudioClientProps) {
   const router = useRouter();
+  const studioIdPrefix = useId();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [isIframeReady, setIsIframeReady] = useState(false);
 
@@ -1089,44 +1106,38 @@ export function TemplateStudioClient({
   return (
     <div className="space-y-6">
       {/* Tiêu đề & trạng thái làm việc của Xưởng */}
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-black/10 bg-white p-6 shadow-xs">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8C3B4A]">
-            {initialTemplate
+      <Card className="flex flex-wrap items-start justify-between gap-4">
+        <SectionHeading
+          as="h1"
+          eyebrow={
+            initialTemplate
               ? isFromPublishedOrReferenced
                 ? 'Chế Độ Nhân Bản Từ Mẫu Đã Xuất Bản'
                 : 'Chỉnh Sửa Bản Nháp Mẫu Thiết Kế'
-              : 'Tạo Mẫu Thiệp Tự Động Mới'}
-          </p>
-          <h1
-            className="mt-1 text-2xl font-semibold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-          >
-            {initialTemplate ? initialTemplate.name : 'Xưởng Thiết Kế Mẫu Thiệp'}
-          </h1>
-          <p className="mt-1 text-xs text-[#2D2426]/70">
-            Tải ảnh phông nền, sinh bố cục gợi ý tự động, tinh chỉnh màu sắc và xem trực tiếp trên khung di động trước khi xuất bản.
-          </p>
-        </div>
+              : 'Tạo Mẫu Thiệp Tự Động Mới'
+          }
+          title={initialTemplate ? initialTemplate.name : 'Xưởng Thiết Kế Mẫu Thiệp'}
+          description="Tải ảnh phông nền, sinh bố cục gợi ý tự động, tinh chỉnh màu sắc và xem trực tiếp trên khung di động trước khi xuất bản."
+          className="max-w-2xl"
+        />
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {isDirty && (
-            <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-900">
-              Có thay đổi chưa lưu
-            </span>
-          )}
+          {isDirty && <Badge variant="warning">Có thay đổi chưa lưu</Badge>}
           {initialTemplate && isFromPublishedOrReferenced && (
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               disabled={isSaving}
               onClick={handleCloneExistingTemplate}
-              className="rounded-full border border-[#8C3B4A] bg-[#FFF9FA] px-4 py-2 text-xs font-semibold text-[#8C3B4A] transition hover:bg-[#8C3B4A] hover:text-white disabled:opacity-50"
             >
               Nhân bản sang bản nháp mới
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => {
               if (isDirty) {
                 setConfirmLeaveOpen(true);
@@ -1134,117 +1145,112 @@ export function TemplateStudioClient({
                 router.push('/admin');
               }
             }}
-            className="rounded-full border border-black/15 px-4 py-2 text-xs font-semibold text-[#2D2426] transition hover:border-[#8C3B4A]"
+            className="border border-site-line-strong"
           >
             Về danh sách kho mẫu
-          </button>
+          </Button>
         </div>
-      </div>
+      </Card>
 
       {requestedTemplateId && !initialTemplate && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-xs text-amber-900">
+        <Notice variant="warning">
           Không tìm thấy mẫu tương ứng với mã yêu cầu. Xưởng đã chuyển sang chế độ tạo mẫu mới.
-        </div>
+        </Notice>
       )}
 
       {initialTemplate && isFromPublishedOrReferenced && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-xs leading-relaxed text-amber-950">
+        <Notice variant="warning">
           {referencedWeddingCount > 0
             ? `Mẫu gốc hiện đang có ${referencedWeddingCount} thiệp cưới khách hàng sử dụng. Mọi thao tác lưu từ đây sẽ tạo bản nháp mới tách biệt để không làm thay đổi giao diện thiệp đang chạy.`
             : 'Mẫu gốc đang ở trạng thái đã xuất bản. Khuyến nghị bấm Nhân bản sang bản nháp mới hoặc Lưu thành bản nháp mới trước khi điều chỉnh cấu hình.'}
-        </div>
+        </Notice>
       )}
 
       {notice && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-xs font-medium text-emerald-900">
+        <Notice variant="success" className="flex flex-wrap items-center justify-between gap-3">
           <span>{notice}</span>
           {activeTemplateId && activeTemplateStatus === 'draft' && (
-            <button
+            <Button
               type="button"
-              disabled={isGeneratingQr}
+              variant="primary"
+              size="sm"
+              loading={isGeneratingQr}
+              loadingLabel="Đang tạo mã QR..."
               onClick={() => void handleOpenMobileQrPreview(activeTemplateId)}
-              className="rounded-full bg-[#8C3B4A] px-4 py-1.5 text-[11px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
             >
-              {isGeneratingQr ? 'Đang tạo mã QR...' : 'Mở trên điện thoại (QR)'}
-            </button>
+              Mở trên điện thoại (QR)
+            </Button>
           )}
-        </div>
+        </Notice>
       )}
-      {errorMsg && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-3.5 text-xs font-medium text-red-700">
-          {errorMsg}
-        </div>
-      )}
+      {errorMsg && <Notice variant="danger">{errorMsg}</Notice>}
       {contrastWarnings.length > 0 && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-xs text-amber-900">
-          <p className="font-semibold">Cảnh báo độ tương phản màu chữ:</p>
-          <ul className="mt-1 list-disc space-y-0.5 pl-4">
+        <Notice variant="warning" title="Cảnh báo độ tương phản màu chữ:">
+          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs">
             {contrastWarnings.map((warn) => (
               <li key={warn}>{warn}</li>
             ))}
           </ul>
-        </div>
+        </Notice>
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Cột trái: Cấu hình mẫu, tải ảnh nền và tạo tự động */}
         <div className="space-y-6 lg:col-span-7">
-          <section className="space-y-4 rounded-3xl border border-black/10 bg-white p-6 shadow-xs">
-            <h2 className="text-base font-semibold">1. Thông Tin Khai Báo Cửa Hàng</h2>
+          <Card as="section" className="space-y-4">
+            <h2 className="font-serifEditorial text-lg font-semibold text-site-ink">
+              1. Thông Tin Khai Báo Cửa Hàng
+            </h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-xs font-medium">
-                Tên mẫu hiển thị
-                <input
+              <Field>
+                <Label>Tên mẫu hiển thị</Label>
+                <Input
                   type="text"
                   value={name}
                   onChange={(e) => handleNameChange(e.target.value)}
                   placeholder="Ví dụ: Cổ Điển Hồng Phấn"
-                  className="mt-1.5 w-full rounded-xl border border-black/15 px-3.5 py-2 text-sm outline-none focus:border-[#8C3B4A]"
                 />
-              </label>
+              </Field>
 
-              <div className="block text-xs font-medium">
-                <label className="block">
-                  Đường dẫn riêng mẫu thiệp
-                  <input
-                    type="text"
-                    value={slug}
-                    onChange={(e) => handleSlugChange(e.target.value)}
-                    placeholder="co-dien-hong-phan"
-                    className="mt-1.5 w-full rounded-xl border border-black/15 px-3.5 py-2 text-sm outline-none focus:border-[#8C3B4A]"
-                  />
-                </label>
+              <Field>
+                <Label>Đường dẫn riêng mẫu thiệp</Label>
+                <Input
+                  type="text"
+                  value={slug}
+                  onChange={(e) => handleSlugChange(e.target.value)}
+                  placeholder="co-dien-hong-phan"
+                />
                 {slugCheckState.message && (
-                  <p
-                    className={`mt-1 text-[11px] ${slugCheckState.status === 'taken' || slugCheckState.status === 'invalid'
-                      ? 'font-medium text-red-600'
-                      : slugCheckState.status === 'available'
-                        ? 'text-emerald-700'
-                        : 'text-[#2D2426]/65'
-                      }`}
+                  <FieldHint
+                    className={
+                      slugCheckState.status === 'taken' || slugCheckState.status === 'invalid'
+                        ? 'font-medium text-danger'
+                        : slugCheckState.status === 'available'
+                          ? 'text-success'
+                          : ''
+                    }
                   >
                     {slugCheckState.message}
-                  </p>
+                  </FieldHint>
                 )}
-              </div>
+              </Field>
 
-              <label className="block text-xs font-medium">
-                Danh mục phong cách
-                <select
+              <Field>
+                <Label>Danh mục phong cách</Label>
+                <Select
                   value={styleCategory}
                   onChange={(e) => setStyleCategory(e.target.value as TemplateStyleCategory)}
-                  className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#8C3B4A]"
                 >
                   <option value="modern">Hiện đại</option>
                   <option value="traditional">Truyền thống</option>
                   <option value="chibi">Chibi</option>
                   <option value="minimalist">Tối giản</option>
-                </select>
-              </label>
+                </Select>
+              </Field>
 
-              <div className="block text-xs font-medium">
+              <Field>
                 <div className="flex items-center justify-between gap-2">
-                  <span>Ảnh đại diện thẻ mẫu</span>
+                  <Label>Ảnh đại diện thẻ mẫu</Label>
                   {(backgroundPreviewUrl || backgroundPath) && (
                     <button
                       type="button"
@@ -1255,14 +1261,14 @@ export function TemplateStudioClient({
                           setThumbnailUrl(resolvedBg);
                         }
                       }}
-                      className="text-[11px] font-semibold text-[#8C3B4A] hover:underline"
+                      className="rounded text-xs font-semibold text-site-accent-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-2"
                     >
                       Dùng ảnh phông nền
                     </button>
                   )}
                 </div>
-                <div className="mt-1.5 flex items-center gap-2.5">
-                  <div className="h-10 w-8 shrink-0 overflow-hidden rounded-lg border border-black/10 bg-[#FAF7F5]">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-10 w-8 shrink-0 overflow-hidden rounded-lg border border-site-line bg-site-surface-soft">
                     {thumbnailUrl.trim() ? (
                       <img
                         src={thumbnailUrl}
@@ -1271,54 +1277,50 @@ export function TemplateStudioClient({
                       />
                     ) : null}
                   </div>
-                  <input
+                  <Input
                     type="text"
                     value={thumbnailUrl}
                     onChange={(e) => setThumbnailUrl(e.target.value)}
-                    placeholder="/assets/weddings/phuong-huan/cover.svg"
-                    className="w-full rounded-xl border border-black/15 px-3.5 py-2 text-sm outline-none focus:border-[#8C3B4A]"
+                    placeholder="Nhập liên kết ảnh đại diện..."
                   />
                 </div>
-              </div>
+              </Field>
             </div>
 
-            <label className="block text-xs font-medium">
-              Mô tả ngắn giới thiệu mẫu
-              <input
+            <Field>
+              <Label>Mô tả ngắn giới thiệu mẫu</Label>
+              <Input
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Phong cách thanh lịch với sắc hoa nhẹ nhàng phù hợp tiệc ngoài trời..."
-                className="mt-1.5 w-full rounded-xl border border-black/15 px-3.5 py-2 text-sm outline-none focus:border-[#8C3B4A]"
               />
-            </label>
+            </Field>
 
             {/* Bảng giá đồng bộ trực tiếp theo cấu hình hai gói chuẩn của cửa hàng */}
-            <div className="space-y-2.5 border-t border-black/10 pt-3.5">
+            <div className="space-y-2.5 border-t border-site-line pt-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold text-[#2D2426]">
+                  <p className="text-xs font-semibold text-site-ink">
                     Bảng giá áp dụng trên cửa hàng (đồng bộ theo gói chuẩn)
                   </p>
-                  <p className="text-[11px] text-[#2D2426]/65">
-                    Mọi mẫu sử dụng thống nhất hai gói giá niêm yết của cửa hàng, không nhập giá lẻ thủ công.
+                  <p className="text-xs text-site-muted">
+                    Mọi mẫu sử dụng thống nhất các gói giá niêm yết của cửa hàng, không nhập giá lẻ thủ công.
                   </p>
                 </div>
-                <button
+                <Button
                   type="button"
-                  disabled={isLoadingPricing}
+                  variant="secondary"
+                  size="sm"
+                  loading={isLoadingPricing}
+                  loadingLabel="Đang đồng bộ..."
                   onClick={() => void loadPricingPackagesFromStore()}
-                  className="rounded-full border border-black/15 px-3 py-1 text-[11px] font-semibold text-[#2D2426] hover:border-[#8C3B4A] disabled:opacity-45"
                 >
-                  {isLoadingPricing ? 'Đang đồng bộ...' : 'Đồng bộ lại bảng giá'}
-                </button>
+                  Đồng bộ lại bảng giá
+                </Button>
               </div>
 
-              {pricingError && (
-                <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-700">
-                  {pricingError}
-                </p>
-              )}
+              {pricingError && <Notice variant="danger">{pricingError}</Notice>}
 
               {pricingPackages.length > 0 && (
                 <div className="grid gap-2.5 sm:grid-cols-3">
@@ -1329,18 +1331,21 @@ export function TemplateStudioClient({
                         key={pkg.code}
                         type="button"
                         onClick={() => setSelectedPricingCode(pkg.code)}
-                        className={`rounded-2xl border p-3 text-left transition ${isSelected
-                          ? 'border-[#8C3B4A] bg-[#FFF9FA]'
-                          : 'border-black/10 bg-[#FAF7F5] hover:border-black/25'
-                          }`}
+                        className={`rounded-2xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-2 ${
+                          isSelected
+                            ? 'border-site-accent bg-site-accent-soft/35'
+                            : 'border-site-line bg-site-surface-soft hover:border-site-line-strong'
+                        }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#2D2426]">{pkg.name}</span>
-                          <span className="text-xs font-bold text-[#8C3B4A]">
-                            {pkg.price_display}
-                          </span>
+                          <span className="text-xs font-semibold text-site-ink">{pkg.name}</span>
+                          <PriceTag
+                            priceText={pkg.price_display}
+                            size="sm"
+                            className="text-site-accent-text"
+                          />
                         </div>
-                        <p className="mt-1 text-[11px] text-[#2D2426]/70">
+                        <p className="mt-1 text-xs text-site-muted">
                           {pkg.photo_limit_label} • {pkg.retention_label}
                         </p>
                       </button>
@@ -1349,7 +1354,7 @@ export function TemplateStudioClient({
                 </div>
               )}
             </div>
-          </section>
+          </Card>
 
           <TemplateBackgroundUploaderField
             backgroundPath={backgroundPath}
@@ -1366,26 +1371,26 @@ export function TemplateStudioClient({
             }}
           />
 
-          <section className="space-y-4 rounded-3xl border border-black/10 bg-white p-6 shadow-xs">
-            <h2 className="text-base font-semibold">2. Tạo Cấu Hình Tự Động Từ Ảnh Nền</h2>
-            <label className="block text-xs font-medium">
-              Mô tả phong cách mong muốn
-              <textarea
+          <Card as="section" className="space-y-4">
+            <h2 className="font-serifEditorial text-lg font-semibold text-site-ink">
+              2. Tạo Cấu Hình Tự Động Từ Ảnh Nền
+            </h2>
+            <Field>
+              <Label>Mô tả phong cách mong muốn</Label>
+              <Textarea
                 rows={3}
                 value={stylePrompt}
                 onChange={(e) => setStylePrompt(e.target.value)}
                 placeholder="Ví dụ: Phong cách thiệp cưới vườn hoa lãng mạn, nền kem dịu nhẹ, điểm nhấn màu rượu vang sang trọng..."
-                className="mt-1.5 w-full rounded-xl border border-black/15 px-3.5 py-2 text-sm outline-none focus:border-[#8C3B4A]"
               />
-            </label>
+            </Field>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-xs font-medium">
-                Cặp phông chữ tiếng Việt
-                <select
+              <Field>
+                <Label>Cặp phông chữ tiếng Việt</Label>
+                <Select
                   value={preferredFontPair}
                   onChange={(e) => setPreferredFontPair(e.target.value as FontPairId | 'auto')}
-                  className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                 >
                   <option value="auto">Tự động chọn theo ảnh nền</option>
                   {FONT_PAIR_IDS.map((id) => (
@@ -1393,17 +1398,16 @@ export function TemplateStudioClient({
                       {FONT_PAIR_SPECS[id].label}
                     </option>
                   ))}
-                </select>
-              </label>
+                </Select>
+              </Field>
 
-              <label className="block text-xs font-medium">
-                Hồ sơ chuyển động
-                <select
+              <Field>
+                <Label>Hồ sơ chuyển động</Label>
+                <Select
                   value={preferredAnimation}
                   onChange={(e) =>
                     setPreferredAnimation(e.target.value as AnimationProfile | 'auto')
                   }
-                  className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                 >
                   <option value="auto">Tự động chọn theo phong cách</option>
                   {ANIMATION_PROFILES.map((id) => (
@@ -1411,15 +1415,14 @@ export function TemplateStudioClient({
                       {ANIMATION_LABELS[id]}
                     </option>
                   ))}
-                </select>
-              </label>
+                </Select>
+              </Field>
 
-              <label className="block text-xs font-medium">
-                Hiệu ứng không khí nền
-                <select
+              <Field>
+                <Label>Hiệu ứng không khí nền</Label>
+                <Select
                   value={preferredAmbient}
                   onChange={(e) => setPreferredAmbient(e.target.value as AmbientEffect | 'auto')}
-                  className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                 >
                   <option value="auto">Tự động chọn</option>
                   {AMBIENT_EFFECTS.map((id) => (
@@ -1427,74 +1430,75 @@ export function TemplateStudioClient({
                       {AMBIENT_LABELS[id]}
                     </option>
                   ))}
-                </select>
-              </label>
+                </Select>
+              </Field>
 
-              <label className="block text-xs font-medium">
-                Mức độ đầy đủ các khối
-                <select
+              <Field>
+                <Label>Mức độ đầy đủ các khối</Label>
+                <Select
                   value={sectionDensity}
                   onChange={(e) =>
                     setSectionDensity(e.target.value as 'compact' | 'standard' | 'full')
                   }
-                  className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                 >
                   <option value="compact">Cô đọng (6 khối chính)</option>
                   <option value="standard">Tiêu chuẩn (9-10 khối)</option>
                   <option value="full">Đầy đủ toàn bộ tính năng</option>
-                </select>
-              </label>
+                </Select>
+              </Field>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[11px] text-[#2D2426]/65">
+              <p className="text-xs text-site-muted">
                 {isGenerating
                   ? `Quá trình phân tích ảnh & phối màu thường mất khoảng 10–25 giây (${aiElapsedSeconds}s)...`
                   : 'Hệ thống sẽ dựa theo ảnh phông nền và mô tả để đề xuất màu sắc, cặp phông chữ và bố cục phù hợp.'}
               </p>
-              <button
+              <Button
                 type="button"
+                variant="primary"
                 disabled={isGenerating || isSaving}
+                loading={isGenerating}
+                loadingLabel={`Đang phân tích & tạo thiết kế (${aiElapsedSeconds}s)...`}
                 onClick={handleRequestGenerateWithAi}
-                className="rounded-full bg-[#8C3B4A] px-6 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isGenerating
-                  ? `Đang phân tích & tạo thiết kế (${aiElapsedSeconds}s)...`
-                  : hasCustomOrExistingConfig
-                    ? 'Tạo lại thiết kế gợi ý tự động'
-                    : 'Tạo thiết kế gợi ý tự động'}
-              </button>
+                {hasCustomOrExistingConfig
+                  ? 'Tạo lại thiết kế gợi ý tự động'
+                  : 'Tạo thiết kế gợi ý tự động'}
+              </Button>
             </div>
-          </section>
+          </Card>
 
-          <section className="space-y-5 rounded-3xl border border-black/10 bg-white p-6 shadow-xs">
+          <Card as="section" className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold">3. Khu Vực Chỉnh Tay Nhanh &amp; Lưu Mẫu</h2>
+              <h2 className="font-serifEditorial text-lg font-semibold text-site-ink">
+                3. Khu Vực Chỉnh Tay Nhanh &amp; Lưu Mẫu
+              </h2>
               {hasActiveStudioConfig && hasLowContrast && (
-                <span className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-[11px] font-semibold text-red-700">
-                  Cảnh báo tương phản chữ/nền thấp
-                </span>
+                <Badge variant="danger">Cảnh báo tương phản chữ/nền thấp</Badge>
               )}
             </div>
 
             {!hasActiveStudioConfig ? (
-              <div className="rounded-2xl border border-dashed border-black/20 bg-[#FAF7F5] p-5 text-xs leading-relaxed text-[#2D2426]/80">
+              <div className="rounded-2xl border border-dashed border-site-line-strong bg-site-surface-soft p-5 text-xs leading-relaxed text-site-ink">
                 <p>
                   Khu vực chỉnh tay màu sắc, độ mờ lớp phủ, phông chữ và kéo thả sắp xếp các khối sẽ tự động mở ngay sau khi hệ thống tạo xong thiết kế gợi ý từ ảnh phông nền hoặc khi nạp một bản nháp có sẵn.
                 </p>
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setHasActiveStudioConfig(true)}
-                  className="mt-3 rounded-full border border-black/20 bg-white px-4 py-2 text-xs font-semibold text-[#2D2426] transition hover:border-[#8C3B4A]"
+                  className="mt-3"
                 >
                   Hoặc mở bảng chỉnh tay thủ công ngay
-                </button>
+                </Button>
               </div>
             ) : (
               <>
                 {/* Nhóm tùy chỉnh màu sắc & độ mờ lớp phủ (cập nhật trực tiếp tức thì không giật) */}
                 <div className="space-y-4">
-                  <p className="text-xs font-semibold text-[#2D2426]/80">
+                  <p className="text-xs font-semibold text-site-ink">
                     Bảng màu sắc &amp; Lớp phủ nền
                   </p>
                   <div className="grid gap-3 sm:grid-cols-3">
@@ -1507,45 +1511,50 @@ export function TemplateStudioClient({
                         ['textPrimary', 'Màu chữ chính'],
                         ['textMuted', 'Màu chữ phụ'],
                       ] as const
-                    ).map(([tokenKey, label]) => (
-                      <label key={tokenKey} className="block text-xs font-medium">
-                        {label}
-                        <div className="mt-1 flex items-center gap-2">
-                          <input
-                            type="color"
-                            value={aiConfig.tokens[tokenKey]}
-                            onChange={(e) =>
-                              handleVisualTokenChange({
-                                [tokenKey]: e.target.value.toUpperCase() as HexColor,
-                              })
-                            }
-                            className="h-9 w-12 cursor-pointer rounded-lg border border-black/15"
-                          />
-                          <span className="font-mono text-[11px] opacity-75">
-                            {aiConfig.tokens[tokenKey]}
-                          </span>
+                    ).map(([tokenKey, label]) => {
+                      const colorInputId = `${studioIdPrefix}-token-${tokenKey}`;
+                      return (
+                        <div key={tokenKey} className="space-y-1">
+                          <Label htmlFor={colorInputId}>{label}</Label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              id={colorInputId}
+                              type="color"
+                              value={aiConfig.tokens[tokenKey]}
+                              onChange={(e) =>
+                                handleVisualTokenChange({
+                                  [tokenKey]: e.target.value.toUpperCase() as HexColor,
+                                })
+                              }
+                              className="h-9 w-12 cursor-pointer rounded-lg border border-site-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-2"
+                            />
+                            <span className="font-mono text-xs text-site-muted">
+                              {aiConfig.tokens[tokenKey]}
+                            </span>
+                          </div>
                         </div>
-                      </label>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   {/* Nhãn báo độ tương phản chữ/nền trực tiếp */}
-                  <div className="space-y-2 rounded-2xl border border-black/10 bg-[#FAF7F5] p-3.5">
-                    <p className="text-[11px] font-semibold text-[#2D2426]/80">
+                  <div className="space-y-2 rounded-2xl border border-site-line bg-site-surface-soft p-3.5">
+                    <p className="text-xs font-semibold text-site-ink">
                       Kiểm tra độ tương phản chữ và nền trực tiếp (chuẩn tối thiểu 4.5:1)
                     </p>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {liveContrastItems.map((item) => (
                         <div
                           key={item.id}
-                          className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[11px] ${item.passed
-                            ? 'border-emerald-200 bg-white text-emerald-900'
-                            : 'border-red-300 bg-red-50 font-medium text-red-700'
-                            }`}
+                          className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
+                            item.passed
+                              ? 'border-success/30 bg-site-surface text-success'
+                              : 'border-danger/40 bg-danger-soft font-medium text-danger'
+                          }`}
                         >
                           <div className="flex min-w-0 items-center gap-2">
                             <span
-                              className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-black/15 text-[9px] font-bold"
+                              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-site-line-strong text-xs font-bold"
                               style={{
                                 backgroundColor: item.background,
                                 color: item.foreground,
@@ -1563,9 +1572,12 @@ export function TemplateStudioClient({
                     </div>
                   </div>
 
-                  <label className="block text-xs font-medium">
-                    Độ mờ lớp phủ bảo vệ độ đọc chữ ({Math.round(aiConfig.tokens.overlayOpacity * 100)}%)
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`${studioIdPrefix}-overlay-opacity`}>
+                      Độ mờ lớp phủ bảo vệ độ đọc chữ ({Math.round(aiConfig.tokens.overlayOpacity * 100)}%)
+                    </Label>
                     <input
+                      id={`${studioIdPrefix}-overlay-opacity`}
                       type="range"
                       min={0}
                       max={MAX_SEMANTIC_OVERLAY_OPACITY}
@@ -1576,18 +1588,22 @@ export function TemplateStudioClient({
                           overlayOpacity: Number.parseFloat(e.target.value),
                         })
                       }
-                      className="mt-1.5 w-full accent-[#8C3B4A]"
+                      className="w-full accent-site-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-2"
                     />
-                  </label>
+                  </div>
 
                   <div className="pt-1">
-                    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
+                    <label
+                      htmlFor={`${studioIdPrefix}-svg-enabled`}
+                      className="flex cursor-pointer items-center gap-2 text-xs font-medium text-site-ink"
+                    >
                       <input
+                        id={`${studioIdPrefix}-svg-enabled`}
                         type="checkbox"
                         checked={svgEnabled}
                         disabled={!aiConfig.decorativeSvg}
                         onChange={(e) => handleToggleSvgEnabled(e.target.checked)}
-                        className="h-4 w-4 accent-[#8C3B4A] disabled:opacity-40"
+                        className="h-4 w-4 accent-site-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-2 disabled:opacity-40"
                       />
                       <span className={!aiConfig.decorativeSvg ? 'opacity-50' : ''}>
                         Hiển thị họa tiết trang trí đường nét
@@ -1598,14 +1614,14 @@ export function TemplateStudioClient({
                 </div>
 
                 {/* Nhóm đồng bộ toàn phần: phông chữ, hiệu ứng & biến thể bố cục */}
-                <div className="space-y-3 border-t border-black/10 pt-4">
-                  <p className="text-xs font-semibold text-[#2D2426]/80">
+                <div className="space-y-3 border-t border-site-line pt-4">
+                  <p className="text-xs font-semibold text-site-ink">
                     Phông chữ, Chuyển động &amp; Kiểu bố cục
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <label className="block text-xs font-medium">
-                      Cặp phông chữ đang áp dụng
-                      <select
+                    <Field>
+                      <Label>Cặp phông chữ đang áp dụng</Label>
+                      <Select
                         value={aiConfig.fontPair}
                         onChange={(e) =>
                           setAiConfig((prev) => ({
@@ -1613,19 +1629,18 @@ export function TemplateStudioClient({
                             fontPair: e.target.value as FontPairId,
                           }))
                         }
-                        className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                       >
                         {FONT_PAIR_IDS.map((id) => (
                           <option key={id} value={id}>
                             {FONT_PAIR_SPECS[id].label}
                           </option>
                         ))}
-                      </select>
-                    </label>
+                      </Select>
+                    </Field>
 
-                    <label className="block text-xs font-medium">
-                      Hiệu ứng chuyển động cuộn trang
-                      <select
+                    <Field>
+                      <Label>Hiệu ứng chuyển động cuộn trang</Label>
+                      <Select
                         value={aiConfig.animationProfile}
                         onChange={(e) =>
                           setAiConfig((prev) => ({
@@ -1633,19 +1648,18 @@ export function TemplateStudioClient({
                             animationProfile: e.target.value as AnimationProfile,
                           }))
                         }
-                        className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                       >
                         {ANIMATION_PROFILES.map((id) => (
                           <option key={id} value={id}>
                             {ANIMATION_LABELS[id]}
                           </option>
                         ))}
-                      </select>
-                    </label>
+                      </Select>
+                    </Field>
 
-                    <label className="block text-xs font-medium">
-                      Hiệu ứng không khí nền
-                      <select
+                    <Field>
+                      <Label>Hiệu ứng không khí nền</Label>
+                      <Select
                         value={aiConfig.ambientEffect}
                         onChange={(e) =>
                           setAiConfig((prev) => ({
@@ -1653,19 +1667,18 @@ export function TemplateStudioClient({
                             ambientEffect: e.target.value as AmbientEffect,
                           }))
                         }
-                        className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                       >
                         {AMBIENT_EFFECTS.map((id) => (
                           <option key={id} value={id}>
                             {AMBIENT_LABELS[id]}
                           </option>
                         ))}
-                      </select>
-                    </label>
+                      </Select>
+                    </Field>
 
-                    <label className="block text-xs font-medium">
-                      Kiểu bố cục phần mở đầu
-                      <select
+                    <Field>
+                      <Label>Kiểu bố cục phần mở đầu</Label>
+                      <Select
                         value={aiConfig.layoutVariants.heroVariant}
                         onChange={(e) =>
                           setAiConfig((prev) => ({
@@ -1676,19 +1689,18 @@ export function TemplateStudioClient({
                             },
                           }))
                         }
-                        className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                       >
                         {HERO_VARIANTS.map((id) => (
                           <option key={id} value={id}>
                             {HERO_VARIANT_LABELS[id]}
                           </option>
                         ))}
-                      </select>
-                    </label>
+                      </Select>
+                    </Field>
 
-                    <label className="block text-xs font-medium">
-                      Kiểu hiển thị hai gia đình
-                      <select
+                    <Field>
+                      <Label>Kiểu hiển thị hai gia đình</Label>
+                      <Select
                         value={aiConfig.layoutVariants.familyVariant}
                         onChange={(e) =>
                           setAiConfig((prev) => ({
@@ -1699,19 +1711,18 @@ export function TemplateStudioClient({
                             },
                           }))
                         }
-                        className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                       >
                         {FAMILY_VARIANTS.map((id) => (
                           <option key={id} value={id}>
                             {FAMILY_VARIANT_LABELS[id]}
                           </option>
                         ))}
-                      </select>
-                    </label>
+                      </Select>
+                    </Field>
 
-                    <label className="block text-xs font-medium">
-                      Kiểu hiển thị thời gian &amp; địa điểm
-                      <select
+                    <Field>
+                      <Label>Kiểu hiển thị thời gian &amp; địa điểm</Label>
+                      <Select
                         value={aiConfig.layoutVariants.eventVariant}
                         onChange={(e) =>
                           setAiConfig((prev) => ({
@@ -1722,19 +1733,18 @@ export function TemplateStudioClient({
                             },
                           }))
                         }
-                        className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                       >
                         {EVENT_VARIANTS.map((id) => (
                           <option key={id} value={id}>
                             {EVENT_VARIANT_LABELS[id]}
                           </option>
                         ))}
-                      </select>
-                    </label>
+                      </Select>
+                    </Field>
 
-                    <label className="block text-xs font-medium sm:col-span-2">
-                      Kiểu hiển thị album ảnh
-                      <select
+                    <Field className="sm:col-span-2">
+                      <Label>Kiểu hiển thị album ảnh</Label>
+                      <Select
                         value={aiConfig.layoutVariants.albumVariant}
                         onChange={(e) =>
                           setAiConfig((prev) => ({
@@ -1745,44 +1755,48 @@ export function TemplateStudioClient({
                             },
                           }))
                         }
-                        className="mt-1.5 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
                       >
                         {ALBUM_VARIANTS.map((id) => (
                           <option key={id} value={id}>
                             {ALBUM_VARIANT_LABELS[id]}
                           </option>
                         ))}
-                      </select>
-                    </label>
+                      </Select>
+                    </Field>
                   </div>
                 </div>
 
                 {/* Nhóm bật/tắt và kéo thả sắp xếp thứ tự các khối nội dung */}
-                <div className="space-y-3 border-t border-black/10 pt-4">
+                <div className="space-y-3 border-t border-site-line pt-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-[#2D2426]/80">
+                    <p className="text-xs font-semibold text-site-ink">
                       Bật / Tắt &amp; Kéo thả thứ tự các khối nội dung
                     </p>
-                    <span className="text-[11px] text-[#2D2426]/60">
+                    <span className="text-xs text-site-muted">
                       Kéo từng hàng để đổi vị trí; các khối bắt buộc được khóa công tắc
                     </span>
                   </div>
 
                   <div className="flex flex-wrap gap-4">
-                    {(['envelope', 'music'] as const).map((fixedId) => (
-                      <label
-                        key={fixedId}
-                        className="flex cursor-pointer items-center gap-2 rounded-xl border border-black/10 bg-[#FAF7F5] px-3 py-2 text-xs font-medium"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={aiConfig.optionalSections.includes(fixedId)}
-                          onChange={() => handleToggleOptionalBlock(fixedId)}
-                          className="h-4 w-4 accent-[#8C3B4A]"
-                        />
-                        <span>{SECTION_BLOCK_LABELS[fixedId]}</span>
-                      </label>
-                    ))}
+                    {(['envelope', 'music'] as const).map((fixedId) => {
+                      const fixedCheckboxId = `${studioIdPrefix}-fixed-${fixedId}`;
+                      return (
+                        <label
+                          key={fixedId}
+                          htmlFor={fixedCheckboxId}
+                          className="flex cursor-pointer items-center gap-2 rounded-xl border border-site-line bg-site-surface-soft px-3 py-2 text-xs font-medium text-site-ink"
+                        >
+                          <input
+                            id={fixedCheckboxId}
+                            type="checkbox"
+                            checked={aiConfig.optionalSections.includes(fixedId)}
+                            onChange={() => handleToggleOptionalBlock(fixedId)}
+                            className="h-4 w-4 accent-site-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-2"
+                          />
+                          <span>{SECTION_BLOCK_LABELS[fixedId]}</span>
+                        </label>
+                      );
+                    })}
                   </div>
 
                   <div className="space-y-1.5">
@@ -1790,11 +1804,14 @@ export function TemplateStudioClient({
                       const allSortableRows = getCompleteSortableOrder(aiConfig.sectionOrder);
 
                       return allSortableRows.map((blockId, index) => {
-                        const isRequired = (REQUIRED_SECTION_BLOCKS as readonly string[]).includes(blockId);
+                        const isRequired = (REQUIRED_SECTION_BLOCKS as readonly string[]).includes(
+                          blockId,
+                        );
                         const isEnabled =
                           isRequired ||
                           aiConfig.optionalSections.includes(blockId as OptionalSectionBlock);
                         const isDropTarget = dragOverBlockId === blockId && draggedBlockId !== blockId;
+                        const rowCheckboxId = `${studioIdPrefix}-block-${blockId}`;
 
                         return (
                           <div
@@ -1832,19 +1849,24 @@ export function TemplateStudioClient({
                               setDraggedBlockId(null);
                               setDragOverBlockId(null);
                             }}
-                            className={`flex cursor-grab items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition active:cursor-grabbing ${isDropTarget
-                              ? 'border-[#8C3B4A] bg-[#FFF5F7]'
-                              : draggedBlockId === blockId
-                                ? 'border-dashed border-black/30 bg-[#FAF7F5] opacity-60'
-                                : 'border-black/10 bg-white'
-                              }`}
+                            className={`flex cursor-grab items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition active:cursor-grabbing ${
+                              isDropTarget
+                                ? 'border-site-accent bg-site-accent-soft/45'
+                                : draggedBlockId === blockId
+                                  ? 'border-dashed border-site-line-strong bg-site-surface-soft opacity-60'
+                                  : 'border-site-line bg-site-surface'
+                            }`}
                           >
                             <div className="flex min-w-0 items-center gap-2.5">
-                              <span className="rounded-md bg-[#FAF7F5] px-2 py-0.5 text-[10px] font-semibold text-[#2D2426]/65">
+                              <span className="rounded-md bg-site-surface-soft px-2 py-0.5 text-xs font-semibold text-site-muted">
                                 Kéo
                               </span>
-                              <label className="flex cursor-pointer items-center gap-2 font-medium">
+                              <label
+                                htmlFor={rowCheckboxId}
+                                className="flex cursor-pointer items-center gap-2 font-medium text-site-ink"
+                              >
                                 <input
+                                  id={rowCheckboxId}
                                   type="checkbox"
                                   checked={isEnabled}
                                   disabled={isRequired}
@@ -1852,7 +1874,7 @@ export function TemplateStudioClient({
                                     !isRequired &&
                                     handleToggleOptionalBlock(blockId as OptionalSectionBlock)
                                   }
-                                  className="h-4 w-4 accent-[#8C3B4A] disabled:cursor-not-allowed disabled:opacity-50"
+                                  className="h-4 w-4 accent-site-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                                 />
                                 <span className={!isEnabled ? 'opacity-50' : ''}>
                                   {SECTION_BLOCK_LABELS[blockId]}
@@ -1862,22 +1884,26 @@ export function TemplateStudioClient({
                             </div>
 
                             <div className="flex shrink-0 items-center gap-1.5">
-                              <button
+                              <Button
                                 type="button"
+                                variant="ghost"
+                                size="sm"
                                 disabled={index === 0}
                                 onClick={() => handleMoveSortableBlock(blockId, -1)}
-                                className="rounded-lg border border-black/15 px-2 py-1 text-[11px] font-medium hover:border-[#8C3B4A] disabled:opacity-35"
+                                className="min-h-8 rounded-lg border border-site-line-strong px-2.5 py-1 text-xs"
                               >
                                 Lên
-                              </button>
-                              <button
+                              </Button>
+                              <Button
                                 type="button"
+                                variant="ghost"
+                                size="sm"
                                 disabled={index === allSortableRows.length - 1}
                                 onClick={() => handleMoveSortableBlock(blockId, 1)}
-                                className="rounded-lg border border-black/15 px-2 py-1 text-[11px] font-medium hover:border-[#8C3B4A] disabled:opacity-35"
+                                className="min-h-8 rounded-lg border border-site-line-strong px-2.5 py-1 text-xs"
                               >
                                 Xuống
-                              </button>
+                              </Button>
                             </div>
                           </div>
                         );
@@ -1888,20 +1914,23 @@ export function TemplateStudioClient({
               </>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-site-line pt-4">
               <div className="flex flex-wrap items-center gap-2">
                 {activeTemplateId && (
-                  <button
+                  <Button
                     type="button"
-                    disabled={isGeneratingQr || isSaving || isGenerating}
+                    variant="secondary"
+                    size="sm"
+                    disabled={isSaving || isGenerating}
+                    loading={isGeneratingQr}
+                    loadingLabel="Đang tạo mã QR..."
                     onClick={() => void handleOpenMobileQrPreview(activeTemplateId)}
-                    className="rounded-full border border-[#8C3B4A]/40 bg-[#FFF9FA] px-4 py-2 text-xs font-semibold text-[#8C3B4A] transition hover:bg-[#8C3B4A] hover:text-white disabled:opacity-45"
                   >
-                    {isGeneratingQr ? 'Đang tạo mã QR...' : 'Mở trên điện thoại (QR)'}
-                  </button>
+                    Mở trên điện thoại (QR)
+                  </Button>
                 )}
                 {activeTemplateId && isDirty && (
-                  <span className="text-[11px] text-[#2D2426]/65">
+                  <span className="text-xs text-site-muted">
                     Bấm Lưu bản nháp trước nếu muốn mã QR cập nhật sửa đổi mới nhất
                   </span>
                 )}
@@ -1909,38 +1938,44 @@ export function TemplateStudioClient({
 
               <div className="flex flex-wrap justify-end gap-3">
                 {isPublishedWithWeddings ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="primary"
                     disabled={isSaving || isGenerating}
+                    loading={isSaving}
+                    loadingLabel="Đang tạo bản nhân bản..."
                     onClick={() => handleSaveTemplate('draft', true)}
-                    className="rounded-full bg-[#8C3B4A] px-6 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
                   >
-                    {isSaving ? 'Đang tạo bản nhân bản...' : 'Lưu thành bản nhân bản mới'}
-                  </button>
+                    Lưu thành bản nhân bản mới
+                  </Button>
                 ) : (
                   <>
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
                       disabled={isSaving || isGenerating}
+                      loading={isSaving}
+                      loadingLabel="Đang lưu..."
                       onClick={() => handleSaveTemplate('draft', false)}
-                      className="rounded-full border border-black/20 bg-white px-5 py-2.5 text-xs font-semibold text-[#2D2426] transition hover:border-[#8C3B4A] disabled:opacity-50"
                     >
-                      {isSaving ? 'Đang lưu...' : 'Lưu bản nháp'}
-                    </button>
+                      Lưu bản nháp
+                    </Button>
 
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
                       disabled={isSaving || isGenerating}
+                      loading={isSaving}
+                      loadingLabel="Đang đăng mẫu..."
                       onClick={() => handleSaveTemplate('published', false)}
-                      className="rounded-full bg-[#8C3B4A] px-6 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
                     >
-                      {isSaving ? 'Đang đăng mẫu...' : 'Đăng lên cửa hàng'}
-                    </button>
+                      Đăng lên cửa hàng
+                    </Button>
                   </>
                 )}
               </div>
             </div>
-          </section>
+          </Card>
         </div>
 
         {/* Cột phải: Khung giả lập điện thoại co giãn tự động theo màn hình */}
@@ -1960,110 +1995,89 @@ export function TemplateStudioClient({
       </div>
 
       {/* Hộp thoại xác nhận khi gọi tạo thiết kế mới đè lên cấu hình đã chỉnh sửa */}
-      {confirmAiOverwriteOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="confirm-ai-overwrite-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-md space-y-4 rounded-3xl border border-black/10 bg-white p-6 shadow-xl">
-            <h3 id="confirm-ai-overwrite-title" className="text-base font-semibold text-[#2D2426]">
-              Xác nhận tạo lại cấu hình thiết kế
-            </h3>
-            <p className="text-xs leading-relaxed text-[#2D2426]/80">
-              Bạn đang có các thiết lập màu sắc, phông chữ hoặc bố cục hiện tại. Khi tiếp tục tạo phương án gợi ý mới, các tùy chỉnh hiện tại sẽ được thay thế bằng kết quả mới. Bạn có muốn tiếp tục?
-            </p>
-            <div className="flex justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setConfirmAiOverwriteOpen(false)}
-                className="rounded-full border border-black/15 px-4 py-2 text-xs font-semibold text-[#2D2426] hover:border-[#8C3B4A]"
-              >
-                Giữ lại hiện tại
-              </button>
-              <button
-                type="button"
-                onClick={() => void executeGenerateWithAi()}
-                className="rounded-full bg-[#8C3B4A] px-5 py-2 text-xs font-semibold text-white hover:opacity-90"
-              >
-                Tiếp tục tạo mới
-              </button>
-            </div>
+      <Dialog
+        open={confirmAiOverwriteOpen}
+        onClose={() => setConfirmAiOverwriteOpen(false)}
+        title="Xác nhận tạo lại cấu hình thiết kế"
+        description="Bạn đang có các thiết lập màu sắc, phông chữ hoặc bố cục hiện tại. Khi tiếp tục tạo phương án gợi ý mới, các tùy chỉnh hiện tại sẽ được thay thế bằng kết quả mới. Bạn có muốn tiếp tục?"
+        maxWidthClassName="sm:max-w-md"
+        footer={
+          <div className="flex justify-end gap-2.5">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setConfirmAiOverwriteOpen(false)}
+            >
+              Giữ lại hiện tại
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => void executeGenerateWithAi()}
+            >
+              Tiếp tục tạo mới
+            </Button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <p className="text-xs leading-relaxed text-site-muted">
+          Bạn vẫn có thể điều chỉnh lại màu sắc, phông chữ và thứ tự khối sau khi tạo xong.
+        </p>
+      </Dialog>
 
       {/* Hộp thoại xác nhận rời trang khi đang có thay đổi chưa lưu */}
-      {confirmLeaveOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="confirm-leave-studio-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-md space-y-4 rounded-3xl border border-black/10 bg-white p-6 shadow-xl">
-            <h3 id="confirm-leave-studio-title" className="text-base font-semibold text-[#2D2426]">
-              Bạn có thay đổi chưa được lưu
-            </h3>
-            <p className="text-xs leading-relaxed text-[#2D2426]/80">
-              Nếu quay về danh sách kho mẫu ngay lúc này, các chỉnh sửa vừa thực hiện trong xưởng sẽ không được giữ lại. Bạn muốn ở lại lưu bản nháp hay rời đi?
-            </p>
-            <div className="flex justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setConfirmLeaveOpen(false)}
-                className="rounded-full border border-black/15 px-4 py-2 text-xs font-semibold text-[#2D2426] hover:border-[#8C3B4A]"
-              >
-                Ở lại chỉnh tiếp
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSavedSnapshotKey(currentSnapshotKey);
-                  setConfirmLeaveOpen(false);
-                  router.push('/admin');
-                }}
-                className="rounded-full bg-red-600 px-5 py-2 text-xs font-semibold text-white hover:opacity-90"
-              >
-                Rời khỏi xưởng
-              </button>
-            </div>
+      <Dialog
+        open={confirmLeaveOpen}
+        onClose={() => setConfirmLeaveOpen(false)}
+        title="Bạn có thay đổi chưa được lưu"
+        description="Nếu quay về danh sách kho mẫu ngay lúc này, các chỉnh sửa vừa thực hiện trong xưởng sẽ không được giữ lại. Bạn muốn ở lại lưu bản nháp hay rời đi?"
+        maxWidthClassName="sm:max-w-md"
+        footer={
+          <div className="flex justify-end gap-2.5">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setConfirmLeaveOpen(false)}
+            >
+              Ở lại chỉnh tiếp
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={() => {
+                setSavedSnapshotKey(currentSnapshotKey);
+                setConfirmLeaveOpen(false);
+                router.push('/admin');
+              }}
+            >
+              Rời khỏi xưởng
+            </Button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <p className="text-xs leading-relaxed text-site-muted">
+          Khuyến nghị lưu bản nháp trước khi rời khỏi xưởng nếu bạn muốn giữ lại tiến độ hiện tại.
+        </p>
+      </Dialog>
+
       {/* Hộp thoại hiển thị mã QR kiểm tra bản nháp trực tiếp trên điện thoại thật */}
-      {mobileQrModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="mobile-qr-preview-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-md space-y-4 rounded-3xl border border-black/10 bg-white p-6 text-center shadow-xl">
-            <h3 id="mobile-qr-preview-title" className="text-base font-semibold text-[#2D2426]">
-              Mở Bản Nháp Trên Điện Thoại Thật
-            </h3>
-            <p className="text-xs leading-relaxed text-[#2D2426]/75">
-              Dùng camera điện thoại, Zalo hoặc Messenger quét mã QR bên dưới để trải nghiệm cảm giác cuộn trang, hiệu ứng chuyển động và nhạc nền trực tiếp mà không cần đăng nhập quản trị.
-            </p>
-
-            <div className="mx-auto inline-flex rounded-2xl border border-black/10 bg-white p-3 shadow-xs">
-              <img
-                data-qr-image="true"
-                src={mobileQrModal.qrDataUrl}
-                alt={`Mã QR xem thử mẫu ${mobileQrModal.templateSlug}`}
-                className="h-56 w-56 object-contain"
-              />
-            </div>
-
-            <p className="text-[11px] font-medium text-[#8C3B4A]">
-              Liên kết có hiệu lực trong 30 phút và chỉ cho phép xem đúng bản mẫu này.
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-              <button
+      <Dialog
+        open={Boolean(mobileQrModal)}
+        onClose={() => setMobileQrModal(null)}
+        title="Mở Bản Nháp Trên Điện Thoại Thật"
+        description="Dùng camera điện thoại, Zalo hoặc Messenger quét mã QR bên dưới để trải nghiệm cảm giác cuộn trang, hiệu ứng chuyển động và nhạc nền trực tiếp mà không cần đăng nhập quản trị."
+        maxWidthClassName="sm:max-w-md"
+        footer={
+          mobileQrModal ? (
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(mobileQrModal.previewUrl);
@@ -2072,31 +2086,44 @@ export function TemplateStudioClient({
                     setCopiedPreviewUrl(false);
                   }
                 }}
-                className="rounded-full border border-black/15 px-4 py-2 text-xs font-semibold text-[#2D2426] hover:border-[#8C3B4A]"
               >
                 {copiedPreviewUrl ? 'Đã sao chép liên kết' : 'Sao chép liên kết'}
-              </button>
+              </Button>
 
-              <a
+              <ButtonLink
                 href={mobileQrModal.previewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full border border-[#8C3B4A]/40 bg-[#FFF9FA] px-4 py-2 text-xs font-semibold text-[#8C3B4A] hover:bg-[#8C3B4A] hover:text-white"
+                variant="secondary"
+                size="sm"
               >
                 Mở cửa sổ xem thử
-              </a>
+              </ButtonLink>
 
-              <button
-                type="button"
-                onClick={() => setMobileQrModal(null)}
-                className="rounded-full bg-[#8C3B4A] px-5 py-2 text-xs font-semibold text-white hover:opacity-90"
-              >
+              <Button type="button" variant="primary" size="sm" onClick={() => setMobileQrModal(null)}>
                 Đóng
-              </button>
+              </Button>
             </div>
+          ) : undefined
+        }
+      >
+        {mobileQrModal && (
+          <div className="space-y-4 text-center">
+            <div className="mx-auto inline-flex rounded-2xl border border-site-line bg-site-surface p-3 shadow-xs">
+              <img
+                data-qr-image="true"
+                src={mobileQrModal.qrDataUrl}
+                alt={`Mã QR xem thử mẫu ${mobileQrModal.templateSlug}`}
+                className="h-56 w-56 object-contain"
+              />
+            </div>
+
+            <p className="text-xs font-medium text-site-accent-text">
+              Liên kết có hiệu lực trong 30 phút và chỉ cho phép xem đúng bản mẫu này.
+            </p>
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
     </div>
   );
 }

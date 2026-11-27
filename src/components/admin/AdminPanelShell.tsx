@@ -3,10 +3,14 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { Button, ButtonLink, Eyebrow } from '@/components/ui';
 
 interface AdminPanelShellProps {
   children: ReactNode;
 }
+
+const FOCUS_RING =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg';
 
 /**
  * Khung giao diện quản trị chung (Sidebar + Header) chỉ áp dụng cho nhóm tuyến (panel):
@@ -27,30 +31,26 @@ export function AdminPanelShell({ children }: AdminPanelShellProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#2D2426]">
+    <div className="min-h-screen bg-site-bg text-site-ink">
       <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col lg:flex-row">
         {/* Thanh bên điều hướng khu vực quản trị */}
-        <aside className="border-b border-black/10 bg-white px-4 py-4 lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
+        <aside className="border-b border-site-line bg-site-surface px-4 py-4 lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
           <div className="flex items-center justify-between gap-3 lg:block">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8C3B4A]">
-                Hệ Thống Quản Trị
-              </p>
-              <p
-                className="mt-1 text-lg font-semibold text-[#2D2426]"
-                style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-              >
-                Không Gian Quản Lý
+              <Eyebrow>Hệ thống quản trị</Eyebrow>
+              <p className="font-serifEditorial mt-1 text-lg font-semibold text-site-ink">
+                Không gian quản lý
               </p>
             </div>
 
-            <button
-              type="button"
+            <Button
+              variant="danger-outline"
+              size="sm"
               onClick={handleLogout}
-              className="rounded-full border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 lg:hidden"
+              className="lg:hidden"
             >
               Đăng xuất
-            </button>
+            </Button>
           </div>
 
           <nav
@@ -59,62 +59,64 @@ export function AdminPanelShell({ children }: AdminPanelShellProps) {
           >
             <Link
               href="/admin"
-              className={`rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[44px] items-center rounded-xl px-4 text-sm font-semibold transition ${FOCUS_RING} ${
                 isDashboardRoute
-                  ? 'bg-[#8C3B4A] text-white shadow-xs'
-                  : 'text-[#2D2426]/80 hover:bg-[#FAF8F5] hover:text-[#8C3B4A]'
+                  ? 'bg-site-accent text-site-on-accent'
+                  : 'text-site-ink hover:bg-site-surface-soft hover:text-site-accent-text'
               }`}
             >
               Bảng điều khiển chính
             </Link>
             <Link
               href="/admin/studio"
-              className={`rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[44px] items-center rounded-xl px-4 text-sm font-semibold transition ${FOCUS_RING} ${
                 isStudioRoute
-                  ? 'bg-[#8C3B4A] text-white shadow-xs'
-                  : 'text-[#2D2426]/80 hover:bg-[#FAF8F5] hover:text-[#8C3B4A]'
+                  ? 'bg-site-accent text-site-on-accent'
+                  : 'text-site-ink hover:bg-site-surface-soft hover:text-site-accent-text'
               }`}
             >
               Xưởng tạo mẫu thiệp
             </Link>
             <Link
               href="/"
-              className="rounded-xl px-4 py-2.5 text-xs font-semibold text-[#2D2426]/75 transition hover:bg-[#FAF8F5] hover:text-[#8C3B4A]"
+              className={`inline-flex min-h-[44px] items-center rounded-xl px-4 text-sm font-semibold text-site-muted transition hover:bg-site-surface-soft hover:text-site-accent-text ${FOCUS_RING}`}
             >
               Xem trang chủ khách hàng
             </Link>
           </nav>
 
-          <div className="mt-8 hidden border-t border-black/10 pt-5 lg:block">
-            <button
-              type="button"
+          <div className="mt-8 hidden border-t border-site-line pt-5 lg:block">
+            <Button
+              variant="danger-outline"
+              size="md"
+              fullWidth
               onClick={handleLogout}
-              className="w-full rounded-full border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-700 transition hover:bg-red-100"
             >
               Đăng xuất quản trị
-            </button>
+            </Button>
           </div>
         </aside>
 
         {/* Vùng nội dung chính */}
         <div className="min-w-0 flex-1">
-          <header className="hidden items-center justify-between border-b border-black/10 bg-white px-6 py-3.5 lg:flex">
-            <p className="text-xs font-medium text-[#2D2426]/70">
+          <header className="hidden items-center justify-between border-b border-site-line bg-site-surface px-6 py-3.5 lg:flex">
+            <p className="text-sm font-medium text-site-muted">
               {isStudioRoute
                 ? 'Xưởng thiết kế mẫu thiệp và xem trước trực tiếp'
                 : 'Quản lý thiệp cưới, kho mẫu, bảng giá và yêu cầu khách hàng'}
             </p>
-            <div className="flex items-center gap-3 text-xs">
-              <Link
+            <div className="flex items-center gap-3">
+              <ButtonLink
                 href={isStudioRoute ? '/admin' : '/admin/studio'}
-                className="rounded-full border border-[#8C3B4A]/30 bg-[#FFF9FA] px-4 py-1.5 font-semibold text-[#8C3B4A] transition hover:bg-[#8C3B4A] hover:text-white"
+                variant="secondary"
+                size="sm"
               >
                 {isStudioRoute ? 'Về bảng điều khiển' : 'Mở xưởng tạo mẫu'}
-              </Link>
+              </ButtonLink>
             </div>
           </header>
 
-          <main className="px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+          <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
         </div>
       </div>
     </div>

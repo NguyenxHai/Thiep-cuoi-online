@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Dialog } from '@/components/ui';
 import { AdminLoginForm } from './AdminLoginForm';
 
 interface AdminAccessTriggerProps {
@@ -21,21 +22,6 @@ export function AdminAccessTrigger({
   const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(false);
-
-  useEffect(() => {
-    if (!isModalOpen) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsModalOpen(false);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isModalOpen]);
 
   async function handleOpenAdminAccess() {
     setIsCheckingSession(true);
@@ -81,55 +67,19 @@ export function AdminAccessTrigger({
         {isCheckingSession ? 'Đang kiểm tra...' : label}
       </button>
 
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="integrated-admin-login-title"
-          onClick={() => setIsModalOpen(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-3xl border border-black/10 bg-white p-6 text-left shadow-2xl sm:p-8"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-black/10 pb-4">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8C3B4A]">
-                  Khu Vực Quản Trị Viên
-                </p>
-                <h2
-                  id="integrated-admin-login-title"
-                  className="mt-1 text-xl font-semibold text-[#2D2426] sm:text-2xl"
-                  style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-                >
-                  Đăng Nhập Quản Trị
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="rounded-full border border-black/15 px-3.5 py-1.5 text-xs font-semibold text-[#2D2426] transition hover:bg-black/5"
-              >
-                Đóng
-              </button>
-            </div>
-
-            <p className="mt-4 text-xs leading-relaxed text-[#2D2426]/75">
-              Khách hàng xem mẫu và gửi yêu cầu làm thiệp không cần đăng nhập. Nhập đúng mật khẩu
-              hoặc mã PIN quản trị để mở bảng điều khiển.
-            </p>
-
-            <div className="mt-5">
-              <AdminLoginForm
-                onSuccess={handleLoginSuccess}
-                inputId="integrated-admin-credential"
-                autoFocus
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      <Dialog
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title="Đăng nhập quản trị"
+        description="Khách hàng xem mẫu và gửi yêu cầu làm thiệp không cần đăng nhập. Nhập đúng mật khẩu hoặc mã PIN quản trị để mở bảng điều khiển."
+        maxWidthClassName="sm:max-w-md"
+      >
+        <AdminLoginForm
+          onSuccess={handleLoginSuccess}
+          inputId="integrated-admin-credential"
+          autoFocus
+        />
+      </Dialog>
     </>
   );
 }
