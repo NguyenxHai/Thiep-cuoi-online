@@ -2,12 +2,14 @@ export { Badge, type BadgeProps, type BadgeVariant } from './Badge';
 export {
   Button,
   ButtonLink,
-  buildButtonClasses,
   type ButtonLinkProps,
   type ButtonProps,
+} from './Button';
+export {
+  buildButtonClasses,
   type ButtonSize,
   type ButtonVariant,
-} from './Button';
+} from './button-styles';
 export { Card, type CardProps, type CardVariant } from './Card';
 export { Dialog, type DialogProps } from './Dialog';
 export {
