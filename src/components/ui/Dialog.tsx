@@ -38,6 +38,8 @@ export function Dialog({
   const titleId = `${instanceId}-dialog-title`;
   const descriptionId = `${instanceId}-dialog-description`;
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useBodyScrollLock(open);
   useFocusTrap(panelRef, open);
@@ -59,7 +61,8 @@ export function Dialog({
       }
 
       event.preventDefault();
-      onClose();
+      event.stopPropagation();
+      onCloseRef.current();
     }
 
     document.addEventListener('keydown', handleKeyDown);
@@ -70,7 +73,7 @@ export function Dialog({
         activeDialogStack.splice(index, 1);
       }
     };
-  }, [open, instanceId, onClose]);
+  }, [open, instanceId]);
 
   if (!open) {
     return null;
