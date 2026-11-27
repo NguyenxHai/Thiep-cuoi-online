@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { WeddingVideoShowcase } from './WeddingVideoShowcase';
 import { useRsvpForm } from '@/hooks/useRsvpForm';
@@ -55,6 +56,15 @@ export function RsvpWishSection({
   revealReady = true,
   singleColumn = false,
 }: RsvpWishSectionProps) {
+  const formIdPrefix = useId();
+  const guestNameId = `${formIdPrefix}-guest-name`;
+  const guestPhoneId = `${formIdPrefix}-guest-phone`;
+  const sideGroupId = `${formIdPrefix}-event-side`;
+  const attendanceGroupId = `${formIdPrefix}-attendance`;
+  const guestsCountId = `${formIdPrefix}-guests-count`;
+  const messageId = `${formIdPrefix}-message`;
+  const feedbackId = `${formIdPrefix}-feedback`;
+
   const {
     wishes,
     pagination,
@@ -144,15 +154,20 @@ export function RsvpWishSection({
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider opacity-80">
+                    <label
+                      htmlFor={guestNameId}
+                      className="block text-xs font-semibold uppercase tracking-wider opacity-80"
+                    >
                       Họ và tên khách mời
                     </label>
                     <input
+                      id={guestNameId}
                       type="text"
                       required
                       maxLength={maxGuestNameLength}
                       value={guestName}
                       onChange={(e) => setGuestName(e.target.value)}
+                      aria-describedby={feedback?.type === 'error' ? feedbackId : undefined}
                       placeholder={`Ví dụ: Anh Tuấn, Chị Lan (tối đa ${maxGuestNameLength} ký tự)...`}
                       className="mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-base outline-none transition focus:border-black/40 sm:text-sm"
                       style={inputStyle}
@@ -160,10 +175,14 @@ export function RsvpWishSection({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider opacity-80">
+                    <label
+                      htmlFor={guestPhoneId}
+                      className="block text-xs font-semibold uppercase tracking-wider opacity-80"
+                    >
                       Số điện thoại (không bắt buộc)
                     </label>
                     <input
+                      id={guestPhoneId}
                       type="tel"
                       maxLength={20}
                       value={guestPhone}
@@ -175,16 +194,20 @@ export function RsvpWishSection({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider opacity-80">
+                    <p
+                      id={sideGroupId}
+                      className="block text-xs font-semibold uppercase tracking-wider opacity-80"
+                    >
                       Khách mời tham dự tiệc bên nào
-                    </label>
-                    <div className="mt-2 grid grid-cols-3 gap-2">
+                    </p>
+                    <div role="group" aria-labelledby={sideGroupId} className="mt-2 grid grid-cols-3 gap-2">
                       {(['groom', 'bride', 'both'] as EventSide[]).map((side) => {
                         const active = eventSide === side;
                         return (
                           <button
                             key={side}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => setEventSide(side)}
                             className="rounded-lg border px-2 py-2 text-xs font-medium transition"
                             style={{
@@ -207,10 +230,17 @@ export function RsvpWishSection({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider opacity-80">
+                    <p
+                      id={attendanceGroupId}
+                      className="block text-xs font-semibold uppercase tracking-wider opacity-80"
+                    >
                       Xác nhận tham dự
-                    </label>
-                    <div className="mt-2 grid grid-cols-3 gap-2">
+                    </p>
+                    <div
+                      role="group"
+                      aria-labelledby={attendanceGroupId}
+                      className="mt-2 grid grid-cols-3 gap-2"
+                    >
                       {(['attending', 'maybe', 'not_attending'] as AttendanceStatus[]).map(
                         (status) => {
                           const active = attendanceStatus === status;
@@ -218,6 +248,7 @@ export function RsvpWishSection({
                             <button
                               key={status}
                               type="button"
+                              aria-pressed={active}
                               onClick={() => handleAttendanceChange(status)}
                               className="rounded-lg border px-2 py-2 text-xs font-medium transition"
                               style={{
@@ -242,10 +273,14 @@ export function RsvpWishSection({
 
                   {attendanceStatus !== 'not_attending' && (
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider opacity-80">
+                      <label
+                        htmlFor={guestsCountId}
+                        className="block text-xs font-semibold uppercase tracking-wider opacity-80"
+                      >
                         Số người tham dự cùng
                       </label>
                       <select
+                        id={guestsCountId}
                         value={numberOfGuests}
                         onChange={(e) => setNumberOfGuests(Number(e.target.value))}
                         className="mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-base outline-none sm:text-sm"
@@ -262,7 +297,10 @@ export function RsvpWishSection({
 
                   <div>
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-semibold uppercase tracking-wider opacity-80">
+                      <label
+                        htmlFor={messageId}
+                        className="block text-xs font-semibold uppercase tracking-wider opacity-80"
+                      >
                         Lời chúc gửi cô dâu chú rể (có thể để trống)
                       </label>
                       <span className="text-[11px] opacity-60">
@@ -270,10 +308,12 @@ export function RsvpWishSection({
                       </span>
                     </div>
                     <textarea
+                      id={messageId}
                       rows={3}
                       maxLength={maxMessageLength}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
+                      aria-describedby={feedback?.type === 'error' ? feedbackId : undefined}
                       placeholder="Viết lời chúc tốt đẹp hoặc bỏ trống nếu bạn chỉ xác nhận tham dự..."
                       className="mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-base outline-none transition focus:border-black/40 sm:text-sm"
                       style={inputStyle}
@@ -282,6 +322,9 @@ export function RsvpWishSection({
 
                   {feedback && (
                     <p
+                      id={feedbackId}
+                      role={feedback.type === 'error' ? 'alert' : 'status'}
+                      aria-live={feedback.type === 'error' ? 'assertive' : 'polite'}
                       className={`rounded-lg px-3.5 py-2.5 text-xs font-medium ${
                         feedback.type === 'success'
                           ? 'bg-emerald-50 text-emerald-800'
