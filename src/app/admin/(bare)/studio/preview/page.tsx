@@ -29,7 +29,7 @@ export default async function StudioPreviewPage({ searchParams }: StudioPreviewP
 
   if (!payload) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4 text-center text-xs text-[#2D2426]/70">
+      <main className="flex min-h-screen items-center justify-center bg-site-bg px-4 text-center text-xs text-site-muted">
         Không thể tải dữ liệu thiệp mẫu để xem trước.
       </main>
     );

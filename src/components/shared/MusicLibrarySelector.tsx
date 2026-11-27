@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Button, Field, FieldHint, Input, Label, Select } from '@/components/ui';
 import {
   findMusicTrackByUrl,
   WEDDING_MUSIC_LIBRARY,
@@ -29,6 +30,7 @@ export function MusicLibrarySelector({
   allowDisable = true,
   label = 'Nhạc nền phát khi mở thiệp (Kho nhạc chuẩn không trễ nhịp)',
 }: MusicLibrarySelectorProps) {
+  const selectId = useId();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPreviewPlaying, setIsPreviewPlaying] = useState(false);
 
@@ -105,67 +107,69 @@ export function MusicLibrarySelector({
 
   return (
     <div className="space-y-2.5">
-      <label className="block text-xs font-semibold text-[#2D2426]">{label}</label>
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          value={selectValue}
-          onChange={(e) => handleSelectChange(e.target.value)}
-          className="min-w-[220px] flex-1 rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
-        >
-          {WEDDING_MUSIC_LIBRARY.map((track) => (
-            <option key={track.id} value={track.url}>
-              {track.title} — {track.mood} ({track.size_label})
-            </option>
-          ))}
-          {selectValue === CUSTOM_MUSIC_VALUE && (
-            <option value={CUSTOM_MUSIC_VALUE}>
-              Bản nhạc tùy chỉnh hiện tại ({musicTitle || 'Liên kết riêng'})
-            </option>
-          )}
-          {allowDisable && (
-            <option value={DISABLED_MUSIC_VALUE}>Tắt nhạc nền (không phát nhạc)</option>
-          )}
-        </select>
-
-        {normalizedUrl && (
-          <button
-            type="button"
-            onClick={handleTogglePreview}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#8C3B4A]/35 bg-[#FDF8F8] px-3 py-2 text-xs font-semibold text-[#8C3B4A] transition hover:bg-[#F7ECEE]"
+      <div className="space-y-1.5">
+        <Label htmlFor={selectId}>{label}</Label>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            id={selectId}
+            value={selectValue}
+            onChange={(e) => handleSelectChange(e.target.value)}
+            className="min-w-[220px] flex-1"
           >
-            {isPreviewPlaying ? (
-              <>
-                <PauseIcon className="h-3.5 w-3.5" />
-                <span>Dừng nghe</span>
-              </>
-            ) : (
-              <>
-                <PlayIcon className="h-3.5 w-3.5" />
-                <span>Nghe thử</span>
-              </>
+            {WEDDING_MUSIC_LIBRARY.map((track) => (
+              <option key={track.id} value={track.url}>
+                {track.title} — {track.mood} ({track.size_label})
+              </option>
+            ))}
+            {selectValue === CUSTOM_MUSIC_VALUE && (
+              <option value={CUSTOM_MUSIC_VALUE}>
+                Bản nhạc tùy chỉnh hiện tại ({musicTitle || 'Liên kết riêng'})
+              </option>
             )}
-          </button>
-        )}
+            {allowDisable && (
+              <option value={DISABLED_MUSIC_VALUE}>Tắt nhạc nền (không phát nhạc)</option>
+            )}
+          </Select>
+
+          {normalizedUrl && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={handleTogglePreview}
+              className="inline-flex items-center gap-1.5"
+            >
+              {isPreviewPlaying ? (
+                <>
+                  <PauseIcon className="h-3.5 w-3.5" />
+                  <span>Dừng nghe</span>
+                </>
+              ) : (
+                <>
+                  <PlayIcon className="h-3.5 w-3.5" />
+                  <span>Nghe thử</span>
+                </>
+              )}
+            </Button>
+          )}
+        </div>
       </div>
 
       {normalizedUrl && (
-        <div>
-          <label className="block text-[11px] font-medium opacity-75">
-            Tên bài hát hiển thị trên nút nhạc
-          </label>
-          <input
+        <Field>
+          <Label>Tên bài hát hiển thị trên nút nhạc</Label>
+          <Input
             type="text"
             value={musicTitle}
             onChange={(e) => onChangeMusic(normalizedUrl, e.target.value)}
             placeholder="Tên bản nhạc nền"
-            className="mt-1 w-full rounded-xl border border-black/15 px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
           />
-        </div>
+        </Field>
       )}
 
-      <p className="text-[11px] leading-relaxed text-[#6E5D61]">
+      <FieldHint>
         Toàn bộ bản nhạc trong kho đã cắt khoảng lặng đầu bài và nén gọn nhẹ để phát ngay khi khách mở phong bì.
-      </p>
+      </FieldHint>
     </div>
   );
 }

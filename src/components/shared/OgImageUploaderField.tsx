@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type ChangeEvent } from 'react';
+import { useId, useState, type ChangeEvent } from 'react';
+import { Button, Card, Notice, Select } from '@/components/ui';
 
 interface OgImageUploaderFieldProps {
   ogImageUrl: string;
@@ -130,6 +131,7 @@ export function OgImageUploaderField({
   coupleLabelHint = '',
   portalPasscode,
 }: OgImageUploaderFieldProps) {
+  const fileInputId = useId();
   const [focusMode, setFocusMode] = useState<CropFocusMode>('upper-faces');
   const [isProcessing, setIsProcessing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -191,49 +193,51 @@ export function OgImageUploaderField({
   }
 
   return (
-    <div className="rounded-2xl border border-black/10 bg-[#FAF8F5] p-5">
+    <Card variant="soft" className="border border-site-line">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h4 className="text-sm font-semibold text-[#2D2426]">
-            Ảnh bìa xem trước khi gửi link Zalo &amp; Messenger (Tùy chọn)
+          <h4 className="text-sm font-semibold text-site-ink">
+            Ảnh bìa xem trước khi gửi liên kết Zalo &amp; Messenger (Tùy chọn)
           </h4>
-          <p className="mt-1 text-xs leading-relaxed text-[#2D2426]/70">
+          <p className="mt-1 text-xs leading-relaxed text-site-muted">
             Tự động cắt sang tỉ lệ ngang chuẩn 1200x630, chuyển định dạng JPG và nén gọn dưới 300 KB
-            ngay trên trình duyệt để bot Zalo hiển thị sắc nét, không bị cắt mất khuôn mặt.
+            ngay trên trình duyệt để hiển thị sắc nét, không bị cắt mất khuôn mặt.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <Select
             value={focusMode}
             onChange={(e) => setFocusMode(e.target.value as CropFocusMode)}
-            className="rounded-xl border border-black/15 bg-white px-3 py-2 text-xs outline-none focus:border-[#8C3B4A]"
             aria-label="Vùng ưu tiên khi cắt ảnh ngang"
+            className="w-auto min-h-10 text-xs"
           >
             <option value="upper-faces">Ưu tiên giữ khuôn mặt (nửa trên)</option>
             <option value="center">Căn đều chính giữa ảnh</option>
-          </select>
+          </Select>
 
           <label
-            className={`inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition ${
-              isProcessing ? 'cursor-not-allowed bg-black/35' : 'bg-[#8C3B4A] hover:opacity-90'
+            htmlFor={fileInputId}
+            className={`inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-site-accent-ink transition focus-within:ring-2 focus-within:ring-site-accent focus-within:ring-offset-2 ${
+              isProcessing ? 'cursor-not-allowed bg-site-line-strong' : 'bg-site-accent hover:opacity-90'
             }`}
           >
             <span>{isProcessing ? 'Đang chuẩn hóa...' : 'Chọn & cắt ảnh chia sẻ'}</span>
             <input
+              id={fileInputId}
               type="file"
               accept="image/jpeg,image/png,image/webp,image/heic"
               disabled={isProcessing}
               onChange={handleFileSelect}
-              className="hidden"
+              className="sr-only"
             />
           </label>
         </div>
       </div>
 
       {ogImageUrl && (
-        <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-black/10 bg-white p-4 sm:flex-row sm:items-center">
-          <div className="aspect-[1200/630] w-full max-w-[260px] shrink-0 overflow-hidden rounded-xl border border-black/10 bg-[#FAF6F4]">
+        <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-site-line bg-site-surface p-4 sm:flex-row sm:items-center">
+          <div className="aspect-[1200/630] w-full max-w-[260px] shrink-0 overflow-hidden rounded-xl border border-site-line bg-site-surface-soft">
             <img
               src={ogImageUrl}
               alt="Ảnh bìa chia sẻ Zalo 1200x630"
@@ -241,34 +245,35 @@ export function OgImageUploaderField({
             />
           </div>
           <div className="min-w-0 flex-1 space-y-2 text-xs">
-            <p className="font-semibold text-[#2D2426]">
+            <p className="font-semibold text-site-ink">
               Đang áp dụng ảnh bìa chia sẻ chuẩn 1200x630 (.jpg)
             </p>
-            <p className="break-all text-[11px] text-[#2D2426]/65">{ogImageUrl}</p>
-            <button
+            <p className="text-xs text-site-muted">Ảnh bìa chia sẻ đã được gắn cho thiệp cưới.</p>
+            <Button
               type="button"
+              variant="danger"
+              size="sm"
               onClick={() => {
                 onChange('');
                 setStatusMessage(null);
               }}
-              className="rounded-full border border-red-200 px-3.5 py-1.5 text-[11px] font-semibold text-red-700 hover:bg-red-50"
             >
               Xóa ảnh bìa riêng (dùng khung tự động)
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
       {statusMessage && (
-        <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs text-emerald-900">
+        <Notice variant="success" className="mt-3 text-xs">
           {statusMessage}
-        </p>
+        </Notice>
       )}
       {errorMessage && (
-        <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700">
+        <Notice variant="danger" className="mt-3 text-xs">
           {errorMessage}
-        </p>
+        </Notice>
       )}
-    </div>
+    </Card>
   );
 }

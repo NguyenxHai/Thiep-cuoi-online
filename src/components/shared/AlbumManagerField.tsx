@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type ChangeEvent, type DragEvent } from 'react';
+import { useId, useState, type ChangeEvent, type DragEvent } from 'react';
+import { Badge, Button, Card, Input, Notice } from '@/components/ui';
 import type { PricingPackageType } from '@/config/pricing-packages';
 import type { AlbumPhoto } from '@/types/wedding.types';
 
@@ -30,6 +31,7 @@ export function AlbumManagerField({
   weddingSlugHint = 'wedding-album',
   portalPasscode,
 }: AlbumManagerFieldProps) {
+  const fileInputId = useId();
   const [isUploading, setIsUploading] = useState(false);
   const [uploadStatusText, setUploadStatusText] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -210,13 +212,13 @@ export function AlbumManagerField({
   }
 
   return (
-    <div className="rounded-2xl border border-black/10 bg-[#FAF8F5] p-5">
+    <Card variant="soft" className="border border-site-line">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h4 className="text-sm font-semibold text-[#2D2426]">
+          <h4 className="text-sm font-semibold text-site-ink">
             Quản lý Album ảnh cưới (Kéo thả sắp xếp thứ tự)
           </h4>
-          <p className="mt-0.5 text-xs text-[#2D2426]/70">
+          <p className="mt-0.5 text-xs text-site-muted">
             {maxAlbumPhotos === null
               ? `Đang có ${photos.length} ảnh (${
                   packageType === 'vip'
@@ -230,8 +232,11 @@ export function AlbumManagerField({
         </div>
 
         <label
-          className={`inline-flex cursor-pointer items-center justify-center rounded-full px-5 py-2 text-xs font-semibold text-white transition ${
-            isLimitReached || isUploading ? 'cursor-not-allowed bg-black/30' : 'bg-[#8C3B4A] hover:opacity-90'
+          htmlFor={fileInputId}
+          className={`inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full px-5 py-2 text-xs font-semibold text-site-accent-ink transition focus-within:ring-2 focus-within:ring-site-accent focus-within:ring-offset-2 ${
+            isLimitReached || isUploading
+              ? 'cursor-not-allowed bg-site-line-strong'
+              : 'bg-site-accent hover:opacity-90'
           }`}
         >
           <span>
@@ -242,44 +247,47 @@ export function AlbumManagerField({
                 : 'Tải ảnh lên'}
           </span>
           <input
+            id={fileInputId}
             type="file"
             accept="image/jpeg,image/png,image/webp,image/heic"
             multiple
             disabled={isLimitReached || isUploading}
             onChange={handleFileSelect}
-            className="hidden"
+            className="sr-only"
           />
         </label>
       </div>
 
       {/* Thêm nhanh bằng đường dẫn nếu đã có ảnh sẵn */}
       <div className="mt-4 flex flex-wrap gap-2">
-        <input
+        <Input
           type="text"
+          aria-label="Đường dẫn ảnh có sẵn"
           value={manualUrlInput}
           onChange={(e) => setManualUrlInput(e.target.value)}
           disabled={isLimitReached}
-          placeholder="Hoặc dán đường dẫn ảnh có sẵn (https://... hoặc /assets/...)"
-          className="min-w-[240px] flex-1 rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs outline-none focus:border-[#8C3B4A] disabled:bg-black/5"
+          placeholder="Hoặc dán đường dẫn ảnh có sẵn (https://...)"
+          className="min-w-[240px] flex-1"
         />
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={handleAddManualUrl}
           disabled={isLimitReached}
-          className="rounded-xl border border-[#8C3B4A] bg-white px-4 py-2 text-xs font-semibold text-[#8C3B4A] transition hover:bg-[#FFF9FA] disabled:opacity-40"
         >
           Thêm đường dẫn ảnh
-        </button>
+        </Button>
       </div>
 
       {uploadError && (
-        <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700">
+        <Notice variant="danger" className="mt-3 text-xs">
           {uploadError}
-        </p>
+        </Notice>
       )}
 
       {photos.length === 0 ? (
-        <div className="mt-4 rounded-xl border border-dashed border-black/20 bg-white py-8 text-center text-xs text-[#2D2426]/65">
+        <div className="mt-4 rounded-xl border border-dashed border-site-line-strong bg-site-surface py-8 text-center text-xs text-site-muted">
           Chưa có ảnh nào trong album. Hãy tải ảnh lên để chọn Ảnh bìa và sắp xếp thứ tự Ảnh giữa.
         </div>
       ) : (
@@ -297,12 +305,12 @@ export function AlbumManagerField({
                 onDragOver={handleDragOver}
                 onDrop={() => handleDrop(index)}
                 onDragEnd={() => setDraggedIndex(null)}
-                className={`flex flex-col justify-between rounded-2xl border bg-white p-3 shadow-xs transition ${
-                  isDragging ? 'border-[#8C3B4A] opacity-60' : 'border-black/10'
+                className={`flex flex-col justify-between rounded-2xl border bg-site-surface p-3 shadow-xs transition ${
+                  isDragging ? 'border-site-accent opacity-60' : 'border-site-line'
                 }`}
               >
                 <div>
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F2ECE6]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-site-surface-soft">
                     <img
                       src={previewSrc}
                       alt={`Ảnh cưới thứ ${index + 1}`}
@@ -311,54 +319,56 @@ export function AlbumManagerField({
                   </div>
 
                   <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#2D2426]">Thứ tự #{index + 1}</span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                        isCover
-                          ? 'bg-[#8C3B4A] text-white'
-                          : 'bg-[#F3EFEA] text-[#2D2426]/80'
-                      }`}
-                    >
+                    <span className="font-semibold text-site-ink">Thứ tự #{index + 1}</span>
+                    <Badge variant={isCover ? 'accent' : 'neutral'}>
                       {isCover ? 'Ảnh bìa' : 'Ảnh giữa'}
-                    </span>
+                    </Badge>
                   </div>
                 </div>
 
-                <div className="mt-3 space-y-2 border-t border-black/5 pt-2.5">
+                <div className="mt-3 space-y-2 border-t border-site-line pt-2.5">
                   <div className="grid grid-cols-2 gap-1.5">
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => handleSetPhotoRole(index, isCover ? 'gallery' : 'cover')}
-                      className="rounded-lg border border-black/15 px-2 py-1.5 text-[11px] font-medium text-[#2D2426] transition hover:border-[#8C3B4A] hover:text-[#8C3B4A]"
+                      className="min-h-8 rounded-lg border border-site-line-strong px-2 py-1.5 text-xs"
                     >
                       {isCover ? 'Chuyển ảnh giữa' : 'Đặt ảnh bìa'}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="danger"
+                      size="sm"
                       onClick={() => handleDeletePhoto(index)}
-                      className="rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-[11px] font-medium text-red-700 transition hover:bg-red-100"
+                      className="min-h-8 rounded-lg px-2 py-1.5 text-xs"
                     >
                       Xóa tấm này
-                    </button>
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-2 gap-1.5">
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       disabled={index === 0}
                       onClick={() => handleMoveOrder(index, index - 1)}
-                      className="rounded-lg bg-[#FAF8F5] px-2 py-1 text-[11px] text-[#2D2426] disabled:opacity-35"
+                      className="min-h-8 rounded-lg px-2 py-1 text-xs"
                     >
                       Đưa lên trước
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       disabled={index === photos.length - 1}
                       onClick={() => handleMoveOrder(index, index + 1)}
-                      className="rounded-lg bg-[#FAF8F5] px-2 py-1 text-[11px] text-[#2D2426] disabled:opacity-35"
+                      className="min-h-8 rounded-lg px-2 py-1 text-xs"
                     >
                       Đưa ra sau
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -366,6 +376,6 @@ export function AlbumManagerField({
           })}
         </div>
       )}
-    </div>
+    </Card>
   );
 }

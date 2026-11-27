@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { Button, Card, Field, Input, Label, Notice } from '@/components/ui';
 import {
   MAX_VIDEO_BYTES,
   MAX_VIDEO_DURATION_SECONDS,
@@ -188,13 +189,13 @@ export function VideoManagerField({
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+    <Card variant="soft" className="space-y-3 border border-site-line">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-stone-900">
-            Video kỷ niệm dưới {MAX_VIDEO_DURATION_SECONDS} giây (chỉ quản trị viên gắn giúp khách)
+          <p className="text-sm font-semibold text-site-ink">
+            Video kỷ niệm dưới {MAX_VIDEO_DURATION_SECONDS} giây (chỉ cửa hàng hỗ trợ gắn giúp khách)
           </p>
-          <p className="text-xs text-stone-600">
+          <p className="text-xs text-site-muted">
             Hỗ trợ MP4, WebM, MOV, tối đa {MAX_VIDEO_DURATION_SECONDS} giây và{' '}
             {Math.round(MAX_VIDEO_BYTES / (1024 * 1024))} MB. Video hiển thị ngay trên phần gửi lời chúc.
           </p>
@@ -210,22 +211,25 @@ export function VideoManagerField({
         />
 
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             disabled={disabled || isUploading}
             onClick={() => inputRef.current?.click()}
-            className="rounded-lg bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 disabled:opacity-50"
           >
             {isUploading
               ? 'Đang tải video...'
               : value.video_url
                 ? 'Đổi video khác'
                 : 'Chọn video từ máy'}
-          </button>
+          </Button>
 
           {value.video_url && (
-            <button
+            <Button
               type="button"
+              variant="danger"
+              size="sm"
               disabled={disabled || isUploading}
               onClick={() =>
                 onChange({
@@ -234,19 +238,16 @@ export function VideoManagerField({
                   video_duration_seconds: null,
                 })
               }
-              className="rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-50"
             >
               Gỡ video
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
-      <div>
-        <label className="block text-xs font-medium text-stone-700">
-          Tiêu đề khối video (hiển thị trên thiệp)
-        </label>
-        <input
+      <Field>
+        <Label>Tiêu đề khối video (hiển thị trên thiệp)</Label>
+        <Input
           type="text"
           value={value.video_title}
           disabled={disabled || isUploading}
@@ -258,22 +259,17 @@ export function VideoManagerField({
               video_title: e.target.value,
             })
           }
-          className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-stone-500"
         />
-      </div>
+      </Field>
 
-      {errorMessage && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-          {errorMessage}
-        </p>
-      )}
+      {errorMessage && <Notice variant="danger" className="text-xs">{errorMessage}</Notice>}
 
       {value.video_url && (
-        <div className="space-y-2 rounded-lg border border-stone-200 bg-white p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600">
+        <div className="space-y-2 rounded-xl border border-site-line bg-site-surface p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-site-muted">
             <span>Xem trước video sẽ gắn trên thiệp</span>
             {typeof value.video_duration_seconds === 'number' && (
-              <span className="font-medium text-stone-800">
+              <span className="font-medium text-site-ink">
                 Thời lượng: {value.video_duration_seconds} giây
               </span>
             )}
@@ -287,6 +283,6 @@ export function VideoManagerField({
           />
         </div>
       )}
-    </div>
+    </Card>
   );
 }

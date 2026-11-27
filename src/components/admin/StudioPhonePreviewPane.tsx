@@ -115,24 +115,24 @@ export function StudioPhonePreviewPane({
 
   return (
     <div className="lg:col-span-5">
-      <div className="sticky top-4 flex flex-col items-center rounded-3xl border border-black/10 bg-white p-4 shadow-xs sm:p-5">
+      <div className="sticky top-4 flex flex-col items-center rounded-2xl border border-site-line bg-site-surface p-4 shadow-sm sm:p-5">
         <div ref={cardTopRef} className="w-full space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8C3B4A]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-site-accent-text">
               Xem Trước Trực Tiếp
             </p>
-            <span className="rounded-full bg-[#FAF7F5] px-2.5 py-1 text-[11px] font-medium text-[#2D2426]/70">
+            <span className="rounded-full bg-site-surface-soft px-2.5 py-1 text-xs font-medium text-site-muted">
               {preset.viewportWidth} x {preset.viewportHeight} ({scalePercent}%)
             </span>
           </div>
 
           {/* Thanh công cụ điều khiển khung xem trước */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-black/10 bg-[#FAF7F5] px-3 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-site-line bg-site-surface-soft px-3 py-2.5">
             {/* Bộ chọn kích thước nhanh */}
             <div
               role="group"
               aria-label="Chọn kích thước màn hình xem trước"
-              className="inline-flex rounded-full border border-black/10 bg-white p-0.5"
+              className="inline-flex rounded-full border border-site-line bg-site-surface p-0.5"
             >
               {(Object.keys(PREVIEW_DEVICE_PRESETS) as PreviewDevicePresetId[]).map((presetId) => {
                 const item = PREVIEW_DEVICE_PRESETS[presetId];
@@ -142,10 +142,10 @@ export function StudioPhonePreviewPane({
                     key={presetId}
                     type="button"
                     onClick={() => setDevicePreset(presetId)}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-1 ${
                       isActive
-                        ? 'bg-[#8C3B4A] text-white'
-                        : 'text-[#2D2426]/75 hover:text-[#2D2426]'
+                        ? 'bg-site-accent text-site-accent-ink'
+                        : 'text-site-muted hover:text-site-ink'
                     }`}
                   >
                     {item.label}
@@ -161,12 +161,12 @@ export function StudioPhonePreviewPane({
                 role="switch"
                 aria-checked={showSplash}
                 onClick={() => onToggleShowSplash(!showSplash)}
-                className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-2.5 py-1 text-[11px] font-medium text-[#2D2426] transition hover:border-[#8C3B4A]/40"
+                className="inline-flex items-center gap-2 rounded-full border border-site-line bg-site-surface px-2.5 py-1 text-xs font-medium text-site-ink transition hover:border-site-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-1"
               >
                 <span
                   aria-hidden="true"
                   className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition ${
-                    showSplash ? 'bg-[#8C3B4A]' : 'bg-black/20'
+                    showSplash ? 'bg-site-accent' : 'bg-site-line-strong'
                   }`}
                 >
                   <span
@@ -183,7 +183,7 @@ export function StudioPhonePreviewPane({
                 type="button"
                 disabled={!isIframeReady}
                 onClick={onReplayAnimations}
-                className="rounded-full border border-[#8C3B4A]/40 bg-white px-3 py-1 text-[11px] font-semibold text-[#8C3B4A] transition hover:bg-[#8C3B4A] hover:text-white disabled:opacity-45"
+                className="rounded-full border border-site-accent/40 bg-site-surface px-3 py-1 text-xs font-semibold text-site-accent-text transition hover:bg-site-accent hover:text-site-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-accent focus-visible:ring-offset-1 disabled:opacity-45"
               >
                 Chạy lại hiệu ứng
               </button>
@@ -211,9 +211,9 @@ export function StudioPhonePreviewPane({
                 transform: `scale(${scale})`,
                 transformOrigin: 'top center',
               }}
-              className="shrink-0 rounded-[2.6rem] border-[6px] border-[#251E20] bg-[#251E20] p-1.5 shadow-xl"
+              className="shrink-0 rounded-[2.6rem] border-[6px] border-phone-frame bg-phone-frame p-1.5 shadow-xl"
             >
-              <div className="mx-auto mb-2 flex w-20 items-center justify-center gap-1.5 rounded-full bg-[#151112] py-1">
+              <div className="mx-auto mb-2 flex w-20 items-center justify-center gap-1.5 rounded-full bg-phone-notch py-1">
                 <span className="h-1 w-8 rounded-full bg-white/25" />
                 <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
               </div>

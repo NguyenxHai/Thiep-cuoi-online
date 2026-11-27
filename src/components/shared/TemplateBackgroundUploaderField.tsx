@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useId, useRef, useState, type ChangeEvent } from 'react';
+import { Button, Card, Notice } from '@/components/ui';
 import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
 
 interface TemplateBackgroundUploaderFieldProps {
@@ -131,6 +132,7 @@ export function TemplateBackgroundUploaderField({
   onChange,
   templateSlugHint = 'mau-studio',
 }: TemplateBackgroundUploaderFieldProps) {
+  const inputId = useId();
   const [isProcessing, setIsProcessing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -260,37 +262,39 @@ export function TemplateBackgroundUploaderField({
     sessionTempPaths.includes(backgroundPath);
 
   return (
-    <div className="rounded-2xl border border-black/10 bg-[#FAF8F5] p-5">
+    <Card variant="soft" className="border border-site-line">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h4 className="text-sm font-semibold text-[#2D2426]">
+          <h4 className="text-sm font-semibold text-site-ink">
             Ảnh phông nền mẫu thiết kế (Chuẩn WebP &lt; 250 KB)
           </h4>
-          <p className="mt-1 text-xs leading-relaxed text-[#2D2426]/70">
+          <p className="mt-1 text-xs leading-relaxed text-site-muted">
             Tự động thu nhỏ bề rộng tối đa 1080px–1200px trên trình duyệt và nén định dạng WebP gọn
             nhẹ (hoàn toàn tách biệt với ảnh bìa chia sẻ Zalo JPG 1200x630).
           </p>
         </div>
 
         <label
-          className={`inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white transition ${
-            isProcessing ? 'cursor-not-allowed bg-black/35' : 'bg-[#8C3B4A] hover:opacity-90'
+          htmlFor={inputId}
+          className={`inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-site-accent-ink transition focus-within:ring-2 focus-within:ring-site-accent focus-within:ring-offset-2 ${
+            isProcessing ? 'cursor-not-allowed bg-site-line-strong' : 'bg-site-accent hover:opacity-90'
           }`}
         >
           <span>{isProcessing ? 'Đang nén WebP...' : 'Chọn & tối ưu ảnh nền'}</span>
           <input
+            id={inputId}
             type="file"
             accept="image/webp,image/jpeg,image/png"
             disabled={isProcessing}
             onChange={handleFileSelect}
-            className="hidden"
+            className="sr-only"
           />
         </label>
       </div>
 
       {backgroundPath && (
-        <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-black/10 bg-white p-4 sm:flex-row sm:items-center">
-          <div className="aspect-[3/4] w-full max-w-[140px] shrink-0 overflow-hidden rounded-xl border border-black/10 bg-[#FAF6F4]">
+        <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-site-line bg-site-surface p-4 sm:flex-row sm:items-center">
+          <div className="aspect-[3/4] w-full max-w-[140px] shrink-0 overflow-hidden rounded-xl border border-site-line bg-site-surface-soft">
             {resolvedPreviewSrc ? (
               <img
                 src={resolvedPreviewSrc}
@@ -301,33 +305,36 @@ export function TemplateBackgroundUploaderField({
           </div>
 
           <div className="min-w-0 flex-1 space-y-2 text-xs">
-            <p className="font-semibold text-[#2D2426]">
+            <p className="font-semibold text-site-ink">
               {isCurrentUnsavedTemp
                 ? 'Ảnh nền nháp mới tải lên (chưa lưu chính thức)'
                 : 'Ảnh nền đang gắn với mẫu thiết kế'}
             </p>
-            <p className="break-all text-[11px] text-[#2D2426]/65">{backgroundPath}</p>
-            <button
+            <p className="text-xs text-site-muted">
+              Tệp hiện tại: {backgroundPath.split('/').pop() || 'Ảnh phông nền'}
+            </p>
+            <Button
               type="button"
+              variant="danger"
+              size="sm"
               onClick={handleRemoveSelectedBackground}
-              className="rounded-full border border-red-200 px-3.5 py-1.5 text-[11px] font-semibold text-red-700 hover:bg-red-50"
             >
               {isCurrentUnsavedTemp ? 'Xóa tệp tạm vừa tải' : 'Gỡ khỏi biểu mẫu'}
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
       {statusMessage && (
-        <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs text-emerald-900">
+        <Notice variant="success" className="mt-3 text-xs">
           {statusMessage}
-        </p>
+        </Notice>
       )}
       {errorMessage && (
-        <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700">
+        <Notice variant="danger" className="mt-3 text-xs">
           {errorMessage}
-        </p>
+        </Notice>
       )}
-    </div>
+    </Card>
   );
 }
