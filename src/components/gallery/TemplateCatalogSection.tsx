@@ -39,6 +39,24 @@ interface TemplateCatalogSectionProps {
   eventDateDisplay: string;
 }
 
+function buildVisibleMetricsSummary(metrics: {
+  like_count: number;
+  view_count: number;
+  share_count: number;
+}): string[] {
+  const parts: string[] = [];
+  if (metrics.like_count > 0) {
+    parts.push(`${formatEngagementCount(metrics.like_count)} thích`);
+  }
+  if (metrics.view_count > 0) {
+    parts.push(`${formatEngagementCount(metrics.view_count)} lượt xem`);
+  }
+  if (metrics.share_count > 0) {
+    parts.push(`${formatEngagementCount(metrics.share_count)} chia sẻ`);
+  }
+  return parts;
+}
+
 /**
  * Khung điện thoại mô phỏng hiển thị giao diện thiệp cưới thu nhỏ cho từng mẫu.
  */
@@ -157,6 +175,7 @@ export function TemplateCatalogSection({
         <div className="mt-6 grid grid-cols-2 gap-4 sm:mt-8 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
           {filteredTemplates.map((template, index) => {
             const metrics = resolveTemplateEngagementMetrics(template);
+            const metricParts = buildVisibleMetricsSummary(metrics);
             const codeLabel = getTemplateDisplayCode(template.slug, template.sort_order);
 
             return (
@@ -187,11 +206,11 @@ export function TemplateCatalogSection({
                     {template.name}
                   </h3>
 
-                  <p className="mt-1.5 hidden text-xs text-site-muted sm:block">
-                    {formatEngagementCount(metrics.like_count)} thích •{' '}
-                    {formatEngagementCount(metrics.view_count)} lượt xem •{' '}
-                    {formatEngagementCount(metrics.share_count)} chia sẻ
-                  </p>
+                  {metricParts.length > 0 && (
+                    <p className="mt-1.5 hidden text-xs text-site-muted sm:block">
+                      {metricParts.join(' • ')}
+                    </p>
+                  )}
                 </div>
 
                 <div className="mt-3 sm:mt-5">
