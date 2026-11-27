@@ -67,6 +67,9 @@ const ChibiChuHyCamTemplate = dynamic(() =>
 const PhongDoILoveYouTemplate = dynamic(() =>
   import('./PhongDoILoveYouTemplate').then((mod) => mod.PhongDoILoveYouTemplate),
 );
+const GiayDoXeAnhTemplate = dynamic(() =>
+  import('./GiayDoXeAnhTemplate').then((mod) => mod.GiayDoXeAnhTemplate),
+);
 
 interface WeddingTemplateRendererProps {
   payload: RenderedWeddingPayload;
@@ -96,6 +99,19 @@ export function WeddingTemplateRenderer({
 
   const styleCategory = payload.template.style_category;
   const layoutVariant = payload.template.default_config?.layout_variant;
+
+  if (
+    layoutVariant === 'giay-do-xe-anh' ||
+    payload.template.slug === 'giay-do-xe-anh'
+  ) {
+    return (
+      <GiayDoXeAnhTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (
     layoutVariant === 'phong-do-i-love-you' ||
