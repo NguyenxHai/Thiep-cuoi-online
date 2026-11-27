@@ -1,6 +1,11 @@
+'use client';
+
 import Link from 'next/link';
 import {
   forwardRef,
+  useEffect,
+  useRef,
+  useState,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type ReactNode,
@@ -92,19 +97,40 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     disabled = false,
     type = 'button',
     className = '',
+    style,
     children,
     ...rest
   },
   ref,
 ) {
+  const internalRef = useRef<HTMLButtonElement | null>(null);
+  const [lockedWidth, setLockedWidth] = useState<number | undefined>(undefined);
   const isInactive = Boolean(disabled || loading);
+
+  useEffect(() => {
+    if (!loading && internalRef.current) {
+      setLockedWidth(internalRef.current.getBoundingClientRect().width);
+    }
+  }, [loading, children]);
 
   return (
     <button
-      ref={ref}
+      ref={(node) => {
+        internalRef.current = node;
+        if (typeof ref === 'function') {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      }}
       type={type}
       disabled={isInactive}
       aria-busy={loading || undefined}
+      style={
+        loading && lockedWidth
+          ? { minWidth: `${Math.ceil(lockedWidth)}px`, ...style }
+          : style
+      }
       className={buildButtonClasses({
         variant,
         size,
@@ -114,18 +140,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       })}
       {...rest}
     >
-      {loading ? (
-        <span className="inline-grid place-items-center">
-          <span aria-hidden="true" className="invisible col-start-1 row-start-1 inline-flex items-center gap-2">
-            {children}
-          </span>
-          <span className="col-start-1 row-start-1 inline-flex items-center gap-2">
-            {loadingLabel}
-          </span>
-        </span>
-      ) : (
-        children
-      )}
+      {loading ? loadingLabel : children}
     </button>
   );
 });
