@@ -12,6 +12,7 @@ import {
   Input,
   Label,
   Notice,
+  PhoneFrame,
 } from '@/components/ui';
 import {
   formatEngagementCount,
@@ -73,6 +74,7 @@ export function TemplateLivePreview({
   const [isUpdatingShare, setIsUpdatingShare] = useState(false);
   const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [isDesktopViewport, setIsDesktopViewport] = useState(false);
+  const [isIframeLoaded, setIsIframeLoaded] = useState(false);
   const [mobileQrDataUrl, setMobileQrDataUrl] = useState<string | null>(null);
   const { copiedKey, notice: copyLinkNotice, copy: copyPreviewLink } = useClipboardCopy();
 
@@ -161,6 +163,10 @@ export function TemplateLivePreview({
       cancelled = true;
     };
   }, [template.slug]);
+
+  useEffect(() => {
+    setIsIframeLoaded(false);
+  }, [liveDemoUrl]);
 
   // Theo dõi kích thước màn hình để chỉ sinh mã QR khi hiển thị trên máy tính (>= 1024 px)
   useEffect(() => {
@@ -529,27 +535,18 @@ export function TemplateLivePreview({
 
       {/* Cột phải (Giao diện Máy tính): Khung giả lập điện thoại cố định 375px x 812px bọc iframe */}
       <div className="hidden md:flex md:flex-col md:items-center lg:col-span-7">
-        <div className="rounded-[3rem] border-[10px] border-phone-frame bg-phone-frame p-2.5 shadow-2xl">
-          {/* Thanh tai thỏ giả lập mặt trước điện thoại */}
-          <div className="mx-auto mb-2.5 flex w-24 items-center justify-center gap-2 rounded-full bg-phone-notch py-1">
-            <span className="h-1.5 w-10 rounded-full bg-white/25" />
-            <span className="h-2 w-2 rounded-full bg-white/25" />
-          </div>
-
-          <div
-            className="overflow-hidden rounded-[2.2rem] bg-white"
-            style={{ width: '375px', height: '812px' }}
-          >
-            <iframe
-              src={liveDemoUrl}
-              title={`Xem thử mẫu thiệp ${template.name}`}
-              className="h-full w-full border-0 bg-white"
-            />
-          </div>
-
-          {/* Thanh điều hướng đáy giả lập */}
-          <div className="mx-auto mt-2.5 h-1 w-28 rounded-full bg-white/30" />
-        </div>
+        <PhoneFrame
+          size="preview"
+          loading={!isIframeLoaded}
+          loadingLabel="Đang tải thiệp..."
+        >
+          <iframe
+            src={liveDemoUrl}
+            title={`Xem thử mẫu thiệp ${template.name}`}
+            onLoad={() => setIsIframeLoaded(true)}
+            className="h-full w-full border-0 bg-white"
+          />
+        </PhoneFrame>
 
         <p className="mt-4 text-xs text-site-muted">
           Khung mô phỏng chuẩn màn hình điện thoại (375 x 812) — Bấm trực tiếp vào phong bì bên trong để mở thiệp.
