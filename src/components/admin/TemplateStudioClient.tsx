@@ -825,7 +825,7 @@ export function TemplateStudioClient({
     setContrastWarnings([]);
 
     if (!backgroundPath.trim()) {
-      setErrorMsg('Vui lòng chọn và tải lên ảnh phông nền WebP trước khi yêu cầu tạo thiết kế tự động.');
+      setErrorMsg('Vui lòng chọn và tải lên ảnh phông nền trước khi yêu cầu tạo thiết kế tự động.');
       return;
     }
     if (stylePrompt.trim().length < 3) {
@@ -1105,7 +1105,7 @@ export function TemplateStudioClient({
             {initialTemplate ? initialTemplate.name : 'Xưởng Thiết Kế Mẫu Thiệp'}
           </h1>
           <p className="mt-1 text-xs text-[#2D2426]/70">
-            Tải ảnh phông nền WebP, sinh bố cục gợi ý tự động, tinh chỉnh màu sắc và xem trực tiếp trên khung di động trước khi xuất bản.
+            Tải ảnh phông nền, sinh bố cục gợi ý tự động, tinh chỉnh màu sắc và xem trực tiếp trên khung di động trước khi xuất bản.
           </p>
         </div>
 
@@ -1205,7 +1205,7 @@ export function TemplateStudioClient({
 
               <div className="block text-xs font-medium">
                 <label className="block">
-                  Mã đường dẫn cửa hàng
+                  Đường dẫn riêng mẫu thiệp
                   <input
                     type="text"
                     value={slug}
@@ -2061,10 +2061,6 @@ export function TemplateStudioClient({
               Liên kết có hiệu lực trong 30 phút và chỉ cho phép xem đúng bản mẫu này.
             </p>
 
-            <div className="rounded-xl border border-black/10 bg-[#FAF7F5] px-3 py-2 text-left text-[11px] text-[#2D2426]/75 break-all">
-              {mobileQrModal.previewUrl}
-            </div>
-
             <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
               <button
                 type="button"
@@ -2078,7 +2074,7 @@ export function TemplateStudioClient({
                 }}
                 className="rounded-full border border-black/15 px-4 py-2 text-xs font-semibold text-[#2D2426] hover:border-[#8C3B4A]"
               >
-                {copiedPreviewUrl ? 'Đã sao chép đường dẫn' : 'Sao chép đường dẫn'}
+                {copiedPreviewUrl ? 'Đã sao chép liên kết' : 'Sao chép liên kết'}
               </button>
 
               <a
@@ -2087,7 +2083,7 @@ export function TemplateStudioClient({
                 rel="noopener noreferrer"
                 className="rounded-full border border-[#8C3B4A]/40 bg-[#FFF9FA] px-4 py-2 text-xs font-semibold text-[#8C3B4A] hover:bg-[#8C3B4A] hover:text-white"
               >
-                Mở tab xem thử
+                Mở cửa sổ xem thử
               </a>
 
               <button

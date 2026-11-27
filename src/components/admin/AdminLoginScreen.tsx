@@ -25,7 +25,7 @@ export function AdminLoginScreen({
           className="mt-2 text-2xl font-semibold sm:text-3xl"
           style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
         >
-          Đăng Nhập Trang Admin
+          Đăng nhập trang quản trị
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-[#2D2426]/75">
           Khách hàng sử dụng thiệp không cần đăng nhập. Chỉ quản trị viên cần nhập đúng mật khẩu hoặc mã PIN để truy cập bảng điều khiển.

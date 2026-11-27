@@ -299,7 +299,7 @@ export function AdminDashboardClient({
         await handleChangeOrderStatus(linkedOrder.id, 'completed');
         setLinkedOrder(null);
       }
-      setGlobalNotice(`Đã xuất bản thiệp cưới thành công tại đường dẫn /${body.slug}.`);
+      setGlobalNotice('Đã xuất bản thiệp cưới thành công.');
       await refreshOverview();
     } catch {
       setGlobalError('Lỗi kết nối khi xuất bản thiệp.');
@@ -540,7 +540,7 @@ export function AdminDashboardClient({
       setWeddings((prev) =>
         prev.map((item) => (item.id === body.wedding!.id ? body.wedding! : item)),
       );
-      setGlobalNotice(`Đã cập nhật cấu hình gói và video cho thiệp /${editingVideoWedding.slug}.`);
+      setGlobalNotice('Đã cập nhật cấu hình gói và video cho thiệp.');
       setEditingVideoWedding(null);
     } catch {
       setGlobalError('Lỗi kết nối khi lưu video cho thiệp.');
@@ -585,7 +585,7 @@ export function AdminDashboardClient({
         return;
       }
       setGlobalNotice(
-        `Đã dọn sạch ${body.deleted_files ?? 0} tệp ảnh/nhạc dư thừa trong thư mục lưu trữ của thiệp "${wedding.slug}".`,
+        `Đã dọn sạch ${body.deleted_files ?? 0} tệp ảnh và nhạc dư thừa trong kho lưu trữ ảnh của thiệp.`,
       );
     } catch {
       setGlobalError('Lỗi kết nối khi dọn thư mục lưu trữ.');
@@ -703,8 +703,7 @@ export function AdminDashboardClient({
 
         {supabaseConfigured && !supabaseSchemaReady && (
           <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-xs leading-relaxed text-red-800">
-            Cảnh báo: Dự án Supabase mới của bạn chưa chạy tệp khởi tạo cấu trúc lưu trữ nên các chỉnh sửa hiện tại chưa thể lưu vĩnh viễn khi tải lại trang. Hãy mở mục SQL Editor trên trang quản trị Supabase, chạy tệp{' '}
-            <span className="font-semibold">supabase/setup_all.sql</span> một lần rồi tải lại trang này.
+            Cảnh báo: Hệ thống lưu trữ dữ liệu chưa được khởi tạo đầy đủ nên các chỉnh sửa hiện tại chưa thể lưu vĩnh viễn khi tải lại trang. Vui lòng chạy bước khởi tạo hệ thống lưu trữ một lần rồi tải lại trang này.
           </div>
         )}
 
@@ -759,9 +758,9 @@ export function AdminDashboardClient({
                 </p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl bg-white p-3.5">
-                    <p className="text-[11px] text-[#2D2426]/65">Đường dẫn thiệp</p>
+                    <p className="text-[11px] text-[#2D2426]/65">Trạng thái thiệp</p>
                     <p className="mt-1 text-sm font-semibold text-[#8C3B4A]">
-                      {publishedOutcome.wedding_url}
+                      Sẵn sàng gửi tới khách mời
                     </p>
                   </div>
                   <div className="rounded-xl bg-white p-3.5">
@@ -785,7 +784,7 @@ export function AdminDashboardClient({
                     onClick={() => handleCopyHandoverInfo(publishedOutcome)}
                     className="rounded-full border border-[#8C3B4A] bg-white px-5 py-2 text-xs font-semibold text-[#8C3B4A]"
                   >
-                    {copiedHandover ? 'Đã sao chép thông tin bàn giao' : 'Sao chép Link + Mã PIN'}
+                    {copiedHandover ? 'Đã sao chép thông tin bàn giao' : 'Sao chép liên kết và mã PIN'}
                   </button>
                 </div>
               </div>
@@ -1274,7 +1273,7 @@ export function AdminDashboardClient({
                   required
                   value={tplSlug}
                   onChange={(e) => setTplSlug(e.target.value)}
-                  placeholder="Đường dẫn định danh mẫu (VD: modern-floral)"
+                  placeholder="Đường dẫn riêng mẫu thiệp (VD: co-dien-hoa-hong)"
                   className="rounded-xl border border-black/15 px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
                 />
                 <select
@@ -1359,7 +1358,7 @@ export function AdminDashboardClient({
 
             {/* Danh sách Kho mẫu hiện có với nút gạt Ẩn/Hiện */}
             <div className="rounded-3xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
-              <h3 className="text-lg font-semibold">Danh Sách Kho Mẫu (Chỉ Hỗ Trợ Gạt Ẩn / Hiện)</h3>
+              <h3 className="text-lg font-semibold">Danh sách kho mẫu — Bật hoặc tắt hiển thị từng mẫu</h3>
               <p className="mt-1 text-xs text-[#2D2426]/65">
                 Khi ngừng bán một mẫu cũ, hãy gạt sang trạng thái Ẩn để bảo vệ toàn bộ thiệp cưới đã phát hành trước đó.
               </p>
@@ -1379,7 +1378,7 @@ export function AdminDashboardClient({
                       <div>
                         <p className="text-sm font-semibold">{tpl.name}</p>
                         <p className="mt-0.5 text-xs text-[#2D2426]/65">
-                          Phong cách: {STYLE_LABELS[tpl.style_category]} | Định danh: {tpl.slug}
+                          Phong cách: {STYLE_LABELS[tpl.style_category]} | Đường dẫn riêng: {tpl.slug}
                         </p>
                       </div>
                     </div>
@@ -1721,23 +1720,34 @@ export function AdminDashboardClient({
                           )}
                         </td>
                         <td className="px-3.5 py-3.5">
-                          <div className="space-y-1">
+                          <div className="flex flex-wrap gap-2">
                             <a
                               href={`/${w.slug}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="block font-semibold text-[#8C3B4A] underline"
+                              className="inline-flex items-center rounded-full border border-[#8C3B4A]/35 px-3 py-1 text-xs font-semibold text-[#8C3B4A] hover:bg-[#8C3B4A] hover:text-white"
                             >
-                              /{w.slug}
+                              Mở thiệp
                             </a>
                             <a
                               href={`/quan-ly/${w.slug}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="block text-[11px] text-[#2D2426]/75 underline"
+                              className="inline-flex items-center rounded-full border border-black/15 px-3 py-1 text-xs font-semibold text-[#2D2426] hover:border-[#8C3B4A]"
                             >
-                              /quan-ly/{w.slug}
+                              Trang quản lý
                             </a>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const origin = typeof window !== 'undefined' ? window.location.origin : '';
+                                void copyTextToClipboard(`${origin}/${w.slug}`);
+                                setGlobalNotice('Đã sao chép liên kết thiệp cưới.');
+                              }}
+                              className="inline-flex items-center rounded-full border border-black/15 px-3 py-1 text-xs font-semibold text-[#2D2426] hover:border-[#8C3B4A]"
+                            >
+                              Sao chép liên kết
+                            </button>
                           </div>
                         </td>
                         <td className="px-3.5 py-3.5">
@@ -1914,7 +1924,7 @@ export function AdminDashboardClient({
                   className="mt-1 text-lg font-semibold text-[#2D2426]"
                 >
                   {editingVideoWedding.groom_info.short_name} &amp;{' '}
-                  {editingVideoWedding.bride_info.short_name} (/{editingVideoWedding.slug})
+                  {editingVideoWedding.bride_info.short_name}
                 </h3>
               </div>
               <button
