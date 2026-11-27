@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, SectionHeading } from '@/components/ui';
+import { Badge, Button, Card, PriceTag, SectionHeading } from '@/components/ui';
 import {
   PRICING_PACKAGE_LIST,
   PRICING_PACKAGES,
@@ -120,73 +120,58 @@ export function TemplateDetailSectionClient({
         </div>
 
         {/* Ba thẻ gói tổng quan */}
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-6">
           {pricingPackages.map((pkg) => {
-            const isHighlighted = pkg.code === 'premium' || pkg.code === 'vip';
             const isVip = pkg.code === 'vip';
+            const isPremium = pkg.code === 'premium';
             return (
-              <div
+              <Card
                 key={pkg.code}
-                className={`flex flex-col justify-between rounded-2xl border p-6 ${
-                  isVip
-                    ? 'border-[#8C3B4A] bg-gradient-to-b from-[#FFF7F8] to-[#FFFDFE] shadow-sm'
-                    : pkg.code === 'premium'
-                      ? 'border-[#8C3B4A]/45 bg-[#FFF9FA]'
-                      : 'border-black/10 bg-[#FAF8F5]'
-                }`}
+                variant={isVip ? 'highlight' : isPremium ? 'soft' : 'surface'}
+                className="flex flex-col justify-between"
               >
                 <div>
                   {isVip && (
-                    <span className="mb-2 inline-block rounded-full bg-[#8C3B4A] px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                      Thiết kế theo yêu cầu + Video
-                    </span>
+                    <Badge variant="accent" className="mb-3">
+                      Thiết kế riêng + Video
+                    </Badge>
                   )}
-                  <div className="flex items-baseline justify-between gap-3">
-                    <h3
-                      className="text-xl font-semibold"
-                      style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-                    >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="font-serifEditorial text-lg font-semibold text-site-ink md:text-xl">
                       {pkg.name}
                     </h3>
-                    <span className="text-2xl font-bold text-[#8C3B4A]">{pkg.price_display}</span>
+                    <PriceTag
+                      priceText={pkg.price_display}
+                      size="sm"
+                      className="text-xl text-site-accent-text"
+                    />
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-[#2D2426]/75">{pkg.summary}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-site-muted">{pkg.summary}</p>
 
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-[#2D2426] shadow-xs">
-                      {pkg.photo_limit_label}
-                    </span>
-                    <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-[#8C3B4A] shadow-xs">
-                      {pkg.retention_label}
-                    </span>
-                    {pkg.allow_video && (
-                      <span className="rounded-full bg-[#FDEEF1] px-3 py-1 text-xs font-medium text-[#8C3B4A]">
-                        Kèm 1 video dưới 30s
-                      </span>
-                    )}
+                    <Badge variant="neutral">{pkg.photo_limit_label}</Badge>
+                    <Badge variant="accent">{pkg.retention_label}</Badge>
+                    {pkg.allow_video && <Badge variant="accent">Kèm 1 video dưới 30s</Badge>}
                   </div>
 
-                  <ul className="mt-5 list-disc space-y-2 pl-5 text-xs leading-relaxed text-[#2D2426]/85">
+                  <ul className="mt-5 list-disc space-y-2 pl-5 text-sm leading-relaxed text-site-muted">
                     {pkg.highlights.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="mt-6 border-t border-black/5 pt-4">
-                  <button
-                    type="button"
+                <div className="mt-6 border-t border-site-line pt-4">
+                  <Button
+                    variant={isVip || isPremium ? 'primary' : 'secondary'}
+                    size="md"
+                    fullWidth
                     onClick={() => handleOpenOrderModal(pkg.code)}
-                    className={`inline-flex w-full items-center justify-center rounded-full py-3 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90 ${
-                      isHighlighted
-                        ? 'bg-[#8C3B4A] text-white'
-                        : 'border border-[#8C3B4A] bg-white text-[#8C3B4A]'
-                    }`}
                   >
                     Đặt làm mẫu này - {pkg.name}
-                  </button>
+                  </Button>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
@@ -203,9 +188,11 @@ export function TemplateDetailSectionClient({
                 <h3 className="font-serifEditorial text-lg font-semibold text-site-ink">
                   {pkg.name}
                 </h3>
-                <span className="whitespace-nowrap text-sm font-bold text-site-accent-text tabular-nums">
-                  {pkg.price_display.replace(/\s+đ$/u, '\u00A0đ')}
-                </span>
+                <PriceTag
+                  priceText={pkg.price_display}
+                  size="sm"
+                  className="text-base text-site-accent-text"
+                />
               </div>
               <dl className="space-y-2.5 text-sm">
                 {comparisonRows.map((row) => (
