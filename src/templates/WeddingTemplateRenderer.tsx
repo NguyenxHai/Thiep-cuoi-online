@@ -49,6 +49,9 @@ const KhungDemDiuEmTemplate = dynamic(() =>
 const NgayThanhDoiTemplate = dynamic(() =>
   import('./NgayThanhDoiTemplate').then((mod) => mod.NgayThanhDoiTemplate),
 );
+const SongHyHongLienTemplate = dynamic(() =>
+  import('./SongHyHongLienTemplate').then((mod) => mod.SongHyHongLienTemplate),
+);
 
 interface WeddingTemplateRendererProps {
   payload: RenderedWeddingPayload;
@@ -78,6 +81,19 @@ export function WeddingTemplateRenderer({
 
   const styleCategory = payload.template.style_category;
   const layoutVariant = payload.template.default_config?.layout_variant;
+
+  if (
+    layoutVariant === 'song-hy-hong-lien' ||
+    payload.template.slug === 'song-hy-hong-lien'
+  ) {
+    return (
+      <SongHyHongLienTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (
     layoutVariant === 'ngay-thanh-doi' ||
