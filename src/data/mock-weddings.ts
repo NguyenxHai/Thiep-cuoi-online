@@ -12,6 +12,37 @@ import type { PublicWishDto, WishRecord } from '../types/wish.types.js';
 
 export const MOCK_TEMPLATES: TemplateRecord[] = [
   {
+    id: '5d4c312b-b413-4ce1-8fb5-177b02f56d08',
+    name: 'Phong Bì Xanh Rêu - Ảnh Polaroid',
+    slug: 'phong-bi-xanh-reu',
+    description:
+      'Thiệp cưới phong bì xanh rêu cổ điển, dấu sáp niêm phong vàng đồng dập nổi, khung ảnh polaroid xoay nghiêng nghệ thuật và chất giấy ngà ấm áp hoài niệm.',
+    thumbnail_url: '/templates/phong-bi-xanh-reu/thumb.webp',
+    demo_url: '/phuong-huan-wedding?template=phong-bi-xanh-reu',
+    style_category: 'modern',
+    features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
+    default_config: {
+      primary_color: '#2E3D2E',
+      secondary_color: '#FAF7F2',
+      background_color: '#FAF7F2',
+      text_color: '#1C261C',
+      heading_font: 'Playfair Display',
+      body_font: 'Be Vietnam Pro',
+      layout_variant: 'phong-bi-xanh-reu',
+    },
+    status: 'published',
+    render_mode: 'static',
+    schema_version: 1,
+    config: {},
+    background_path: null,
+    sort_order: 1,
+    view_count: 81200,
+    like_count: 0,
+    share_count: 5340,
+    created_at: '2026-11-28T00:00:00.000Z',
+    updated_at: '2026-11-28T00:00:00.000Z',
+  },
+  {
     id: '2a190808-81e0-49b8-5c92-844802f56d07',
     name: 'Hoàng Kim II - Tím',
     slug: 'hoang-kim-ii-tim',

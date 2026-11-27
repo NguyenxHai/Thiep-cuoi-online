@@ -73,6 +73,9 @@ const GiayDoXeAnhTemplate = dynamic(() =>
 const HoangKimIiTimTemplate = dynamic(() =>
   import('./HoangKimIiTimTemplate').then((mod) => mod.HoangKimIiTimTemplate),
 );
+const PhongBiXanhReuTemplate = dynamic(() =>
+  import('./PhongBiXanhReuTemplate').then((mod) => mod.PhongBiXanhReuTemplate),
+);
 
 interface WeddingTemplateRendererProps {
   payload: RenderedWeddingPayload;
@@ -102,6 +105,20 @@ export function WeddingTemplateRenderer({
 
   const styleCategory = payload.template.style_category;
   const layoutVariant = payload.template.default_config?.layout_variant;
+
+  if (
+    layoutVariant === 'phong-bi-xanh-reu' ||
+    payload.template.slug === 'phong-bi-xanh-reu' ||
+    payload.template.slug === 'thiep-cuoi-148'
+  ) {
+    return (
+      <PhongBiXanhReuTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (
     layoutVariant === 'hoang-kim-ii-tim' ||
