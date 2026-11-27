@@ -1,13 +1,15 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
+import { Badge, ButtonLink, Card, Notice, PhoneFrame } from '@/components/ui';
 import {
   formatEngagementCount,
   getTemplateDisplayCode,
   resolveTemplateEngagementMetrics,
 } from '@/config/template-metrics';
-import type { TemplateSummary } from '@/types/template.types';
+import type { TemplateStyleCategory, TemplateSummary } from '@/types/template.types';
+import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
+import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
 
 type StyleFilterKey = 'all' | 'modern' | 'traditional' | 'chibi';
 
@@ -23,6 +25,13 @@ const STYLE_FILTER_TABS: StyleFilterTab[] = [
   { key: 'chibi', label: 'Chibi' },
 ];
 
+const STYLE_CATEGORY_LABELS: Record<TemplateStyleCategory, string> = {
+  modern: 'Hiện đại',
+  traditional: 'Truyền thống',
+  chibi: 'Chibi',
+  minimalist: 'Tối giản',
+};
+
 interface TemplateCatalogSectionProps {
   templates: TemplateSummary[];
   coupleDisplay: string;
@@ -36,57 +45,56 @@ function PhoneMockupPreview({
   template,
   coupleDisplay,
   eventDateDisplay,
+  prioritizeImage,
 }: {
   template: TemplateSummary;
   coupleDisplay: string;
   eventDateDisplay: string;
+  prioritizeImage: boolean;
 }) {
   const primaryColor = template.default_config.primary_color ?? '#8C3B4A';
   const secondaryColor = template.default_config.secondary_color ?? '#F8ECEE';
   const backgroundColor = template.default_config.background_color ?? '#FFFDFD';
   const textColor = template.default_config.text_color ?? '#2D2426';
+  const thumbSrc = resolveTemplateAssetPublicUrl(template.thumbnail_url) || template.thumbnail_url;
+  const formattedDate = formatVietnamSolarDateDisplay(eventDateDisplay);
 
   return (
-    <div className="mx-auto w-[215px] rounded-[2.2rem] border-[6px] border-[#251E20] bg-[#251E20] p-1.5 shadow-xl">
-      <div
-        className="relative overflow-hidden rounded-[1.75rem]"
-        style={{ backgroundColor, color: textColor }}
-      >
-        {/* Tai thỏ loa thoại */}
-        <div className="mx-auto my-2 h-1.5 w-14 rounded-full bg-black/15" />
-
-        {/* Ảnh đại diện mẫu thiệp bên trong màn hình điện thoại */}
-        <div className="px-3">
-          <div className="aspect-[4/4.3] w-full overflow-hidden rounded-2xl border border-black/5 bg-[#F5F0EB]">
-            <img
-              src={template.thumbnail_url}
-              alt={template.name}
-              className="h-full w-full object-cover"
-            />
-          </div>
-        </div>
-
-        {/* Nội dung mô phỏng thiệp bên dưới ảnh */}
-        <div className="px-3 pb-4 pt-3 text-center">
-          <span
-            className="inline-block rounded-full px-2.5 py-0.5 text-[10px] font-medium"
-            style={{ backgroundColor: secondaryColor, color: primaryColor }}
-          >
-            Trân trọng kính mời
-          </span>
-          <p
-            className="mt-1.5 text-base font-semibold leading-snug"
-            style={{
-              color: primaryColor,
-              fontFamily: 'var(--font-playfair), Georgia, serif',
-            }}
-          >
-            {coupleDisplay}
-          </p>
-          <p className="mt-0.5 text-[10px] tracking-wider opacity-70">{eventDateDisplay}</p>
+    <PhoneFrame
+      size="compact"
+      className="max-w-[140px] sm:max-w-[205px]"
+      screenStyle={{ backgroundColor, color: textColor }}
+    >
+      {/* Ảnh đại diện mẫu thiệp bên trong màn hình điện thoại */}
+      <div className="px-2 sm:px-3">
+        <div className="aspect-[4/4.3] w-full overflow-hidden rounded-xl border border-black/5 bg-paper-soft sm:rounded-2xl">
+          <img
+            src={thumbSrc}
+            alt={template.name}
+            loading={prioritizeImage ? 'eager' : 'lazy'}
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
         </div>
       </div>
-    </div>
+
+      {/* Nội dung mô phỏng thiệp bên dưới ảnh */}
+      <div className="px-2 pb-2.5 pt-2 text-center sm:px-3 sm:pb-4 sm:pt-3">
+        <span
+          className="hidden rounded-full px-2.5 py-0.5 text-xs font-medium sm:inline-block"
+          style={{ backgroundColor: secondaryColor, color: primaryColor }}
+        >
+          Trân trọng kính mời
+        </span>
+        <p
+          className="font-serifEditorial truncate text-sm font-semibold leading-snug sm:mt-1.5 sm:text-base"
+          style={{ color: primaryColor }}
+        >
+          {coupleDisplay}
+        </p>
+        <p className="mt-0.5 hidden text-xs opacity-75 sm:block">{formattedDate}</p>
+      </div>
+    </PhoneFrame>
   );
 }
 
@@ -112,9 +120,13 @@ export function TemplateCatalogSection({
   });
 
   return (
-    <section className="mt-10">
+    <section className="mt-8 sm:mt-10">
       {/* Bộ lọc rút gọn chỉ gồm 1 hàng nút bấm theo Phong cách */}
-      <div className="flex flex-wrap items-center justify-center gap-2.5">
+      <div
+        role="group"
+        aria-label="Lọc mẫu theo phong cách"
+        className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center sm:gap-2.5"
+      >
         {STYLE_FILTER_TABS.map((tab) => {
           const isSelected = activeFilter === tab.key;
           return (
@@ -123,9 +135,9 @@ export function TemplateCatalogSection({
               type="button"
               onClick={() => setActiveFilter(tab.key)}
               aria-pressed={isSelected}
-              className={`rounded-full px-5 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg ${
+              className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg ${
                 isSelected
-                  ? 'bg-site-accent text-site-on-accent shadow-sm'
+                  ? 'bg-site-accent text-site-on-accent'
                   : 'border border-site-line-strong bg-site-surface text-site-ink hover:bg-site-surface-soft'
               }`}
             >
@@ -135,59 +147,68 @@ export function TemplateCatalogSection({
         })}
       </div>
 
-      {/* Lưới thẻ mẫu thiệp: 1 ảnh Mockup khung điện thoại, Tên mẫu và nút Xem chi tiết */}
-      <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
-        {filteredTemplates.map((template) => {
-          const metrics = resolveTemplateEngagementMetrics(template);
-          const codeLabel = getTemplateDisplayCode(template.slug, template.sort_order);
+      {filteredTemplates.length === 0 ? (
+        <Notice variant="info" className="mt-8 text-center">
+          Hiện chưa có mẫu thiệp thuộc phong cách này. Bạn vui lòng chọn nhóm khác để xem thêm.
+        </Notice>
+      ) : (
+        /* Lưới thẻ mẫu thiệp: 1 ảnh Mockup khung điện thoại, Tên mẫu và nút Xem chi tiết */
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:mt-8 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
+          {filteredTemplates.map((template, index) => {
+            const metrics = resolveTemplateEngagementMetrics(template);
+            const codeLabel = getTemplateDisplayCode(template.slug, template.sort_order);
 
-          return (
-            <article
-              key={template.id}
-              className="flex flex-col items-center justify-between rounded-2xl border border-white/10 bg-[#241A1D] px-5 pb-6 pt-7 text-center text-white shadow-lg transition hover:border-white/25 hover:bg-[#2A1E22]"
-            >
-              <div className="w-full">
-                <PhoneMockupPreview
-                  template={template}
-                  coupleDisplay={coupleDisplay}
-                  eventDateDisplay={eventDateDisplay}
-                />
+            return (
+              <Card
+                key={template.id}
+                as="article"
+                variant="surface"
+                className="flex flex-col justify-between p-3 text-center transition hover:border-site-line-strong hover:bg-site-surface-soft sm:p-5"
+              >
+                <div className="min-w-0">
+                  <PhoneMockupPreview
+                    template={template}
+                    coupleDisplay={coupleDisplay}
+                    eventDateDisplay={eventDateDisplay}
+                    prioritizeImage={index < 4}
+                  />
 
-                <div className="mt-4 flex justify-center">
-                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/80">
-                    Mã mẫu {codeLabel}
-                  </span>
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:mt-4">
+                    <Badge variant="neutral">
+                      {STYLE_CATEGORY_LABELS[template.style_category]}
+                    </Badge>
+                    <Badge variant="neutral" className="hidden sm:inline-flex">
+                      Mã {codeLabel}
+                    </Badge>
+                  </div>
+
+                  <h3 className="font-serifEditorial text-balance mt-2 line-clamp-2 text-base font-semibold leading-snug text-site-ink sm:text-lg">
+                    {template.name}
+                  </h3>
+
+                  <p className="mt-1.5 hidden text-xs text-site-muted sm:block">
+                    {formatEngagementCount(metrics.like_count)} thích •{' '}
+                    {formatEngagementCount(metrics.view_count)} lượt xem •{' '}
+                    {formatEngagementCount(metrics.share_count)} chia sẻ
+                  </p>
                 </div>
 
-                <h2
-                  className="mt-2 text-lg font-semibold leading-snug text-white"
-                  style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-                >
-                  {template.name}
-                </h2>
-
-                <p className="mt-2 text-[11px] text-white/70">
-                  {formatEngagementCount(metrics.like_count)} thích •{' '}
-                  {formatEngagementCount(metrics.view_count)} lượt xem •{' '}
-                  {formatEngagementCount(metrics.share_count)} chia sẻ
-                </p>
-              </div>
-
-              <div className="mt-5 w-full">
-                <Link
-                  href={`/templates/${template.slug}`}
-                  className="inline-flex w-full items-center justify-center rounded-full py-2.5 text-xs font-semibold uppercase tracking-wider text-white shadow-xs transition hover:opacity-90"
-                  style={{
-                    backgroundColor: template.default_config.primary_color ?? '#E35B77',
-                  }}
-                >
-                  Xem chi tiết
-                </Link>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+                <div className="mt-3 sm:mt-5">
+                  <ButtonLink
+                    href={`/templates/${template.slug}`}
+                    variant="secondary"
+                    size="md"
+                    fullWidth
+                    className="px-3 text-sm"
+                  >
+                    Xem chi tiết
+                  </ButtonLink>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }
