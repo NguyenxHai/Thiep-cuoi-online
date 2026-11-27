@@ -70,6 +70,9 @@ const PhongDoILoveYouTemplate = dynamic(() =>
 const GiayDoXeAnhTemplate = dynamic(() =>
   import('./GiayDoXeAnhTemplate').then((mod) => mod.GiayDoXeAnhTemplate),
 );
+const HoangKimIiTimTemplate = dynamic(() =>
+  import('./HoangKimIiTimTemplate').then((mod) => mod.HoangKimIiTimTemplate),
+);
 
 interface WeddingTemplateRendererProps {
   payload: RenderedWeddingPayload;
@@ -99,6 +102,19 @@ export function WeddingTemplateRenderer({
 
   const styleCategory = payload.template.style_category;
   const layoutVariant = payload.template.default_config?.layout_variant;
+
+  if (
+    layoutVariant === 'hoang-kim-ii-tim' ||
+    payload.template.slug === 'hoang-kim-ii-tim'
+  ) {
+    return (
+      <HoangKimIiTimTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (
     layoutVariant === 'giay-do-xe-anh' ||

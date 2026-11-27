@@ -12,6 +12,37 @@ import type { PublicWishDto, WishRecord } from '../types/wish.types.js';
 
 export const MOCK_TEMPLATES: TemplateRecord[] = [
   {
+    id: '2a190808-81e0-49b8-5c92-844802f56d07',
+    name: 'Hoàng Kim II - Tím',
+    slug: 'hoang-kim-ii-tim',
+    description:
+      'Thiệp cưới hoàng gia nền tím than quý tộc: khung hoa văn vàng ôm tên viết tay, mẫu đơn tím lá vàng, album ảnh lãng mạn, lịch cưới và hộp mừng cưới trực tuyến.',
+    thumbnail_url: '/templates/hoang-kim-ii-tim/thumb.webp',
+    demo_url: '/phuong-huan-wedding?template=hoang-kim-ii-tim',
+    style_category: 'modern',
+    features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
+    default_config: {
+      primary_color: '#B1804C',
+      secondary_color: '#190C1F',
+      background_color: '#190C1F',
+      text_color: '#FFFFFF',
+      heading_font: 'Playfair Display',
+      body_font: 'Be Vietnam Pro',
+      layout_variant: 'hoang-kim-ii-tim',
+    },
+    status: 'published',
+    render_mode: 'static',
+    schema_version: 1,
+    config: {},
+    background_path: null,
+    sort_order: 1,
+    view_count: 72400,
+    like_count: 0,
+    share_count: 4210,
+    created_at: '2026-11-28T00:00:00.000Z',
+    updated_at: '2026-11-28T00:00:00.000Z',
+  },
+  {
     id: '3b2a1909-92f1-4ac9-6da3-955902f56d06',
     name: 'Giấy Đỏ - Xé Ảnh Đen Trắng',
     slug: 'giay-do-xe-anh',
