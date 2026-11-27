@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { AdminAccessTrigger } from '@/components/shared/AdminAccessTrigger';
+import { MobileNavMenu } from '@/components/gallery/MobileNavMenu';
 import { SmoothScrollLink } from '@/components/shared/SmoothScrollLink';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
+import { buildButtonClasses } from '@/components/ui';
 import { SITE_CONTACT_INFO } from '@/config/site-contact';
 import type { TemplateSummary } from '@/types/template.types';
 import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
@@ -102,51 +103,67 @@ export function DynamicShowcaseHero({
   const secondRowBase = expandTemplatesForTrack(templates, true);
 
   return (
-    <div className="bg-gradient-to-b from-[#1E1417] via-[#24181C] to-[#160F12] text-white">
+    <div className="bg-gradient-to-b from-night-surface via-night-raised to-site-bg text-site-ink">
       {/* Thanh điều hướng trên cùng */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
+        <Link
+          href="/"
+          className="flex min-w-0 items-center gap-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg sm:gap-2.5"
+        >
           <span
             aria-hidden="true"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#F06C88] to-[#B83B58] text-xs font-bold text-white shadow-sm"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+            className="font-serifEditorial inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-bold text-white shadow-sm"
           >
             TC
           </span>
-          <span
-            className="text-base font-semibold tracking-wide text-white"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-          >
+          <span className="font-serifEditorial truncate whitespace-nowrap text-sm font-semibold tracking-wide text-site-ink sm:text-base">
             {SITE_CONTACT_INFO.brandName}
           </span>
         </Link>
 
         <nav
           aria-label="Điều hướng chính"
-          className="hidden items-center gap-7 text-xs font-medium text-white/85 md:flex"
+          className="hidden items-center gap-7 text-sm font-medium text-site-muted md:flex"
         >
-          <SmoothScrollLink href="#danh-sach-mau" className="transition hover:text-white">
+          <SmoothScrollLink
+            href="#danh-sach-mau"
+            className="rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
+          >
             Mẫu thiệp
           </SmoothScrollLink>
-          <Link href={`/${sampleSlug}`} className="transition hover:text-white">
+          <Link
+            href={`/${sampleSlug}`}
+            className="rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
+          >
             Xem thiệp thực tế
           </Link>
-          <SmoothScrollLink href="#bang-gia" className="transition hover:text-white">
+          <SmoothScrollLink
+            href="#bang-gia"
+            className="rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
+          >
             Bảng giá
           </SmoothScrollLink>
-          <SmoothScrollLink href="#lien-he" className="transition hover:text-white">
+          <SmoothScrollLink
+            href="#lien-he"
+            className="rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
+          >
             Liên hệ
           </SmoothScrollLink>
         </nav>
 
-        <div className="flex items-center gap-2.5">
-          <AdminAccessTrigger variant="header-dark" label="Đăng nhập" />
+        <div className="flex shrink-0 items-center gap-2">
+          {/* Lối vào quản trị được bỏ khỏi thanh đầu trang theo QĐ-04, chỉ giữ ở chân trang */}
           <SmoothScrollLink
             href="#danh-sach-mau"
-            className="inline-flex items-center justify-center rounded-full bg-[#E35B77] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#EC6D87]"
+            className={buildButtonClasses({
+              variant: 'primary',
+              size: 'md',
+              className: 'px-3.5 sm:px-5',
+            })}
           >
             Bắt đầu
           </SmoothScrollLink>
+          <MobileNavMenu sampleSlug={sampleSlug} />
         </div>
       </div>
 

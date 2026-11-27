@@ -35,7 +35,7 @@ export default async function HomePage() {
   const coupleDisplay = `${MOCK_WEDDING_PHUONG_HUAN.groom_info.short_name} & ${MOCK_WEDDING_PHUONG_HUAN.bride_info.short_name}`;
 
   return (
-    <div className="min-h-screen bg-[#160F12] text-white">
+    <div data-tone="dark" className="min-h-screen bg-site-bg text-site-ink">
       {/* Khung đầu trang động: dải thiệp chạy ngang hai hàng & nút cuộn xuống danh sách mẫu */}
       <DynamicShowcaseHero
         templates={templates}
