@@ -52,12 +52,13 @@ function MarqueeInvitationCard({
       href={`/templates/${template.slug}`}
       aria-label={`Xem mẫu thiệp ${template.name}`}
       style={{ backgroundColor: bgColor }}
-      className="group relative block h-[230px] w-[164px] shrink-0 overflow-hidden rounded-xl border border-white/15 shadow-lg transition-transform duration-300 hover:scale-[1.03] sm:h-[268px] sm:w-[192px]"
+      className="group relative block h-[230px] w-[164px] shrink-0 overflow-hidden rounded-xl border border-white/15 shadow-lg transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg sm:h-[268px] sm:w-[192px]"
     >
       <img
         src={thumbSrc}
         alt={template.name}
         loading="lazy"
+        decoding="async"
         className="h-full w-full object-cover"
       />
       <div
@@ -66,19 +67,16 @@ function MarqueeInvitationCard({
       />
       <div className="absolute inset-x-0 bottom-0 p-3 text-center text-white">
         <span
-          className="inline-block rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white"
+          className="inline-block rounded-full px-2 py-0.5 text-xs font-semibold text-white"
           style={{ backgroundColor: primaryColor }}
         >
           Thiệp cưới
         </span>
-        <p
-          className="mt-1 truncate text-sm font-semibold leading-snug text-white drop-shadow-xs"
-          style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-        >
+        <p className="font-serifEditorial mt-1 truncate text-sm font-semibold leading-snug text-white drop-shadow-xs">
           {coupleDisplay}
         </p>
         <p
-          className="mt-0.5 truncate text-[10px] text-white/80"
+          className="mt-0.5 truncate text-xs text-white/85"
           style={{ textShadow: `0 1px 2px ${textColor}` }}
         >
           {template.name.split(' - ')[0]}
@@ -169,7 +167,7 @@ export function DynamicShowcaseHero({
 
       {/* Khung trình diễn dải thiệp trượt ngang bo góc theo phong cách điện ảnh */}
       <div className="mx-auto max-w-7xl px-4 pb-8 pt-1 sm:px-6 sm:pb-12">
-        <div className="marquee-showcase marquee-hero-stage overflow-hidden bg-[#181013]">
+        <div className="marquee-showcase marquee-hero-stage overflow-hidden bg-night">
           {/* Nền 2 hàng thẻ thiệp xếp thẳng hàng lướt ngang liên tục không khựng nhịp */}
           <div className="flex flex-col gap-3 py-3 sm:gap-3.5 sm:py-3.5">
             <div className="marquee-track-left">
@@ -212,7 +210,7 @@ export function DynamicShowcaseHero({
           {/* Lớp phủ ánh hồng nhẹ và chuyển sắc tối dần giúp chữ trung tâm sắc nét mà vẫn giữ màu thiệp sống động */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[#F99297]/10 mix-blend-soft-light"
+            className="pointer-events-none absolute inset-0 bg-brand-300/10 mix-blend-soft-light"
           />
           <div
             aria-hidden="true"
@@ -225,17 +223,14 @@ export function DynamicShowcaseHero({
 
           {/* Cụm tiêu đề và nút kêu gọi hành động đặt nổi chính giữa */}
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center sm:px-10">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-white/80">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-site-muted">
               {SITE_CONTACT_INFO.brandName}
             </p>
-            <h1
-              className="mt-3 max-w-3xl text-3xl font-bold leading-[1.18] text-white drop-shadow-sm sm:text-5xl lg:text-[3.35rem]"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-            >
-              Trao Lời Mời Trọn Vẹn
-              <span className="mt-1 block">Trên Từng Điểm Chạm</span>
+            <h1 className="font-serifEditorial text-balance mt-3 max-w-3xl text-4xl font-bold leading-[1.15] text-site-ink drop-shadow-sm sm:text-5xl lg:text-6xl">
+              Trao lời mời trọn vẹn{' '}
+              <span className="md:mt-1 md:block">trên từng điểm chạm</span>
             </h1>
-            <p className="mt-4 max-w-xl text-xs leading-relaxed text-white/85 sm:text-sm">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-site-ink/85 sm:text-base">
               Có nhạc nền lãng mạn – Có mã QR mừng cưới – Nhận thiệp sau 2-3 ngày. Gửi một bộ
               thông tin cưới để đổi qua mọi mẫu thiệp yêu thích tức thì.
             </p>
