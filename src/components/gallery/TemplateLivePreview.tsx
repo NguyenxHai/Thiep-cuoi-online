@@ -2,7 +2,17 @@
 
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
-import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  Field,
+  FieldHint,
+  Input,
+  Label,
+  Notice,
+} from '@/components/ui';
 import {
   formatEngagementCount,
   getTemplateDisplayCode,
@@ -10,6 +20,7 @@ import {
   type TemplateEngagementMetrics,
 } from '@/config/template-metrics';
 import type { TemplateStyleCategory, TemplateSummary } from '@/types/template.types';
+import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
 
 const STYLE_LABELS: Record<TemplateStyleCategory, string> = {
   modern: 'Hiện đại',
@@ -80,6 +91,8 @@ export function TemplateLivePreview({
   const liveDemoUrl = `/${sampleWeddingSlug}?${queryParams.toString()}`;
   const primaryColor = template.default_config.primary_color ?? '#8C3B4A';
   const templateCode = getTemplateDisplayCode(template.slug, template.sort_order);
+  const previewThumbUrl =
+    resolveTemplateAssetPublicUrl(template.thumbnail_url) || template.thumbnail_url;
 
   // Đồng bộ trạng thái tim đã bấm từ bộ nhớ trình duyệt & tăng lượt xem thật 1 lần mỗi phiên truy cập
   useEffect(() => {
@@ -278,26 +291,23 @@ export function TemplateLivePreview({
   }
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-12">
+    <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
       {/* Cột trái: Thông tin mẫu, chỉ số tương tác thật, QR xem trên điện thoại & nút đặt làm mẫu */}
       <div className="space-y-6 lg:col-span-5">
-        <div className="rounded-3xl border border-black/10 bg-white p-6 shadow-sm sm:p-7">
+        <Card variant="surface" className="rounded-3xl p-5 sm:p-7">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className="text-xs font-semibold uppercase tracking-[0.22em]"
-              style={{ color: primaryColor }}
-            >
+              aria-hidden="true"
+              className="h-2.5 w-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: primaryColor }}
+            />
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-site-accent-text">
               {STYLE_LABELS[template.style_category]}
             </span>
-            <span className="rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-[11px] font-semibold text-[#2D2426]/75">
-              Mã mẫu {templateCode}
-            </span>
+            <Badge variant="neutral">Mã mẫu {templateCode}</Badge>
           </div>
 
-          <h2
-            className="mt-2 text-2xl font-semibold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-          >
+          <h2 className="font-serifEditorial text-balance mt-2 text-2xl font-semibold text-site-ink md:text-3xl">
             {template.name}
           </h2>
 
@@ -307,10 +317,10 @@ export function TemplateLivePreview({
               type="button"
               onClick={handleToggleLike}
               aria-pressed={hasLiked}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold transition ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-surface ${
                 hasLiked
-                  ? 'border-[#E35B77] bg-[#FFF2F5] text-[#C93B5B]'
-                  : 'border-black/15 bg-[#FAF8F5] text-[#2D2426] hover:border-[#E35B77]/60'
+                  ? 'border-site-accent bg-site-accent-soft text-site-accent-soft-text'
+                  : 'border-site-line-strong bg-site-surface-soft text-site-ink hover:border-site-accent'
               }`}
             >
               <svg
@@ -318,23 +328,29 @@ export function TemplateLivePreview({
                 fill={hasLiked ? 'currentColor' : 'none'}
                 stroke="currentColor"
                 strokeWidth={1.8}
-                className="h-3.5 w-3.5"
+                className="h-4 w-4"
                 aria-hidden="true"
               >
                 <path d="M12 21s-7-4.35-9.33-8.54C.74 8.99 2.66 4.5 7 4.5c2.2 0 4.02 1.15 5 2.75C12.98 5.65 14.8 4.5 17 4.5c4.34 0 6.26 4.49 4.33 7.96C19 16.65 12 21 12 21z" />
               </svg>
-              <span>{formatEngagementCount(metrics.like_count)} lượt thích</span>
+              <span>
+                {metrics.like_count > 0
+                  ? `${formatEngagementCount(metrics.like_count)} lượt thích`
+                  : 'Thích'}
+              </span>
             </button>
 
-            <span className="rounded-full border border-black/10 bg-[#FAF8F5] px-3 py-1.5 font-medium text-[#2D2426]/80">
-              {formatEngagementCount(metrics.view_count)} lượt xem
-            </span>
+            {metrics.view_count > 0 && (
+              <Badge variant="neutral" className="min-h-[44px] px-3.5">
+                {formatEngagementCount(metrics.view_count)} lượt xem
+              </Badge>
+            )}
 
             <button
               type="button"
               onClick={handleShareTemplate}
               disabled={isUpdatingShare}
-              className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-[#FAF8F5] px-3 py-1.5 font-semibold text-[#2D2426] transition hover:border-[#8C3B4A] hover:text-[#8C3B4A] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-site-line-strong bg-site-surface-soft px-4 font-semibold text-site-ink transition hover:border-site-accent hover:text-site-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-surface disabled:opacity-60"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -343,7 +359,7 @@ export function TemplateLivePreview({
                 strokeWidth={1.8}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-3.5 w-3.5"
+                className="h-4 w-4"
                 aria-hidden="true"
               >
                 <circle cx="18" cy="5" r="3" />
@@ -352,24 +368,30 @@ export function TemplateLivePreview({
                 <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
                 <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
               </svg>
-              <span>{formatEngagementCount(metrics.share_count)} lượt chia sẻ</span>
+              <span>
+                {metrics.share_count > 0
+                  ? `${formatEngagementCount(metrics.share_count)} lượt chia sẻ`
+                  : 'Chia sẻ'}
+              </span>
             </button>
           </div>
 
           {shareNotice && (
-            <p className="mt-2.5 text-xs font-medium text-emerald-700">{shareNotice}</p>
+            <Notice variant="success" className="mt-3">
+              {shareNotice}
+            </Notice>
           )}
 
           {template.description && (
-            <p className="mt-4 text-sm leading-relaxed text-[#2D2426]/80">
+            <p className="mt-4 text-sm leading-relaxed text-site-muted">
               {template.description}
             </p>
           )}
 
           {/* Khối Dùng mẫu này để */}
-          <div className="mt-5 rounded-2xl border border-black/10 bg-[#FAF8F5] p-4">
-            <p className="text-xs font-semibold text-[#2D2426]">Dùng mẫu này để</p>
-            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#2D2426]/80">
+          <div className="mt-5 rounded-2xl border border-site-line bg-site-surface-soft p-4">
+            <p className="text-sm font-semibold text-site-ink">Dùng mẫu này để</p>
+            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-site-muted">
               {QUICK_HIGHLIGHTS.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -377,30 +399,25 @@ export function TemplateLivePreview({
           </div>
 
           {/* Ô thử cá nhân hóa tên khách mời ngay trong khung xem thử */}
-          <div className="mt-4 rounded-2xl border border-black/10 bg-[#FAF8F5] p-4">
-            <label
-              htmlFor="detail-guest-name"
-              className="block text-xs font-semibold text-[#2D2426]"
-            >
-              Thử đổi tên khách mời hiển thị trên thiệp
-            </label>
-            <input
-              id="detail-guest-name"
-              type="text"
-              value={guestName}
-              onChange={(event) => setGuestName(event.target.value)}
-              placeholder="Để trống để hiển thị mặc định Quý khách"
-              className="mt-2 w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#8C3B4A]"
-            />
-            <p className="mt-2 text-xs leading-relaxed text-[#2D2426]/65">
-              Bản xem thử sẽ cập nhật tức thời lời kính mời theo tên bạn vừa nhập.
-            </p>
+          <div className="mt-4 rounded-2xl border border-site-line bg-site-surface-soft p-4">
+            <Field>
+              <Label>Thử đổi tên khách mời hiển thị trên thiệp</Label>
+              <Input
+                type="text"
+                value={guestName}
+                onChange={(event) => setGuestName(event.target.value)}
+                placeholder="Để trống để hiển thị mặc định Quý khách"
+              />
+              <FieldHint>
+                Bản xem thử sẽ cập nhật tức thời lời kính mời theo tên bạn vừa nhập.
+              </FieldHint>
+            </Field>
           </div>
 
           {/* Khối quét QR xem trực tiếp trên điện thoại */}
           {mobileQrDataUrl && (
-            <div className="mt-4 flex items-center gap-4 rounded-2xl border border-black/10 bg-white p-3.5">
-              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-white p-1">
+            <div className="mt-4 flex items-center gap-4 rounded-2xl border border-site-line bg-site-surface p-3.5">
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-site-line bg-white p-1">
                 <img
                   data-qr-image="true"
                   src={mobileQrDataUrl}
@@ -409,91 +426,62 @@ export function TemplateLivePreview({
                 />
               </div>
               <div className="min-w-0 text-xs">
-                <p className="font-semibold text-[#2D2426]">Xem trên điện thoại</p>
-                <p className="mt-1 leading-relaxed text-[#2D2426]/70">
+                <p className="text-sm font-semibold text-site-ink">Xem trên điện thoại</p>
+                <p className="mt-1 leading-relaxed text-site-muted">
                   Mở camera hoặc Zalo quét mã QR để trải nghiệm ngay thiệp mẫu trên điện thoại của bạn.
                 </p>
               </div>
             </div>
           )}
 
-          {/* Giao diện Điện thoại (Mobile): Ẩn hoàn toàn iframe, hiển thị ảnh tĩnh và nút mở toàn màn hình */}
-          <div className="mt-6 space-y-4 md:hidden">
-            <div className="overflow-hidden rounded-2xl border border-black/10 bg-[#F5F0EB]">
+          {/* Giao diện Điện thoại (Mobile): Ẩn hoàn toàn iframe, hiển thị ảnh tĩnh */}
+          <div className="mt-6 space-y-3 md:hidden">
+            <div className="overflow-hidden rounded-2xl border border-site-line bg-site-surface-soft">
               <img
-                src={template.thumbnail_url}
+                src={previewThumbUrl}
                 alt={template.name}
+                loading="lazy"
+                decoding="async"
                 className="aspect-[4/4.3] w-full object-cover"
               />
             </div>
-
-            <a
-              href={liveDemoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center rounded-full px-6 py-4 text-sm font-semibold uppercase tracking-wider text-white shadow-md transition hover:opacity-90"
-              style={{ backgroundColor: primaryColor }}
-            >
-              Bấm để xem thử toàn màn hình
-            </a>
-            <p className="text-center text-xs text-[#2D2426]/65">
+            <p className="text-center text-xs text-site-muted">
               Bản xem thử mở sang cửa sổ mới để trải nghiệm thao tác cuộn và nhạc nền mượt mà nhất.
             </p>
           </div>
 
-          {/* Nút phụ trên máy tính để mở toàn màn hình khi cần */}
-          <div className="mt-6 hidden md:block">
-            <a
-              href={liveDemoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center rounded-full border px-5 py-3 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90"
-              style={{ borderColor: primaryColor, color: primaryColor }}
-            >
-              Mở bản xem thử sang cửa sổ mới
-            </a>
-          </div>
+          {/* Gom nút hành động: 1 nút chính Xem toàn màn hình + 1 nút phụ Đặt làm mẫu này */}
+          <div className="mt-6 space-y-3">
+            <ButtonLink href={liveDemoUrl} external variant="primary" size="lg" fullWidth>
+              Xem toàn màn hình
+            </ButtonLink>
 
-          {/* Nút Đặt làm mẫu này: mở cửa sổ nổi nhập thông tin, không gắn link chuyển thẳng sang Zalo */}
-          {onOrderClick && (
-            <div className="mt-3">
-              <button
-                type="button"
-                onClick={onOrderClick}
-                className="inline-flex w-full items-center justify-center rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-sm transition hover:opacity-90"
-                style={{ backgroundColor: primaryColor }}
-              >
+            {onOrderClick && (
+              <Button variant="secondary" size="md" fullWidth onClick={onOrderClick}>
                 Đặt làm mẫu này
-              </button>
-            </div>
-          )}
-
-          <div className="mt-3">
-            <ZaloConsultButton className="w-full py-3.5" />
+              </Button>
+            )}
           </div>
-        </div>
+        </Card>
 
         {/* Danh sách tính năng tích hợp đầy đủ trên mẫu */}
-        <div className="rounded-3xl border border-black/10 bg-white p-6 shadow-sm sm:p-7">
-          <h3
-            className="text-lg font-semibold text-[#2D2426]"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-          >
+        <Card variant="surface" className="rounded-3xl p-5 sm:p-7">
+          <h3 className="font-serifEditorial text-lg font-semibold text-site-ink md:text-xl">
             Trọn bộ tính năng có sẵn trong mẫu
           </h3>
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-xs leading-relaxed text-[#2D2426]/80 sm:text-sm">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-site-muted">
             {FEATURE_ITEMS.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
-        </div>
+        </Card>
       </div>
 
       {/* Cột phải (Giao diện Máy tính): Khung giả lập điện thoại cố định 375px x 812px bọc iframe */}
       <div className="hidden md:flex md:flex-col md:items-center lg:col-span-7">
-        <div className="rounded-[3rem] border-[10px] border-[#251E20] bg-[#251E20] p-2.5 shadow-2xl">
+        <div className="rounded-[3rem] border-[10px] border-phone-frame bg-phone-frame p-2.5 shadow-2xl">
           {/* Thanh tai thỏ giả lập mặt trước điện thoại */}
-          <div className="mx-auto mb-2.5 flex w-24 items-center justify-center gap-2 rounded-full bg-[#151112] py-1">
+          <div className="mx-auto mb-2.5 flex w-24 items-center justify-center gap-2 rounded-full bg-phone-notch py-1">
             <span className="h-1.5 w-10 rounded-full bg-white/25" />
             <span className="h-2 w-2 rounded-full bg-white/25" />
           </div>
@@ -513,7 +501,7 @@ export function TemplateLivePreview({
           <div className="mx-auto mt-2.5 h-1 w-28 rounded-full bg-white/30" />
         </div>
 
-        <p className="mt-4 text-xs text-[#2D2426]/70">
+        <p className="mt-4 text-xs text-site-muted">
           Khung mô phỏng chuẩn màn hình điện thoại (375 x 812) — Bấm trực tiếp vào phong bì bên trong để mở thiệp.
         </p>
       </div>
