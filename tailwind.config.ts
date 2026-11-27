@@ -68,6 +68,10 @@ const config: Config = {
           DEFAULT: '#B45309',
           soft: '#FFFBEB',
         },
+        phone: {
+          frame: '#251E20',
+          notch: '#151112',
+        },
       },
       fontFamily: {
         headingTheme: ['var(--t-font-heading)', 'Georgia', 'serif'],
