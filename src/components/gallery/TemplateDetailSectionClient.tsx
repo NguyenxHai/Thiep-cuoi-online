@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { SectionHeading } from '@/components/ui';
 import {
   PRICING_PACKAGE_LIST,
   PRICING_PACKAGES,
@@ -89,15 +90,12 @@ export function TemplateDetailSectionClient({
     <>
       {/* PHẦN 1: PHẦN XEM THỬ */}
       <section aria-labelledby="preview-section-heading">
-        <div className="mb-6 border-b border-black/10 pb-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8C3B4A]">Phần 1</p>
-          <h2
+        <div className="mb-6 border-b border-site-line pb-4">
+          <SectionHeading
             id="preview-section-heading"
-            className="mt-1 text-xl font-semibold sm:text-2xl"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-          >
-            Trải Nghiệm Bản Xem Thử Thiệp Cưới
-          </h2>
+            title="Xem thử thiệp"
+            description="Thử nhập tên khách mời và trải nghiệm trực tiếp giao diện mẫu thiệp."
+          />
         </div>
 
         <TemplateLivePreview
@@ -110,21 +108,15 @@ export function TemplateDetailSectionClient({
       {/* PHẦN 2: PHẦN BẢNG GIÁ SO SÁNH BA GÓI DỊCH VỤ */}
       <section
         aria-labelledby="pricing-section-heading"
-        className="rounded-3xl border border-black/10 bg-white p-6 shadow-sm sm:p-10"
+        className="rounded-3xl border border-site-line bg-site-surface p-5 shadow-sm sm:p-10"
       >
-        <div className="border-b border-black/10 pb-5 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8C3B4A]">Phần 2</p>
-          <h2
+        <div className="border-b border-site-line pb-5">
+          <SectionHeading
             id="pricing-section-heading"
-            className="mt-1 text-2xl font-semibold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-          >
-            Bảng So Sánh Ba Gói Dịch Vụ
-          </h2>
-          <p className="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-[#2D2426]/75">
-            Tất cả các gói đều áp dụng cho mẫu {template.name} với đầy đủ mọi tính năng tương tác.
-            Gói Premium bổ sung tùy chọn số lượng ảnh, thiết kế theo ý tưởng riêng và 1 video dưới 30 giây.
-          </p>
+            title="Bảng giá"
+            description={`Tất cả các gói đều áp dụng cho mẫu ${template.name} với đầy đủ mọi tính năng tương tác. ${vipPkg.name} bổ sung tùy chọn số lượng ảnh, thiết kế theo ý tưởng riêng và 1 video dưới 30 giây.`}
+            align="center"
+          />
         </div>
 
         {/* Ba thẻ gói tổng quan */}

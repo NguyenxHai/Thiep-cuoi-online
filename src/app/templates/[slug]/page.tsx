@@ -1,18 +1,26 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteFooter } from '@/components/gallery/SiteFooter';
 import { TemplateDetailSectionClient } from '@/components/gallery/TemplateDetailSectionClient';
+import { ButtonLink, SectionHeading } from '@/components/ui';
 import { getZaloConsultUrl } from '@/config/env';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
 import {
   loadEffectivePricingPackageList,
   loadTemplateSummaryBySlug,
 } from '@/services/wedding-data-loader';
+import type { TemplateStyleCategory } from '@/types/template.types';
 
 interface TemplateDetailPageProps {
   params: Promise<{ slug: string }>;
 }
+
+const STYLE_LABELS: Record<TemplateStyleCategory, string> = {
+  modern: 'Mẫu thiệp Hiện đại',
+  traditional: 'Mẫu thiệp Truyền thống',
+  chibi: 'Mẫu thiệp Chibi',
+  minimalist: 'Mẫu thiệp Tối giản',
+};
 
 export const dynamic = 'force-dynamic';
 
@@ -49,27 +57,21 @@ export default async function TemplateDetailPage({ params }: TemplateDetailPageP
   const zaloUrl = getZaloConsultUrl();
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] px-4 py-8 text-[#2D2426] sm:py-12">
-      <div className="mx-auto max-w-6xl space-y-16">
+    <div className="min-h-screen bg-site-bg pt-6 text-site-ink sm:pt-10">
+      <div className="mx-auto w-full max-w-6xl space-y-12 px-4 sm:px-6 md:space-y-16 lg:px-8">
         {/* Thanh điều hướng quay lại */}
         <div>
-          <Link
-            href="/"
-            className="inline-flex items-center rounded-full border border-black/15 bg-white px-4 py-2 text-xs font-semibold text-[#2D2426] transition hover:border-[#8C3B4A] hover:text-[#8C3B4A]"
-          >
+          <ButtonLink href="/#danh-sach-mau" variant="ghost" size="md" className="-ml-4">
             Quay lại danh mục mẫu thiệp
-          </Link>
+          </ButtonLink>
 
-          <div className="mt-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#8C3B4A]">
-              Chi Tiết Mẫu Thiệp Cưới
-            </p>
-            <h1
-              className="mt-2 text-3xl font-semibold sm:text-4xl"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-            >
-              Xem Thử Thực Tế &amp; Lựa Chọn Gói Dịch Vụ
-            </h1>
+          <div className="mt-4">
+            <SectionHeading
+              as="h1"
+              eyebrow={STYLE_LABELS[template.style_category] ?? 'Mẫu thiệp cưới'}
+              title={template.name}
+              description={template.description ?? undefined}
+            />
           </div>
         </div>
 
@@ -81,7 +83,7 @@ export default async function TemplateDetailPage({ params }: TemplateDetailPageP
         />
       </div>
 
-      <SiteFooter />
+      <SiteFooter sampleSlug={sampleSlug} />
     </div>
   );
 }
