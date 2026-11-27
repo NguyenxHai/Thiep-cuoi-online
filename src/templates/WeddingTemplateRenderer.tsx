@@ -152,7 +152,8 @@ export function WeddingTemplateRenderer({
 
   if (
     layoutVariant === 'giay-do-xe-anh' ||
-    payload.template.slug === 'giay-do-xe-anh'
+    payload.template.slug === 'giay-do-xe-anh' ||
+    payload.template.slug === 'thiep-cuoi-7'
   ) {
     return (
       <GiayDoXeAnhTemplate
@@ -179,7 +180,8 @@ export function WeddingTemplateRenderer({
 
   if (
     layoutVariant === 'chibi-chu-hy-cam' ||
-    payload.template.slug === 'chibi-chu-hy-cam'
+    payload.template.slug === 'chibi-chu-hy-cam' ||
+    payload.template.slug === 'thiep-cuoi-158'
   ) {
     return (
       <ChibiChuHyCamTemplate

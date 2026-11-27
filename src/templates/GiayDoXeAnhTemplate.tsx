@@ -115,7 +115,7 @@ export function GiayDoXeAnhTemplate({
               {/* Tên cặp đôi & Tagline */}
               <div className="space-y-1 mb-6">
                 <span className="text-[10px] tracking-[0.3em] uppercase text-white/70 block">
-                  From Hanoi With Love ❤️
+                  From Hanoi With Love
                 </span>
                 <h1 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-wide">
                   {groomShortName} <span className="text-[#F5C26B] font-light">&amp;</span> {brideShortName}
@@ -176,7 +176,7 @@ export function GiayDoXeAnhTemplate({
                     “Với xác suất gặp nhau chỉ 0.00487, chúng mình đã vượt qua mọi rào cản để cùng nhau bước vào hành trình phiêu lưu trọn đời.”
                   </span>
                   <span className="block text-center text-xs font-mono uppercase tracking-widest text-[#731724]">
-                    Lâu lắm rồi không gặp, đám cưới mình nhất định phải tới nha! ❤️
+                    Lâu lắm rồi không gặp, đám cưới mình nhất định phải tới nha!
                   </span>
                 </p>
               </div>
@@ -236,7 +236,7 @@ export function GiayDoXeAnhTemplate({
                   At this moment
                 </p>
                 <p className="text-sm sm:text-base font-serif italic text-white leading-relaxed">
-                  “Ngay giây phút này, chúng ta vừa yêu, và vừa được yêu.” 💕
+                  “Ngay giây phút này, chúng ta vừa yêu, và vừa được yêu.”
                 </p>
               </div>
             </section>

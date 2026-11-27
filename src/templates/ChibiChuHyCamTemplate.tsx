@@ -415,7 +415,6 @@ export function ChibiChuHyCamTemplate({
             <section id="notes" className="py-10 px-4 max-w-xl mx-auto">
               <div className="p-6 rounded-3xl bg-gradient-to-br from-[#FFF3E0] to-[#FFE0B2] border border-[#FFCC80] shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
-                  <span className="text-xl">💌</span>
                   <h3 className="text-lg font-bold text-[#BF360C]">Lưu Ý Nhỏ Cho Bạn</h3>
                 </div>
                 <ul className="text-xs sm:text-sm text-[#5D4037] space-y-2.5 leading-relaxed list-disc pl-5">

@@ -257,7 +257,7 @@ export function buildWeddingThemeCssVars(options: {
     };
   }
 
-  if (layoutVariant === 'giay-do-xe-anh') {
+  if (layoutVariant === 'giay-do-xe-anh' || layoutVariant === 'thiep-cuoi-7') {
     return {
       '--t-font-heading': 'var(--font-playfair), Georgia, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
@@ -329,7 +329,7 @@ export function buildWeddingThemeCssVars(options: {
     };
   }
 
-  if (layoutVariant === 'chibi-chu-hy-cam') {
+  if (layoutVariant === 'chibi-chu-hy-cam' || layoutVariant === 'thiep-cuoi-158') {
     return {
       '--t-font-heading': 'var(--font-playfair), cursive, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
