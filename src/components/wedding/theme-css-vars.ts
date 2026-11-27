@@ -149,6 +149,42 @@ export function buildWeddingThemeCssVars(options: {
     };
   }
 
+  if (layoutVariant === 'to-duyen-xanh') {
+    return {
+      '--t-font-heading': 'var(--font-playfair), var(--font-cormorant), Georgia, serif',
+      '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
+      '--t-bg-primary': '#FFFFFF',
+      '--t-bg-primary-rgb': '255 255 255',
+      '--t-bg-surface': '#FAF9F5',
+      '--t-bg-surface-rgb': '250 249 245',
+      '--t-text-primary': '#1A3500',
+      '--t-text-primary-rgb': '26 53 0',
+      '--t-text-muted': '#7D9663',
+      '--t-text-muted-rgb': '125 150 99',
+      '--t-accent': '#5E813C',
+      '--t-accent-rgb': '94 129 60',
+      '--t-accent-text': '#FFFFFF',
+      '--t-accent-text-rgb': '255 255 255',
+      '--t-accent-soft': '#F3F7EA',
+      '--t-border-color': 'rgba(94, 129, 60, 0.22)',
+      '--t-border-muted': 'rgba(94, 129, 60, 0.12)',
+      '--t-ring-accent': '#5E813C',
+      '--t-border-width': '1px',
+      '--t-radius-card': '16px',
+      '--t-radius-button': '9999px',
+      '--t-card-shadow': '0 8px 24px rgba(26, 53, 0, 0.08)',
+      '--t-overlay-opacity': '0.3',
+      '--t-splash-backdrop': '#2F4335',
+      '--t-splash-card': '#FFFFFF',
+      '--t-splash-text': '#1A3500',
+      '--t-splash-accent': '#5E813C',
+      '--t-splash-button-bg': '#5E813C',
+      '--t-splash-button-text': '#FFFFFF',
+      '--t-desktop-backdrop': '#2A3A2F',
+      '--t-desktop-frame-bg': '#FFFFFF',
+    };
+  }
+
   if (layoutVariant === 'song-hy-hong-lien') {
     return {
       '--t-font-heading': 'var(--font-cormorant), var(--font-playfair), Georgia, serif',

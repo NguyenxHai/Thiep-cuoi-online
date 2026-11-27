@@ -12,6 +12,37 @@ import type { PublicWishDto, WishRecord } from '../types/wish.types.js';
 
 export const MOCK_TEMPLATES: TemplateRecord[] = [
   {
+    id: '8f9b621e-c124-4ad1-9ef5-188b02f56d01',
+    name: 'Tơ Duyên - Xanh',
+    slug: 'to-duyen-xanh',
+    description:
+      'Thiệp cưới phong cách tạp chí thời trang hiện đại với dải lụa xanh rêu uốn lượn, hoa rum trắng ngà tinh khôi, bố cục ảnh đôi polaroid nghệ thuật và gam màu xanh rêu thiên nhiên thanh lịch.',
+    thumbnail_url: '/templates/to-duyen-xanh/thumb.webp',
+    demo_url: '/phuong-huan-wedding?template=to-duyen-xanh',
+    style_category: 'modern',
+    features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
+    default_config: {
+      primary_color: '#5E813C',
+      secondary_color: '#A9BE86',
+      background_color: '#FFFFFF',
+      text_color: '#1A3500',
+      heading_font: 'Playfair Display',
+      body_font: 'Be Vietnam Pro',
+      layout_variant: 'to-duyen-xanh',
+    },
+    status: 'published',
+    render_mode: 'static',
+    schema_version: 1,
+    config: {},
+    background_path: null,
+    sort_order: 1,
+    view_count: 51200,
+    like_count: 0,
+    share_count: 2840,
+    created_at: '2026-11-28T00:00:00.000Z',
+    updated_at: '2026-11-28T00:00:00.000Z',
+  },
+  {
     id: '448f3260-a1a5-45f2-8ade-86a2065a1888',
     name: 'Song Hỷ - Hồng Liên',
     slug: 'song-hy-hong-lien',
