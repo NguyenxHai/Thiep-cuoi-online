@@ -166,7 +166,7 @@ export function DynamicShowcaseHero({
       </div>
 
       {/* Khung trình diễn dải thiệp trượt ngang bo góc theo phong cách điện ảnh */}
-      <div className="mx-auto max-w-7xl px-4 pb-8 pt-1 sm:px-6 sm:pb-12">
+      <div className="mx-auto max-w-7xl px-4 pb-10 pt-1 sm:px-6 sm:pb-14">
         <div className="marquee-showcase marquee-hero-stage overflow-hidden bg-night">
           {/* Nền 2 hàng thẻ thiệp xếp thẳng hàng lướt ngang liên tục không khựng nhịp */}
           <div className="flex flex-col gap-3 py-3 sm:gap-3.5 sm:py-3.5">
@@ -252,72 +252,7 @@ export function DynamicShowcaseHero({
         </div>
       </div>
 
-      {/* Khối con số nổi bật minh họa độ tin dùng (phần nền tối nối tiếp khung trình diễn) */}
-      <section
-        aria-label="Thống kê mức độ tin chọn"
-        className="mx-auto max-w-6xl px-4 pb-14 pt-6 text-center sm:px-6 sm:pb-16"
-      >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#E35B77]">
-          Những Con Số Công Khai
-        </p>
-        <h2
-          className="mt-2.5 text-2xl font-bold text-white sm:text-3xl lg:text-4xl"
-          style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-        >
-          Được các cặp đôi tin chọn
-        </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-white/75 sm:text-sm">
-          Kho thiết kế luôn được làm mới theo xu hướng cưới hiện đại, cùng sự hài lòng của đông
-          đảo cặp đôi đã sử dụng {SITE_CONTACT_INFO.brandName}.
-        </p>
-
-        <div className="mt-8 grid gap-4 sm:grid-cols-3 sm:gap-5">
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#241A1D] px-6 py-7 shadow-lg">
-            <p className="text-3xl font-bold tracking-tight text-white sm:text-4xl">188+</p>
-            <p className="mt-2 text-xs text-white/75">
-              mẫu thiết kế và biến thể phong cách sẵn sàng
-            </p>
-            <SmoothScrollLink
-              href="#danh-sach-mau"
-              className="mt-3 text-xs font-semibold text-[#F06C88] transition hover:underline"
-            >
-              Xem kho mẫu
-            </SmoothScrollLink>
-          </div>
-
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#241A1D] px-6 py-7 shadow-lg">
-            <p className="text-3xl font-bold tracking-tight text-white sm:text-4xl">280+</p>
-            <p className="mt-2 text-xs text-white/75">
-              lượt phản hồi tích cực từ các gia đình &amp; cặp đôi
-            </p>
-            <a
-              href={SITE_CONTACT_INFO.zaloHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 text-xs font-semibold text-[#F06C88] transition hover:underline"
-            >
-              Xem đánh giá &amp; tư vấn
-            </a>
-          </div>
-
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#241A1D] px-6 py-7 shadow-lg">
-            <p className="text-3xl font-bold tracking-tight text-white sm:text-4xl">50.000+</p>
-            <p className="mt-2 text-xs text-white/75">
-              lời chúc và tấm thiệp đã gửi tới khách mời
-            </p>
-            <Link
-              href={`/${sampleSlug}`}
-              className="mt-3 text-xs font-semibold text-[#F06C88] transition hover:underline"
-            >
-              Xem thiệp tiêu biểu
-            </Link>
-          </div>
-        </div>
-
-        <p className="mt-5 text-[11px] text-white/45">
-          Số liệu minh họa cập nhật 11/2026.
-        </p>
-      </section>
+      {/* Khối con số nổi bật minh họa độ tin dùng (phần nền tối nối tiếp khung trình diễn) — Đã bỏ theo QĐ-01 (phương án A), sẽ khôi phục theo phương án B khi có số liệu xác thực */}
     </div>
   );
 }
