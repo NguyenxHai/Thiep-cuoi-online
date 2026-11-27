@@ -13,3 +13,7 @@ Thư mục này chứa các khối giao diện tái sử dụng dùng chung cho 
 7. **Hộp mừng cưới**: Hộp thoại hoặc khu vực hiển thị thông tin ngân hàng và ảnh mã chuyển khoản thuần (hỗ trợ nhấn giữ để lưu trên điện thoại) của Nhà Trai và Nhà Gái, kèm cả nút sao chép số tài khoản có cơ chế dự phòng cho trình duyệt tích hợp và nút tải mã chuyển khoản về máy.
 8. **Thông tin hai lễ và Chỉ đường**: Trình bày tách biệt nghi lễ Nhà Trai và Nhà Gái cùng nút mở bản đồ chỉ đường.
 9. **Sổ lưu bút và Xác nhận tham dự**: Biểu mẫu cho phép khách gửi xác nhận tham dự theo từng bên gia đình kèm lời chúc tùy chọn và xem danh sách lời chúc đã duyệt.
+
+## Thư viện Thành phần Dùng chung cho Lớp Nền tảng (`src/components/ui`)
+
+Thư mục `src/components/ui/` cung cấp bộ thành phần chuẩn hóa (nút bấm, trường nhập liệu, thẻ nội dung, nhãn trạng thái, hộp thoại, thẻ chuyển mục, thông báo, hiển thị giá và khung điện thoại) áp dụng cho trang chủ, chi tiết mẫu, cổng khách hàng, quản trị và trang lỗi theo [Quy chuẩn giao diện](../../docs/design-system.md). Xem chi tiết tại `src/components/ui/README.md`.
