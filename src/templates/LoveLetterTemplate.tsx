@@ -640,7 +640,7 @@ export function LoveLetterTemplate({
 
                 {/* Bong bóng lời chúc trôi nổi gọn một dòng phía trên thanh điều khiển đáy */}
                 {isOpened && showFloatingWishes && bubbleWishes.length > 0 && (
-                  <div className="pointer-events-none fixed bottom-[64px] left-3 z-30 flex max-w-[250px] flex-col gap-1 sm:left-auto sm:ml-4 sm:max-w-[270px]">
+                  <div className="pointer-events-none fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-3 z-30 flex max-w-[250px] flex-col gap-1 sm:left-auto sm:ml-4 sm:max-w-[270px]">
                     {bubbleWishes.map((wish) => (
                       <div
                         key={wish.id}
@@ -656,7 +656,7 @@ export function LoveLetterTemplate({
 
                 {/* Thanh tương tác nổi đáy màn hình: RSVP - Gửi lời chúc - Bắn tim - Hộp quà - Tự cuộn */}
                 {isOpened && (
-                  <div className="fixed bottom-3 left-1/2 z-40 flex w-[94%] max-w-[420px] -translate-x-1/2 items-center justify-between gap-1.5 rounded-full border border-black/10 bg-[#424242]/80 px-2.5 py-1.5 text-white shadow-xl backdrop-blur-md">
+                  <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[94%] max-w-[420px] -translate-x-1/2 items-center justify-between gap-1.5 rounded-full border border-black/10 bg-[#424242]/80 px-2.5 py-1.5 text-white shadow-xl backdrop-blur-md">
                     <SmoothScrollLink
                       href="#so-luu-but"
                       className="inline-flex h-8 shrink-0 items-center justify-center rounded-full bg-[#F0D497] px-2.5 text-[10px] font-bold uppercase tracking-wide text-[#2A3A29] transition hover:scale-105"
