@@ -165,7 +165,7 @@ export default async function HomePage() {
                   <div className="mt-6 border-t border-white/10 pt-4">
                     <Link
                       href={`/${sampleSlug}`}
-                      className={`inline-flex w-full items-center justify-center rounded-full py-2.5 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90 ${
+                      className={`inline-flex w-full items-center justify-center rounded-full px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-wider leading-snug transition hover:opacity-90 ${
                         isVip || isPremium
                           ? 'bg-[#E35B77] text-white'
                           : 'border border-[#F06C88]/50 text-[#F06C88] hover:bg-white/5'

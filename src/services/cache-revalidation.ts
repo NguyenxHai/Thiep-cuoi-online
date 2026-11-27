@@ -8,12 +8,12 @@ export function revalidateWeddingCache(options: { slug?: string | null; weddingI
   try {
     if (slug?.trim()) {
       const cleanSlug = slug.trim();
-      revalidateTag(`wedding:${cleanSlug}`);
+      revalidateTag(`wedding:${cleanSlug}`, { expire: 0 });
       revalidatePath(`/thiep/${cleanSlug}`);
       revalidatePath(`/${cleanSlug}`);
     }
     if (weddingId?.trim()) {
-      revalidateTag(`wedding-id:${weddingId.trim()}`);
+      revalidateTag(`wedding-id:${weddingId.trim()}`, { expire: 0 });
     }
   } catch {
     // Bỏ qua khi chạy ngoài ngữ cảnh yêu cầu Next.js (ví dụ kịch bản kiểm thử độc lập)
@@ -25,8 +25,8 @@ export function revalidateWeddingCache(options: { slug?: string | null; weddingI
  */
 export function revalidateCatalogAndPricingCache(): void {
   try {
-    revalidateTag('templates');
-    revalidateTag('pricing');
+    revalidateTag('templates', { expire: 0 });
+    revalidateTag('pricing', { expire: 0 });
     revalidatePath('/');
     revalidatePath('/templates');
   } catch {
@@ -46,7 +46,7 @@ export function revalidateTemplateCache(
   } = {},
 ): void {
   try {
-    revalidateTag('templates');
+    revalidateTag('templates', { expire: 0 });
     revalidatePath('/');
     revalidatePath('/templates');
 
@@ -59,7 +59,7 @@ export function revalidateTemplateCache(
     }
 
     for (const templateSlug of templateSlugs) {
-      revalidateTag(`template:${templateSlug}`);
+      revalidateTag(`template:${templateSlug}`, { expire: 0 });
       revalidatePath(`/templates/${templateSlug}`);
     }
 
