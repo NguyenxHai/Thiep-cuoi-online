@@ -12,6 +12,37 @@ import type { PublicWishDto, WishRecord } from '../types/wish.types.js';
 
 export const MOCK_TEMPLATES: TemplateRecord[] = [
   {
+    id: '7a8b421c-d325-4fe2-9fa6-288c02f56d02',
+    name: 'Hoa Lụa - Nâu',
+    slug: 'hoa-lua-nau',
+    description:
+      'Thiệp cưới phong cách lụa mềm quý phái với dải lụa nâu óng ả uốn lượn, đóa hoa lụa thanh tao, sắc nâu ấm thượng lưu và bố cục tạp chí sang trọng.',
+    thumbnail_url: '/templates/hoa-lua-nau/thumb.webp',
+    demo_url: '/phuong-huan-wedding?template=hoa-lua-nau',
+    style_category: 'modern',
+    features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
+    default_config: {
+      primary_color: '#7A4A33',
+      secondary_color: '#996247',
+      background_color: '#FAF3EA',
+      text_color: '#3E271D',
+      heading_font: 'Playfair Display',
+      body_font: 'Be Vietnam Pro',
+      layout_variant: 'hoa-lua-nau',
+    },
+    status: 'published',
+    render_mode: 'static',
+    schema_version: 1,
+    config: {},
+    background_path: null,
+    sort_order: 1,
+    view_count: 48600,
+    like_count: 0,
+    share_count: 2430,
+    created_at: '2026-11-28T00:00:00.000Z',
+    updated_at: '2026-11-28T00:00:00.000Z',
+  },
+  {
     id: '8f9b621e-c124-4ad1-9ef5-188b02f56d01',
     name: 'Tơ Duyên - Xanh',
     slug: 'to-duyen-xanh',

@@ -55,6 +55,9 @@ const SongHyHongLienTemplate = dynamic(() =>
 const ToDuyenXanhTemplate = dynamic(() =>
   import('./ToDuyenXanhTemplate').then((mod) => mod.ToDuyenXanhTemplate),
 );
+const HoaLuaNauTemplate = dynamic(() =>
+  import('./HoaLuaNauTemplate').then((mod) => mod.HoaLuaNauTemplate),
+);
 
 interface WeddingTemplateRendererProps {
   payload: RenderedWeddingPayload;
@@ -84,6 +87,19 @@ export function WeddingTemplateRenderer({
 
   const styleCategory = payload.template.style_category;
   const layoutVariant = payload.template.default_config?.layout_variant;
+
+  if (
+    layoutVariant === 'hoa-lua-nau' ||
+    payload.template.slug === 'hoa-lua-nau'
+  ) {
+    return (
+      <HoaLuaNauTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (
     layoutVariant === 'to-duyen-xanh' ||
