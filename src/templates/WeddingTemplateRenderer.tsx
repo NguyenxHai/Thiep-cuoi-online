@@ -43,6 +43,9 @@ const ChibiSweetTemplate = dynamic(() =>
 const ModernElegantTemplate = dynamic(() =>
   import('./ModernElegantTemplate').then((mod) => mod.ModernElegantTemplate),
 );
+const KhungDemDiuEmTemplate = dynamic(() =>
+  import('./KhungDemDiuEmTemplate').then((mod) => mod.KhungDemDiuEmTemplate),
+);
 
 interface WeddingTemplateRendererProps {
   payload: RenderedWeddingPayload;
@@ -72,6 +75,19 @@ export function WeddingTemplateRenderer({
 
   const styleCategory = payload.template.style_category;
   const layoutVariant = payload.template.default_config?.layout_variant;
+
+  if (
+    layoutVariant === 'khung-dem-diu-em' ||
+    payload.template.slug === 'khung-dem-diu-em'
+  ) {
+    return (
+      <KhungDemDiuEmTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (
     layoutVariant === 'crimson-double-happiness' ||

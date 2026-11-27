@@ -12,6 +12,37 @@ import type { PublicWishDto, WishRecord } from '../types/wish.types.js';
 
 export const MOCK_TEMPLATES: TemplateRecord[] = [
   {
+    id: 'cbb0cfb6-a823-4966-abed-9fb9aee38610',
+    name: 'Khung Đêm Dịu Êm',
+    slug: 'khung-dem-diu-em',
+    description:
+      'Thiệp cưới phong cách hiện đại tối giản với tông xanh lá dịu mát, điểm nhấn là khung ảnh oval lãng mạn, hiệu ứng bụi sáng đêm và bố cục chữ thanh lịch.',
+    thumbnail_url: '/templates/khung-dem-diu-em/thumb.jpg',
+    demo_url: '/phuong-huan-wedding?template=khung-dem-diu-em',
+    style_category: 'modern',
+    features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
+    default_config: {
+      primary_color: '#4A6B5D',
+      secondary_color: '#E8EDE9',
+      background_color: '#FAF9F6',
+      text_color: '#1E2E27',
+      heading_font: 'Playfair Display',
+      body_font: 'Be Vietnam Pro',
+      layout_variant: 'khung-dem-diu-em',
+    },
+    status: 'published',
+    render_mode: 'static',
+    schema_version: 1,
+    config: {},
+    background_path: null,
+    sort_order: 1,
+    view_count: 35890,
+    like_count: 0,
+    share_count: 1890,
+    created_at: '2026-11-27T00:00:00.000Z',
+    updated_at: '2026-11-27T00:00:00.000Z',
+  },
+  {
     id: '11111111-1111-4111-8111-111111111112',
     name: 'Đỏ Vàng Chữ Hỷ - Song Long',
     slug: 'crimson-double-happiness',
