@@ -74,17 +74,17 @@ const config: Config = {
         },
       },
       fontFamily: {
-        serif: ['var(--font-lora)', 'var(--font-playfair)', 'Georgia', 'serif'],
+        serif: ['var(--font-lora)', 'var(--font-playfair)', '"Times New Roman"', 'Times', 'serif'],
         sans: ['var(--font-be-vietnam)', 'system-ui', 'sans-serif'],
-        headingTheme: ['var(--t-font-heading)', 'Georgia', 'serif'],
+        headingTheme: ['var(--t-font-heading)', '"Times New Roman"', 'Times', 'serif'],
         bodyTheme: ['var(--t-font-body)', 'system-ui', 'sans-serif'],
-        serifEditorial: ['var(--font-playfair)', 'Georgia', 'serif'],
-        serifClassic: ['var(--font-cormorant)', 'Georgia', 'serif'],
-        serifLora: ['var(--font-lora)', 'Georgia', 'serif'],
+        serifEditorial: ['var(--font-playfair)', '"Times New Roman"', 'Times', 'serif'],
+        serifClassic: ['var(--font-cormorant)', '"Times New Roman"', 'Times', 'serif'],
+        serifLora: ['var(--font-lora)', '"Times New Roman"', 'Times', 'serif'],
         sansModern: ['var(--font-be-vietnam)', 'system-ui', 'sans-serif'],
         roundedCute: ['var(--font-quicksand)', 'var(--font-be-vietnam)', 'sans-serif'],
         sansClean: ['var(--font-plus-jakarta)', 'var(--font-be-vietnam)', 'sans-serif'],
-        scriptRomantic: ['var(--font-dancing-script)', 'var(--font-playfair)', 'serif'],
+        scriptRomantic: ['var(--font-dancing-script)', 'var(--font-playfair)', '"Times New Roman"', 'serif'],
       },
       keyframes: {
         'fade-in-up': {

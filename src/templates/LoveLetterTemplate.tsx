@@ -93,7 +93,7 @@ function LoveLetterCalendarSection({ event }: { event: WeddingEventDetail }) {
       <ScrollReveal variant="text-reveal">
         <h2
           className="text-[34px] italic leading-tight text-[#980404]"
-          style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+          style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
         >
           Time
         </h2>
@@ -110,7 +110,7 @@ function LoveLetterCalendarSection({ event }: { event: WeddingEventDetail }) {
         <div className="mx-auto mt-6 max-w-[330px]">
           <p
             className="mb-3 text-base font-medium text-[#424242]"
-            style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+            style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
           >
             {calendar.monthLabel}
           </p>
@@ -129,7 +129,7 @@ function LoveLetterCalendarSection({ event }: { event: WeddingEventDetail }) {
                     <FingerprintHeartStamp />
                     <span
                       className="absolute text-[12px] font-bold text-[#980404]"
-                      style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                     >
                       {cell.day}
                     </span>
@@ -137,7 +137,7 @@ function LoveLetterCalendarSection({ event }: { event: WeddingEventDetail }) {
                 ) : (
                   <span
                     className="text-[13px] text-[#666666]"
-                    style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                   >
                     {cell.day}
                   </span>
@@ -310,7 +310,7 @@ export function LoveLetterTemplate({
                   >
                     <h1
                       className="text-[46px] italic leading-tight text-[#424242] sm:text-[54px]"
-                      style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                      style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
                     >
                       Save the Date
                     </h1>
@@ -349,7 +349,7 @@ export function LoveLetterTemplate({
                   >
                     <p
                       className="text-[34px] italic leading-none text-[#424242]"
-                      style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                      style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
                     >
                       Happy Wedding
                     </p>
@@ -366,7 +366,7 @@ export function LoveLetterTemplate({
                   <ScrollReveal variant="text-reveal">
                     <h2
                       className="text-[34px] italic text-[#980404]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       Invitation
                     </h2>
@@ -393,7 +393,7 @@ export function LoveLetterTemplate({
                         <p className="text-xs font-medium text-[#980404]">Chú rể:</p>
                         <p
                           className="mt-0.5 text-xl font-medium text-[#424242]"
-                          style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                          style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                         >
                           {wedding.groom_info.short_name}
                         </p>
@@ -403,7 +403,7 @@ export function LoveLetterTemplate({
                         <p className="text-xs font-medium text-[#980404]">Cô dâu:</p>
                         <p
                           className="mt-0.5 text-xl font-medium text-[#424242]"
-                          style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                          style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                         >
                           {wedding.bride_info.short_name}
                         </p>
@@ -562,7 +562,7 @@ export function LoveLetterTemplate({
                     <ScrollReveal variant="text-reveal">
                       <h2
                         className="text-[34px] italic text-[#980404]"
-                        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                       >
                         Address
                       </h2>
@@ -631,7 +631,7 @@ export function LoveLetterTemplate({
                 <footer className="px-6 pb-8 pt-6 text-center">
                   <p
                     className="text-[36px] italic leading-tight text-[#980404]"
-                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
                     Thank you
                   </p>

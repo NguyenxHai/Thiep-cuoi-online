@@ -56,9 +56,9 @@
     y="350"
     text-anchor="middle"
     fill="#E9CE9E"
-    font-family="'Playfair Display', 'Lora', 'Times New Roman', serif"
+    font-family="'Times New Roman', Times, serif"
     font-size="44"
-    font-style="italic"
+    font-weight="bold"
   >
     Đức Huấn
   </text>
@@ -67,9 +67,9 @@
     y="404"
     text-anchor="middle"
     fill="#D9BC86"
-    font-family="'Playfair Display', 'Lora', 'Times New Roman', serif"
-    font-size="26"
-    font-style="italic"
+    font-family="'Times New Roman', Times, serif"
+    font-size="28"
+    font-weight="bold"
   >
     &amp;
   </text>
@@ -78,9 +78,9 @@
     y="464"
     text-anchor="middle"
     fill="#E9CE9E"
-    font-family="'Playfair Display', 'Lora', 'Times New Roman', serif"
+    font-family="'Times New Roman', Times, serif"
     font-size="44"
-    font-style="italic"
+    font-weight="bold"
   >
     Minh Phương
   </text>

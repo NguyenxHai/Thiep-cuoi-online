@@ -532,7 +532,7 @@ export function BurgundyGiftEnvelopeTrigger({ onOpen }: { onOpen: () => void }) 
               textAnchor="middle"
               fill="#ECE4D8"
               fontSize="12"
-              fontFamily="Georgia, serif"
+              fontFamily="'Times New Roman', Times, serif"
               letterSpacing="2"
             >
               MỪNG CƯỚI

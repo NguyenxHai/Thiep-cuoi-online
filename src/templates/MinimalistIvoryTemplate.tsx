@@ -49,7 +49,7 @@ export function MinimalistIvoryTemplate({
 
               <h1
                 className="mt-5 break-words text-4xl font-medium leading-[1.2] tracking-tight sm:text-6xl"
-                style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
               >
                 {wedding.groom_info.short_name} — {wedding.bride_info.short_name}
               </h1>
@@ -77,7 +77,7 @@ export function MinimalistIvoryTemplate({
                   className="mt-2 break-words text-2xl font-medium"
                   style={{
                     color: theme.primary_color,
-                    fontFamily: 'var(--font-lora), Georgia, serif',
+                    fontFamily: 'var(--font-lora), "Times New Roman", Times, serif',
                   }}
                 >
                   {resolvedGuestName}
@@ -119,7 +119,7 @@ export function MinimalistIvoryTemplate({
                   </p>
                   <h3
                     className="mt-1.5 text-2xl font-medium"
-                    style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                   >
                     {person.full_name}
                   </h3>

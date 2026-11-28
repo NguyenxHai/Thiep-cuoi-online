@@ -46,7 +46,7 @@ export const FONT_PAIR_SPECS: Record<FontPairId, FontPairSpec> = {
     label: 'Hiện đại thanh lịch (Playfair Display & Be Vietnam Pro)',
     headingFontVar: '--font-playfair',
     bodyFontVar: '--font-be-vietnam',
-    headingFallback: 'Georgia, serif',
+    headingFallback: "'Times New Roman', Times, serif",
     bodyFallback: 'system-ui, sans-serif',
   },
   'cormorant-be-vietnam': {
@@ -54,7 +54,7 @@ export const FONT_PAIR_SPECS: Record<FontPairId, FontPairSpec> = {
     label: 'Cổ điển trang trọng (Cormorant Garamond & Be Vietnam Pro)',
     headingFontVar: '--font-cormorant',
     bodyFontVar: '--font-be-vietnam',
-    headingFallback: 'Georgia, serif',
+    headingFallback: "'Times New Roman', Times, serif",
     bodyFallback: 'system-ui, sans-serif',
   },
   'lora-be-vietnam': {
@@ -62,7 +62,7 @@ export const FONT_PAIR_SPECS: Record<FontPairId, FontPairSpec> = {
     label: 'Tối giản tinh tế (Lora & Be Vietnam Pro)',
     headingFontVar: '--font-lora',
     bodyFontVar: '--font-be-vietnam',
-    headingFallback: 'Georgia, serif',
+    headingFallback: "'Times New Roman', Times, serif",
     bodyFallback: 'system-ui, sans-serif',
   },
   'quicksand-be-vietnam': {
@@ -86,8 +86,8 @@ export const FONT_PAIR_SPECS: Record<FontPairId, FontPairSpec> = {
     label: 'Thơ mộng viết tay (Dancing Script & Lora)',
     headingFontVar: '--font-dancing-script',
     bodyFontVar: '--font-lora',
-    headingFallback: 'Georgia, serif',
-    bodyFallback: 'Georgia, serif',
+    headingFallback: "'Times New Roman', Times, serif",
+    bodyFallback: "'Times New Roman', Times, serif",
   },
 };
 

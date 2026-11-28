@@ -59,7 +59,7 @@ export function ChibiSweetTemplate({
                     className="mt-4 text-4xl font-bold leading-tight sm:text-5xl"
                     style={{
                       color: theme.primary_color,
-                      fontFamily: 'var(--font-playfair), Georgia, serif',
+                      fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif',
                     }}
                   >
                     {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
@@ -140,7 +140,7 @@ export function ChibiSweetTemplate({
                   </p>
                   <h3
                     className="mt-1.5 text-2xl font-semibold"
-                    style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                   >
                     {person.full_name}
                   </h3>

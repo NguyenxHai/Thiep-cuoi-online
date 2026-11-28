@@ -141,7 +141,7 @@ function BrownCountdownAndCalendar({
       <div className="mt-1 flex flex-col items-center">
         <p
           className="text-xs uppercase tracking-[0.18em] text-[#ECE4D8]/80"
-          style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+          style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
         >
           Cùng đếm ngược
         </p>
@@ -157,7 +157,7 @@ function BrownCountdownAndCalendar({
               >
                 <span
                   className="text-xl font-semibold tabular-nums text-[#ECE4D8] sm:text-2xl"
-                  style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                 >
                   {String(unit.value).padStart(2, '0')}
                 </span>
@@ -180,7 +180,7 @@ function BrownCountdownAndCalendar({
       <div className="w-full max-w-[300px] overflow-hidden rounded-[12px] bg-[#ECE4D8] px-4 pb-4 pt-2 text-[#3E2723] shadow-lg sm:max-w-[330px]">
         <div
           className="border-b border-[#3E2723]/25 py-2 text-center text-[24px] font-semibold text-[#3E2723]"
-          style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+          style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
         >
           {calendar.monthLabel}
         </div>
@@ -219,7 +219,7 @@ function BrownCountdownAndCalendar({
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center justify-center text-sm text-[#ECE4D8] underline underline-offset-4 transition hover:opacity-80"
-        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
       >
         Thêm vào lịch
       </a>
@@ -310,7 +310,7 @@ export function MinimalismBrownTemplate({
 
                 <p
                   className="relative z-10 text-[15px] font-semibold uppercase tracking-[0.2em] text-[#4A3226] sm:text-[17px]"
-                  style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                 >
                   Save The Date
                 </p>
@@ -326,20 +326,20 @@ export function MinimalismBrownTemplate({
                 <div className="relative z-10 mt-12 flex flex-col items-center gap-2 sm:mt-14">
                   <p
                     className="text-[clamp(32px,8vw,44px)] font-serif font-medium tracking-[0.03em] leading-tight text-[#3E2723]"
-                    style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", Times, serif' }}
                   >
                     {wedding.groom_info.short_name}
                   </p>
                   <span
                     aria-hidden="true"
                     className="italic font-serif text-[26px] leading-none text-[#3E2723]/70"
-                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
                     &amp;
                   </span>
                   <p
                     className="text-[clamp(32px,8vw,44px)] font-serif font-medium tracking-[0.03em] leading-tight text-[#3E2723]"
-                    style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", Times, serif' }}
                   >
                     {wedding.bride_info.short_name}
                   </p>
@@ -364,7 +364,7 @@ export function MinimalismBrownTemplate({
                   <div className="relative z-10 flex flex-col items-center gap-6">
                     <h2
                       className="text-[20px] font-bold uppercase tracking-[0.12em] text-[#FAF2EB]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       Thông Tin Lễ Cưới
                     </h2>
@@ -372,7 +372,7 @@ export function MinimalismBrownTemplate({
                     {/* Hai họ song song với đường kẻ dọc mảnh */}
                     <div
                       className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-x-5 text-center text-[#FAF2EB]"
-                      style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                     >
                       <div className="space-y-0.5">
                         <p className="text-[11px] text-[#FAF2EB]/70">Ông Bà</p>
@@ -409,7 +409,7 @@ export function MinimalismBrownTemplate({
 
                     <p
                       className="text-xs sm:text-sm uppercase tracking-[0.14em] text-[#FAF2EB]/90"
-                      style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                     >
                       Trân trọng báo tin lễ thành hôn của con chúng tôi
                     </p>
@@ -417,7 +417,7 @@ export function MinimalismBrownTemplate({
                     <div className="flex w-full flex-col items-center gap-1.5 text-center">
                       <h3
                         className="text-[32px] sm:text-[38px] font-normal leading-tight text-[#FAF2EB] tracking-[0.02em]"
-                        style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), Georgia, serif' }}
+                        style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", Times, serif' }}
                       >
                         {wedding.groom_info.full_name}
                       </h3>
@@ -426,13 +426,13 @@ export function MinimalismBrownTemplate({
                       </p>
                       <span
                         className="italic font-serif text-[24px] leading-none text-[#FAF2EB]/80 my-1"
-                        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                       >
                         &amp;
                       </span>
                       <h3
                         className="text-[32px] sm:text-[38px] font-normal leading-tight text-[#FAF2EB] tracking-[0.02em]"
-                        style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), Georgia, serif' }}
+                        style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", Times, serif' }}
                       >
                         {wedding.bride_info.full_name}
                       </h3>
@@ -448,7 +448,7 @@ export function MinimalismBrownTemplate({
                     {/* Khối ngày giờ cử hành nghi lễ */}
                     <div
                       className="flex flex-col items-center gap-3 pt-1"
-                      style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                     >
                       <p className="text-xs uppercase tracking-[0.14em] text-[#ECE4D8]/75">
                         {ceremonyEvent.ceremony_name}
@@ -461,7 +461,7 @@ export function MinimalismBrownTemplate({
                       <div className="flex items-center justify-center gap-4 text-[#ECE4D8]">
                         <span
                           className="text-[42px] font-semibold leading-none"
-                          style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                          style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                         >
                           {String(ceremonyParts.day).padStart(2, '0')}
                         </span>
@@ -506,14 +506,14 @@ export function MinimalismBrownTemplate({
                   <div className="relative z-10 flex flex-col items-center gap-5">
                     <h2
                       className="text-[20px] font-bold uppercase tracking-[0.05em] text-[#ECE4D8]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       Thông Tin Tiệc Cưới
                     </h2>
 
                     <div
                       className="flex flex-col items-center gap-3"
-                      style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                     >
                       <p className="text-sm uppercase tracking-wider text-[#ECE4D8]">
                         Tiệc cưới sẽ diễn ra vào lúc
@@ -526,7 +526,7 @@ export function MinimalismBrownTemplate({
                       <div className="flex items-center justify-center gap-4 text-[#ECE4D8]">
                         <span
                           className="text-[42px] font-semibold leading-none"
-                          style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                          style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                         >
                           {String(receptionParts.day).padStart(2, '0')}
                         </span>
@@ -572,7 +572,7 @@ export function MinimalismBrownTemplate({
                       <SmoothScrollLink
                         href="#so-luu-but"
                         className="mt-1 inline-flex items-center justify-center rounded-full bg-[#ECE4D8] px-6 py-2.5 text-sm font-semibold tracking-wide text-[#3E2723] shadow-md transition-transform hover:scale-[1.03]"
-                        style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                       >
                         XÁC NHẬN THAM DỰ
                       </SmoothScrollLink>
@@ -589,19 +589,19 @@ export function MinimalismBrownTemplate({
                   <section className="relative z-10 flex w-full flex-col items-center px-6 pb-6 pt-9 text-center">
                     <h2
                       className="text-[19px] font-bold uppercase tracking-[0.04em] text-[#3E2723]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       Tiệc cưới sẽ tổ chức tại
                     </h2>
                     <p
                       className="mt-2 max-w-[340px] text-xs font-semibold text-[#3E2723] sm:text-sm"
-                      style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                     >
                       {receptionEvent.venue_name}
                     </p>
                     <p
                       className="mt-1 max-w-[340px] text-xs leading-relaxed text-[#3E2723]/80"
-                      style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                     >
                       {receptionEvent.address_text || receptionEvent.address}
                     </p>
@@ -639,13 +639,13 @@ export function MinimalismBrownTemplate({
                   <div>
                     <h2
                       className="text-[20px] font-bold uppercase tracking-[0.05em] text-[#3E2723]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       Dress Code
                     </h2>
                     <p
                       className="mt-1 text-xs text-[#3E2723]/80 sm:text-sm"
-                      style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                     >
                       Để những bức hình kỷ niệm thêm phần đồng điệu và đẹp mắt
                     </p>
@@ -680,7 +680,7 @@ export function MinimalismBrownTemplate({
                       <div className="space-y-1">
                         <h2
                           className="text-[20px] font-bold uppercase tracking-[0.08em] text-[#ECE4D8]"
-                          style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                          style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                         >
                           Lịch Trình Hôn Lễ
                         </h2>
@@ -702,7 +702,7 @@ export function MinimalismBrownTemplate({
                                 ) : (
                                   <span
                                     className="text-xs font-semibold text-[#ECE4D8]"
-                                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                                   >
                                     0{idx + 1}
                                   </span>
@@ -740,7 +740,7 @@ export function MinimalismBrownTemplate({
                   <div className="relative z-10 flex flex-col items-center gap-3">
                     <h2
                       className="text-[20px] font-bold uppercase tracking-[0.06em] text-[#3E2723]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       Hộp Mừng Cưới
                     </h2>
@@ -788,7 +788,7 @@ export function MinimalismBrownTemplate({
               <footer className="relative z-10 flex flex-col items-center gap-2 px-6 pb-14 pt-8 text-center text-[#3E2723]">
                 <p
                   className="text-xl font-medium sm:text-2xl"
-                  style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                 >
                   Cảm ơn quý khách đã chung vui cùng chúng tôi
                 </p>

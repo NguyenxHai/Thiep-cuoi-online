@@ -363,7 +363,7 @@ export function SplashEnvelope({
           >
             <p
               className="text-3xl italic text-[#913636]"
-              style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive', transform: 'rotate(-2deg)' }}
+              style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif', transform: 'rotate(-2deg)' }}
             >
               We&apos;re Married
             </p>
@@ -465,19 +465,19 @@ export function SplashEnvelope({
 
             <h1
               className="mt-6 text-[36px] italic leading-tight text-[#E9CE9E]"
-              style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+              style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
             >
               {groomName}
             </h1>
             <span
               className="my-1 text-xl italic text-[#D9BC86]"
-              style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+              style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
             >
               &amp;
             </span>
             <h2
               className="text-[36px] italic leading-tight text-[#E9CE9E]"
-              style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+              style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
             >
               {brideName}
             </h2>
@@ -960,7 +960,7 @@ export function SplashEnvelope({
             <div className="relative z-10 text-[#511419]">
               <h1
                 className="flex flex-col items-center text-4xl font-semibold leading-tight sm:text-5xl"
-                style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
               >
                 <span>{groomName}</span>
                 <span

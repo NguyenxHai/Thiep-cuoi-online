@@ -125,7 +125,7 @@ export function BurgundyCoverflowAlbum({
                   ? 'text-[#E9CE9E]'
                   : 'text-[#511419]'
           }`}
-          style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+          style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
         >
           {title}
         </h2>

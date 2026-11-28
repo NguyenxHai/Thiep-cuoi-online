@@ -134,7 +134,7 @@ export function LongPhungDoTemplate({
         const weddingContent = (
           <div
             className="relative min-h-screen bg-[#680E0E] text-[#E9CE9E] font-serifLora selection:bg-[#E9CE9E] selection:text-[#680E0E] pb-24 overflow-x-hidden"
-            style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+            style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
           >
             {/* Background texture & CSS Keyframe Animations */}
             <style dangerouslySetInnerHTML={{ __html: `
@@ -200,7 +200,7 @@ export function LongPhungDoTemplate({
                 </span>
                 <h1
                   className="text-3xl sm:text-5xl font-bold tracking-normal gold-gradient-text font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
                   {groomShortName} <span className="text-[#E9CE9E] font-light">&amp;</span> {brideShortName}
                 </h1>
@@ -219,7 +219,7 @@ export function LongPhungDoTemplate({
                 </span>
                 <span
                   className="text-base sm:text-lg font-bold text-white block mt-0.5 font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
                   {resolvedGuestName || 'Quý Khách & Gia Đình'}
                 </span>
@@ -242,7 +242,7 @@ export function LongPhungDoTemplate({
                     </p>
                     <p
                       className="text-sm font-serifLora text-white font-medium"
-                      style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                     >
                       Trăm Năm Hạnh Phúc
                     </p>
@@ -267,7 +267,7 @@ export function LongPhungDoTemplate({
 
                 <h2
                   className="text-xl sm:text-2xl font-bold gold-gradient-text tracking-[0.05em] uppercase mb-2 font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
                   Trân Trọng Kính Mời
                 </h2>
@@ -296,7 +296,7 @@ export function LongPhungDoTemplate({
               <div className="text-center mb-8">
                 <h2
                   className="text-2xl sm:text-3xl font-bold gold-gradient-text font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
                   Thông Tin Lễ Cưới
                 </h2>
@@ -315,13 +315,13 @@ export function LongPhungDoTemplate({
                   <p className="text-xs text-[#E9CE9E]/70 font-sansModern">Ông Bà / 先生與女士</p>
                   <p
                     className="text-base font-bold text-white font-serifLora"
-                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                   >
                     {groomDad}
                   </p>
                   <p
                     className="text-base font-bold text-white font-serifLora"
-                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                   >
                     {groomMom}
                   </p>
@@ -332,7 +332,7 @@ export function LongPhungDoTemplate({
                     <span className="text-xs font-sansModern text-[#FFE8B8] block">Tân Lang / 新郎:</span>
                     <span
                       className="text-lg font-bold text-white font-serifLora"
-                      style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                     >
                       {groomFullName}
                     </span>
@@ -347,13 +347,13 @@ export function LongPhungDoTemplate({
                   <p className="text-xs text-[#E9CE9E]/70 font-sansModern">Ông Bà / 先生與女士</p>
                   <p
                     className="text-base font-bold text-white font-serifLora"
-                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                   >
                     {brideDad}
                   </p>
                   <p
                     className="text-base font-bold text-white font-serifLora"
-                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                   >
                     {brideMom}
                   </p>
@@ -364,7 +364,7 @@ export function LongPhungDoTemplate({
                     <span className="text-xs font-sansModern text-[#FFE8B8] block">Tân Nương / 新娘:</span>
                     <span
                       className="text-lg font-bold text-white font-serifLora"
-                      style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                     >
                       {brideFullName}
                     </span>
@@ -382,7 +382,7 @@ export function LongPhungDoTemplate({
                 </span>
                 <h3
                   className="text-xl font-bold text-white font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
                   Được Cử Hành Tại Tư Gia
                 </h3>
@@ -403,7 +403,7 @@ export function LongPhungDoTemplate({
                 </span>
                 <h3
                   className="text-xl font-bold text-white font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
                   Tiệc Cưới Mừng Hạnh Phúc
                 </h3>
@@ -424,7 +424,7 @@ export function LongPhungDoTemplate({
                 <div className="text-center">
                   <h3
                     className="text-xl font-bold gold-gradient-text uppercase tracking-[0.03em] font-serifLora"
-                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                   >
                     Lịch Cưới &amp; Đếm Ngược
                   </h3>
@@ -474,7 +474,7 @@ export function LongPhungDoTemplate({
               <div className="text-center mb-8">
                 <h2
                   className="text-2xl font-bold gold-gradient-text font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
                   Lịch Trình Ngày Cưới
                 </h2>
@@ -501,7 +501,7 @@ export function LongPhungDoTemplate({
                       </div>
                       <h4
                         className="font-bold text-white text-sm pt-0.5 font-serifLora"
-                        style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                        style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                       >
                         {step.title}
                       </h4>
@@ -519,7 +519,7 @@ export function LongPhungDoTemplate({
               <div className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center shadow-md">
                 <h3
                   className="text-lg font-bold gold-gradient-text uppercase tracking-[0.03em] mb-1 font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
                   Trang Phục Gợi Ý / 服裝規範
                 </h3>
@@ -551,7 +551,7 @@ export function LongPhungDoTemplate({
               <div className="text-center mb-8">
                 <h2
                   className="text-2xl font-bold gold-gradient-text font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
                   Khoảnh Khắc Hạnh Phúc
                 </h2>
@@ -605,7 +605,7 @@ export function LongPhungDoTemplate({
                 </div>
                 <h3
                   className="text-xl font-bold gold-gradient-text uppercase tracking-[0.03em] font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
                   Hộp Quà Mừng / 禮物盒
                 </h3>
@@ -650,7 +650,7 @@ export function LongPhungDoTemplate({
               </div>
               <h4
                 className="text-xl font-bold gold-gradient-text font-serifLora"
-                style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
               >
                 Xin Chân Thành Cảm Ơn
               </h4>
@@ -662,7 +662,7 @@ export function LongPhungDoTemplate({
               </p>
               <p
                 className="text-base font-bold gold-gradient-text pt-1 font-serifLora"
-                style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
               >
                 {groomShortName} &amp; {brideShortName}
               </p>

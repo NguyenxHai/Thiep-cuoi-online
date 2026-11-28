@@ -105,7 +105,7 @@ export function HoangKimIiTimTemplate({
             className="hk2t-root relative min-h-screen text-[#FFFFFF] selection:bg-[#B1804C] selection:text-[#FFFFFF]"
             style={{
               backgroundColor: '#190C1F',
-              fontFamily: '"EB Garamond", "Cormorant Garamond", Georgia, serif',
+              fontFamily: '"EB Garamond", "Cormorant Garamond", "Times New Roman", Times, serif',
             }}
           >
             {/* Style Keyframes & Animation dành riêng cho Hoàng Kim II - Tím */}

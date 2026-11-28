@@ -118,7 +118,7 @@ function VerticalSplitDateBlock({ event }: { event: WeddingEventDetail }) {
         <div className="border-x border-[#FFBE89]/45 px-5 py-0.5">
           <span
             className="text-[40px] leading-none text-[#FFBE89] sm:text-[46px]"
-            style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+            style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
           >
             {dayStr}
           </span>
@@ -130,7 +130,7 @@ function VerticalSplitDateBlock({ event }: { event: WeddingEventDetail }) {
 
       <p
         className="mt-2 text-lg tracking-[0.2em] text-[#FFBE89]"
-        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
       >
         {year}
       </p>
@@ -159,7 +159,7 @@ function LongPhungMeanderCalendar({
 
         <p
           className="text-center text-base font-semibold tracking-wide text-[#FFBE89]"
-          style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+          style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
         >
           {calendar.monthLabel}
         </p>
@@ -353,14 +353,14 @@ export function LongPhungTemplate({
                   <div className="flex items-center justify-center gap-3 sm:gap-5">
                     <p
                       className="text-sm font-semibold uppercase tracking-[0.14em] text-[#FFBE89] sm:text-base"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       {wedding.groom_info.short_name}
                     </p>
                     <LongPhungDoubleHappinessSeal sizeClass="h-14 w-14 sm:h-16 sm:w-16" />
                     <p
                       className="text-sm font-semibold uppercase tracking-[0.14em] text-[#FFBE89] sm:text-base"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       {wedding.bride_info.short_name}
                     </p>
@@ -424,7 +424,7 @@ export function LongPhungTemplate({
                   <div className="mt-9">
                     <p
                       className="text-[32px] leading-tight text-[#FFBE89] sm:text-[36px]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       {wedding.groom_info.full_name}
                     </p>
@@ -434,14 +434,14 @@ export function LongPhungTemplate({
 
                     <p
                       className="my-3 text-xl text-[#FFBE89]/80"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       &amp;
                     </p>
 
                     <p
                       className="text-[32px] leading-tight text-[#FFBE89] sm:text-[36px]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       {wedding.bride_info.full_name}
                     </p>
@@ -460,7 +460,7 @@ export function LongPhungTemplate({
                     </p>
                     <p
                       className="text-xl font-bold uppercase tracking-[0.18em] text-[#FFBE89]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       TƯ GIA
                     </p>
@@ -602,7 +602,7 @@ export function LongPhungTemplate({
                 <div className="mt-12 w-full">
                   <h3
                     className="text-lg font-bold uppercase tracking-[0.16em] text-[#FFBE89]"
-                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
                     DRESS CODE
                   </h3>
@@ -625,7 +625,7 @@ export function LongPhungTemplate({
                   <div id="lich-trinh" className="relative mt-14 w-full max-w-[360px] scroll-mt-6">
                     <h3
                       className="text-lg font-bold uppercase tracking-[0.14em] text-[#FFBE89]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       LỊCH TRÌNH NGÀY CƯỚI
                     </h3>
@@ -692,7 +692,7 @@ export function LongPhungTemplate({
                   <ScrollReveal variant="text-reveal">
                     <h2
                       className="text-xl font-bold uppercase tracking-[0.14em] text-[#FFBE89]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       HỘP QUÀ MỪNG
                     </h2>

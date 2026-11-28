@@ -151,7 +151,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'long-phung-do') {
     return {
-      '--t-font-heading': 'var(--font-lora), var(--font-playfair), Georgia, serif',
+      '--t-font-heading': 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
       '--t-bg-primary': '#680E0E',
       '--t-bg-primary-rgb': '104 14 14',
@@ -187,7 +187,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'trang-xam-no-do' || layoutVariant === 'thiep-cuoi-56') {
     return {
-      '--t-font-heading': 'var(--font-playfair), Georgia, serif',
+      '--t-font-heading': 'var(--font-playfair), "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
       '--t-bg-primary': '#F8F9FA',
       '--t-bg-primary-rgb': '248 249 250',
@@ -223,7 +223,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'phong-bi-xanh-reu') {
     return {
-      '--t-font-heading': 'var(--font-playfair), "EB Garamond", Georgia, serif',
+      '--t-font-heading': 'var(--font-playfair), "EB Garamond", "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
       '--t-bg-primary': '#FAF7F2',
       '--t-bg-primary-rgb': '250 247 242',
@@ -259,7 +259,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'hoang-kim-ii-tim') {
     return {
-      '--t-font-heading': 'var(--font-playfair), "EB Garamond", Georgia, serif',
+      '--t-font-heading': 'var(--font-playfair), "EB Garamond", "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
       '--t-bg-primary': '#190C1F',
       '--t-bg-primary-rgb': '25 12 31',
@@ -295,7 +295,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'giay-do-xe-anh' || layoutVariant === 'thiep-cuoi-7') {
     return {
-      '--t-font-heading': 'var(--font-playfair), Georgia, serif',
+      '--t-font-heading': 'var(--font-playfair), "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
       '--t-bg-primary': '#801825',
       '--t-bg-primary-rgb': '128 24 37',
@@ -331,7 +331,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'to-duyen-xanh') {
     return {
-      '--t-font-heading': 'var(--font-playfair), Georgia, serif',
+      '--t-font-heading': 'var(--font-playfair), "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
       '--t-bg-primary': '#1E3F20',
       '--t-bg-primary-rgb': '30 63 32',
@@ -367,7 +367,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'hoa-lua-nau') {
     return {
-      '--t-font-heading': 'var(--font-playfair), Georgia, serif',
+      '--t-font-heading': 'var(--font-playfair), "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
       '--t-bg-primary': '#4A2C21',
       '--t-bg-primary-rgb': '74 44 33',
@@ -403,7 +403,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'phong-do-i-love-you') {
     return {
-      '--t-font-heading': 'var(--font-playfair), Georgia, serif',
+      '--t-font-heading': 'var(--font-playfair), "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
       '--t-bg-primary': '#900C3F',
       '--t-bg-primary-rgb': '144 12 63',
@@ -475,7 +475,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'anh-dao-hong') {
     return {
-      '--t-font-heading': 'var(--font-playfair), var(--font-cormorant), Georgia, serif',
+      '--t-font-heading': 'var(--font-playfair), var(--font-cormorant), "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
       '--t-bg-primary': '#FFF8F8',
       '--t-bg-primary-rgb': '255 248 248',
@@ -511,8 +511,8 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'song-hy-hong-lien') {
     return {
-      '--t-font-heading': 'var(--font-cormorant), var(--font-playfair), Georgia, serif',
-      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), Georgia, serif',
+      '--t-font-heading': 'var(--font-cormorant), var(--font-playfair), "Times New Roman", Times, serif',
+      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), "Times New Roman", Times, serif',
       '--t-bg-primary': '#FFFDF9',
       '--t-bg-primary-rgb': '255 253 249',
       '--t-bg-surface': '#FFFFFF',
@@ -547,7 +547,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'ngay-thanh-doi') {
     return {
-      '--t-font-heading': 'var(--font-playfair), Georgia, serif',
+      '--t-font-heading': 'var(--font-playfair), "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
       '--t-bg-primary': '#F4F3EF',
       '--t-bg-primary-rgb': '244 243 239',
@@ -583,7 +583,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'khung-dem-diu-em') {
     return {
-      '--t-font-heading': 'var(--font-playfair), Georgia, serif',
+      '--t-font-heading': 'var(--font-playfair), "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
       '--t-bg-primary': '#FAF9F6',
       '--t-bg-primary-rgb': '250 249 246',
@@ -655,8 +655,8 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'long-phung-green') {
     return {
-      '--t-font-heading': 'var(--font-cormorant), Georgia, serif',
-      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), Georgia, serif',
+      '--t-font-heading': 'var(--font-cormorant), "Times New Roman", Times, serif',
+      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), "Times New Roman", Times, serif',
       '--t-bg-primary': '#162614',
       '--t-bg-primary-rgb': '22 38 20',
       '--t-bg-surface': '#1F331C',
@@ -691,8 +691,8 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'crimson-double-happiness') {
     return {
-      '--t-font-heading': 'var(--font-playfair), var(--font-cormorant), Georgia, serif',
-      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), Georgia, serif',
+      '--t-font-heading': 'var(--font-playfair), var(--font-cormorant), "Times New Roman", Times, serif',
+      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), "Times New Roman", Times, serif',
       '--t-bg-primary': '#FDFCFC',
       '--t-bg-primary-rgb': '253 252 252',
       '--t-bg-surface': '#F5EAE2',
@@ -727,7 +727,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'vintage-collage') {
     return {
-      '--t-font-heading': 'var(--font-cormorant), Georgia, serif',
+      '--t-font-heading': 'var(--font-cormorant), "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), var(--font-lora), sans-serif',
       '--t-bg-primary': '#FFFDF9',
       '--t-bg-primary-rgb': '255 253 249',
@@ -763,8 +763,8 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'baroque-crimson') {
     return {
-      '--t-font-heading': 'var(--font-cormorant), Georgia, serif',
-      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), Georgia, serif',
+      '--t-font-heading': 'var(--font-cormorant), "Times New Roman", Times, serif',
+      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), "Times New Roman", Times, serif',
       '--t-bg-primary': '#2B0303',
       '--t-bg-primary-rgb': '43 3 3',
       '--t-bg-surface': '#3D0708',
@@ -799,8 +799,8 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'long-phung-red') {
     return {
-      '--t-font-heading': 'var(--font-cormorant), Georgia, serif',
-      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), Georgia, serif',
+      '--t-font-heading': 'var(--font-cormorant), "Times New Roman", Times, serif',
+      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), "Times New Roman", Times, serif',
       '--t-bg-primary': '#7A0014',
       '--t-bg-primary-rgb': '122 0 20',
       '--t-bg-surface': '#660011',
@@ -835,7 +835,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'love-letter-toast') {
     return {
-      '--t-font-heading': 'var(--font-cormorant), Georgia, serif',
+      '--t-font-heading': 'var(--font-cormorant), "Times New Roman", Times, serif',
       '--t-font-body': 'var(--font-be-vietnam), var(--font-lora), system-ui, sans-serif',
       '--t-bg-primary': '#F8EFE8',
       '--t-bg-primary-rgb': '248 239 232',
@@ -907,8 +907,8 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'brown-editorial') {
     return {
-      '--t-font-heading': 'var(--font-cormorant), Georgia, serif',
-      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), Georgia, serif',
+      '--t-font-heading': 'var(--font-cormorant), "Times New Roman", Times, serif',
+      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), "Times New Roman", Times, serif',
       '--t-bg-primary': '#F8F3EC',
       '--t-bg-primary-rgb': '248 243 236',
       '--t-bg-surface': '#FFFDF8',
@@ -943,8 +943,8 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'burgundy-editorial') {
     return {
-      '--t-font-heading': 'var(--font-cormorant), Georgia, serif',
-      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), Georgia, serif',
+      '--t-font-heading': 'var(--font-cormorant), "Times New Roman", Times, serif',
+      '--t-font-body': 'var(--font-lora), var(--font-be-vietnam), "Times New Roman", Times, serif',
       '--t-bg-primary': '#FFF7EB',
       '--t-bg-primary-rgb': '255 247 235',
       '--t-bg-surface': '#FFFBF3',
@@ -982,10 +982,10 @@ export function buildWeddingThemeCssVars(options: {
   const surfaceColor = isTraditional ? '#FFFDF8' : '#FFFFFF';
 
   const headingFont = isTraditional
-    ? 'var(--font-cormorant), Georgia, serif'
+    ? 'var(--font-cormorant), "Times New Roman", Times, serif'
     : isMinimalist
-      ? 'var(--font-lora), Georgia, serif'
-      : 'var(--font-playfair), Georgia, serif';
+      ? 'var(--font-lora), "Times New Roman", Times, serif'
+      : 'var(--font-playfair), "Times New Roman", Times, serif';
 
   return {
     '--t-font-heading': headingFont,

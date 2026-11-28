@@ -17,7 +17,7 @@ import type { TemplateStyleCategory } from '@/types/template.types';
  */
 export const playfairDisplayFont = Playfair_Display({
   subsets: ['vietnamese', 'latin'],
-  weight: ['400', '600', '700'],
+  weight: ['400', '500', '600', '700', '800', '900'],
   style: ['normal', 'italic'],
   variable: '--font-playfair',
   display: 'swap',
@@ -26,7 +26,8 @@ export const playfairDisplayFont = Playfair_Display({
 
 export const beVietnamProFont = Be_Vietnam_Pro({
   subsets: ['vietnamese', 'latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  style: ['normal', 'italic'],
   variable: '--font-be-vietnam',
   display: 'swap',
   preload: true,
@@ -34,20 +35,20 @@ export const beVietnamProFont = Be_Vietnam_Pro({
 
 export const cormorantGaramondFont = Cormorant_Garamond({
   subsets: ['vietnamese', 'latin'],
-  weight: ['500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   style: ['normal', 'italic'],
   variable: '--font-cormorant',
   display: 'swap',
-  preload: false,
+  preload: true,
 });
 
 export const loraFont = Lora({
   subsets: ['vietnamese', 'latin'],
-  weight: ['400', '600'],
+  weight: ['400', '500', '600', '700'],
   style: ['normal', 'italic'],
   variable: '--font-lora',
   display: 'swap',
-  preload: false,
+  preload: true,
 });
 
 export const quicksandFont = Quicksand({
@@ -68,7 +69,7 @@ export const plusJakartaSansFont = Plus_Jakarta_Sans({
 
 export const dancingScriptFont = Dancing_Script({
   subsets: ['vietnamese', 'latin'],
-  weight: ['600', '700'],
+  weight: ['500', '600', '700'],
   variable: '--font-dancing-script',
   display: 'swap',
   preload: false,
@@ -77,7 +78,7 @@ export const dancingScriptFont = Dancing_Script({
 /**
  * Cặp font mặc định gắn ở layout gốc (cho trang chủ, quản trị và văn bản phổ thông).
  */
-export const DEFAULT_SITE_FONT_CLASSES = `${playfairDisplayFont.variable} ${beVietnamProFont.variable} ${loraFont.variable} ${cormorantGaramondFont.variable}`;
+export const DEFAULT_SITE_FONT_CLASSES = `${playfairDisplayFont.variable} ${beVietnamProFont.variable} ${loraFont.variable} ${cormorantGaramondFont.variable} ${dancingScriptFont.variable} ${quicksandFont.variable} ${plusJakartaSansFont.variable}`;
 
 const FONT_PAIR_CLASS_MAP: Record<FontPairId, string> = {
   'playfair-be-vietnam': `${playfairDisplayFont.variable} ${beVietnamProFont.variable}`,
