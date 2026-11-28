@@ -77,7 +77,7 @@ export const dancingScriptFont = Dancing_Script({
 /**
  * Cặp font mặc định gắn ở layout gốc (cho trang chủ, quản trị và văn bản phổ thông).
  */
-export const DEFAULT_SITE_FONT_CLASSES = `${playfairDisplayFont.variable} ${beVietnamProFont.variable}`;
+export const DEFAULT_SITE_FONT_CLASSES = `${playfairDisplayFont.variable} ${beVietnamProFont.variable} ${loraFont.variable} ${cormorantGaramondFont.variable}`;
 
 const FONT_PAIR_CLASS_MAP: Record<FontPairId, string> = {
   'playfair-be-vietnam': `${playfairDisplayFont.variable} ${beVietnamProFont.variable}`,
@@ -106,6 +106,12 @@ export function getStaticTemplateFontVariableClasses(
     layoutVariant === 'burgundy-editorial' ||
     layoutVariant === 'love-letter-toast' ||
     layoutVariant === 'long-phung-red' ||
+    layoutVariant === 'long-phung-do' ||
+    layoutVariant === 'phong-do-i-love-you' ||
+    layoutVariant === 'song-hy-hong-lien' ||
+    layoutVariant === 'to-duyen-xanh' ||
+    layoutVariant === 'hoa-lua-nau' ||
+    layoutVariant === 'anh-dao-hong' ||
     layoutVariant === 'baroque-crimson' ||
     layoutVariant === 'long-phung-green' ||
     layoutVariant === 'livestream-on-air' ||

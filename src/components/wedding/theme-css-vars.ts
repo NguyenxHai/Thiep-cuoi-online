@@ -151,7 +151,7 @@ export function buildWeddingThemeCssVars(options: {
 
   if (layoutVariant === 'long-phung-do') {
     return {
-      '--t-font-heading': 'var(--font-playfair), "Noto Serif", Georgia, serif',
+      '--t-font-heading': 'var(--font-lora), var(--font-playfair), Georgia, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
       '--t-bg-primary': '#680E0E',
       '--t-bg-primary-rgb': '104 14 14',

@@ -132,7 +132,10 @@ export function LongPhungDoTemplate({
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
         const weddingContent = (
-          <div className="relative min-h-screen bg-[#680E0E] text-[#E9CE9E] font-serif selection:bg-[#E9CE9E] selection:text-[#680E0E] pb-24 overflow-x-hidden">
+          <div
+            className="relative min-h-screen bg-[#680E0E] text-[#E9CE9E] font-serifLora selection:bg-[#E9CE9E] selection:text-[#680E0E] pb-24 overflow-x-hidden"
+            style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+          >
             {/* Background texture & CSS Keyframe Animations */}
             <style dangerouslySetInnerHTML={{ __html: `
               @keyframes lpdc-rise {
@@ -174,7 +177,7 @@ export function LongPhungDoTemplate({
               className="relative pt-8 pb-12 px-4 flex flex-col items-center text-center overflow-hidden bg-gradient-to-b from-[#4A0808] via-[#680E0E] to-[#590C0C]"
             >
               {/* Tiêu đề song ngữ đầu trang */}
-              <div className="w-full max-w-sm flex items-center justify-between border-b border-[#E9CE9E]/30 pb-3 mb-6 px-2 text-[11px] text-[#E9CE9E]/80 tracking-widest uppercase">
+              <div className="w-full max-w-sm flex items-center justify-between border-b border-[#E9CE9E]/30 pb-3 mb-6 px-2 text-[11px] text-[#E9CE9E]/80 tracking-widest uppercase font-sansModern">
                 <span>Trân Trọng Kính Mời</span>
                 <span>誠摯邀請</span>
               </div>
@@ -192,13 +195,16 @@ export function LongPhungDoTemplate({
 
               {/* Tên cặp đôi & Tagline */}
               <div className="space-y-2 mb-6">
-                <span className="text-xs uppercase tracking-[0.3em] text-[#E9CE9E]/70 block font-sans">
+                <span className="text-xs uppercase tracking-[0.2em] text-[#E9CE9E]/70 block font-sansModern">
                   Lễ Thành Hôn
                 </span>
-                <h1 className="text-3xl sm:text-5xl font-bold tracking-wide gold-gradient-text font-serif">
+                <h1
+                  className="text-3xl sm:text-5xl font-bold tracking-normal gold-gradient-text font-serifLora"
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                >
                   {groomShortName} <span className="text-[#E9CE9E] font-light">&amp;</span> {brideShortName}
                 </h1>
-                <div className="text-sm tracking-widest text-[#E9CE9E]/90 pt-1 font-sans">
+                <div className="text-sm tracking-widest text-[#E9CE9E]/90 pt-1 font-sansModern">
                   {primaryEvent?.solar_date
                     ? primaryEvent.solar_date.replace(/-/g, ' . ')
                     : '30 . 05 . 2026'}
@@ -208,10 +214,13 @@ export function LongPhungDoTemplate({
 
               {/* Tên khách mời cá nhân hóa */}
               <div className="px-6 py-2.5 rounded-2xl bg-black/40 border border-[#E9CE9E]/40 shadow-lg inline-block max-w-xs mb-8 backdrop-blur-sm">
-                <span className="text-[11px] text-[#E9CE9E]/80 tracking-widest block uppercase font-sans">
+                <span className="text-[11px] text-[#E9CE9E]/80 tracking-widest block uppercase font-sansModern">
                   Thân Mời / 誠摯邀請
                 </span>
-                <span className="text-base sm:text-lg font-bold text-white block mt-0.5">
+                <span
+                  className="text-base sm:text-lg font-bold text-white block mt-0.5 font-serifLora"
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                >
                   {resolvedGuestName || 'Quý Khách & Gia Đình'}
                 </span>
               </div>
@@ -228,10 +237,13 @@ export function LongPhungDoTemplate({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
                   <div className="absolute bottom-3 left-0 right-0 text-center px-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#FFE8B8] font-sans">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#FFE8B8] font-sansModern">
                       Long Phụng Hòa Minh
                     </p>
-                    <p className="text-sm font-serif text-white font-medium">
+                    <p
+                      className="text-sm font-serifLora text-white font-medium"
+                      style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                    >
                       Trăm Năm Hạnh Phúc
                     </p>
                   </div>
@@ -253,16 +265,19 @@ export function LongPhungDoTemplate({
                   />
                 </div>
 
-                <h2 className="text-xl sm:text-2xl font-bold gold-gradient-text tracking-wider uppercase mb-2">
+                <h2
+                  className="text-xl sm:text-2xl font-bold gold-gradient-text tracking-[0.05em] uppercase mb-2 font-serifLora"
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                >
                   Trân Trọng Kính Mời
                 </h2>
-                <span className="text-xs tracking-widest text-[#E9CE9E]/70 block mb-4 font-sans">
+                <span className="text-xs tracking-widest text-[#E9CE9E]/70 block mb-4 font-sansModern">
                   誠摯邀請
                 </span>
 
                 <div className="h-px w-24 bg-gradient-to-r from-transparent via-[#E9CE9E]/50 to-transparent mx-auto mb-6" />
 
-                <div className="space-y-4 text-sm sm:text-base leading-relaxed text-[#F3E5D0] font-sans font-light">
+                <div className="space-y-4 text-sm sm:text-base leading-relaxed text-[#F3E5D0] font-sansModern font-light">
                   <p className="font-medium text-[#FFE8B8]">
                     Thân gửi {resolvedGuestName || 'Quý Khách & Gia Đình'},
                   </p>
@@ -279,10 +294,13 @@ export function LongPhungDoTemplate({
             {/* 3. SECTION THÔNG TIN HAI HỌ (NHÀ TRAI - NHÀ GÁI) */}
             <section id="family-info" className="py-10 px-4 max-w-xl mx-auto">
               <div className="text-center mb-8">
-                <h2 className="text-2xl sm:text-3xl font-bold gold-gradient-text">
+                <h2
+                  className="text-2xl sm:text-3xl font-bold gold-gradient-text font-serifLora"
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                >
                   Thông Tin Lễ Cưới
                 </h2>
-                <span className="text-xs tracking-widest text-[#E9CE9E]/70 uppercase block mt-1 font-sans">
+                <span className="text-xs tracking-widest text-[#E9CE9E]/70 uppercase block mt-1 font-sansModern">
                   婚禮資訊
                 </span>
                 <div className="h-px w-16 bg-[#E9CE9E]/40 mx-auto mt-3" />
@@ -291,35 +309,65 @@ export function LongPhungDoTemplate({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Nhà trai */}
                 <div className="p-5 rounded-3xl bg-[#520A0A] gold-border text-center space-y-2.5">
-                  <span className="text-xs font-sans tracking-widest uppercase text-[#FFE8B8] font-bold block pb-1 border-b border-[#E9CE9E]/20">
+                  <span className="text-xs font-sansModern tracking-widest uppercase text-[#FFE8B8] font-bold block pb-1 border-b border-[#E9CE9E]/20">
                     Nhà Trai / 男方
                   </span>
-                  <p className="text-xs text-[#E9CE9E]/70 font-sans">Ông Bà / 先生與女士</p>
-                  <p className="text-base font-bold text-white font-serif">{groomDad}</p>
-                  <p className="text-base font-bold text-white font-serif">{groomMom}</p>
-                  <p className="text-[11px] text-[#E9CE9E]/70 font-sans pt-1 leading-snug">
+                  <p className="text-xs text-[#E9CE9E]/70 font-sansModern">Ông Bà / 先生與女士</p>
+                  <p
+                    className="text-base font-bold text-white font-serifLora"
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  >
+                    {groomDad}
+                  </p>
+                  <p
+                    className="text-base font-bold text-white font-serifLora"
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  >
+                    {groomMom}
+                  </p>
+                  <p className="text-[11px] text-[#E9CE9E]/70 font-sansModern pt-1 leading-snug">
                     {groomAddress}
                   </p>
                   <div className="pt-2 border-t border-[#E9CE9E]/20">
-                    <span className="text-xs font-sans text-[#FFE8B8] block">Tân Lang / 新郎:</span>
-                    <span className="text-lg font-bold text-white font-serif">{groomFullName}</span>
+                    <span className="text-xs font-sansModern text-[#FFE8B8] block">Tân Lang / 新郎:</span>
+                    <span
+                      className="text-lg font-bold text-white font-serifLora"
+                      style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                    >
+                      {groomFullName}
+                    </span>
                   </div>
                 </div>
 
                 {/* Nhà gái */}
                 <div className="p-5 rounded-3xl bg-[#520A0A] gold-border text-center space-y-2.5">
-                  <span className="text-xs font-sans tracking-widest uppercase text-[#FFE8B8] font-bold block pb-1 border-b border-[#E9CE9E]/20">
+                  <span className="text-xs font-sansModern tracking-widest uppercase text-[#FFE8B8] font-bold block pb-1 border-b border-[#E9CE9E]/20">
                     Nhà Gái / 女方
                   </span>
-                  <p className="text-xs text-[#E9CE9E]/70 font-sans">Ông Bà / 先生與女士</p>
-                  <p className="text-base font-bold text-white font-serif">{brideDad}</p>
-                  <p className="text-base font-bold text-white font-serif">{brideMom}</p>
-                  <p className="text-[11px] text-[#E9CE9E]/70 font-sans pt-1 leading-snug">
+                  <p className="text-xs text-[#E9CE9E]/70 font-sansModern">Ông Bà / 先生與女士</p>
+                  <p
+                    className="text-base font-bold text-white font-serifLora"
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  >
+                    {brideDad}
+                  </p>
+                  <p
+                    className="text-base font-bold text-white font-serifLora"
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  >
+                    {brideMom}
+                  </p>
+                  <p className="text-[11px] text-[#E9CE9E]/70 font-sansModern pt-1 leading-snug">
                     {brideAddress}
                   </p>
                   <div className="pt-2 border-t border-[#E9CE9E]/20">
-                    <span className="text-xs font-sans text-[#FFE8B8] block">Tân Nương / 新娘:</span>
-                    <span className="text-lg font-bold text-white font-serif">{brideFullName}</span>
+                    <span className="text-xs font-sansModern text-[#FFE8B8] block">Tân Nương / 新娘:</span>
+                    <span
+                      className="text-lg font-bold text-white font-serifLora"
+                      style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                    >
+                      {brideFullName}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -329,13 +377,16 @@ export function LongPhungDoTemplate({
             <section id="ceremony" className="py-10 px-4 max-w-xl mx-auto space-y-6">
               {/* Lễ Thành Hôn tại tư gia */}
               <div className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center space-y-3">
-                <span className="text-xs uppercase tracking-widest text-[#FFE8B8] font-bold font-sans block">
+                <span className="text-xs uppercase tracking-widest text-[#FFE8B8] font-bold font-sansModern block">
                   Lễ Thành Hôn / 婚禮儀式
                 </span>
-                <h3 className="text-xl font-bold text-white font-serif">
+                <h3
+                  className="text-xl font-bold text-white font-serifLora"
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                >
                   Được Cử Hành Tại Tư Gia
                 </h3>
-                <div className="py-2 inline-block px-6 rounded-full bg-black/30 border border-[#E9CE9E]/30 font-sans">
+                <div className="py-2 inline-block px-6 rounded-full bg-black/30 border border-[#E9CE9E]/30 font-sansModern">
                   <span className="text-sm font-semibold text-[#FFE8B8]">
                     09:00 - Chủ Nhật, Ngày 01 / 02 / 2026
                   </span>
@@ -347,13 +398,16 @@ export function LongPhungDoTemplate({
 
               {/* Tiệc cưới chính */}
               <div id="reception" className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center space-y-3">
-                <span className="text-xs uppercase tracking-widest text-[#FFE8B8] font-bold font-sans block">
+                <span className="text-xs uppercase tracking-widest text-[#FFE8B8] font-bold font-sansModern block">
                   Thông Tin Tiệc Cưới / 婚宴資訊
                 </span>
-                <h3 className="text-xl font-bold text-white font-serif">
+                <h3
+                  className="text-xl font-bold text-white font-serifLora"
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                >
                   Tiệc Cưới Mừng Hạnh Phúc
                 </h3>
-                <div className="py-2 inline-block px-6 rounded-full bg-black/30 border border-[#E9CE9E]/30 font-sans">
+                <div className="py-2 inline-block px-6 rounded-full bg-black/30 border border-[#E9CE9E]/30 font-sansModern">
                   <span className="text-sm font-semibold text-[#FFE8B8]">
                     10:30 - Thứ Bảy, Ngày 30 / 05 / 2026
                   </span>
@@ -368,10 +422,13 @@ export function LongPhungDoTemplate({
             <section id="calendar" className="py-10 px-4 max-w-xl mx-auto">
               <div className="p-6 sm:p-8 rounded-3xl bg-[#520A0A] gold-border shadow-xl space-y-6">
                 <div className="text-center">
-                  <h3 className="text-xl font-bold gold-gradient-text uppercase tracking-wider">
+                  <h3
+                    className="text-xl font-bold gold-gradient-text uppercase tracking-[0.03em] font-serifLora"
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                  >
                     Lịch Cưới &amp; Đếm Ngược
                   </h3>
-                  <span className="text-xs text-[#E9CE9E]/70 font-sans block mt-1">
+                  <span className="text-xs text-[#E9CE9E]/70 font-sansModern block mt-1">
                     Thời gian đến ngày trọng đại
                   </span>
                 </div>
@@ -415,10 +472,13 @@ export function LongPhungDoTemplate({
             {/* 7. SECTION LỊCH TRÌNH TIỆC CƯỚI (TIMELINE) */}
             <section id="timeline" className="py-10 px-4 max-w-xl mx-auto">
               <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold gold-gradient-text">
+                <h2
+                  className="text-2xl font-bold gold-gradient-text font-serifLora"
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                >
                   Lịch Trình Ngày Cưới
                 </h2>
-                <span className="text-xs tracking-widest text-[#E9CE9E]/70 uppercase block mt-1 font-sans">
+                <span className="text-xs tracking-widest text-[#E9CE9E]/70 uppercase block mt-1 font-sansModern">
                   婚禮當日流程
                 </span>
                 <div className="h-px w-16 bg-[#E9CE9E]/40 mx-auto mt-3" />
@@ -427,20 +487,25 @@ export function LongPhungDoTemplate({
               <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#E9CE9E]/30">
                 {TIMELINE_STEPS.map((step, idx) => (
                   <div key={idx} className="relative flex items-start gap-4">
-                    <div className="absolute -left-6 top-1.5 w-5 h-5 rounded-full bg-[#E9CE9E] text-[#680E0E] flex items-center justify-center text-[10px] font-bold font-sans ring-4 ring-[#520A0A]">
+                    <div className="absolute -left-6 top-1.5 w-5 h-5 rounded-full bg-[#E9CE9E] text-[#680E0E] flex items-center justify-center text-[10px] font-bold font-sansModern ring-4 ring-[#520A0A]">
                       {idx + 1}
                     </div>
                     <div className="p-4 rounded-2xl bg-[#520A0A] gold-border flex-1 space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#FFE8B8] bg-black/30 px-2 py-0.5 rounded-md font-sans">
+                        <span className="text-xs font-bold text-[#FFE8B8] bg-black/30 px-2 py-0.5 rounded-md font-sansModern">
                           {step.time}
                         </span>
-                        <span className="text-[11px] text-[#E9CE9E]/60 font-sans">
+                        <span className="text-[11px] text-[#E9CE9E]/60 font-sansModern">
                           {step.subTitle}
                         </span>
                       </div>
-                      <h4 className="font-bold text-white text-sm pt-0.5">{step.title}</h4>
-                      <p className="text-xs text-[#E9CE9E]/80 font-sans leading-relaxed">
+                      <h4
+                        className="font-bold text-white text-sm pt-0.5 font-serifLora"
+                        style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                      >
+                        {step.title}
+                      </h4>
+                      <p className="text-xs text-[#E9CE9E]/80 font-sansModern leading-relaxed">
                         {step.desc}
                       </p>
                     </div>
@@ -452,10 +517,13 @@ export function LongPhungDoTemplate({
             {/* 8. SECTION TRANG PHỤC TIỆC CƯỚI (DRESS CODE) */}
             <section id="dress-code" className="py-10 px-4 max-w-xl mx-auto">
               <div className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center shadow-md">
-                <h3 className="text-lg font-bold gold-gradient-text uppercase tracking-wider mb-1">
+                <h3
+                  className="text-lg font-bold gold-gradient-text uppercase tracking-[0.03em] mb-1 font-serifLora"
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                >
                   Trang Phục Gợi Ý / 服裝規範
                 </h3>
-                <p className="text-xs text-[#E9CE9E]/80 font-sans mb-5">
+                <p className="text-xs text-[#E9CE9E]/80 font-sansModern mb-5">
                   Để những bức hình lưu niệm được hài hòa và trang trọng nhất
                 </p>
 
@@ -469,7 +537,7 @@ export function LongPhungDoTemplate({
                         className="w-8 h-8 rounded-full border-2 border-[#E9CE9E] shadow-sm"
                         style={{ backgroundColor: item.color }}
                       />
-                      <span className="text-xs font-sans text-white font-medium text-center leading-tight">
+                      <span className="text-xs font-sansModern text-white font-medium text-center leading-tight">
                         {item.label}
                       </span>
                     </div>
@@ -481,10 +549,13 @@ export function LongPhungDoTemplate({
             {/* 9. SECTION ALBUM ẢNH CƯỚI (GALLERY) */}
             <section id="album" className="py-10 px-4 max-w-xl mx-auto">
               <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold gold-gradient-text">
+                <h2
+                  className="text-2xl font-bold gold-gradient-text font-serifLora"
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                >
                   Khoảnh Khắc Hạnh Phúc
                 </h2>
-                <span className="text-xs tracking-widest text-[#E9CE9E]/70 uppercase block mt-1 font-sans">
+                <span className="text-xs tracking-widest text-[#E9CE9E]/70 uppercase block mt-1 font-sansModern">
                   相簿 / Wedding Gallery
                 </span>
                 <div className="h-px w-16 bg-[#E9CE9E]/40 mx-auto mt-3" />
@@ -506,7 +577,7 @@ export function LongPhungDoTemplate({
                       className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="text-[#680E0E] text-xs bg-[#E9CE9E] font-sans font-semibold px-3 py-1 rounded-full shadow-md">
+                      <span className="text-[#680E0E] text-xs bg-[#E9CE9E] font-sansModern font-semibold px-3 py-1 rounded-full shadow-md">
                         Xem ảnh
                       </span>
                     </div>
@@ -532,10 +603,13 @@ export function LongPhungDoTemplate({
                     className="object-contain"
                   />
                 </div>
-                <h3 className="text-xl font-bold gold-gradient-text uppercase tracking-wider">
+                <h3
+                  className="text-xl font-bold gold-gradient-text uppercase tracking-[0.03em] font-serifLora"
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+                >
                   Hộp Quà Mừng / 禮物盒
                 </h3>
-                <p className="text-xs text-[#E9CE9E]/80 font-sans max-w-sm mx-auto leading-relaxed">
+                <p className="text-xs text-[#E9CE9E]/80 font-sansModern max-w-sm mx-auto leading-relaxed">
                   Sự hiện diện của quý khách là món quà quý giá nhất. Nếu quý khách có nhã ý gửi quà mừng từ xa, xin vui lòng nhấn mở tại đây.
                 </p>
                 <div className="pt-2 flex justify-center">
@@ -574,16 +648,22 @@ export function LongPhungDoTemplate({
                   className="object-cover"
                 />
               </div>
-              <h4 className="text-xl font-bold gold-gradient-text">
+              <h4
+                className="text-xl font-bold gold-gradient-text font-serifLora"
+                style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+              >
                 Xin Chân Thành Cảm Ơn
               </h4>
-              <p className="text-xs text-[#E9CE9E]/80 font-sans max-w-xs mx-auto leading-relaxed">
+              <p className="text-xs text-[#E9CE9E]/80 font-sansModern max-w-xs mx-auto leading-relaxed">
                 Gia đình xin chân thành cảm ơn quý khách đã đến chung vui và chúc phúc cho ngày trọng đại của chúng tôi!
               </p>
-              <p className="text-[11px] text-[#E9CE9E]/60 font-sans">
+              <p className="text-[11px] text-[#E9CE9E]/60 font-sansModern">
                 您的蒞臨是我們最大的榮幸！
               </p>
-              <p className="text-base font-bold gold-gradient-text pt-1">
+              <p
+                className="text-base font-bold gold-gradient-text pt-1 font-serifLora"
+                style={{ fontFamily: 'var(--font-lora), var(--font-playfair), Georgia, serif' }}
+              >
                 {groomShortName} &amp; {brideShortName}
               </p>
             </footer>

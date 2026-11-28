@@ -74,6 +74,8 @@ const config: Config = {
         },
       },
       fontFamily: {
+        serif: ['var(--font-lora)', 'var(--font-playfair)', 'Georgia', 'serif'],
+        sans: ['var(--font-be-vietnam)', 'system-ui', 'sans-serif'],
         headingTheme: ['var(--t-font-heading)', 'Georgia', 'serif'],
         bodyTheme: ['var(--t-font-body)', 'system-ui', 'sans-serif'],
         serifEditorial: ['var(--font-playfair)', 'Georgia', 'serif'],
