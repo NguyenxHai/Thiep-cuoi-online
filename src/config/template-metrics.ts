@@ -55,6 +55,11 @@ const KNOWN_SEEDED_METRICS: Record<string, TemplateEngagementMetrics> = {
     like_count: 0,
     share_count: 1180,
   },
+  'hoang-kim-ii-do': {
+    view_count: 68500,
+    like_count: 0,
+    share_count: 3890,
+  },
   'modern-elegant-rose': {
     view_count: 24372,
     like_count: 0,

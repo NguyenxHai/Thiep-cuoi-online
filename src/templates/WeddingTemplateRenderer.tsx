@@ -79,6 +79,9 @@ const GiayDoXeAnhTemplate = dynamic(() =>
 const HoangKimIiTimTemplate = dynamic(() =>
   import('./HoangKimIiTimTemplate').then((mod) => mod.HoangKimIiTimTemplate),
 );
+const HoangKimIiDoTemplate = dynamic(() =>
+  import('./HoangKimIiDoTemplate').then((mod) => mod.HoangKimIiDoTemplate),
+);
 const PhongBiXanhReuTemplate = dynamic(() =>
   import('./PhongBiXanhReuTemplate').then((mod) => mod.PhongBiXanhReuTemplate),
 );
@@ -165,6 +168,19 @@ export function WeddingTemplateRenderer({
   ) {
     return (
       <HoangKimIiTimTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'hoang-kim-ii-do' ||
+    payload.template.slug === 'hoang-kim-ii-do'
+  ) {
+    return (
+      <HoangKimIiDoTemplate
         payload={payload}
         guestName={guestName}
         preferredSide={preferredSide}

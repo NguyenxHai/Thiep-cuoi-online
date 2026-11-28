@@ -104,6 +104,8 @@ export function getStaticTemplateFontVariableClasses(
   layoutVariant?: string,
 ): string {
   if (
+    layoutVariant === 'hoang-kim-ii-do' ||
+    layoutVariant === 'hoang-kim-ii-tim' ||
     layoutVariant === 'ren-theu-trang' ||
     layoutVariant === 'brown-editorial' ||
     layoutVariant === 'minimalism-nau' ||
