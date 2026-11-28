@@ -128,7 +128,9 @@ export function TemplateDetailSectionClient({
               <Card
                 key={pkg.code}
                 variant={isVip ? 'highlight' : isPremium ? 'soft' : 'surface'}
-                className="flex flex-col justify-between"
+                className={`flex flex-col justify-between ${
+                  isVip ? 'bg-gradient-to-b from-site-accent-soft/45 to-site-surface md:-translate-y-1' : ''
+                }`.trim()}
               >
                 <div>
                   {isVip && (
@@ -142,8 +144,8 @@ export function TemplateDetailSectionClient({
                     </h3>
                     <PriceTag
                       priceText={pkg.price_display}
-                      size="sm"
-                      className="text-xl text-site-accent-text"
+                      size="md"
+                      className="text-site-accent-text"
                     />
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-site-muted">{pkg.summary}</p>

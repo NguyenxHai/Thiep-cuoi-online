@@ -76,6 +76,7 @@ const config: Config = {
       fontFamily: {
         headingTheme: ['var(--t-font-heading)', 'Georgia', 'serif'],
         bodyTheme: ['var(--t-font-body)', 'system-ui', 'sans-serif'],
+        serifSoft: ['var(--font-fraunces)', 'var(--font-playfair)', 'Georgia', 'serif'],
         serifEditorial: ['var(--font-playfair)', 'Georgia', 'serif'],
         serifClassic: ['var(--font-cormorant)', 'Georgia', 'serif'],
         serifLora: ['var(--font-lora)', 'Georgia', 'serif'],
@@ -83,6 +84,7 @@ const config: Config = {
         roundedCute: ['var(--font-quicksand)', 'var(--font-be-vietnam)', 'sans-serif'],
         sansClean: ['var(--font-plus-jakarta)', 'var(--font-be-vietnam)', 'sans-serif'],
         scriptRomantic: ['var(--font-dancing-script)', 'var(--font-playfair)', 'serif'],
+        scriptAccent: ['var(--font-charm)', 'var(--font-dancing-script)', 'cursive'],
       },
       keyframes: {
         'fade-in-up': {
