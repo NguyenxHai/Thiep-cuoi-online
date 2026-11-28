@@ -34,6 +34,9 @@ const MinimalismBurgundyTemplate = dynamic(() =>
 const MinimalismBrownTemplate = dynamic(() =>
   import('./MinimalismBrownTemplate').then((mod) => mod.MinimalismBrownTemplate),
 );
+const RenTheuTrangTemplate = dynamic(() =>
+  import('./RenTheuTrangTemplate').then((mod) => mod.RenTheuTrangTemplate),
+);
 const TraditionalCrimsonTemplate = dynamic(() =>
   import('./TraditionalCrimsonTemplate').then((mod) => mod.TraditionalCrimsonTemplate),
 );
@@ -404,6 +407,19 @@ export function WeddingTemplateRenderer({
   ) {
     return (
       <MinimalismBrownTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'ren-theu-trang' ||
+    payload.template.slug === 'ren-theu-trang'
+  ) {
+    return (
+      <RenTheuTrangTemplate
         payload={payload}
         guestName={guestName}
         preferredSide={preferredSide}
