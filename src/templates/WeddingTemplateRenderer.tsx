@@ -79,6 +79,9 @@ const PhongBiXanhReuTemplate = dynamic(() =>
 const TrangXamNoDoTemplate = dynamic(() =>
   import('./TrangXamNoDoTemplate').then((mod) => mod.TrangXamNoDoTemplate),
 );
+const LongPhungDoTemplate = dynamic(() =>
+  import('./LongPhungDoTemplate').then((mod) => mod.LongPhungDoTemplate),
+);
 
 interface WeddingTemplateRendererProps {
   payload: RenderedWeddingPayload;
@@ -108,6 +111,19 @@ export function WeddingTemplateRenderer({
 
   const styleCategory = payload.template.style_category;
   const layoutVariant = payload.template.default_config?.layout_variant;
+
+  if (
+    layoutVariant === 'long-phung-do' ||
+    payload.template.slug === 'long-phung-do'
+  ) {
+    return (
+      <LongPhungDoTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (
     layoutVariant === 'trang-xam-no-do' ||

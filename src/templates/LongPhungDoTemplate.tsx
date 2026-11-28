@@ -1,0 +1,629 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
+import { CountdownTimer } from '@/components/wedding/CountdownTimer';
+import {
+  DesktopSplitInvitationLayout,
+  type QuickTocSectionItem,
+} from '@/components/wedding/DesktopSplitInvitationLayout';
+import { EventsAndMapSection } from '@/components/wedding/EventsAndMapSection';
+import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
+import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
+import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
+import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
+import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
+import type { PreferredGuestSide } from '@/utils/guest-personalization';
+
+interface LongPhungDoTemplateProps {
+  payload: RenderedWeddingPayload;
+  guestName: string;
+  preferredSide?: PreferredGuestSide;
+}
+
+const TOC_SECTIONS: QuickTocSectionItem[] = [
+  { id: 'cover', label: 'Bìa thiệp' },
+  { id: 'letter', label: 'Lời ngỏ' },
+  { id: 'family-info', label: 'Thông tin hai họ' },
+  { id: 'ceremony', label: 'Lễ thành hôn' },
+  { id: 'reception', label: 'Tiệc cưới' },
+  { id: 'calendar', label: 'Lịch cưới' },
+  { id: 'events', label: 'Sự kiện cưới' },
+  { id: 'timeline', label: 'Lịch trình tiệc' },
+  { id: 'dress-code', label: 'Trang phục' },
+  { id: 'album', label: 'Album ảnh cưới' },
+  { id: 'gift', label: 'Hộp mừng cưới' },
+  { id: 'rsvp', label: 'Sổ lưu bút' },
+];
+
+const DEFAULT_ALBUM_PHOTOS = [
+  '/templates/long-phung-do/images/asset_4.jpg',
+  '/templates/long-phung-do/images/asset_5.jpg',
+  '/templates/long-phung-do/images/asset_6.jpg',
+  '/templates/long-phung-do/images/asset_7.jpg',
+  '/templates/long-phung-do/images/asset_8.jpg',
+];
+
+const DRESS_CODES = [
+  { color: '#8B0000', label: 'Đỏ Truyền Thống' },
+  { color: '#D4AF37', label: 'Vàng Kim Hoàng Gia' },
+  { color: '#FFF8DC', label: 'Trắng Kem Quý Phái' },
+  { color: '#2B1B17', label: 'Nâu Trầm Cổ Điển' },
+];
+
+const TIMELINE_STEPS = [
+  {
+    time: '10:00',
+    title: 'Đón khách',
+    subTitle: '賓客迎接',
+    desc: 'Đón tiếp quan viên hai họ, bạn bè và chụp hình kỷ niệm cùng cô dâu chú rể',
+    icon: '/templates/long-phung-do/images/asset_9.webp',
+  },
+  {
+    time: '10:30',
+    title: 'Khai tiệc',
+    subTitle: '開席',
+    desc: 'Cử hành nghi thức hôn lễ truyền thống, chúc phúc trăm năm hòa hợp',
+    icon: '/templates/long-phung-do/images/asset_16.webp',
+  },
+  {
+    time: '10:45',
+    title: 'Rót rượu & Cắt bánh',
+    subTitle: '敬酒、切蛋糕',
+    desc: 'Nâng ly rượu giao bôi, thắt chặt mối lương duyên sắc son bền chặt',
+    icon: '/templates/long-phung-do/images/asset_12.webp',
+  },
+  {
+    time: '11:00',
+    title: 'Phục vụ món chính',
+    subTitle: '上主菜',
+    desc: 'Thưởng thức mâm cỗ cưới thịnh soạn trong không gian ấm áp, thân tình',
+    icon: '/templates/long-phung-do/images/asset_10.webp',
+  },
+  {
+    time: '13:00',
+    title: 'Kết thúc tiệc',
+    subTitle: '宴會結束',
+    desc: 'Gia đình gửi lời cảm ơn chân thành và trao quà lưu niệm tới quý khách',
+    icon: '/templates/long-phung-do/images/asset_13.webp',
+  },
+];
+
+export function LongPhungDoTemplate({
+  payload,
+  guestName,
+  preferredSide,
+}: LongPhungDoTemplateProps) {
+  const { wedding, template, theme, sections, wishes, wishes_pagination } = payload;
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
+
+  const groomShortName = wedding.groom_info.short_name || 'Hoài Nam';
+  const brideShortName = wedding.bride_info.short_name || 'Ngọc Linh';
+  const groomFullName = wedding.groom_info.full_name || 'Phan Hoài Nam';
+  const brideFullName = wedding.bride_info.full_name || 'Lê Ngọc Linh';
+
+  const groomDad = wedding.groom_info.father_name || 'Phan Tiến Minh';
+  const groomMom = wedding.groom_info.mother_name || 'Vương Thị Hồng';
+  const groomAddress = wedding.groom_info.family_address || 'Số 85 Nguyễn Thái Sơn, Phường 4, Gò Vấp, TP. Hồ Chí Minh';
+
+  const brideDad = wedding.bride_info.father_name || 'Lê Đăng Khoa';
+  const brideMom = wedding.bride_info.mother_name || 'Nguyễn Kim Oanh';
+  const brideAddress = wedding.bride_info.family_address || 'Ngõ 95 Láng Hạ, Láng Hạ, Đống Đa, Hà Nội';
+
+  const albumImages: string[] =
+    wedding.album_urls && wedding.album_urls.length > 0
+      ? wedding.album_urls
+          .map((photo) => (typeof photo === 'string' ? photo : photo?.url))
+          .filter((u): u is string => typeof u === 'string' && u.length > 0)
+      : DEFAULT_ALBUM_PHOTOS;
+
+  const endingPhoto: string =
+    albumImages[albumImages.length - 1] ||
+    wedding.cover_image_url ||
+    DEFAULT_ALBUM_PHOTOS[0]!;
+
+  return (
+    <WeddingInvitationShell
+      payload={payload}
+      guestName={guestName}
+      preferredSide={preferredSide}
+      showEnvelope={false}
+    >
+      {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
+        const weddingContent = (
+          <div className="relative min-h-screen bg-[#680E0E] text-[#E9CE9E] font-serif selection:bg-[#E9CE9E] selection:text-[#680E0E] pb-24 overflow-x-hidden">
+            {/* Background texture & CSS Keyframe Animations */}
+            <style dangerouslySetInnerHTML={{ __html: `
+              @keyframes lpdc-rise {
+                0% { transform: translateY(4vh); opacity: 0; }
+                15% { opacity: 0.6; }
+                60% { transform: translateY(-40vh) translateX(12px); opacity: 0.6; }
+                100% { transform: translateY(-90vh); opacity: 0; }
+              }
+              @keyframes lpd-glow {
+                0%, 100% { filter: drop-shadow(0 0 10px rgba(233, 206, 158, 0.4)); }
+                50% { filter: drop-shadow(0 0 24px rgba(233, 206, 158, 0.8)); }
+              }
+              @keyframes lpd-float {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-6px); }
+              }
+              .gold-border {
+                border: 1px solid rgba(233, 206, 158, 0.4);
+                box-shadow: 0 0 20px rgba(0,0,0,0.4), inset 0 0 15px rgba(233, 206, 158, 0.15);
+              }
+              .gold-gradient-text {
+                background: linear-gradient(135deg, #FFE8B8 0%, #E9CE9E 50%, #C9A464 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+              }
+            `}} />
+
+            {/* Các hạt pháo hoa hoàng kim lơ lửng */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden z-0 opacity-40">
+              <span className="absolute left-[15%] bottom-[10%] w-2 h-2 rounded-full bg-[#E9CE9E] animate-[lpdc-rise_7s_infinite_ease-out]" />
+              <span className="absolute left-[70%] bottom-[15%] w-1.5 h-1.5 rounded-full bg-[#FFE8B8] animate-[lpdc-rise_9s_infinite_ease-out_1.5s]" />
+              <span className="absolute left-[40%] bottom-[5%] w-2.5 h-2.5 rounded-full bg-[#C9A464] animate-[lpdc-rise_8s_infinite_ease-out_3s]" />
+              <span className="absolute left-[85%] bottom-[8%] w-1.5 h-1.5 rounded-full bg-[#E9CE9E] animate-[lpdc-rise_11s_infinite_ease-out_2s]" />
+            </div>
+
+            {/* 1. SECTION BÌA THIỆP HOÀNG GIA - LONG PHỤNG ĐỎ */}
+            <section
+              id="cover"
+              className="relative pt-8 pb-12 px-4 flex flex-col items-center text-center overflow-hidden bg-gradient-to-b from-[#4A0808] via-[#680E0E] to-[#590C0C]"
+            >
+              {/* Tiêu đề song ngữ đầu trang */}
+              <div className="w-full max-w-sm flex items-center justify-between border-b border-[#E9CE9E]/30 pb-3 mb-6 px-2 text-[11px] text-[#E9CE9E]/80 tracking-widest uppercase">
+                <span>Trân Trọng Kính Mời</span>
+                <span>誠摯邀請</span>
+              </div>
+
+              {/* Huy hiệu Song Hỷ mạ vàng */}
+              <div className="relative w-20 h-20 mb-4 animate-[lpd-float_4s_infinite_ease-in-out]">
+                <Image
+                  src="/templates/long-phung-do/images/asset_16.webp"
+                  alt="Song Hỷ dát vàng"
+                  fill
+                  className="object-contain filter drop-shadow-[0_4px_16px_rgba(233,206,158,0.5)]"
+                  priority
+                />
+              </div>
+
+              {/* Tên cặp đôi & Tagline */}
+              <div className="space-y-2 mb-6">
+                <span className="text-xs uppercase tracking-[0.3em] text-[#E9CE9E]/70 block font-sans">
+                  Lễ Thành Hôn
+                </span>
+                <h1 className="text-3xl sm:text-5xl font-bold tracking-wide gold-gradient-text font-serif">
+                  {groomShortName} <span className="text-[#E9CE9E] font-light">&amp;</span> {brideShortName}
+                </h1>
+                <div className="text-sm tracking-widest text-[#E9CE9E]/90 pt-1 font-sans">
+                  {primaryEvent?.solar_date
+                    ? primaryEvent.solar_date.replace(/-/g, ' . ')
+                    : '30 . 05 . 2026'}
+                  <span className="block text-xs text-[#E9CE9E]/60 mt-0.5">2026年5月30日</span>
+                </div>
+              </div>
+
+              {/* Tên khách mời cá nhân hóa */}
+              <div className="px-6 py-2.5 rounded-2xl bg-black/40 border border-[#E9CE9E]/40 shadow-lg inline-block max-w-xs mb-8 backdrop-blur-sm">
+                <span className="text-[11px] text-[#E9CE9E]/80 tracking-widest block uppercase font-sans">
+                  Thân Mời / 誠摯邀請
+                </span>
+                <span className="text-base sm:text-lg font-bold text-white block mt-0.5">
+                  {resolvedGuestName || 'Quý Khách & Gia Đình'}
+                </span>
+              </div>
+
+              {/* Bìa hoa văn Long Phụng Dát Vàng */}
+              <div className="relative w-full max-w-[340px] aspect-[1/1.25] rounded-3xl overflow-hidden p-3 gold-border bg-[#520A0A] shadow-2xl">
+                <div className="relative w-full h-full rounded-2xl overflow-hidden border border-[#E9CE9E]/30">
+                  <Image
+                    src={albumImages[0] || DEFAULT_ALBUM_PHOTOS[0]!}
+                    alt={`${groomShortName} & ${brideShortName}`}
+                    fill
+                    className="object-cover"
+                    priority
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
+                  <div className="absolute bottom-3 left-0 right-0 text-center px-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#FFE8B8] font-sans">
+                      Long Phụng Hòa Minh
+                    </p>
+                    <p className="text-sm font-serif text-white font-medium">
+                      Trăm Năm Hạnh Phúc
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 2. SECTION LỜI NGỎ CHÂN THÀNH */}
+            <section id="letter" className="py-12 px-4 max-w-xl mx-auto">
+              <div className="relative p-6 sm:p-8 rounded-3xl bg-[#520A0A] gold-border text-center shadow-xl">
+                {/* Họa tiết quạt xếp dát vàng */}
+                <div className="w-10 h-10 mx-auto mb-3 opacity-90">
+                  <Image
+                    src="/templates/long-phung-do/images/asset_10.webp"
+                    alt="Họa tiết truyền thống"
+                    width={40}
+                    height={40}
+                    className="object-contain"
+                  />
+                </div>
+
+                <h2 className="text-xl sm:text-2xl font-bold gold-gradient-text tracking-wider uppercase mb-2">
+                  Trân Trọng Kính Mời
+                </h2>
+                <span className="text-xs tracking-widest text-[#E9CE9E]/70 block mb-4 font-sans">
+                  誠摯邀請
+                </span>
+
+                <div className="h-px w-24 bg-gradient-to-r from-transparent via-[#E9CE9E]/50 to-transparent mx-auto mb-6" />
+
+                <div className="space-y-4 text-sm sm:text-base leading-relaxed text-[#F3E5D0] font-sans font-light">
+                  <p className="font-medium text-[#FFE8B8]">
+                    Thân gửi {resolvedGuestName || 'Quý Khách & Gia Đình'},
+                  </p>
+                  <p>
+                    Chúng tôi vô cùng hạnh phúc được chia sẻ niềm vui trong ngày trọng đại nhất của cuộc đời. Sự hiện diện và lời chúc phúc của quý khách là niềm vinh hạnh lớn lao đối với gia đình chúng tôi.
+                  </p>
+                  <p className="italic text-[#E9CE9E]">
+                    Trân trọng kính mời quý khách đến chung vui và chứng kiến khoảnh khắc kết duyên trăm năm!
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* 3. SECTION THÔNG TIN HAI HỌ (NHÀ TRAI - NHÀ GÁI) */}
+            <section id="family-info" className="py-10 px-4 max-w-xl mx-auto">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl sm:text-3xl font-bold gold-gradient-text">
+                  Thông Tin Lễ Cưới
+                </h2>
+                <span className="text-xs tracking-widest text-[#E9CE9E]/70 uppercase block mt-1 font-sans">
+                  婚禮資訊
+                </span>
+                <div className="h-px w-16 bg-[#E9CE9E]/40 mx-auto mt-3" />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Nhà trai */}
+                <div className="p-5 rounded-3xl bg-[#520A0A] gold-border text-center space-y-2.5">
+                  <span className="text-xs font-sans tracking-widest uppercase text-[#FFE8B8] font-bold block pb-1 border-b border-[#E9CE9E]/20">
+                    Nhà Trai / 男方
+                  </span>
+                  <p className="text-xs text-[#E9CE9E]/70 font-sans">Ông Bà / 先生與女士</p>
+                  <p className="text-base font-bold text-white font-serif">{groomDad}</p>
+                  <p className="text-base font-bold text-white font-serif">{groomMom}</p>
+                  <p className="text-[11px] text-[#E9CE9E]/70 font-sans pt-1 leading-snug">
+                    {groomAddress}
+                  </p>
+                  <div className="pt-2 border-t border-[#E9CE9E]/20">
+                    <span className="text-xs font-sans text-[#FFE8B8] block">Tân Lang / 新郎:</span>
+                    <span className="text-lg font-bold text-white font-serif">{groomFullName}</span>
+                  </div>
+                </div>
+
+                {/* Nhà gái */}
+                <div className="p-5 rounded-3xl bg-[#520A0A] gold-border text-center space-y-2.5">
+                  <span className="text-xs font-sans tracking-widest uppercase text-[#FFE8B8] font-bold block pb-1 border-b border-[#E9CE9E]/20">
+                    Nhà Gái / 女方
+                  </span>
+                  <p className="text-xs text-[#E9CE9E]/70 font-sans">Ông Bà / 先生與女士</p>
+                  <p className="text-base font-bold text-white font-serif">{brideDad}</p>
+                  <p className="text-base font-bold text-white font-serif">{brideMom}</p>
+                  <p className="text-[11px] text-[#E9CE9E]/70 font-sans pt-1 leading-snug">
+                    {brideAddress}
+                  </p>
+                  <div className="pt-2 border-t border-[#E9CE9E]/20">
+                    <span className="text-xs font-sans text-[#FFE8B8] block">Tân Nương / 新娘:</span>
+                    <span className="text-lg font-bold text-white font-serif">{brideFullName}</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 4. SECTION LỄ THÀNH HÔN & TIỆC CƯỚI CHI TIẾT */}
+            <section id="ceremony" className="py-10 px-4 max-w-xl mx-auto space-y-6">
+              {/* Lễ Thành Hôn tại tư gia */}
+              <div className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center space-y-3">
+                <span className="text-xs uppercase tracking-widest text-[#FFE8B8] font-bold font-sans block">
+                  Lễ Thành Hôn / 婚禮儀式
+                </span>
+                <h3 className="text-xl font-bold text-white font-serif">
+                  Được Cử Hành Tại Tư Gia
+                </h3>
+                <div className="py-2 inline-block px-6 rounded-full bg-black/30 border border-[#E9CE9E]/30 font-sans">
+                  <span className="text-sm font-semibold text-[#FFE8B8]">
+                    09:00 - Chủ Nhật, Ngày 01 / 02 / 2026
+                  </span>
+                  <span className="block text-[11px] text-[#E9CE9E]/70">
+                    (Nhằm ngày 14 tháng 12 năm Ất Tỵ / 農曆乙巳年臘月十四)
+                  </span>
+                </div>
+              </div>
+
+              {/* Tiệc cưới chính */}
+              <div id="reception" className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center space-y-3">
+                <span className="text-xs uppercase tracking-widest text-[#FFE8B8] font-bold font-sans block">
+                  Thông Tin Tiệc Cưới / 婚宴資訊
+                </span>
+                <h3 className="text-xl font-bold text-white font-serif">
+                  Tiệc Cưới Mừng Hạnh Phúc
+                </h3>
+                <div className="py-2 inline-block px-6 rounded-full bg-black/30 border border-[#E9CE9E]/30 font-sans">
+                  <span className="text-sm font-semibold text-[#FFE8B8]">
+                    10:30 - Thứ Bảy, Ngày 30 / 05 / 2026
+                  </span>
+                  <span className="block text-[11px] text-[#E9CE9E]/70">
+                    Khai tiệc mừng / 開席
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            {/* 5. SECTION LỊCH CƯỚI & ĐẾM NGƯỢC COUNTDOWN */}
+            <section id="calendar" className="py-10 px-4 max-w-xl mx-auto">
+              <div className="p-6 sm:p-8 rounded-3xl bg-[#520A0A] gold-border shadow-xl space-y-6">
+                <div className="text-center">
+                  <h3 className="text-xl font-bold gold-gradient-text uppercase tracking-wider">
+                    Lịch Cưới &amp; Đếm Ngược
+                  </h3>
+                  <span className="text-xs text-[#E9CE9E]/70 font-sans block mt-1">
+                    Thời gian đến ngày trọng đại
+                  </span>
+                </div>
+
+                {/* Calendar Highlight */}
+                <div className="p-4 rounded-2xl bg-black/30 border border-[#E9CE9E]/20">
+                  <CalendarHighlight
+                    solarDate={primaryEvent.solar_date}
+                    lunarDate={primaryEvent.lunar_date}
+                    ceremonyTitle={primaryEvent.ceremony_name}
+                    theme={theme}
+                    styleCategory={template.style_category}
+                  />
+                </div>
+
+                {/* Countdown Timer */}
+                <div className="pt-2 text-center">
+                  <CountdownTimer
+                    solarDate={primaryEvent.solar_date}
+                    timeRange={primaryEvent.time_range}
+                    ceremonyLabel={primaryEvent.ceremony_name}
+                    theme={theme}
+                    styleCategory={template.style_category}
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* 6. SECTION SỰ KIỆN & BẢN ĐỒ CHỈ ĐƯỜNG */}
+            <section id="events" className="py-10 px-4 max-w-xl mx-auto">
+              <EventsAndMapSection
+                groomEvent={wedding.groom_event}
+                brideEvent={wedding.bride_event}
+                showMap={sections.map}
+                theme={theme}
+                styleCategory={template.style_category}
+                preferredSide={resolvedSide}
+              />
+            </section>
+
+            {/* 7. SECTION LỊCH TRÌNH TIỆC CƯỚI (TIMELINE) */}
+            <section id="timeline" className="py-10 px-4 max-w-xl mx-auto">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold gold-gradient-text">
+                  Lịch Trình Ngày Cưới
+                </h2>
+                <span className="text-xs tracking-widest text-[#E9CE9E]/70 uppercase block mt-1 font-sans">
+                  婚禮當日流程
+                </span>
+                <div className="h-px w-16 bg-[#E9CE9E]/40 mx-auto mt-3" />
+              </div>
+
+              <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#E9CE9E]/30">
+                {TIMELINE_STEPS.map((step, idx) => (
+                  <div key={idx} className="relative flex items-start gap-4">
+                    <div className="absolute -left-6 top-1.5 w-5 h-5 rounded-full bg-[#E9CE9E] text-[#680E0E] flex items-center justify-center text-[10px] font-bold font-sans ring-4 ring-[#520A0A]">
+                      {idx + 1}
+                    </div>
+                    <div className="p-4 rounded-2xl bg-[#520A0A] gold-border flex-1 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#FFE8B8] bg-black/30 px-2 py-0.5 rounded-md font-sans">
+                          {step.time}
+                        </span>
+                        <span className="text-[11px] text-[#E9CE9E]/60 font-sans">
+                          {step.subTitle}
+                        </span>
+                      </div>
+                      <h4 className="font-bold text-white text-sm pt-0.5">{step.title}</h4>
+                      <p className="text-xs text-[#E9CE9E]/80 font-sans leading-relaxed">
+                        {step.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* 8. SECTION TRANG PHỤC TIỆC CƯỚI (DRESS CODE) */}
+            <section id="dress-code" className="py-10 px-4 max-w-xl mx-auto">
+              <div className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center shadow-md">
+                <h3 className="text-lg font-bold gold-gradient-text uppercase tracking-wider mb-1">
+                  Trang Phục Gợi Ý / 服裝規範
+                </h3>
+                <p className="text-xs text-[#E9CE9E]/80 font-sans mb-5">
+                  Để những bức hình lưu niệm được hài hòa và trang trọng nhất
+                </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {DRESS_CODES.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-2xl bg-black/25 border border-[#E9CE9E]/20 flex flex-col items-center gap-2"
+                    >
+                      <div
+                        className="w-8 h-8 rounded-full border-2 border-[#E9CE9E] shadow-sm"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      <span className="text-xs font-sans text-white font-medium text-center leading-tight">
+                        {item.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* 9. SECTION ALBUM ẢNH CƯỚI (GALLERY) */}
+            <section id="album" className="py-10 px-4 max-w-xl mx-auto">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold gold-gradient-text">
+                  Khoảnh Khắc Hạnh Phúc
+                </h2>
+                <span className="text-xs tracking-widest text-[#E9CE9E]/70 uppercase block mt-1 font-sans">
+                  相簿 / Wedding Gallery
+                </span>
+                <div className="h-px w-16 bg-[#E9CE9E]/40 mx-auto mt-3" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                {albumImages.map((photo, idx) => (
+                  <div
+                    key={idx}
+                    onClick={() => setSelectedPhotoIndex(idx)}
+                    className={`group relative rounded-2xl overflow-hidden cursor-pointer gold-border bg-[#520A0A] ${
+                      idx === 0 ? 'col-span-2 aspect-[16/10]' : 'aspect-square'
+                    }`}
+                  >
+                    <Image
+                      src={photo}
+                      alt={`Ảnh cưới ${idx + 1}`}
+                      fill
+                      className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <span className="text-[#680E0E] text-xs bg-[#E9CE9E] font-sans font-semibold px-3 py-1 rounded-full shadow-md">
+                        Xem ảnh
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Video cưới nếu có */}
+            <div className="max-w-xl mx-auto px-4">
+              <WeddingVideoShowcase theme={theme} />
+            </div>
+
+            {/* 10. SECTION HỘP MỪNG CƯỚI (GIFT BOX MODAL) */}
+            <section id="gift" className="py-10 px-4 max-w-xl mx-auto text-center">
+              <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#520A0A] to-[#3B0707] gold-border shadow-xl space-y-4">
+                <div className="w-12 h-12 mx-auto">
+                  <Image
+                    src="/templates/long-phung-do/images/asset_13.webp"
+                    alt="Hộp mừng cưới"
+                    width={48}
+                    height={48}
+                    className="object-contain"
+                  />
+                </div>
+                <h3 className="text-xl font-bold gold-gradient-text uppercase tracking-wider">
+                  Hộp Quà Mừng / 禮物盒
+                </h3>
+                <p className="text-xs text-[#E9CE9E]/80 font-sans max-w-sm mx-auto leading-relaxed">
+                  Sự hiện diện của quý khách là món quà quý giá nhất. Nếu quý khách có nhã ý gửi quà mừng từ xa, xin vui lòng nhấn mở tại đây.
+                </p>
+                <div className="pt-2 flex justify-center">
+                  <GiftBoxModal
+                    bankInfo={wedding.bank_info}
+                    theme={theme}
+                    styleCategory={template.style_category}
+                    preferredSide={resolvedSide}
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* 11. SECTION SỔ LƯU BÚT & XÁC NHẬN THAM DỰ */}
+            <section id="rsvp" className="py-10 px-4 max-w-xl mx-auto">
+              <RsvpWishSection
+                weddingId={wedding.id}
+                initialWishes={wishes}
+                initialPagination={wishes_pagination}
+                defaultGuestName={resolvedGuestName}
+                defaultEventSide={resolvedSide ?? 'both'}
+                canSubmit={sections.can_submit_rsvp}
+                theme={theme}
+                styleCategory={template.style_category}
+                sectionTitle="Sổ Lưu Bút / 賓客留言"
+              />
+            </section>
+
+            {/* LỜI CẢM ƠN CHÂN THÀNH TỪ HAI GIA ĐÌNH */}
+            <footer className="pt-8 pb-16 px-4 text-center space-y-3 border-t border-[#E9CE9E]/20 bg-[#4A0808]">
+              <div className="relative w-28 h-36 mx-auto mb-3 rounded-2xl overflow-hidden gold-border shadow-md">
+                <Image
+                  src={endingPhoto}
+                  alt="Lời cảm ơn từ cô dâu chú rể"
+                  fill
+                  className="object-cover"
+                />
+              </div>
+              <h4 className="text-xl font-bold gold-gradient-text">
+                Xin Chân Thành Cảm Ơn
+              </h4>
+              <p className="text-xs text-[#E9CE9E]/80 font-sans max-w-xs mx-auto leading-relaxed">
+                Gia đình xin chân thành cảm ơn quý khách đã đến chung vui và chúc phúc cho ngày trọng đại của chúng tôi!
+              </p>
+              <p className="text-[11px] text-[#E9CE9E]/60 font-sans">
+                您的蒞臨是我們最大的榮幸！
+              </p>
+              <p className="text-base font-bold gold-gradient-text pt-1">
+                {groomShortName} &amp; {brideShortName}
+              </p>
+            </footer>
+
+            {/* Lightbox phóng to ảnh cưới */}
+            {selectedPhotoIndex !== null && (
+              <div
+                onClick={() => setSelectedPhotoIndex(null)}
+                className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
+              >
+                <div className="relative max-w-2xl max-h-[85vh] w-full h-full">
+                  <Image
+                    src={albumImages[selectedPhotoIndex]!}
+                    alt="Ảnh cưới phóng to"
+                    fill
+                    className="object-contain"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        );
+
+        return (
+          <DesktopSplitInvitationLayout
+            groomShortName={groomShortName}
+            brideShortName={brideShortName}
+            solarDate={primaryEvent.solar_date}
+            lunarDate={primaryEvent.lunar_date}
+            timeRange={primaryEvent.time_range}
+            ceremonyName={primaryEvent.ceremony_name}
+            sections={TOC_SECTIONS}
+            theme={theme}
+          >
+            {weddingContent}
+          </DesktopSplitInvitationLayout>
+        );
+      }}
+    </WeddingInvitationShell>
+  );
+}
+
+export default LongPhungDoTemplate;

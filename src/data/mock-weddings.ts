@@ -12,6 +12,37 @@ import type { PublicWishDto, WishRecord } from '../types/wish.types.js';
 
 export const MOCK_TEMPLATES: TemplateRecord[] = [
   {
+    id: '7f6e534d-d635-6ef3-0bd7-399d02f56d10',
+    name: 'Long Phụng - Đỏ',
+    slug: 'long-phung-do',
+    description:
+      'Thiệp cưới truyền thống hoàng gia Á Đông, biểu tượng Long Phụng hòa minh và chữ Song Hỷ dát vàng cung đình, sắc đỏ son nhung quý phái, song ngữ Việt - Hoa trang trọng.',
+    thumbnail_url: '/templates/long-phung-do/thumb.webp',
+    demo_url: '/phuong-huan-wedding?template=long-phung-do',
+    style_category: 'traditional',
+    features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
+    default_config: {
+      primary_color: '#E9CE9E',
+      secondary_color: '#680E0E',
+      background_color: '#680E0E',
+      text_color: '#FFFFFF',
+      heading_font: 'Playfair Display',
+      body_font: 'Be Vietnam Pro',
+      layout_variant: 'long-phung-do',
+    },
+    status: 'published',
+    render_mode: 'static',
+    schema_version: 1,
+    config: {},
+    background_path: null,
+    sort_order: 1,
+    view_count: 88900,
+    like_count: 0,
+    share_count: 5210,
+    created_at: '2026-11-28T00:00:00.000Z',
+    updated_at: '2026-11-28T00:00:00.000Z',
+  },
+  {
     id: '6e5d423c-c524-5df2-9ac6-288c02f56d09',
     name: 'Trắng Xám - Nơ Đỏ',
     slug: 'trang-xam-no-do',
