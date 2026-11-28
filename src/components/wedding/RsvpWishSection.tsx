@@ -54,7 +54,7 @@ export function RsvpWishSection({
   sectionTitle = 'Xác Nhận Tham Dự & Sổ Lưu Bút',
   revealOnScroll = false,
   revealReady = true,
-  singleColumn = false,
+  singleColumn = true,
 }: RsvpWishSectionProps) {
   const formIdPrefix = useId();
   const guestNameId = `${formIdPrefix}-guest-name`;
