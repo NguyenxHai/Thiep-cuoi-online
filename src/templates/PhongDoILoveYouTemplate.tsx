@@ -382,6 +382,7 @@ export function PhongDoILoveYouTemplate({
                   theme={theme}
                   styleCategory={template.style_category}
                   sectionTitle="Gửi Lời Chúc & Xác Nhận Tham Dự"
+                  singleColumn={true}
                 />
               </div>
             </section>
