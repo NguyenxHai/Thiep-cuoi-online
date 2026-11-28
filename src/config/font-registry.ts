@@ -103,6 +103,8 @@ export function getStaticTemplateFontVariableClasses(
   layoutVariant?: string,
 ): string {
   if (
+    layoutVariant === 'brown-editorial' ||
+    layoutVariant === 'minimalism-nau' ||
     layoutVariant === 'burgundy-editorial' ||
     layoutVariant === 'love-letter-toast' ||
     layoutVariant === 'long-phung-red' ||

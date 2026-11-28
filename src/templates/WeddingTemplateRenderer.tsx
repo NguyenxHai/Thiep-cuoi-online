@@ -31,6 +31,9 @@ const LoveLetterTemplate = dynamic(() =>
 const MinimalismBurgundyTemplate = dynamic(() =>
   import('./MinimalismBurgundyTemplate').then((mod) => mod.MinimalismBurgundyTemplate),
 );
+const MinimalismBrownTemplate = dynamic(() =>
+  import('./MinimalismBrownTemplate').then((mod) => mod.MinimalismBrownTemplate),
+);
 const TraditionalCrimsonTemplate = dynamic(() =>
   import('./TraditionalCrimsonTemplate').then((mod) => mod.TraditionalCrimsonTemplate),
 );
@@ -385,6 +388,22 @@ export function WeddingTemplateRenderer({
   ) {
     return (
       <MinimalismBurgundyTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'brown-editorial' ||
+    layoutVariant === 'minimalism-nau' ||
+    layoutVariant === 'minimalism-nau-dam' ||
+    payload.template.slug === 'minimalism-nau' ||
+    payload.template.slug === 'minimalism-nau-dam'
+  ) {
+    return (
+      <MinimalismBrownTemplate
         payload={payload}
         guestName={guestName}
         preferredSide={preferredSide}

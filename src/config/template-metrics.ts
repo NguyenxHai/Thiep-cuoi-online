@@ -45,6 +45,11 @@ const KNOWN_SEEDED_METRICS: Record<string, TemplateEngagementMetrics> = {
     like_count: 0,
     share_count: 1024,
   },
+  'minimalism-nau': {
+    view_count: 16820,
+    like_count: 0,
+    share_count: 915,
+  },
   'modern-elegant-rose': {
     view_count: 24372,
     like_count: 0,
