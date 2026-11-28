@@ -498,7 +498,7 @@ export function TemplateLivePreview({
                 alt={template.name}
                 loading="lazy"
                 decoding="async"
-                className="aspect-[4/4.3] w-full object-cover"
+                className="aspect-[3/4] sm:aspect-[9/16] w-full object-cover object-top"
               />
             </div>
             <p className="text-center text-xs text-site-muted">

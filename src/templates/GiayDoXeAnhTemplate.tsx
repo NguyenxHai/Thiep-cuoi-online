@@ -66,8 +66,8 @@ export function GiayDoXeAnhTemplate({
   const albumImages: string[] =
     wedding.album_urls && wedding.album_urls.length > 0
       ? wedding.album_urls
-          .map((photo) => (typeof photo === 'string' ? photo : photo?.url))
-          .filter((u): u is string => typeof u === 'string' && u.length > 0)
+        .map((photo) => (typeof photo === 'string' ? photo : photo?.url))
+        .filter((u): u is string => typeof u === 'string' && u.length > 0)
       : DEFAULT_ALBUM_PHOTOS;
 
   const endingPhoto: string =
@@ -86,7 +86,8 @@ export function GiayDoXeAnhTemplate({
         const weddingContent = (
           <div className="relative min-h-screen bg-[#801825] text-white font-sans selection:bg-[#F5C26B] selection:text-[#801825] pb-24 overflow-x-hidden">
             {/* CSS Animation keyframes và hiệu ứng xé giấy */}
-            <style dangerouslySetInnerHTML={{ __html: `
+            <style dangerouslySetInnerHTML={{
+              __html: `
               @keyframes torn-sway {
                 0%, 100% { transform: rotate(0deg); }
                 50% { transform: rotate(1deg); }

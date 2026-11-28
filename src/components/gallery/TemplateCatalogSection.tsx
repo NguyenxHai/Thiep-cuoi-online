@@ -62,8 +62,6 @@ function buildVisibleMetricsSummary(metrics: {
  */
 function PhoneMockupPreview({
   template,
-  coupleDisplay,
-  eventDateDisplay,
   prioritizeImage,
 }: {
   template: TemplateSummary;
@@ -71,47 +69,28 @@ function PhoneMockupPreview({
   eventDateDisplay: string;
   prioritizeImage: boolean;
 }) {
-  const primaryColor = template.default_config.primary_color ?? '#8C3B4A';
-  const secondaryColor = template.default_config.secondary_color ?? '#F8ECEE';
-  const backgroundColor = template.default_config.background_color ?? '#FFFDFD';
-  const textColor = template.default_config.text_color ?? '#2D2426';
   const thumbSrc = resolveTemplateAssetPublicUrl(template.thumbnail_url) || template.thumbnail_url;
-  const formattedDate = formatVietnamSolarDateDisplay(eventDateDisplay);
 
   return (
     <PhoneFrame
       size="compact"
-      className="max-w-[140px] sm:max-w-[205px]"
-      screenStyle={{ backgroundColor, color: textColor }}
+      className="max-w-[145px] sm:max-w-[210px] transition-transform duration-300 group-hover:scale-[1.02]"
+      screenClassName="aspect-[9/16] w-full"
     >
-      {/* Ảnh đại diện mẫu thiệp bên trong màn hình điện thoại */}
-      <div className="px-2 sm:px-3">
-        <div className="aspect-[4/4.3] w-full overflow-hidden rounded-xl border border-black/5 bg-paper-soft sm:rounded-2xl">
-          <img
-            src={thumbSrc}
-            alt={template.name}
-            loading={prioritizeImage ? 'eager' : 'lazy'}
-            decoding="async"
-            className="h-full w-full object-cover"
-          />
-        </div>
-      </div>
-
-      {/* Nội dung mô phỏng thiệp bên dưới ảnh */}
-      <div className="px-2 pb-2.5 pt-2 text-center sm:px-3 sm:pb-4 sm:pt-3">
-        <span
-          className="hidden rounded-full px-2.5 py-0.5 text-xs font-medium sm:inline-block"
-          style={{ backgroundColor: secondaryColor, color: primaryColor }}
-        >
-          Trân trọng kính mời
-        </span>
-        <p
-          className="font-serifEditorial truncate text-sm font-semibold leading-snug sm:mt-1.5 sm:text-base"
-          style={{ color: primaryColor }}
-        >
-          {coupleDisplay}
-        </p>
-        <p className="mt-0.5 hidden text-xs opacity-75 sm:block">{formattedDate}</p>
+      {/* Màn hình thiệp cưới hiển thị trọn vẹn theo tỷ lệ điện thoại, không bị cắt xén hay phóng to quá mức */}
+      <div className="relative h-full w-full overflow-hidden bg-paper-soft">
+        <img
+          src={thumbSrc}
+          alt={template.name}
+          loading={prioritizeImage ? 'eager' : 'lazy'}
+          decoding="async"
+          className="h-full w-full object-cover object-top transition duration-500"
+        />
+        {/* Dải gradient mờ nhẹ ở chân điện thoại tạo chiều sâu chân thực */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/25 via-black/5 to-transparent"
+        />
       </div>
     </PhoneFrame>
   );
@@ -183,7 +162,7 @@ export function TemplateCatalogSection({
                 key={template.id}
                 as="article"
                 variant="surface"
-                className="flex flex-col justify-between p-3 text-center transition hover:border-site-line-strong hover:bg-site-surface-soft sm:p-5"
+                className="group flex flex-col justify-between p-3 text-center transition hover:border-site-line-strong hover:bg-site-surface-soft sm:p-5"
               >
                 <div className="min-w-0">
                   <PhoneMockupPreview

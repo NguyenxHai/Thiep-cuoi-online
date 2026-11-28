@@ -59,7 +59,7 @@ function MarqueeInvitationCard({
         alt={template.name}
         loading="lazy"
         decoding="async"
-        className="h-full w-full object-cover"
+        className="h-full w-full object-cover object-top"
       />
       <div
         aria-hidden="true"

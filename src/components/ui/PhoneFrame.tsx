@@ -53,7 +53,10 @@ export function PhoneFrame({
         style={screenStyle}
       >
         {isCompact && (
-          <div aria-hidden="true" className="mx-auto my-2 h-1.5 w-14 rounded-full bg-black/15" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-2 z-20 h-1.5 w-12 -translate-x-1/2 rounded-full bg-black/25"
+          />
         )}
 
         {loading && (

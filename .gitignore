@@ -29,3 +29,6 @@ pnpm-debug.log*
 Thumbs.db
 
 # Trang quản trị Admin đã được tích hợp bảo mật xác thực trực tiếp trên web (giới hạn truy cập bằng mật khẩu/mã PIN và khóa chống dò)
+
+*.tsbuildinfo
+tsconfig.tsbuildinfo
