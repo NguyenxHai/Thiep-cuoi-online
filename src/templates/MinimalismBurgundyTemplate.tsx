@@ -10,6 +10,8 @@ import {
   BurgundyPocketEnvelope,
   BurgundyRoseSprig,
   BurgundyTimelineIcon,
+  VintagePalaceBackdrop,
+  VintagePeonyBranch,
 } from '@/components/wedding/MinimalismBurgundyArtwork';
 import {
   DesktopSplitInvitationLayout,
@@ -296,11 +298,12 @@ export function MinimalismBurgundyTemplate({
           >
             <div
               className="relative isolate overflow-hidden text-[#511419]"
-              style={{ backgroundColor: '#FFF7EB' }}
+              style={{ backgroundColor: '#F8F3EC' }}
             >
-              <BurgundyPaperGrainOverlay opacity={0.32} />
+              <VintagePalaceBackdrop />
+              <BurgundyPaperGrainOverlay opacity={0.24} />
 
-              {/* 1. HEADER: Save The Date + Phong bì ảnh nghiêng + Tên thư pháp */}
+              {/* 1. HEADER: Save The Date + Phong bì ảnh nghiêng + Tên hoàng gia cổ điển */}
               <header
                 id="mo-dau"
                 className="relative z-10 flex scroll-mt-6 flex-col items-center overflow-x-clip px-7 pb-14 pt-12 text-center"
@@ -321,24 +324,24 @@ export function MinimalismBurgundyTemplate({
                   />
                 </div>
 
-                {/* Tên cặp đôi thư pháp đè lên ký tự & mờ cỡ lớn */}
-                <div className="relative z-10 mt-12 flex flex-col items-center gap-4 sm:mt-14">
+                {/* Tên cặp đôi font Serif hoàng gia cổ điển */}
+                <div className="relative z-10 mt-12 flex flex-col items-center gap-2 sm:mt-14">
                   <p
-                    className="text-[clamp(38px,10vw,48px)] leading-none text-[#511419]"
-                    style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                    className="text-[clamp(32px,8vw,44px)] font-serif font-medium tracking-[0.03em] leading-tight text-[#511419]"
+                    style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), Georgia, serif' }}
                   >
                     {wedding.groom_info.short_name}
                   </p>
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-[96px] leading-none text-[#511419]/15"
-                    style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                    className="italic font-serif text-[26px] leading-none text-[#511419]/70"
+                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
                   >
                     &amp;
                   </span>
                   <p
-                    className="text-[clamp(38px,10vw,48px)] leading-none text-[#511419]"
-                    style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                    className="text-[clamp(32px,8vw,44px)] font-serif font-medium tracking-[0.03em] leading-tight text-[#511419]"
+                    style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), Georgia, serif' }}
                   >
                     {wedding.bride_info.short_name}
                   </p>
@@ -350,19 +353,19 @@ export function MinimalismBurgundyTemplate({
                 id="le-cuoi"
                 className="relative z-10 mx-auto w-[90%] max-w-[440px] scroll-mt-6"
               >
-                <BurgundyRoseSprig
-                  className="absolute -right-[16%] bottom-[26%] z-20 w-[36%]"
+                <VintagePeonyBranch
+                  className="absolute -right-[16%] top-[14%] z-20 w-[45%] sm:w-[48%]"
                   factor={0.14}
-                  durationSec={5.5}
-                  delaySec={0.6}
+                  durationSec={6}
+                  delaySec={0.4}
                 />
 
-                <div className="relative overflow-hidden rounded-[13px] bg-[#511419] px-5 pb-10 pt-9 text-center text-[#ECE4D8] shadow-[4px_4px_12px_rgba(32,6,8,0.28)]">
-                  <BurgundyPaperGrainOverlay opacity={0.16} roundedClass="rounded-[13px]" />
+                <div className="relative overflow-hidden rounded-[16px] bg-[#511419] px-5 pb-10 pt-9 text-center text-[#FAF2EB] shadow-[0_20px_45px_rgba(32,6,8,0.32)]">
+                  <BurgundyPaperGrainOverlay opacity={0.16} roundedClass="rounded-[16px]" />
 
                   <div className="relative z-10 flex flex-col items-center gap-6">
                     <h2
-                      className="text-[20px] font-bold uppercase tracking-[0.05em] text-[#ECE4D8]"
+                      className="text-[20px] font-bold uppercase tracking-[0.12em] text-[#FAF2EB]"
                       style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
                     >
                       Thông Tin Lễ Cưới
@@ -370,36 +373,36 @@ export function MinimalismBurgundyTemplate({
 
                     {/* Hai họ song song với đường kẻ dọc mảnh */}
                     <div
-                      className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-x-5 text-center text-[#ECE4D8]"
+                      className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-x-5 text-center text-[#FAF2EB]"
                       style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
                     >
                       <div className="space-y-0.5">
-                        <p className="text-[11px] text-[#ECE4D8]/70">Ông Bà</p>
-                        <p className="text-[12px] font-semibold">
+                        <p className="text-[11px] text-[#FAF2EB]/70">Ông Bà</p>
+                        <p className="text-[13px] font-semibold">
                           {wedding.groom_info.father_name || 'Thân phụ Nhà Trai'}
                         </p>
-                        <p className="text-[12px] font-semibold">
+                        <p className="text-[13px] font-semibold">
                           {wedding.groom_info.mother_name || 'Thân mẫu Nhà Trai'}
                         </p>
                         {wedding.groom_info.family_address && (
-                          <p className="pt-1 text-[10px] leading-tight text-[#ECE4D8]/70">
+                          <p className="pt-1 text-[10px] leading-tight text-[#FAF2EB]/70">
                             {wedding.groom_info.family_address}
                           </p>
                         )}
                       </div>
 
-                      <div className="h-[54px] w-px bg-[#ECE4D8]/40" />
+                      <div className="h-[54px] w-px bg-[#FAF2EB]/35" />
 
                       <div className="space-y-0.5">
-                        <p className="text-[11px] text-[#ECE4D8]/70">Ông Bà</p>
-                        <p className="text-[12px] font-semibold">
+                        <p className="text-[11px] text-[#FAF2EB]/70">Ông Bà</p>
+                        <p className="text-[13px] font-semibold">
                           {wedding.bride_info.father_name || 'Thân phụ Nhà Gái'}
                         </p>
-                        <p className="text-[12px] font-semibold">
+                        <p className="text-[13px] font-semibold">
                           {wedding.bride_info.mother_name || 'Thân mẫu Nhà Gái'}
                         </p>
                         {wedding.bride_info.family_address && (
-                          <p className="pt-1 text-[10px] leading-tight text-[#ECE4D8]/70">
+                          <p className="pt-1 text-[10px] leading-tight text-[#FAF2EB]/70">
                             {wedding.bride_info.family_address}
                           </p>
                         )}
@@ -407,40 +410,40 @@ export function MinimalismBurgundyTemplate({
                     </div>
 
                     <p
-                      className="text-sm uppercase tracking-wider text-[#ECE4D8]/95"
+                      className="text-xs sm:text-sm uppercase tracking-[0.14em] text-[#FAF2EB]/90"
                       style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
                     >
                       Trân trọng báo tin lễ thành hôn của con chúng tôi
                     </p>
 
-                    <div className="flex w-full flex-col items-center gap-2 text-center">
+                    <div className="flex w-full flex-col items-center gap-1.5 text-center">
                       <h3
-                        className="text-[36px] leading-tight text-[#ECE4D8] sm:text-[42px]"
-                        style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                        className="text-[32px] sm:text-[38px] font-normal leading-tight text-[#FAF2EB] tracking-[0.02em]"
+                        style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), Georgia, serif' }}
                       >
                         {wedding.groom_info.full_name}
                       </h3>
-                      <p className="text-[10px] uppercase tracking-[0.18em] text-[#ECE4D8]/70">
-                        {wedding.groom_info.birth_order || 'Trưởng Nam'}
+                      <p className="text-[10px] uppercase tracking-[0.25em] text-[#FAF2EB]/70">
+                        {wedding.groom_info.birth_order || 'TRƯỞNG NAM'}
                       </p>
                       <span
-                        className="text-[28px] leading-none text-[#ECE4D8]"
-                        style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                        className="italic font-serif text-[24px] leading-none text-[#FAF2EB]/80 my-1"
+                        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
                       >
                         &amp;
                       </span>
                       <h3
-                        className="text-[36px] leading-tight text-[#ECE4D8] sm:text-[42px]"
-                        style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                        className="text-[32px] sm:text-[38px] font-normal leading-tight text-[#FAF2EB] tracking-[0.02em]"
+                        style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), Georgia, serif' }}
                       >
                         {wedding.bride_info.full_name}
                       </h3>
-                      <p className="text-[10px] uppercase tracking-[0.18em] text-[#ECE4D8]/70">
-                        {wedding.bride_info.birth_order || 'Ái Nữ'}
+                      <p className="text-[10px] uppercase tracking-[0.25em] text-[#FAF2EB]/70">
+                        {wedding.bride_info.birth_order || 'ÚT NỮ'}
                       </p>
                     </div>
 
-                    <div className="w-full max-w-[260px] rounded-full border border-[#C9A24A]/45 bg-[#3B0C11]/60 px-4 py-1.5 text-xs text-[#ECE4D8]">
+                    <div className="w-full max-w-[260px] rounded-full border border-[#C9A24A]/45 bg-[#3B0C11]/60 px-4 py-1.5 text-xs text-[#FAF2EB]">
                       Thân mời <span className="font-semibold">{resolvedGuestName}</span>
                     </div>
 
@@ -492,11 +495,11 @@ export function MinimalismBurgundyTemplate({
                 id="tiec-cuoi"
                 className="relative z-10 mx-auto mb-4 w-[90%] max-w-[440px] scroll-mt-6"
               >
-                <BurgundyRoseSprig
-                  className="absolute -left-[15%] top-[8%] z-20 w-[26%]"
+                <VintagePeonyBranch
+                  className="absolute -left-[16%] top-[6%] z-20 w-[38%] -scale-x-100"
                   factor={0.14}
-                  durationSec={6}
-                  delaySec={0.3}
+                  durationSec={6.5}
+                  delaySec={0.5}
                 />
 
                 <div className="relative overflow-hidden rounded-[12px] bg-[#511419] px-5 py-9 text-center text-[#ECE4D8] shadow-[4px_4px_12px_rgba(32,6,8,0.28)]">
@@ -672,11 +675,11 @@ export function MinimalismBurgundyTemplate({
                   id="lich-trinh"
                   className="relative z-10 mx-auto my-4 w-[90%] max-w-[440px] scroll-mt-6"
                 >
-                  <BurgundyRoseSprig
-                    className="absolute -right-[14%] -top-[10%] z-20 w-[30%]"
+                  <VintagePeonyBranch
+                    className="absolute -right-[14%] -top-[8%] z-20 w-[32%]"
                     factor={0.12}
-                    durationSec={5.2}
-                    delaySec={0.9}
+                    durationSec={5.6}
+                    delaySec={0.8}
                   />
 
                   <div className="relative overflow-hidden rounded-[12px] bg-[#511419] px-6 py-9 text-[#ECE4D8] shadow-[4px_4px_12px_rgba(32,6,8,0.28)]">

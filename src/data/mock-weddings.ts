@@ -636,8 +636,8 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     name: 'Minimalism Đỏ Đậm - Nhung Son',
     slug: 'minimalism-burgundy-velvet',
     description:
-      'Phong cách tối giản sang trọng với dấu sáp phong bì bay, hoa nổi chuyển động theo cuộn trang và Album ảnh 3D Coverflow.',
-    thumbnail_url: '/assets/templates/minimalism-burgundy.svg',
+      'Phong cách tối giản sang trọng với cành hoa mẫu đơn cổ điển nghệ thuật, phông nền kiến trúc hoàng gia châu Âu và bố cục hoàng gia.',
+    thumbnail_url: '/templates/minimalism-burgundy/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=minimalism-burgundy-velvet',
     style_category: 'minimalist',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
