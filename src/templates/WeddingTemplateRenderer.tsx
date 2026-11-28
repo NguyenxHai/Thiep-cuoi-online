@@ -379,7 +379,9 @@ export function WeddingTemplateRenderer({
 
   if (
     layoutVariant === 'burgundy-editorial' ||
-    payload.template.slug === 'minimalism-burgundy-velvet'
+    layoutVariant === 'minimalism-do-dam' ||
+    payload.template.slug === 'minimalism-burgundy-velvet' ||
+    payload.template.slug === 'minimalism-do-dam'
   ) {
     return (
       <MinimalismBurgundyTemplate

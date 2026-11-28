@@ -488,6 +488,10 @@ const loadRenderedWeddingPerRequest = cache(
 
 export function resolveTemplateSlugAlias(slug: string): string {
   switch (slug) {
+    case 'minimalism-do-dam':
+      return 'minimalism-burgundy-velvet';
+    case 'baroque-do-dam':
+      return 'baroque-crimson-gold';
     case 'thiep-cuoi-56':
       return 'trang-xam-no-do';
     case 'thiep-cuoi-148':
