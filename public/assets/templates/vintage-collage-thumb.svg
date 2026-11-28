@@ -34,10 +34,10 @@
   </g>
 
   <!-- Script top header -->
-  <text x="36" y="72" fill="#F8EFEA" fill-opacity="0.88" font-family="Georgia, serif" font-style="italic" font-size="48" transform="rotate(-4 36 72)">We&apos;re Married</text>
-  <text x="415" y="102" fill="#FFFDF9" text-anchor="middle" font-family="sans-serif" font-weight="300" font-size="24" letter-spacing="1.5">Đức Huân</text>
-  <text x="415" y="130" fill="#FFFDF9" text-anchor="middle" font-family="Georgia, serif" font-size="21">&amp;</text>
-  <text x="455" y="160" fill="#FFFDF9" text-anchor="middle" font-family="sans-serif" font-weight="300" font-size="24" letter-spacing="1.5">Minh Phương</text>
+  <text x="36" y="72" fill="#F8EFEA" fill-opacity="0.88" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-style="italic" font-size="48" transform="rotate(-4 36 72)">We&apos;re Married</text>
+  <text x="415" y="102" fill="#FFFDF9" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-weight="300" font-size="24" letter-spacing="1.5">Đức Huấn</text>
+  <text x="415" y="130" fill="#FFFDF9" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-size="21">&amp;</text>
+  <text x="455" y="160" fill="#FFFDF9" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-weight="300" font-size="24" letter-spacing="1.5">Minh Phương</text>
 
   <!-- Torn Kraft Paper Band -->
   <path d="M0 198 L28 190 L52 200 L82 189 L115 198 L145 188 L178 197 L212 188 L244 196 L278 186 L315 197 L350 188 L385 198 L420 187 L454 197 L488 188 L525 197 L562 187 L600 196 L600 526 L565 516 L528 529 L492 518 L458 532 L422 519 L384 530 L345 516 L308 527 L270 516 L232 529 L194 518 L155 530 L116 518 L78 528 L38 516 L0 526 Z" fill="#FAF7F3"/>

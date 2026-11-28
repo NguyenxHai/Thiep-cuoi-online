@@ -293,14 +293,14 @@ export function SplashEnvelope({
 
             <h1
               className="text-2xl font-semibold uppercase tracking-wide text-[#680E0E]"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-playfair), var(--font-lora), "Times New Roman", serif' }}
             >
               {groomName}
             </h1>
             <span className="my-0.5 block text-base italic text-[#882925]">&amp;</span>
             <h2
               className="text-2xl font-semibold uppercase tracking-wide text-[#680E0E]"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-playfair), var(--font-lora), "Times New Roman", serif' }}
             >
               {brideName}
             </h2>
@@ -377,14 +377,14 @@ export function SplashEnvelope({
 
             <h1
               className="text-3xl font-light tracking-wide text-[#7A2929]"
-              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
             >
               {groomName}
             </h1>
             <span className="my-0.5 block text-lg italic text-[#913636]">&amp;</span>
             <h2
               className="text-3xl font-light tracking-wide text-[#7A2929]"
-              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
             >
               {brideName}
             </h2>
@@ -492,7 +492,7 @@ export function SplashEnvelope({
 
             <p
               className="text-base tracking-wide text-[#E9CE9E]/90"
-              style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif' }}
             >
               {vnDateText}
             </p>
@@ -509,7 +509,7 @@ export function SplashEnvelope({
                   'linear-gradient(90deg, #E9CE9E 0%, #F8E7C8 50%, #E9CE9E 100%)',
                 backgroundSize: '200% 100%',
                 animation: 'lp-shimmer-btn 3.2s ease-in-out infinite',
-                fontFamily: 'var(--font-lora), Georgia, serif',
+                fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif',
               }}
             >
               Mở thiệp
@@ -582,19 +582,19 @@ export function SplashEnvelope({
 
             <h1
               className="mt-6 text-[34px] italic leading-tight text-[#FFDFAF]"
-              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
             >
               {groomName}
             </h1>
             <span
               className="my-1 text-xl italic text-[#FFEFD6]/75"
-              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
             >
               &amp;
             </span>
             <h2
               className="text-[34px] italic leading-tight text-[#FFDFAF]"
-              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
             >
               {brideName}
             </h2>
@@ -609,7 +609,7 @@ export function SplashEnvelope({
 
             <p
               className="text-base tracking-wide text-[#FFEFD6]/90"
-              style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif' }}
             >
               {vnDateText}
             </p>
@@ -626,7 +626,7 @@ export function SplashEnvelope({
                   'linear-gradient(90deg, #FFDFAF 0%, #FFF4E2 50%, #FFDFAF 100%)',
                 backgroundSize: '200% 100%',
                 animation: 'lp-shimmer-btn 3.2s ease-in-out infinite',
-                fontFamily: 'var(--font-lora), Georgia, serif',
+                fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif',
               }}
             >
               Mở thiệp
@@ -689,19 +689,19 @@ export function SplashEnvelope({
 
             <h1
               className="mt-6 text-[32px] italic leading-tight text-[#FFBE89]"
-              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
             >
               {groomName}
             </h1>
             <span
               className="my-1 text-lg text-[#FFBE89]/80"
-              style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif' }}
             >
               &amp;
             </span>
             <h2
               className="text-[32px] italic leading-tight text-[#FFBE89]"
-              style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
             >
               {brideName}
             </h2>
@@ -717,7 +717,7 @@ export function SplashEnvelope({
 
             <p
               className="text-base tracking-wide text-[#FFBE89]/90"
-              style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif' }}
             >
               {vnDateText}
             </p>
@@ -734,7 +734,7 @@ export function SplashEnvelope({
                   'linear-gradient(90deg, #FFBE89 0%, #FFE4CA 50%, #FFBE89 100%)',
                 backgroundSize: '200% 100%',
                 animation: 'lp-shimmer-btn 3.2s ease-in-out infinite',
-                fontFamily: 'var(--font-lora), Georgia, serif',
+                fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif',
               }}
             >
               Mở thiệp
@@ -809,13 +809,13 @@ export function SplashEnvelope({
         >
           <p
             className="text-xs uppercase tracking-[0.22em] text-[#FBF4E4]/90"
-            style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+            style={{ fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif' }}
           >
             Thân mời {guestName}
           </p>
           <p
             className="mt-1 text-lg font-medium text-[#FBF4E4]"
-            style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+            style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
           >
             {groomName} &amp; {brideName} — {formatVietnamSolarDateDisplay(solarDate)}
           </p>
@@ -965,7 +965,7 @@ export function SplashEnvelope({
                 <span>{groomName}</span>
                 <span
                   className="my-1 text-xl font-normal italic"
-                  style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
                 >
                   &amp;
                 </span>
@@ -980,13 +980,13 @@ export function SplashEnvelope({
 
               <p
                 className="text-base tracking-wide text-[#511419]/80"
-                style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                style={{ fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif' }}
               >
                 {formatVietnamSolarDateDisplay(solarDate)}
               </p>
               <p
                 className="mt-0.5 text-xs text-[#511419]/65"
-                style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                style={{ fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif' }}
               >
                 {lunarDate}
               </p>
@@ -994,13 +994,13 @@ export function SplashEnvelope({
               <div className="mx-auto mt-5 max-w-[320px]">
                 <p
                   className="text-xs uppercase tracking-[0.2em] text-[#511419]/70"
-                  style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif' }}
                 >
                   Thân Mời
                 </p>
                 <p
                   className="mt-1 break-words text-xl font-semibold text-[#511419]"
-                  style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
                 >
                   {guestName}
                 </p>
@@ -1011,7 +1011,7 @@ export function SplashEnvelope({
                 onClick={handleOpenClick}
                 className="relative mx-auto mt-6 flex w-fit items-center justify-center overflow-hidden rounded-full bg-[#511419] px-9 py-2.5 text-base font-semibold text-[#F3E8DE] shadow-lg transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
                 style={{
-                  fontFamily: 'var(--font-lora), Georgia, serif',
+                  fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif',
                   boxShadow: '0 6px 18px rgba(81, 20, 25, 0.35)',
                 }}
               >
