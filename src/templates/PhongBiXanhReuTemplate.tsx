@@ -615,9 +615,9 @@ export function PhongBiXanhReuTemplate({
                 </p>
 
                 <div className="mt-6 flex items-center justify-center gap-2 text-xs text-[#D4AF37]">
-                  <span>♡</span>
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#2E3D2E]">Groom &amp; Bride</span>
                   <span>{groomShortName} &amp; {brideShortName}</span>
-                  <span>♡</span>
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#2E3D2E]">Groom &amp; Bride</span>
                 </div>
               </footer>
             </div>

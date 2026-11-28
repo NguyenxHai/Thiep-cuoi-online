@@ -185,7 +185,7 @@ export function buildWeddingThemeCssVars(options: {
     };
   }
 
-  if (layoutVariant === 'trang-xam-no-do') {
+  if (layoutVariant === 'trang-xam-no-do' || layoutVariant === 'thiep-cuoi-56') {
     return {
       '--t-font-heading': 'var(--font-playfair), Georgia, serif',
       '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
@@ -326,6 +326,78 @@ export function buildWeddingThemeCssVars(options: {
       '--t-splash-button-text': '#801825',
       '--t-desktop-backdrop': '#33070D',
       '--t-desktop-frame-bg': '#801825',
+    };
+  }
+
+  if (layoutVariant === 'to-duyen-xanh') {
+    return {
+      '--t-font-heading': 'var(--font-playfair), Georgia, serif',
+      '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
+      '--t-bg-primary': '#1E3F20',
+      '--t-bg-primary-rgb': '30 63 32',
+      '--t-bg-surface': '#264D29',
+      '--t-bg-surface-rgb': '38 77 41',
+      '--t-text-primary': '#FFFFFF',
+      '--t-text-primary-rgb': '255 255 255',
+      '--t-text-muted': '#D4E7D0',
+      '--t-text-muted-rgb': '212 231 208',
+      '--t-accent': '#E5B869',
+      '--t-accent-rgb': '229 184 105',
+      '--t-accent-text': '#1E3F20',
+      '--t-accent-text-rgb': '30 63 32',
+      '--t-accent-soft': '#F1FAF0',
+      '--t-border-color': 'rgba(229, 184, 105, 0.35)',
+      '--t-border-muted': 'rgba(229, 184, 105, 0.15)',
+      '--t-ring-accent': '#E5B869',
+      '--t-border-width': '1px',
+      '--t-radius-card': '20px',
+      '--t-radius-button': '9999px',
+      '--t-card-shadow': '0 8px 30px rgba(0, 0, 0, 0.25)',
+      '--t-overlay-opacity': '0.3',
+      '--t-splash-backdrop': '#142B16',
+      '--t-splash-card': '#1E3F20',
+      '--t-splash-text': '#FFFFFF',
+      '--t-splash-accent': '#E5B869',
+      '--t-splash-button-bg': '#E5B869',
+      '--t-splash-button-text': '#1E3F20',
+      '--t-desktop-backdrop': '#142B16',
+      '--t-desktop-frame-bg': '#1E3F20',
+    };
+  }
+
+  if (layoutVariant === 'hoa-lua-nau') {
+    return {
+      '--t-font-heading': 'var(--font-playfair), Georgia, serif',
+      '--t-font-body': 'var(--font-be-vietnam), system-ui, sans-serif',
+      '--t-bg-primary': '#4A2C21',
+      '--t-bg-primary-rgb': '74 44 33',
+      '--t-bg-surface': '#5D372A',
+      '--t-bg-surface-rgb': '93 55 42',
+      '--t-text-primary': '#FFFFFF',
+      '--t-text-primary-rgb': '255 255 255',
+      '--t-text-muted': '#F2DDD3',
+      '--t-text-muted-rgb': '242 221 211',
+      '--t-accent': '#F3C583',
+      '--t-accent-rgb': '243 197 131',
+      '--t-accent-text': '#4A2C21',
+      '--t-accent-text-rgb': '74 44 33',
+      '--t-accent-soft': '#FBF6F0',
+      '--t-border-color': 'rgba(243, 197, 131, 0.35)',
+      '--t-border-muted': 'rgba(243, 197, 131, 0.15)',
+      '--t-ring-accent': '#F3C583',
+      '--t-border-width': '1px',
+      '--t-radius-card': '20px',
+      '--t-radius-button': '9999px',
+      '--t-card-shadow': '0 8px 30px rgba(0, 0, 0, 0.25)',
+      '--t-overlay-opacity': '0.3',
+      '--t-splash-backdrop': '#331D16',
+      '--t-splash-card': '#4A2C21',
+      '--t-splash-text': '#FFFFFF',
+      '--t-splash-accent': '#F3C583',
+      '--t-splash-button-bg': '#F3C583',
+      '--t-splash-button-text': '#4A2C21',
+      '--t-desktop-backdrop': '#331D16',
+      '--t-desktop-frame-bg': '#4A2C21',
     };
   }
 

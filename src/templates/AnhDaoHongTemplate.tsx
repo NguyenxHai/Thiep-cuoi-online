@@ -147,7 +147,7 @@ export function AnhDaoHongTemplate({
                     animation: `adh-fall ${petal.dur} linear ${petal.delay} infinite`,
                   }}
                 >
-                  🌸
+                  
                 </span>
               ))}
             </div>

@@ -613,9 +613,9 @@ export function HoangKimIiTimTemplate({
                 </p>
 
                 <div className="mt-6 flex items-center justify-center gap-2 text-xs text-[#B1804C]">
-                  <span>♡</span>
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#5C2D66]">Groom &amp; Bride</span>
                   <span>{groomShortName} & {brideShortName}</span>
-                  <span>♡</span>
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#5C2D66]">Groom &amp; Bride</span>
                 </div>
               </footer>
             </div>

@@ -1045,9 +1045,22 @@ export function getMockRenderedWedding(
     return null;
   }
 
+  const normalizedOverride =
+    templateSlugOverride === 'thiep-cuoi-56'
+      ? 'trang-xam-no-do'
+      : templateSlugOverride === 'thiep-cuoi-148'
+        ? 'phong-bi-xanh-reu'
+        : templateSlugOverride === 'thiep-cuoi-18'
+          ? 'phong-do-i-love-you'
+          : templateSlugOverride === 'thiep-cuoi-158'
+            ? 'chibi-chu-hy-cam'
+            : templateSlugOverride === 'thiep-cuoi-7'
+              ? 'giay-do-xe-anh'
+              : templateSlugOverride;
+
   const matchedTemplate =
-    (templateSlugOverride
-      ? MOCK_TEMPLATES.find((t) => t.slug === templateSlugOverride)
+    (normalizedOverride
+      ? MOCK_TEMPLATES.find((t) => t.slug === normalizedOverride)
       : undefined) ??
     MOCK_TEMPLATES.find((t) => t.id === MOCK_WEDDING_PHUONG_HUAN.template_id) ??
     MOCK_TEMPLATES[0];

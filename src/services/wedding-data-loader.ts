@@ -486,13 +486,31 @@ const loadRenderedWeddingPerRequest = cache(
   },
 );
 
+export function resolveTemplateSlugAlias(slug: string): string {
+  switch (slug) {
+    case 'thiep-cuoi-56':
+      return 'trang-xam-no-do';
+    case 'thiep-cuoi-148':
+      return 'phong-bi-xanh-reu';
+    case 'thiep-cuoi-18':
+      return 'phong-do-i-love-you';
+    case 'thiep-cuoi-158':
+      return 'chibi-chu-hy-cam';
+    case 'thiep-cuoi-7':
+      return 'giay-do-xe-anh';
+    default:
+      return slug;
+  }
+}
+
 export async function loadRenderedWedding(
   slug: string,
   templateSlugOverride?: string | null,
   options: { allowDraftTemplatePreview?: boolean; expectedDraftTemplateId?: string | null } = {},
 ): Promise<LoadedWeddingResult> {
   const normalizedSlug = slug.trim();
-  const normalizedOverride = templateSlugOverride?.trim() || '';
+  const rawOverride = templateSlugOverride?.trim() || '';
+  const normalizedOverride = rawOverride ? resolveTemplateSlugAlias(rawOverride) : '';
   const allowDraftPreview = Boolean(options.allowDraftTemplatePreview);
   const expectedTemplateId = options.expectedDraftTemplateId?.trim() || '';
   return loadRenderedWeddingPerRequest(

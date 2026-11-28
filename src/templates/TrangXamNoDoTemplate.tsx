@@ -602,9 +602,9 @@ export function TrangXamNoDoTemplate({
                 </p>
 
                 <div className="mt-6 flex items-center justify-center gap-2 text-xs text-[#D32F2F]">
-                  <span>♡</span>
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#D32F2F]">Groom &amp; Bride</span>
                   <span className="text-white">{groomShortName} &amp; {brideShortName}</span>
-                  <span>♡</span>
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#D32F2F]">Groom &amp; Bride</span>
                 </div>
               </footer>
             </div>

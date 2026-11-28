@@ -387,7 +387,7 @@ export function NgayThanhDoiTemplate({
                   Hộp Mừng Cưới
                 </p>
                 <p className="mt-2 text-xs text-[#D9DFD9]">
-                  Vợ chồng xin cảm ơn tất cả tình cảm của mọi người ạ ♥
+                  Vợ chồng xin cảm ơn tất cả tình cảm của mọi người ạ 
                 </p>
 
                 <div className="mt-8 flex justify-center">
@@ -428,7 +428,7 @@ export function NgayThanhDoiTemplate({
                   Nhưng sẽ thật tuyệt vời biết bao nếu trong ngày Hạnh Phúc của chúng mình có sự hiện diện của bạn và người thương. Vợ chồng mình rất mong được đón bạn đến chung vui, cùng chứng kiến khoảnh khắc ý nghĩa và sẻ chia niềm hạnh phúc trong ngày đặc biệt này.
                 </p>
                 <p className="font-medium text-[#2C2E2B]">
-                  Sự có mặt của bạn chính là một món quà vô cùng quý giá đối với chúng mình. Một lần nữa, xin chân thành cảm ơn tất cả mọi người ❤️
+                  Sự có mặt của bạn chính là một món quà vô cùng quý giá đối với chúng mình. Một lần nữa, xin chân thành cảm ơn tất cả mọi người 
                 </p>
               </div>
 

@@ -153,7 +153,7 @@ export function ToDuyenXanhTemplate({
                     animation: `tdx-fall ${petal.dur} linear ${petal.delay} infinite`,
                   }}
                 >
-                  ❦
+                  
                 </span>
               ))}
             </div>
