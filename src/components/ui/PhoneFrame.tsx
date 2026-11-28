@@ -30,11 +30,10 @@ export function PhoneFrame({
 
   return (
     <div
-      className={`${
-        isCompact
+      className={`${isCompact
           ? 'mx-auto w-full max-w-[215px] rounded-[2.2rem] border-[6px] border-phone-frame bg-phone-frame p-1.5 shadow-xl'
           : 'rounded-[3rem] border-[10px] border-phone-frame bg-phone-frame p-2.5 shadow-2xl'
-      } ${className}`.trim()}
+        } ${className}`.trim()}
     >
       {!isCompact && (
         <div
@@ -47,9 +46,8 @@ export function PhoneFrame({
       )}
 
       <div
-        className={`relative overflow-hidden bg-site-surface ${
-          isCompact ? 'rounded-[1.75rem]' : 'rounded-[2.2rem] h-[812px] w-[375px]'
-        } ${screenClassName}`.trim()}
+        className={`relative overflow-hidden bg-site-surface ${isCompact ? 'rounded-[1.75rem]' : 'rounded-[2.2rem] h-[812px] w-[375px]'
+          } ${screenClassName}`.trim()}
         style={screenStyle}
       >
         {isCompact && (
