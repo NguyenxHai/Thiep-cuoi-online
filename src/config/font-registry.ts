@@ -97,11 +97,7 @@ export const charmFont = Charm({
 /**
  * Cặp font mặc định gắn ở layout gốc (cho trang chủ, quản trị và văn bản phổ thông).
  */
-<<<<<<< HEAD
-export const DEFAULT_SITE_FONT_CLASSES = `${frauncesFont.variable} ${playfairDisplayFont.variable} ${beVietnamProFont.variable} ${charmFont.variable}`;
-=======
-export const DEFAULT_SITE_FONT_CLASSES = `${playfairDisplayFont.variable} ${beVietnamProFont.variable} ${loraFont.variable} ${cormorantGaramondFont.variable} ${dancingScriptFont.variable} ${quicksandFont.variable} ${plusJakartaSansFont.variable}`;
->>>>>>> 056fa7509fad4cd641e18ad5692c3f0ed461bed1
+export const DEFAULT_SITE_FONT_CLASSES = `${frauncesFont.variable} ${playfairDisplayFont.variable} ${beVietnamProFont.variable} ${loraFont.variable}`;
 
 const FONT_PAIR_CLASS_MAP: Record<FontPairId, string> = {
   'playfair-be-vietnam': `${playfairDisplayFont.variable} ${beVietnamProFont.variable}`,
