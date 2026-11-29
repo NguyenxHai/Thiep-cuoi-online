@@ -72,7 +72,7 @@ function MarqueeInvitationCard({
         >
           Thiệp cưới
         </span>
-        <p className="font-serifEditorial mt-1 truncate text-sm font-semibold leading-snug text-white drop-shadow-xs">
+        <p className="font-scriptAccent mt-1 truncate text-lg font-bold leading-snug text-white drop-shadow-xs sm:text-xl">
           {coupleDisplay}
         </p>
         <p
@@ -223,14 +223,19 @@ export function DynamicShowcaseHero({
 
           {/* Cụm tiêu đề và nút kêu gọi hành động đặt nổi chính giữa */}
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center sm:px-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-site-muted">
-              {SITE_CONTACT_INFO.brandName}
-            </p>
-            <h1 className="font-serifEditorial text-balance mt-3 max-w-3xl text-4xl font-bold leading-[1.15] text-site-ink drop-shadow-sm sm:text-5xl lg:text-6xl">
-              Trao lời mời trọn vẹn{' '}
+            <div className="flex items-center justify-center gap-3">
+              <span aria-hidden="true" className="hidden h-px w-8 bg-brand-300/50 sm:block" />
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-300">
+                {SITE_CONTACT_INFO.brandName}
+              </p>
+              <span aria-hidden="true" className="hidden h-px w-8 bg-brand-300/50 sm:block" />
+            </div>
+            <h1 className="font-serifSoft text-balance mt-3 max-w-4xl text-4xl font-bold leading-[1.12] tracking-[-0.015em] text-site-ink drop-shadow-sm sm:text-5xl lg:text-6xl xl:text-[4rem]">
+              Trao lời mời{' '}
+              <span className="font-semibold italic text-brand-300">trọn vẹn</span>{' '}
               <span className="md:mt-1 md:block">trên từng điểm chạm</span>
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-site-ink/85 sm:text-base">
+            <p className="mt-4 max-w-[58ch] text-sm leading-relaxed text-site-ink/85 sm:text-base">
               Có nhạc nền lãng mạn – Có mã QR mừng cưới – Nhận thiệp sau 2-3 ngày. Gửi một bộ
               thông tin cưới để đổi qua mọi mẫu thiệp yêu thích tức thì.
             </p>

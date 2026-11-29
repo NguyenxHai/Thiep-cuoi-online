@@ -148,7 +148,7 @@ Hai tệp cần sửa: `src/app/globals.css` và `tailwind.config.ts`. Giữ ngu
 | `danger.DEFAULT`, `danger.soft` | `#B91C1C`, `#FEF2F2` |
 | `warning.DEFAULT`, `warning.soft` | `#B45309`, `#FFFBEB` |
 
-Không thêm phông chữ mới: dùng lại `font-serifEditorial` và `font-sansModern` đã có.
+Lớp nền tảng sử dụng bộ phông chữ đã kiểm tra hỗ trợ đầy đủ tiếng Việt: `font-serifSoft` (Fraunces) cho tiêu đề nổi bật mềm mại, `font-serifEditorial` (Playfair Display) cho tiêu đề phụ và giá tiền, `font-sansModern` (Be Vietnam Pro) cho nội dung, và `font-scriptAccent` (Charm) cho điểm nhấn viết tay chọn lọc.
 
 ---
 
@@ -158,19 +158,21 @@ Không thêm phông chữ mới: dùng lại `font-serifEditorial` và `font-san
 
 | Vai trò | Phông | Class Tailwind |
 | --- | --- | --- |
-| Tiêu đề, tên mẫu, giá tiền nổi bật | Playfair Display | `font-serifEditorial` |
+| Tiêu đề chính, tiêu đề mục, từ khóa nhấn nghiêng mềm | Fraunces (trục `SOFT`) | `font-serifSoft` |
+| Tiêu đề thẻ, tên mẫu, giá tiền nổi bật | Playfair Display | `font-serifEditorial` |
 | Nội dung, nút, nhãn, ô nhập | Be Vietnam Pro | `font-sansModern` (mặc định của trang) |
+| Điểm nhấn viết tay tên cặp đôi mẫu (cỡ >= 18px) | Charm | `font-scriptAccent` |
 
-- Cấm viết `style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}` ở lớp nền tảng. Hiện có 61 chỗ, phải thay bằng `font-serifEditorial`.
-- Không đưa thêm phông chữ khác vào lớp nền tảng.
+- Cấm viết `style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}` ở lớp nền tảng. Hiện có 61 chỗ, phải thay bằng `font-serifEditorial` hoặc `font-serifSoft`.
+- Không dùng `font-scriptAccent` cho nút bấm, giá tiền, ngày giờ, địa chỉ, số tài khoản hay đoạn văn dài; chỉ dùng tối đa một điểm nhấn viết tay trên mỗi vùng trình diễn.
 
 ### 5.2 Thang cỡ chữ
 
 | Tên | Class | Cỡ / dòng | Độ đậm | Dùng cho |
 | --- | --- | --- | --- | --- |
-| Hiển thị lớn | `text-4xl sm:text-5xl lg:text-6xl` | 36-60px / 1.15 | 700 | Tiêu đề chính phần mở đầu trang chủ |
+| Hiển thị lớn | `text-4xl sm:text-5xl lg:text-6xl xl:text-[4rem]` | 36-64px / 1.12 | 700 | Tiêu đề chính phần mở đầu trang chủ |
 | Tiêu đề trang (H1) | `text-3xl md:text-4xl` | 30-36px / 1.2 | 700 | Tiêu đề trang chi tiết, cổng khách hàng, 404 |
-| Tiêu đề mục (H2) | `text-2xl md:text-3xl` | 24-30px / 1.25 | 700 | Tiêu đề từng phần trên trang |
+| Tiêu đề mục (H2) | `text-3xl md:text-4xl` | 30-36px / 1.2 | 700 | Tiêu đề từng phần trên trang |
 | Tiêu đề thẻ (H3) | `text-lg md:text-xl` | 18-20px / 1.3 | 600 | Tên mẫu trên thẻ, tên gói |
 | Thân bài | `text-base` | 16px / 1.65 | 400 | Đoạn mô tả, nội dung chính |
 | Thân bài nhỏ | `text-sm` | 14px / 1.6 | 400-500 | Nội dung phụ, danh sách tính năng, chữ trên nút |

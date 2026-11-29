@@ -60,9 +60,15 @@ export default async function HomePage() {
       <div className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:px-6 sm:pt-10 lg:px-8">
         {/* Tóm tắt 3 điểm nổi bật */}
         <section aria-label="Ưu điểm nổi bật" className="grid gap-4 sm:grid-cols-3 md:gap-6">
-          {TOUCHPOINTS.map((item) => (
+          {TOUCHPOINTS.map((item, idx) => (
             <Card key={item.title} variant="surface">
-              <h2 className="font-serifEditorial text-lg font-semibold text-site-accent-text">
+              <span
+                aria-hidden="true"
+                className="font-serifSoft block text-3xl font-semibold italic leading-none text-site-accent-text/85"
+              >
+                0{idx + 1}
+              </span>
+              <h2 className="font-serifSoft mt-3 text-lg font-semibold text-site-ink md:text-xl">
                 {item.title}
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-site-muted">{item.detail}</p>
@@ -74,7 +80,8 @@ export default async function HomePage() {
         <div id="danh-sach-mau" className="mt-16 scroll-mt-6">
           <SectionHeading
             eyebrow="Bộ sưu tập thiết kế"
-            title="Danh sách mẫu thiệp cưới tuyển chọn"
+            title="Danh sách mẫu thiệp cưới"
+            accentText="tuyển chọn"
             description="Chọn phong cách phù hợp bên dưới để xem thử giao diện thực tế trên điện thoại và gửi yêu cầu thiết kế."
             align="center"
           />
@@ -95,7 +102,8 @@ export default async function HomePage() {
         >
           <SectionHeading
             eyebrow="Bảng giá đồng nhất cho mọi mẫu thiệp"
-            title="Ba gói dịch vụ - Đầy đủ toàn bộ tính năng"
+            title="Ba gói dịch vụ —"
+            accentText="Đầy đủ toàn bộ tính năng"
             description={
               vipPackage
                 ? `Mọi mẫu giao diện đều tích hợp sẵn toàn bộ tính năng (Nhạc nền, Mừng cưới trực tuyến, Sổ lưu bút, Lịch tháng, Đếm ngược). Riêng ${vipPackage.name} hỗ trợ tùy biến theo ý tưởng riêng, tùy chọn số lượng ảnh và gắn thêm 1 video kỷ niệm dưới 30 giây.`
@@ -112,7 +120,9 @@ export default async function HomePage() {
                 <Card
                   key={pkg.code}
                   variant={isVip ? 'highlight' : 'surface'}
-                  className="flex flex-col justify-between"
+                  className={`flex flex-col justify-between ${
+                    isVip ? 'bg-gradient-to-b from-site-accent-soft/45 to-site-surface md:-translate-y-1' : ''
+                  }`.trim()}
                 >
                   <div>
                     {isVip && (
@@ -126,8 +136,8 @@ export default async function HomePage() {
                       </h3>
                       <PriceTag
                         priceText={pkg.price_display}
-                        size="sm"
-                        className="text-xl text-site-accent-text"
+                        size="md"
+                        className="text-site-accent-text"
                       />
                     </div>
                     <p className="mt-2 text-sm leading-relaxed text-site-muted">{pkg.summary}</p>

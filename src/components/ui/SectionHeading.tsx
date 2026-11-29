@@ -21,6 +21,8 @@ export function Eyebrow({ className = '', children, ...rest }: EyebrowProps) {
 export interface SectionHeadingProps {
   eyebrow?: string;
   title: string;
+  accentText?: string;
+  accentClassName?: string;
   description?: string;
   as?: 'h1' | 'h2' | 'h3';
   align?: 'left' | 'center';
@@ -30,7 +32,7 @@ export interface SectionHeadingProps {
 
 const HEADING_SCALE_CLASSES: Record<'h1' | 'h2' | 'h3', string> = {
   h1: 'text-3xl md:text-4xl font-bold leading-[1.2]',
-  h2: 'text-2xl md:text-3xl font-bold leading-[1.25]',
+  h2: 'text-3xl md:text-4xl font-bold leading-[1.2]',
   h3: 'text-lg md:text-xl font-semibold leading-[1.3]',
 };
 
@@ -40,6 +42,8 @@ const HEADING_SCALE_CLASSES: Record<'h1' | 'h2' | 'h3', string> = {
 export function SectionHeading({
   eyebrow,
   title,
+  accentText,
+  accentClassName = 'font-semibold italic text-site-accent-text',
   description,
   as: HeadingTag = 'h2',
   align = 'left',
@@ -53,11 +57,17 @@ export function SectionHeading({
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <HeadingTag
         id={id}
-        className={`font-serifEditorial text-balance text-site-ink ${
+        className={`font-serifSoft text-balance text-site-ink ${
           eyebrow ? 'mt-2' : ''
         } ${HEADING_SCALE_CLASSES[HeadingTag]}`.trim()}
       >
         {title}
+        {accentText ? (
+          <>
+            {' '}
+            <span className={accentClassName}>{accentText}</span>
+          </>
+        ) : null}
       </HeadingTag>
       {description && (
         <p

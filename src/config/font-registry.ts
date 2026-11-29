@@ -1,7 +1,9 @@
 import {
   Be_Vietnam_Pro,
+  Charm,
   Cormorant_Garamond,
   Dancing_Script,
+  Fraunces,
   Lora,
   Playfair_Display,
   Plus_Jakarta_Sans,
@@ -75,10 +77,31 @@ export const dancingScriptFont = Dancing_Script({
   preload: false,
 });
 
+export const frauncesFont = Fraunces({
+  subsets: ['vietnamese', 'latin'],
+  style: ['normal', 'italic'],
+  axes: ['SOFT', 'opsz'],
+  variable: '--font-fraunces',
+  display: 'swap',
+  preload: true,
+});
+
+export const charmFont = Charm({
+  subsets: ['vietnamese', 'latin'],
+  weight: ['400', '700'],
+  variable: '--font-charm',
+  display: 'swap',
+  preload: false,
+});
+
 /**
  * Cặp font mặc định gắn ở layout gốc (cho trang chủ, quản trị và văn bản phổ thông).
  */
+<<<<<<< HEAD
+export const DEFAULT_SITE_FONT_CLASSES = `${frauncesFont.variable} ${playfairDisplayFont.variable} ${beVietnamProFont.variable} ${charmFont.variable}`;
+=======
 export const DEFAULT_SITE_FONT_CLASSES = `${playfairDisplayFont.variable} ${beVietnamProFont.variable} ${loraFont.variable} ${cormorantGaramondFont.variable} ${dancingScriptFont.variable} ${quicksandFont.variable} ${plusJakartaSansFont.variable}`;
+>>>>>>> 056fa7509fad4cd641e18ad5692c3f0ed461bed1
 
 const FONT_PAIR_CLASS_MAP: Record<FontPairId, string> = {
   'playfair-be-vietnam': `${playfairDisplayFont.variable} ${beVietnamProFont.variable}`,

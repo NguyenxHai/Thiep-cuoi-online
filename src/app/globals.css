@@ -77,6 +77,10 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+.font-serifSoft {
+  font-variation-settings: 'SOFT' 100;
+}
+
 button,
 a,
 [role='button'],
