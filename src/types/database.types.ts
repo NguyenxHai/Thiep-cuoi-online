@@ -21,6 +21,23 @@ import type {
 } from './wedding.types.js';
 import type { AttendanceStatus } from './wish.types.js';
 
+export type MusicTrackMoodTag = 'romantic' | 'traditional' | 'modern' | 'cheerful' | 'instrumental';
+export type MusicTrackStatus = 'active' | 'archived';
+
+export interface MusicTrackRecord {
+  id: string;
+  title: string;
+  artist: string | null;
+  mood_tag: MusicTrackMoodTag | null;
+  storage_path: string;
+  duration_seconds: number | null;
+  default_start_time: number;
+  file_size_bytes: number | null;
+  status: MusicTrackStatus;
+  sort_order: number;
+  created_at: string;
+}
+
 /**
  * Định nghĩa ánh xạ kiểu dữ liệu tổng hợp giữa Supabase và TypeScript.
  */
@@ -327,6 +344,48 @@ export interface Database {
         };
         Relationships: [];
       };
+      music_tracks: {
+        Row: {
+          id: string;
+          title: string;
+          artist: string | null;
+          mood_tag: MusicTrackMoodTag | null;
+          storage_path: string;
+          duration_seconds: number | null;
+          default_start_time: number;
+          file_size_bytes: number | null;
+          status: MusicTrackStatus;
+          sort_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          artist?: string | null;
+          mood_tag?: MusicTrackMoodTag | null;
+          storage_path: string;
+          duration_seconds?: number | null;
+          default_start_time?: number;
+          file_size_bytes?: number | null;
+          status?: MusicTrackStatus;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          artist?: string | null;
+          mood_tag?: MusicTrackMoodTag | null;
+          storage_path?: string;
+          duration_seconds?: number | null;
+          default_start_time?: number;
+          file_size_bytes?: number | null;
+          status?: MusicTrackStatus;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
@@ -337,6 +396,8 @@ export interface Database {
       attendance_status: AttendanceStatus;
       event_side: EventSide;
       order_status: OrderStatus;
+      music_mood_tag: MusicTrackMoodTag;
+      music_track_status: MusicTrackStatus;
     };
     CompositeTypes: Record<string, never>;
   };

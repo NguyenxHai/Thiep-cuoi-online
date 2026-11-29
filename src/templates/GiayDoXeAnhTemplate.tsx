@@ -2,6 +2,10 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import {
+  TornPaperHeartsParticles,
+  TornPaperEnvelope,
+} from '@/components/wedding/GiayDoXeAnhArtwork';
 import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
 import { CountdownTimer } from '@/components/wedding/CountdownTimer';
 import {
@@ -57,6 +61,7 @@ export function GiayDoXeAnhTemplate({
 }: GiayDoXeAnhTemplateProps) {
   const { wedding, template, theme, sections, wishes, wishes_pagination } = payload;
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
+  const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
 
   const groomShortName = wedding.groom_info.short_name;
   const brideShortName = wedding.bride_info.short_name;
@@ -82,9 +87,25 @@ export function GiayDoXeAnhTemplate({
       preferredSide={preferredSide}
       showEnvelope={false}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isOpened }) => {
+        const coupleTitle = `${groomShortName} & ${brideShortName}`;
+        const displayGuestName = resolvedGuestName || guestName || 'Quý Khách';
+        const weddingDate = primaryEvent?.solar_date ? primaryEvent.solar_date.replace(/-/g, ' . ') : '2026 . 05 . 20';
+
         const weddingContent = (
           <div className="relative min-h-screen bg-[#801825] text-white font-sans selection:bg-[#F5C26B] selection:text-[#801825] pb-24 overflow-x-hidden">
+            {/* Hiệu ứng hạt tim đỏ vàng bay bổng */}
+            <TornPaperHeartsParticles />
+
+            {/* Phong bì mở nắp */}
+            <TornPaperEnvelope
+              isOpen={isOpened || isEnvelopeOpen}
+              onOpen={() => setIsEnvelopeOpen(true)}
+              coupleTitle={coupleTitle}
+              guestName={displayGuestName}
+              weddingDate={weddingDate}
+            />
+
             {/* CSS Animation keyframes và hiệu ứng xé giấy */}
             <style dangerouslySetInnerHTML={{
               __html: `

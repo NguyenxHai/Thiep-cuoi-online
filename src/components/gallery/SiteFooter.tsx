@@ -79,7 +79,7 @@ export function SiteFooter({
                   href={SITE_CONTACT_INFO.facebookHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`font-medium text-site-ink hover:text-site-accent-text hover:underline ${LINK_FOCUS}`}
+                  className={`break-all font-medium text-site-ink hover:text-site-accent-text hover:underline ${LINK_FOCUS}`}
                 >
                   {SITE_CONTACT_INFO.facebookLabel}
                 </a>
@@ -87,8 +87,10 @@ export function SiteFooter({
             </div>
 
             <div className="space-y-2 text-sm text-site-muted md:col-span-3">
-              <p className="font-semibold text-site-ink">Văn phòng &amp; Thời gian làm việc</p>
-              <p className="leading-relaxed">{SITE_CONTACT_INFO.address}</p>
+              <p className="font-semibold text-site-ink">Thời gian làm việc</p>
+              {SITE_CONTACT_INFO.address ? (
+                <p className="leading-relaxed">{SITE_CONTACT_INFO.address}</p>
+              ) : null}
               <p className="leading-relaxed text-site-muted">{SITE_CONTACT_INFO.workingHours}</p>
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 <ButtonLink href={`/${sampleSlug}`} variant="secondary" size="md">

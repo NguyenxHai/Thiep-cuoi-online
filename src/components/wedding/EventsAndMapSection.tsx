@@ -69,7 +69,7 @@ export function EventsAndMapSection({
       >
         <div
           className={`flex h-full flex-col justify-between ${
-            isMinimalRow ? 'border-b px-2 py-6' : 'p-6 sm:p-8'
+            isMinimalRow ? 'border-b px-2 py-5' : 'p-4 sm:p-6 lg:p-7'
           }`}
           style={
             isMinimalRow
@@ -86,11 +86,11 @@ export function EventsAndMapSection({
                 }
           }
         >
-          <div className={isMinimalRow ? 'flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between' : ''}>
+          <div className={isMinimalRow ? 'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between' : ''}>
             <div className={isMinimalRow ? 'flex-1' : ''}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  className="inline-block rounded-full px-3 py-1 text-xs font-medium"
+                  className="inline-block rounded-full px-3 py-0.5 text-xs font-medium"
                   style={{
                     backgroundColor: `var(--t-accent-soft, ${theme.secondary_color})`,
                     color: `var(--t-accent, ${theme.primary_color})`,
@@ -112,30 +112,43 @@ export function EventsAndMapSection({
               </div>
 
               <h3
-                className="mt-4 text-2xl font-semibold"
+                className="mt-2.5 text-xl sm:text-2xl font-semibold leading-snug tracking-tight text-balance"
                 style={{ fontFamily: 'var(--t-font-heading)' }}
               >
                 {item.event.ceremony_name}
               </h3>
 
-              <div className="mt-4 space-y-2 text-sm">
-                <p>
-                  <span className="font-semibold">Thời gian: </span>
-                  {item.event.time_range}
-                </p>
-                <p>
-                  <span className="font-semibold">Dương lịch: </span>
-                  {formatVietnamSolarDateDisplay(item.event.solar_date)}
-                </p>
-                <p style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.8 }}>
+              <div className="mt-3 space-y-2 text-sm sm:text-[15px]">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <p className="leading-snug">
+                    <span className="font-semibold">Thời gian: </span>
+                    {item.event.time_range}
+                  </p>
+                  <span className="hidden sm:inline opacity-30 text-xs" aria-hidden="true">•</span>
+                  <p className="leading-snug">
+                    <span className="font-semibold">Dương lịch: </span>
+                    {formatVietnamSolarDateDisplay(item.event.solar_date)}
+                  </p>
+                </div>
+
+                <p
+                  className="leading-snug"
+                  style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.85 }}
+                >
                   <span className="font-semibold">Âm lịch: </span>
                   {item.event.lunar_date}
                 </p>
-                <div className="pt-1.5">
-                  <p className="font-semibold">{item.event.venue_name}</p>
+
+                <div
+                  className="mt-2.5 border-t border-dashed pt-2"
+                  style={{ borderColor: 'var(--t-border-muted, rgba(0,0,0,0.08))' }}
+                >
+                  <p className="text-[15px] sm:text-base font-semibold leading-snug">
+                    {item.event.venue_name}
+                  </p>
                   <p
-                    className="mt-1 leading-relaxed"
-                    style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.8 }}
+                    className="mt-1 text-xs sm:text-sm leading-relaxed"
+                    style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.85 }}
                   >
                     {item.event.address_text || item.event.address}
                   </p>
@@ -162,12 +175,12 @@ export function EventsAndMapSection({
           </div>
 
           {mapLink && !isMinimalRow && (
-            <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--t-border-muted)' }}>
+            <div className="mt-4 border-t pt-3" style={{ borderColor: 'var(--t-border-muted)' }}>
               <a
                 href={mapLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center border px-5 py-2.5 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90"
+                className="inline-flex w-full items-center justify-center border px-4 py-2 sm:py-2.5 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90"
                 style={{
                   borderColor: `var(--t-accent, ${theme.primary_color})`,
                   color: `var(--t-accent, ${theme.primary_color})`,
@@ -184,7 +197,7 @@ export function EventsAndMapSection({
   };
 
   return (
-    <section className="px-4 py-14">
+    <section className="px-4 py-10 sm:py-14">
       <div className="mx-auto max-w-5xl">
         <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
           <div className="text-center">
@@ -204,7 +217,7 @@ export function EventsAndMapSection({
         </ScrollReveal>
 
         <div
-          className={`mt-9 grid gap-6 ${
+          className={`mt-6 sm:mt-8 grid gap-4 sm:gap-6 ${
             singleColumn || variant === 'minimal-rows' || variant === 'timeline-cards'
               ? 'grid-cols-1'
               : 'md:grid-cols-2'

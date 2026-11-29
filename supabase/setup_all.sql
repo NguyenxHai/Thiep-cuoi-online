@@ -292,7 +292,61 @@ VALUES
   )
 ON CONFLICT (package_type) DO NOTHING;
 
+-- 6b. Bảng Kho nhạc dùng chung (Music Tracks)
+CREATE TABLE IF NOT EXISTS public.music_tracks (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title TEXT NOT NULL,
+  artist TEXT,
+  mood_tag TEXT CHECK (mood_tag IN ('romantic', 'traditional', 'modern', 'cheerful', 'instrumental')),
+  storage_path TEXT UNIQUE NOT NULL,
+  duration_seconds INTEGER,
+  default_start_time INTEGER DEFAULT 0,
+  file_size_bytes INTEGER,
+  status TEXT DEFAULT 'active' NOT NULL CHECK (status IN ('active', 'archived')),
+  sort_order INTEGER DEFAULT 0 NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_music_tracks_status_sort ON public.music_tracks(status, sort_order);
+CREATE INDEX IF NOT EXISTS idx_music_tracks_mood_tag ON public.music_tracks(mood_tag);
+
+INSERT INTO public.music_tracks (
+  id,
+  title,
+  artist,
+  mood_tag,
+  storage_path,
+  duration_seconds,
+  default_start_time,
+  file_size_bytes,
+  status,
+  sort_order
+)
+VALUES
+  ('22222222-2222-4222-8222-222222222201', 'Bản tình ca ngày cưới', 'Đoàn nhạc thính phòng', 'romantic', 'music/library/wedding-melody.mp3', 185, 0, 573440, 'active', 1),
+  ('22222222-2222-4222-8222-222222222202', 'Beautiful In White (Piano Cover)', 'Shane Filan (Piano Tribute)', 'romantic', 'music/library/beautiful-in-white.mp3', 215, 0, 448512, 'active', 2),
+  ('22222222-2222-4222-8222-222222222203', 'A Thousand Years (Harp & Piano)', 'Christina Perri (Acoustic Ensemble)', 'romantic', 'music/library/a-thousand-years.mp3', 260, 0, 448512, 'active', 3),
+  ('22222222-2222-4222-8222-222222222204', 'Canon in D (Wedding Strings)', 'Johann Pachelbel', 'instrumental', 'music/library/canon-in-d.mp3', 240, 0, 448512, 'active', 4),
+  ('22222222-2222-4222-8222-222222222205', 'Perfect (Soft Waltz Piano)', 'Ed Sheeran (Piano Waltz)', 'romantic', 'music/library/perfect-waltz.mp3', 230, 0, 448512, 'active', 5),
+  ('22222222-2222-4222-8222-222222222206', 'Marry You (Acoustic Box)', 'Bruno Mars (Music Box)', 'cheerful', 'music/library/marry-you.mp3', 210, 0, 448512, 'active', 6),
+  ('22222222-2222-4222-8222-222222222207', 'I Do (Music Box Ballad)', '911 (Music Box Cover)', 'romantic', 'music/library/i-do-ballad.mp3', 195, 0, 448512, 'active', 7),
+  ('22222222-2222-4222-8222-222222222208', 'Ngày Đầu Tiên (Acoustic Chime)', 'Đức Phúc (Acoustic Chime)', 'modern', 'music/library/ngay-dau-tien.mp3', 205, 0, 448512, 'active', 8),
+  ('22222222-2222-4222-8222-222222222209', 'Hơn Cả Yêu (Warm Piano)', 'Đức Phúc (Solo Piano)', 'romantic', 'music/library/hon-ca-yeu.mp3', 220, 0, 448512, 'active', 9),
+  ('22222222-2222-4222-8222-222222222210', 'Giai Điệu Mộc Mạc (Guitar & Bell)', 'Acoustic Strings', 'instrumental', 'music/library/giai-dieu-moc-mac.mp3', 175, 0, 448512, 'active', 10),
+  ('22222222-2222-4222-8222-222222222211', 'Trăm Năm Hạnh Phúc (Dàn Nhạc Lễ Cưới)', 'Nhạc lễ truyền thống', 'traditional', 'music/library/tram-nam-hanh-phuc.mp3', 200, 0, 448512, 'active', 11),
+  ('22222222-2222-4222-8222-222222222212', 'Hoàng Hôn Bên Nhau (Lo-fi Piano)', 'Lo-fi Wedding Studio', 'modern', 'music/library/sunset-vows.mp3', 190, 0, 448512, 'active', 12)
+ON CONFLICT (storage_path) DO NOTHING;
+
 -- 7. Bucket công khai lưu ảnh cưới, nhạc nền & video (Supabase Storage)
+-- Quy hoạch tiền tố thư mục trên Supabase Storage (Bucket Public 'wedding-media'):
+-- Tách tuyệt đối 2 nhánh đường dẫn để tránh xóa nhầm khi dọn rác:
+-- - Nhạc kho dùng chung: music/library/<track-id>.mp3
+-- - Nhạc riêng của từng khách: music/weddings/<wedding-slug>/<timestamp>.mp3
+--
+-- Kiến trúc lưu trữ cấu hình nhạc (Không thêm cột thừa cho templates và weddings):
+-- - Nhạc mặc định từng mẫu AI: Lưu trực tiếp đối tượng musicConfig vào templates.config
+-- - Nhạc thực tế của đám cưới: Lưu trực tiếp đối tượng musicConfig vào weddings.couple_data (hoặc custom_config / couple fields)
+
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'wedding-media',
@@ -345,6 +399,34 @@ CREATE POLICY "Admin can delete wedding media"
   );
 
 -- 8. Khóa quyền truy cập bảng dữ liệu chỉ qua máy chủ (Service Role)
+-- Chính sách RLS cho bảng Kho nhạc dùng chung (music_tracks):
+-- - anon và authenticated đọc được cả 'active' và 'archived' (để thiệp cũ vẫn đọc được bài hát đã lưu)
+-- - Chỉ tài khoản Admin và Service Role có quyền INSERT, UPDATE, DELETE
+ALTER TABLE public.music_tracks ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public can view active or archived music tracks" ON public.music_tracks;
+CREATE POLICY "Public can view active or archived music tracks"
+  ON public.music_tracks
+  FOR SELECT
+  TO anon, authenticated
+  USING (status IN ('active', 'archived'));
+
+DROP POLICY IF EXISTS "Admin has full access to music tracks" ON public.music_tracks;
+CREATE POLICY "Admin has full access to music tracks"
+  ON public.music_tracks
+  FOR ALL
+  TO authenticated
+  USING ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  WITH CHECK ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+DROP POLICY IF EXISTS "Service role has full access to music tracks" ON public.music_tracks;
+CREATE POLICY "Service role has full access to music tracks"
+  ON public.music_tracks
+  FOR ALL
+  TO service_role
+  USING (true)
+  WITH CHECK (true);
+
 ALTER TABLE public.templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.weddings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.wishes ENABLE ROW LEVEL SECURITY;

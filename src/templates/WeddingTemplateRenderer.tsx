@@ -91,6 +91,36 @@ const TrangXamNoDoTemplate = dynamic(() =>
 const LongPhungDoTemplate = dynamic(() =>
   import('./LongPhungDoTemplate').then((mod) => mod.LongPhungDoTemplate),
 );
+const GreenLoveTemplate = dynamic(() =>
+  import('./GreenLoveTemplate').then((mod) => mod.GreenLoveTemplate),
+);
+const ThiepCuoi110PreTemplate = dynamic(() =>
+  import('./ThiepCuoi110PreTemplate').then((mod) => mod.ThiepCuoi110PreTemplate),
+);
+const HoaMocNauTemplate = dynamic(() =>
+  import('./HoaMocNauTemplate').then((mod) => mod.HoaMocNauTemplate),
+);
+const LongPhungHuyenTemplate = dynamic(() =>
+  import('./LongPhungHuyenTemplate').then((mod) => mod.LongPhungHuyenTemplate),
+);
+const ThiepCuoi44Template = dynamic(() =>
+  import('./ThiepCuoi44Template').then((mod) => mod.ThiepCuoi44Template),
+);
+const ThiepCuoi2Template = dynamic(() =>
+  import('./ThiepCuoi2Template').then((mod) => mod.ThiepCuoi2Template),
+);
+const ThiepCuoi53Template = dynamic(() =>
+  import('./ThiepCuoi53Template').then((mod) => mod.ThiepCuoi53Template),
+);
+const ThiepCuoi47Template = dynamic(() =>
+  import('./ThiepCuoi47Template').then((mod) => mod.ThiepCuoi47Template),
+);
+const ThiepCuoi14Template = dynamic(() =>
+  import('./ThiepCuoi14Template').then((mod) => mod.ThiepCuoi14Template),
+);
+const ThiepCuoi68Template = dynamic(() =>
+  import('./ThiepCuoi68Template').then((mod) => mod.ThiepCuoi68Template),
+);
 
 interface WeddingTemplateRendererProps {
   payload: RenderedWeddingPayload;
@@ -120,6 +150,152 @@ export function WeddingTemplateRenderer({
 
   const styleCategory = payload.template.style_category;
   const layoutVariant = payload.template.default_config?.layout_variant;
+
+  if (
+    layoutVariant === 'thiep-cuoi-68' ||
+    payload.template.slug === 'thiep-cuoi-68' ||
+    layoutVariant === 'nang-xanh-chu-vang' ||
+    payload.template.slug === 'nang-xanh-chu-vang'
+  ) {
+    return (
+      <ThiepCuoi68Template
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'thiep-cuoi-14' ||
+    payload.template.slug === 'thiep-cuoi-14' ||
+    layoutVariant === 'be-kem-khung-vom' ||
+    payload.template.slug === 'be-kem-khung-vom'
+  ) {
+    return (
+      <ThiepCuoi14Template
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'thiep-cuoi-47' ||
+    payload.template.slug === 'thiep-cuoi-47' ||
+    layoutVariant === 'xe-hoa-do-ruou' ||
+    payload.template.slug === 'xe-hoa-do-ruou'
+  ) {
+    return (
+      <ThiepCuoi47Template
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'thiep-cuoi-53' ||
+    payload.template.slug === 'thiep-cuoi-53' ||
+    layoutVariant === 'phong-bi-xanh-duong' ||
+    payload.template.slug === 'phong-bi-xanh-duong'
+  ) {
+    return (
+      <ThiepCuoi53Template
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'thiep-cuoi-2' ||
+    payload.template.slug === 'thiep-cuoi-2' ||
+    layoutVariant === 'dong-co-fall-in-love' ||
+    payload.template.slug === 'dong-co-fall-in-love'
+  ) {
+    return (
+      <ThiepCuoi2Template
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'thiep-cuoi-44' ||
+    payload.template.slug === 'thiep-cuoi-44' ||
+    layoutVariant === 'phong-bi-kem-hoa-cuc' ||
+    payload.template.slug === 'phong-bi-kem-hoa-cuc'
+  ) {
+    return (
+      <ThiepCuoi44Template
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'long-phung-huyen' ||
+    payload.template.slug === 'long-phung-huyen' ||
+    layoutVariant === 'dragon-phoenix-black' ||
+    payload.template.slug === 'dragon-phoenix-black'
+  ) {
+    return (
+      <LongPhungHuyenTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'hoa-moc-nau' ||
+    payload.template.slug === 'hoa-moc-nau' ||
+    layoutVariant === 'boho-floral-brown' ||
+    payload.template.slug === 'boho-floral-brown'
+  ) {
+    return (
+      <HoaMocNauTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'thiep-cuoi-110-pre' ||
+    payload.template.slug === 'thiep-cuoi-110-pre'
+  ) {
+    return (
+      <ThiepCuoi110PreTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'green-love' ||
+    payload.template.slug === 'green-love'
+  ) {
+    return (
+      <GreenLoveTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (
     layoutVariant === 'long-phung-do' ||

@@ -1,6 +1,9 @@
 import type { PricingPackageType } from '../config/pricing-packages.js';
 import type { EventSide, GeoCoordinates } from './common.types.js';
+import type { MusicConfig, MusicMode } from './music.types.js';
 import type { TemplateDynamicConfig, TemplateRecord } from './template.types.js';
+
+export type { MusicConfig, MusicMode };
 
 /**
  * Định nghĩa cấu trúc dữ liệu cho Hồ sơ đám cưới (Weddings).
@@ -97,6 +100,7 @@ export interface WeddingCustomConfig {
   show_rsvp?: boolean;
   show_music?: boolean;
   autoplay_music?: boolean;
+  music_config?: MusicConfig;
   show_map?: boolean;
 }
 

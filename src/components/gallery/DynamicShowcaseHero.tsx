@@ -112,7 +112,7 @@ export function DynamicShowcaseHero({
             aria-hidden="true"
             className="font-serifEditorial inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-bold text-white shadow-sm"
           >
-            TC
+            CS
           </span>
           <span className="font-serifEditorial truncate whitespace-nowrap text-sm font-semibold tracking-wide text-site-ink sm:text-base">
             {SITE_CONTACT_INFO.brandName}

@@ -209,7 +209,7 @@ export function RsvpWishSection({
                             type="button"
                             aria-pressed={active}
                             onClick={() => setEventSide(side)}
-                            className="rounded-lg border px-2 py-2 text-xs font-medium transition"
+                            className="flex min-h-[40px] items-center justify-center rounded-lg border px-1.5 py-2 text-center text-[11px] font-medium leading-tight transition sm:text-xs"
                             style={{
                               borderColor: active
                                 ? `var(--t-accent, ${theme.primary_color})`
@@ -250,7 +250,7 @@ export function RsvpWishSection({
                               type="button"
                               aria-pressed={active}
                               onClick={() => handleAttendanceChange(status)}
-                              className="rounded-lg border px-2 py-2 text-xs font-medium transition"
+                              className="flex min-h-[40px] items-center justify-center rounded-lg border px-1.5 py-2 text-center text-[11px] font-medium leading-tight transition sm:text-xs"
                               style={{
                                 borderColor: active
                                   ? `var(--t-accent, ${theme.primary_color})`

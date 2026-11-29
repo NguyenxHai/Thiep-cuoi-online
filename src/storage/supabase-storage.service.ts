@@ -12,6 +12,29 @@ export const TEMPLATE_DRAFT_PREFIX = 'templates/drafts/';
 export const TEMPLATE_PUBLISHED_PREFIX = 'templates/published/';
 export const PUBLISHED_MEDIA_CACHE_CONTROL = '31536000';
 
+/**
+ * Quy hoạch tiền tố lưu trữ âm thanh trên Supabase Storage (Bucket Public)
+ * Tách biệt tuyệt đối giữa Kho nhạc dùng chung và Nhạc riêng từng đám cưới
+ */
+export const MUSIC_LIBRARY_STORAGE_PREFIX = 'music/library/';
+export const MUSIC_WEDDING_STORAGE_PREFIX = 'music/weddings/';
+
+export function buildMusicLibraryStoragePath(trackId: string, ext = 'mp3'): string {
+  const cleanId = trackId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'track';
+  const cleanExt = ext.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'mp3';
+  return `${MUSIC_LIBRARY_STORAGE_PREFIX}${cleanId}.${cleanExt}`;
+}
+
+export function buildWeddingCustomMusicStoragePath(
+  weddingSlug: string,
+  timestamp: number = Date.now(),
+  ext = 'mp3',
+): string {
+  const safeSlug = weddingSlug.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60) || 'wedding';
+  const cleanExt = ext.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'mp3';
+  return `${MUSIC_WEDDING_STORAGE_PREFIX}${safeSlug}/${timestamp}.${cleanExt}`;
+}
+
 export interface UploadedWeddingMediaResult {
   source: 'supabase-storage' | 'local';
   media_kind: WeddingMediaKind;
@@ -361,18 +384,21 @@ export async function uploadWeddingMedia(
   }
 
   // Tách thư mục nháp templates/drafts/... cho ảnh phông nền mẫu khi đang tạo/thử ở Studio
-  const objectPath =
-    options.mediaKind === 'template_background'
-      ? `${TEMPLATE_DRAFT_PREFIX}${safeSlug}/${fileName}`
-      : `weddings/${safeSlug}/${
-          options.mediaKind === 'audio'
-            ? 'audio'
-            : options.mediaKind === 'video'
-              ? 'video'
-              : options.mediaKind === 'og'
-                ? 'og'
-                : 'photos'
-        }/${fileName}`;
+  // Và quy hoạch nhánh nhạc riêng: music/weddings/<wedding-slug>/<timestamp>.mp3
+  let objectPath: string;
+  if (options.mediaKind === 'template_background') {
+    objectPath = `${TEMPLATE_DRAFT_PREFIX}${safeSlug}/${fileName}`;
+  } else if (options.mediaKind === 'audio') {
+    objectPath = `${MUSIC_WEDDING_STORAGE_PREFIX}${safeSlug}/${Date.now()}.${effectiveExtension}`;
+  } else {
+    objectPath = `weddings/${safeSlug}/${
+      options.mediaKind === 'video'
+        ? 'video'
+        : options.mediaKind === 'og'
+          ? 'og'
+          : 'photos'
+    }/${fileName}`;
+  }
 
   let supabaseNetworkFallback = false;
   if (isSupabaseStorageConfigured()) {
@@ -621,6 +647,7 @@ export async function cleanupWeddingStorageFolder(slug: string): Promise<number>
       const client = createSupabaseAdminClient();
       const bucketName = getSupabaseStorageBucket();
       const candidatePrefixes = [
+        `music/weddings/${safeSlug}`,
         `weddings/${safeSlug}/photos`,
         `weddings/${safeSlug}/audio`,
         `weddings/${safeSlug}/video`,
@@ -1134,5 +1161,113 @@ export async function deleteTemplateBackgroundAssetSafely(
       return false;
     }
     throw err;
+  }
+}
+
+export interface CreateMusicSignedUploadUrlParams {
+  scope: 'library' | 'wedding';
+  weddingSlug?: string | null;
+  fileSize: number;
+  contentType: string;
+}
+
+export interface CreateMusicSignedUploadUrlResult {
+  signedUrl: string;
+  token: string;
+  storagePath: string;
+  publicUrl: string;
+}
+
+/**
+ * Cấp quyền tải tệp âm thanh trực tiếp (Direct Upload) lên Supabase Storage qua Signed URL.
+ * Giúp trình duyệt đẩy thẳng file .mp3 lên Storage mà không cần qua tầng trung chuyển máy chủ.
+ */
+export async function createMusicSignedUploadUrl(
+  params: CreateMusicSignedUploadUrlParams,
+): Promise<CreateMusicSignedUploadUrlResult> {
+  const { scope, weddingSlug, fileSize, contentType } = params;
+
+  // 1. Kiểm duyệt nghiêm ngặt định dạng và dung lượng
+  if (contentType !== 'audio/mpeg' && contentType !== 'audio/mp3') {
+    throw new Error('Chỉ chấp nhận tệp âm thanh định dạng .mp3 (audio/mpeg).');
+  }
+
+  if (fileSize > MAX_AUDIO_BYTES && fileSize > 5 * 1024 * 1024) {
+    throw new Error('Dung lượng tệp nhạc vượt quá giới hạn tối đa 5MB.');
+  }
+
+  // 2. Quy hoạch đường dẫn lưu trữ tuyệt đối an toàn
+  let storagePath: string;
+  if (scope === 'library') {
+    const trackId = crypto.randomUUID();
+    storagePath = buildMusicLibraryStoragePath(trackId, 'mp3');
+  } else {
+    const safeSlug = weddingSlug?.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60) || 'general';
+    storagePath = buildWeddingCustomMusicStoragePath(safeSlug, Date.now(), 'mp3');
+  }
+
+  if (!isSupabaseStorageConfigured()) {
+    throw new Error('Dịch vụ lưu trữ Supabase Storage chưa được cấu hình trên máy chủ.');
+  }
+
+  const client = createSupabaseAdminClient();
+  const bucketName = getSupabaseStorageBucket();
+  await ensurePublicStorageBucket(client, bucketName);
+
+  const { data, error } = await client.storage
+    .from(bucketName)
+    .createSignedUploadUrl(storagePath, { upsert: false });
+
+  if (error || !data) {
+    throw new Error(`Không thể khởi tạo đường dẫn tải nhạc trực tiếp: ${error?.message || 'Lỗi kết nối'}`);
+  }
+
+  const { data: urlData } = client.storage.from(bucketName).getPublicUrl(storagePath);
+
+  return {
+    signedUrl: data.signedUrl,
+    token: data.token,
+    storagePath,
+    publicUrl: urlData.publicUrl,
+  };
+}
+
+/**
+ * Dọn rác an toàn khi khách đổi nhạc riêng:
+ * Bắt buộc kiểm tra tiền tố music/weddings/ để tuyệt đối không bao giờ xóa nhầm bài hát trong music/library/
+ */
+export async function cleanupReplacedWeddingCustomMusic(
+  oldStoragePath: string | null | undefined,
+  newStoragePath: string | null | undefined,
+): Promise<{ deleted: boolean; reason?: string }> {
+  if (!oldStoragePath || oldStoragePath === newStoragePath) {
+    return { deleted: false, reason: 'Đường dẫn không thay đổi' };
+  }
+
+  // Quy tắc ranh giới cốt tử: Chỉ xóa tệp thuộc nhánh music/weddings/
+  if (!oldStoragePath.startsWith(MUSIC_WEDDING_STORAGE_PREFIX)) {
+    return {
+      deleted: false,
+      reason: 'Bỏ qua vì tệp không thuộc nhánh nhạc riêng của khách, bảo vệ kho dùng chung.',
+    };
+  }
+
+  if (!isSupabaseStorageConfigured()) {
+    return { deleted: false, reason: 'Supabase Storage chưa được cấu hình' };
+  }
+
+  try {
+    const client = createSupabaseAdminClient();
+    const bucketName = getSupabaseStorageBucket();
+    const { error } = await client.storage.from(bucketName).remove([oldStoragePath]);
+    if (error) {
+      return { deleted: false, reason: error.message };
+    }
+    return { deleted: true };
+  } catch (err) {
+    return {
+      deleted: false,
+      reason: err instanceof Error ? err.message : 'Lỗi xóa tệp từ xa',
+    };
   }
 }

@@ -20,6 +20,7 @@ import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateWeddingCache } from '@/services/cache-revalidation';
 import { buildTemplateConfigSnapshot } from '@/services/template-lifecycle.service';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
+import { cleanupReplacedWeddingCustomMusic } from '@/services/wedding-music.service';
 import {
   cleanupRemovedWeddingMedia,
   cleanupWeddingStorageFolder,
@@ -27,6 +28,7 @@ import {
   MAX_VIDEO_DURATION_SECONDS,
 } from '@/storage/supabase-storage.service';
 import type { AlbumPhoto, CreateWeddingInput, WeddingBankInfo } from '@/types/wedding.types';
+import { normalizeMusicConfig } from '@/validators/music.validator';
 import {
   generateSixDigitPasscode,
   generateUniqueWeddingSlug,
@@ -443,6 +445,9 @@ const adminPatchWeddingSchema = z.object({
     .max(MAX_VIDEO_DURATION_SECONDS + 0.5, `Video kỷ niệm tối đa ${MAX_VIDEO_DURATION_SECONDS} giây.`)
     .nullable()
     .optional(),
+  music_config: z.unknown().optional(),
+  music_url: z.string().trim().max(500).nullable().optional(),
+  music_title: z.string().trim().max(120).nullable().optional(),
 });
 
 /**
@@ -477,12 +482,19 @@ export async function PATCH(request: NextRequest) {
     patchData.video_title !== undefined ||
     patchData.video_duration_seconds !== undefined;
 
+  const hasMusicPatch =
+    patchData.music_config !== undefined ||
+    patchData.music_url !== undefined ||
+    patchData.music_title !== undefined;
+
+  const hasComplexPatch = hasVideoOrPackagePatch || hasMusicPatch;
+
   if (hasAdminSupabase()) {
     try {
       const client = createSupabaseAdminClient();
       const repo = new WeddingRepository(client);
 
-      if (!hasVideoOrPackagePatch && patchData.is_active !== undefined) {
+      if (!hasComplexPatch && patchData.is_active !== undefined) {
         const res = await repo.updateWedding(patchData.id, { is_active: patchData.is_active });
         if (res.error || !res.data) {
           if (
@@ -538,8 +550,28 @@ export async function PATCH(request: NextRequest) {
         );
       }
 
+      // Nhận diện cấu hình âm thanh cũ và chuẩn hóa cấu hình mới
+      const oldMusicConfig = normalizeMusicConfig(
+        currentRow.custom_config?.music_config ?? {
+          music_url: currentRow.music_url,
+          music_title: currentRow.music_title,
+        },
+      );
+      const oldStoragePath = oldMusicConfig.storagePath;
+
+      let nextMusicConfig = oldMusicConfig;
+      if (patchData.music_config !== undefined) {
+        nextMusicConfig = normalizeMusicConfig(patchData.music_config);
+      } else if (patchData.music_url !== undefined || patchData.music_title !== undefined) {
+        nextMusicConfig = normalizeMusicConfig({
+          music_url: patchData.music_url !== undefined ? patchData.music_url : currentRow.music_url,
+          music_title: patchData.music_title !== undefined ? patchData.music_title : currentRow.music_title,
+        });
+      }
+
       const nextCustomConfig = {
         ...(currentRow.custom_config ?? {}),
+        ...(hasMusicPatch ? { music_config: nextMusicConfig } : {}),
         ...(patchData.custom_design_idea !== undefined
           ? { custom_design_idea: patchData.custom_design_idea?.trim() || null }
           : {}),
@@ -569,9 +601,16 @@ export async function PATCH(request: NextRequest) {
         currentRow.custom_config?.video_url,
       );
 
+      // Ghi cấu hình mới vào Database thành công trước
       const res = await repo.updateWedding(patchData.id, {
         ...(patchData.is_active !== undefined ? { is_active: patchData.is_active } : {}),
         ...(patchData.package_type !== undefined ? { package_type: patchData.package_type } : {}),
+        ...(hasMusicPatch
+          ? {
+              music_url: nextMusicConfig.url,
+              music_title: nextMusicConfig.title || null,
+            }
+          : {}),
         custom_config: nextCustomConfig,
       });
 
@@ -580,6 +619,11 @@ export async function PATCH(request: NextRequest) {
           { error: res.error || 'Chưa cập nhật được thông tin thiệp trên Supabase.' },
           { status: 400 },
         );
+      }
+
+      // Sau khi ghi DB thành công: Dọn dẹp tệp nhạc riêng cũ nếu có thay đổi và an toàn tiền tố
+      if (hasMusicPatch) {
+        await cleanupReplacedWeddingCustomMusic(oldStoragePath, nextMusicConfig.storagePath);
       }
 
       const nextMedia = collectWeddingMediaUrls(
@@ -613,7 +657,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Không tìm thấy thiệp cưới.' }, { status: 404 });
   }
 
-  if (!hasVideoOrPackagePatch && patchData.is_active !== undefined) {
+  if (!hasComplexPatch && patchData.is_active !== undefined) {
     const updated = toggleMockWeddingActive(patchData.id, patchData.is_active);
     if (!updated) {
       return NextResponse.json({ error: 'Không tìm thấy thiệp cưới.' }, { status: 404 });
@@ -636,8 +680,27 @@ export async function PATCH(request: NextRequest) {
     );
   }
 
+  const oldLocalMusicConfig = normalizeMusicConfig(
+    localCurrent.custom_config?.music_config ?? {
+      music_url: localCurrent.music_url,
+      music_title: localCurrent.music_title,
+    },
+  );
+  const oldLocalMusicStoragePath = oldLocalMusicConfig.storagePath;
+
+  let nextLocalMusicConfig = oldLocalMusicConfig;
+  if (patchData.music_config !== undefined) {
+    nextLocalMusicConfig = normalizeMusicConfig(patchData.music_config);
+  } else if (patchData.music_url !== undefined || patchData.music_title !== undefined) {
+    nextLocalMusicConfig = normalizeMusicConfig({
+      music_url: patchData.music_url !== undefined ? patchData.music_url : localCurrent.music_url,
+      music_title: patchData.music_title !== undefined ? patchData.music_title : localCurrent.music_title,
+    });
+  }
+
   const nextCustomConfig = {
     ...(localCurrent.custom_config ?? {}),
+    ...(hasMusicPatch ? { music_config: nextLocalMusicConfig } : {}),
     ...(patchData.custom_design_idea !== undefined
       ? { custom_design_idea: patchData.custom_design_idea?.trim() || null }
       : {}),
@@ -670,10 +733,20 @@ export async function PATCH(request: NextRequest) {
   const updated = updateMockWeddingForAdmin(patchData.id, {
     ...(patchData.is_active !== undefined ? { is_active: patchData.is_active } : {}),
     ...(patchData.package_type !== undefined ? { package_type: patchData.package_type } : {}),
+    ...(hasMusicPatch
+      ? {
+          music_url: nextLocalMusicConfig.url,
+          music_title: nextLocalMusicConfig.title || null,
+        }
+      : {}),
     custom_config: nextCustomConfig,
   });
   if (!updated) {
     return NextResponse.json({ error: 'Không tìm thấy thiệp cưới.' }, { status: 404 });
+  }
+
+  if (hasMusicPatch) {
+    await cleanupReplacedWeddingCustomMusic(oldLocalMusicStoragePath, nextLocalMusicConfig.storagePath);
   }
 
   const nextLocalMedia = collectWeddingMediaUrls(

@@ -9,6 +9,7 @@ import {
 } from '@/config/font-registry';
 import { useGuestPersonalization } from '@/hooks/useGuestPersonalization';
 import { useInvitationAudio } from '@/hooks/useInvitationAudio';
+import { normalizeMusicConfig } from '@/validators/music.validator';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { AiDynamicTemplateConfig } from '@/types/ai-template.types';
 import type { WeddingEventDetail } from '@/types/wedding.types';
@@ -103,6 +104,18 @@ export function WeddingInvitationShell({
 
   const layoutVariant = template.default_config?.layout_variant;
 
+  // Chuẩn hóa cấu hình âm thanh tự động tương thích ngược
+  const effectiveMusicConfig = useMemo(() => {
+    return normalizeMusicConfig(
+      wedding.custom_config?.music_config ?? {
+        music_url: wedding.music_url,
+        music_title: wedding.music_title,
+        show_music: sections.music,
+        autoplay_music: wedding.custom_config?.autoplay_music ?? true,
+      },
+    );
+  }, [wedding.custom_config, wedding.music_url, wedding.music_title, sections.music]);
+
   const {
     audioRef,
     isOpened,
@@ -112,9 +125,14 @@ export function WeddingInvitationShell({
     toggleMusic,
     pauseMusic,
     handleAudioInactive,
+    handleAudioError,
+    handleLoadedMetadata,
+    handleTimeUpdate,
+    handleEnded,
   } = useInvitationAudio({
-    musicUrl: wedding.music_url,
-    enabled: sections.music,
+    musicUrl: effectiveMusicConfig.url,
+    musicConfig: effectiveMusicConfig,
+    enabled: sections.music && effectiveMusicConfig.mode !== 'none',
     splashDurationMs:
       layoutVariant === 'love-letter-toast'
         ? 1750
@@ -231,16 +249,18 @@ export function WeddingInvitationShell({
         >
           {ambientOverlay}
 
-          {sections.music && wedding.music_url && (
+          {sections.music && effectiveMusicConfig.mode !== 'none' && effectiveMusicConfig.url && (
             <audio
               ref={audioRef}
-              src={wedding.music_url}
-              loop
-              preload="auto"
+              src={effectiveMusicConfig.url}
+              loop={!effectiveMusicConfig.endTime && effectiveMusicConfig.loop}
+              preload="none"
               playsInline
-              onEnded={handleAudioInactive}
+              onLoadedMetadata={handleLoadedMetadata}
+              onTimeUpdate={handleTimeUpdate}
+              onEnded={handleEnded}
               onPause={handleAudioInactive}
-              onError={handleAudioInactive}
+              onError={handleAudioError}
             />
           )}
 
@@ -269,10 +289,12 @@ export function WeddingInvitationShell({
             })}
           </main>
 
-          {effectiveOpened && sections.music && wedding.music_url && (
+          {effectiveOpened && sections.music && effectiveMusicConfig.mode !== 'none' && (
             <MusicPlayerButton
               isPlaying={isPlaying}
-              musicTitle={wedding.music_title}
+              musicTitle={effectiveMusicConfig.title || wedding.music_title}
+              musicConfig={effectiveMusicConfig}
+              mode={effectiveMusicConfig.mode}
               theme={theme}
               onToggle={toggleMusic}
               hidden={isTypingOrKeyboardOpen}

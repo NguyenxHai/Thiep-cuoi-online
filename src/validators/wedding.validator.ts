@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { validateAlbumCountForPackage } from '../config/pricing-packages.js';
 import type { TemplateDynamicConfig } from '../types/template.types.js';
 import type { CreateWeddingInput, UpdateWeddingInput } from '../types/wedding.types.js';
+import { musicConfigSchema } from './music.validator.js';
 
 /**
  * Bộ kiểm tra tính hợp lệ cho dữ liệu Hồ sơ đám cưới (Weddings).
@@ -167,6 +168,7 @@ export const weddingCustomConfigSchema = z.object({
   show_rsvp: z.boolean().optional(),
   show_music: z.boolean().optional(),
   autoplay_music: z.boolean().optional(),
+  music_config: musicConfigSchema.optional(),
   show_map: z.boolean().optional(),
 });
 

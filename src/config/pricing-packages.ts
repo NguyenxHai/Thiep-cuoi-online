@@ -37,16 +37,17 @@ export const PRICING_PACKAGES: Record<PricingPackageType, PricingPackageSpec> = 
     summary: 'Phù hợp cho lễ cưới gọn gàng với đầy đủ mọi tính năng tương tác.',
     highlights: [
       'Áp dụng cho mọi mẫu giao diện trong kho',
-      'Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược',
+      'Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược, Animation effect',
       'Tối đa 10 ảnh cưới trong thư viện ảnh',
+      'Hỗ trợ chỉnh sửa thiệp sau khi hoàn thành 2 lần',
       'Giữ liên kết hoạt động vĩnh viễn',
     ],
   },
   premium: {
     code: 'premium',
     name: 'Gói Nâng cao',
-    price_vnd: 399000,
-    price_display: '399.000 đ',
+    price_vnd: 299000,
+    price_display: '299.000 đ',
     max_album_photos: 30,
     retention_months: null,
     retention_label: 'Giữ liên kết hoạt động vĩnh viễn',
@@ -56,8 +57,9 @@ export const PRICING_PACKAGES: Record<PricingPackageType, PricingPackageSpec> = 
     summary: 'Lưu giữ trọn vẹn bộ ảnh cưới chất lượng cao lên tới 30 tấm và bảo toàn kỷ niệm vĩnh viễn.',
     highlights: [
       'Áp dụng cho mọi mẫu giao diện trong kho',
-      'Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược',
+      'Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược, Animation effect',
       'Tối đa 30 ảnh cưới trong thư viện ảnh',
+      'Hỗ trợ chỉnh sửa thiệp sau khi hoàn thành 3 lần',
       'Giữ liên kết hoạt động vĩnh viễn làm kỷ niệm',
     ],
   },
@@ -78,7 +80,8 @@ export const PRICING_PACKAGES: Record<PricingPackageType, PricingPackageSpec> = 
       'Đưa ra ý tưởng làm thiệp riêng theo phong cách mong muốn của bạn',
       'Số lượng ảnh cưới tùy chọn theo yêu cầu, không giới hạn cứng',
       'Thêm 1 video kỷ niệm dưới 30 giây hiển thị phía trên phần Gửi lời chúc & Xác nhận tham dự',
-      'Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược',
+      'Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược, Animation effect',
+      'Hỗ trợ chỉnh sửa thiệp sau khi hoàn thành 3 lần',
       'Giữ liên kết hoạt động vĩnh viễn làm kỷ niệm',
     ],
   },
@@ -144,6 +147,21 @@ export function buildPricingPackageSpec(
   const nextMaxPhotos =
     patch.max_album_photos !== undefined ? patch.max_album_photos : current.max_album_photos;
 
+  const rawSummary = patch.summary?.trim() || current.summary;
+  const synchronizedSummary =
+    nextMaxPhotos !== null
+      ? rawSummary.replace(/lên tới \d+ tấm/i, `lên tới ${nextMaxPhotos} tấm`)
+      : rawSummary;
+
+  const rawHighlights =
+    patch.highlights && patch.highlights.length > 0 ? patch.highlights : current.highlights;
+  const synchronizedHighlights = rawHighlights.map((item) => {
+    if (nextMaxPhotos !== null && /Tối đa \d+ ảnh cưới/i.test(item)) {
+      return `Tối đa ${nextMaxPhotos} ảnh cưới trong thư viện ảnh`;
+    }
+    return item;
+  });
+
   return {
     ...current,
     name: patch.name?.trim() || current.name,
@@ -156,9 +174,8 @@ export function buildPricingPackageSpec(
     photo_limit_label:
       nextMaxPhotos === null ? 'Số lượng ảnh tùy chọn' : `Tối đa ${nextMaxPhotos} ảnh cưới`,
     retention_label: 'Giữ liên kết hoạt động vĩnh viễn',
-    summary: patch.summary?.trim() || current.summary,
-    highlights:
-      patch.highlights && patch.highlights.length > 0 ? patch.highlights : current.highlights,
+    summary: synchronizedSummary,
+    highlights: synchronizedHighlights,
   };
 }
 

@@ -103,6 +103,10 @@ export function getStaticTemplateFontVariableClasses(
   styleCategory: TemplateStyleCategory,
   layoutVariant?: string,
 ): string {
+  if (layoutVariant === 'thiep-cuoi-110-pre') {
+    return `${quicksandFont.variable} ${plusJakartaSansFont.variable} ${dancingScriptFont.variable} ${beVietnamProFont.variable}`;
+  }
+
   if (
     layoutVariant === 'hoang-kim-ii-do' ||
     layoutVariant === 'hoang-kim-ii-tim' ||
@@ -122,7 +126,24 @@ export function getStaticTemplateFontVariableClasses(
     layoutVariant === 'long-phung-green' ||
     layoutVariant === 'livestream-on-air' ||
     layoutVariant === 'vintage-collage' ||
-    layoutVariant === 'crimson-double-happiness'
+    layoutVariant === 'crimson-double-happiness' ||
+    layoutVariant === 'green-love' ||
+    layoutVariant === 'hoa-moc-nau' ||
+    layoutVariant === 'boho-floral-brown' ||
+    layoutVariant === 'long-phung-huyen' ||
+    layoutVariant === 'dragon-phoenix-black' ||
+    layoutVariant === 'thiep-cuoi-44' ||
+    layoutVariant === 'phong-bi-kem-hoa-cuc' ||
+    layoutVariant === 'thiep-cuoi-2' ||
+    layoutVariant === 'dong-co-fall-in-love' ||
+    layoutVariant === 'thiep-cuoi-53' ||
+    layoutVariant === 'phong-bi-xanh-duong' ||
+    layoutVariant === 'thiep-cuoi-47' ||
+    layoutVariant === 'xe-hoa-do-ruou' ||
+    layoutVariant === 'thiep-cuoi-14' ||
+    layoutVariant === 'be-kem-khung-vom' ||
+    layoutVariant === 'thiep-cuoi-68' ||
+    layoutVariant === 'nang-xanh-chu-vang'
   ) {
     return `${playfairDisplayFont.variable} ${cormorantGaramondFont.variable} ${loraFont.variable} ${dancingScriptFont.variable} ${beVietnamProFont.variable}`;
   }

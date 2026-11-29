@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
-  title: `Thiệp cưới online — ${SITE_CONTACT_INFO.brandName}`,
+  title: SITE_CONTACT_INFO.brandName,
   description:
     'Mẫu thiệp cưới trực tuyến sang trọng, có nhạc nền, mã QR mừng cưới và sổ lưu bút gửi khách mời nhanh chóng qua Zalo.',
   openGraph: {
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: 'image/png',
-        alt: `Thiệp cưới online — ${SITE_CONTACT_INFO.brandName}`,
+        alt: SITE_CONTACT_INFO.brandName,
       },
     ],
   },

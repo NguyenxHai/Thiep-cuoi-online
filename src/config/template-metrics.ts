@@ -50,6 +50,61 @@ const KNOWN_SEEDED_METRICS: Record<string, TemplateEngagementMetrics> = {
     like_count: 0,
     share_count: 915,
   },
+  'green-love': {
+    view_count: 18500,
+    like_count: 0,
+    share_count: 980,
+  },
+  'thiep-cuoi-110-pre': {
+    view_count: 21300,
+    like_count: 0,
+    share_count: 1120,
+  },
+  'hoa-moc-nau': {
+    view_count: 23500,
+    like_count: 0,
+    share_count: 1250,
+  },
+  'long-phung-huyen': {
+    view_count: 28900,
+    like_count: 0,
+    share_count: 1580,
+  },
+  'thiep-cuoi-44': {
+    view_count: 25400,
+    like_count: 0,
+    share_count: 1360,
+  },
+  'thiep-cuoi-2': {
+    view_count: 31200,
+    like_count: 0,
+    share_count: 1690,
+  },
+  'thiep-cuoi-53': {
+    view_count: 34500,
+    like_count: 0,
+    share_count: 1820,
+  },
+  'thiep-cuoi-47': {
+    view_count: 36800,
+    like_count: 0,
+    share_count: 1940,
+  },
+  'thiep-cuoi-7': {
+    view_count: 65100,
+    like_count: 0,
+    share_count: 3820,
+  },
+  'thiep-cuoi-14': {
+    view_count: 38900,
+    like_count: 0,
+    share_count: 2150,
+  },
+  'thiep-cuoi-68': {
+    view_count: 41200,
+    like_count: 0,
+    share_count: 2340,
+  },
   'ren-theu-trang': {
     view_count: 22450,
     like_count: 0,
