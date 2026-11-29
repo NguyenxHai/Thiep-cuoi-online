@@ -31,6 +31,12 @@ const LoveLetterTemplate = dynamic(() =>
 const MinimalismBurgundyTemplate = dynamic(() =>
   import('./MinimalismBurgundyTemplate').then((mod) => mod.MinimalismBurgundyTemplate),
 );
+const MinimalismBrownTemplate = dynamic(() =>
+  import('./MinimalismBrownTemplate').then((mod) => mod.MinimalismBrownTemplate),
+);
+const RenTheuTrangTemplate = dynamic(() =>
+  import('./RenTheuTrangTemplate').then((mod) => mod.RenTheuTrangTemplate),
+);
 const TraditionalCrimsonTemplate = dynamic(() =>
   import('./TraditionalCrimsonTemplate').then((mod) => mod.TraditionalCrimsonTemplate),
 );
@@ -72,6 +78,9 @@ const GiayDoXeAnhTemplate = dynamic(() =>
 );
 const HoangKimIiTimTemplate = dynamic(() =>
   import('./HoangKimIiTimTemplate').then((mod) => mod.HoangKimIiTimTemplate),
+);
+const HoangKimIiDoTemplate = dynamic(() =>
+  import('./HoangKimIiDoTemplate').then((mod) => mod.HoangKimIiDoTemplate),
 );
 const PhongBiXanhReuTemplate = dynamic(() =>
   import('./PhongBiXanhReuTemplate').then((mod) => mod.PhongBiXanhReuTemplate),
@@ -159,6 +168,19 @@ export function WeddingTemplateRenderer({
   ) {
     return (
       <HoangKimIiTimTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'hoang-kim-ii-do' ||
+    payload.template.slug === 'hoang-kim-ii-do'
+  ) {
+    return (
+      <HoangKimIiDoTemplate
         payload={payload}
         guestName={guestName}
         preferredSide={preferredSide}
@@ -379,10 +401,41 @@ export function WeddingTemplateRenderer({
 
   if (
     layoutVariant === 'burgundy-editorial' ||
-    payload.template.slug === 'minimalism-burgundy-velvet'
+    layoutVariant === 'minimalism-do-dam' ||
+    payload.template.slug === 'minimalism-burgundy-velvet' ||
+    payload.template.slug === 'minimalism-do-dam'
   ) {
     return (
       <MinimalismBurgundyTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'brown-editorial' ||
+    layoutVariant === 'minimalism-nau' ||
+    layoutVariant === 'minimalism-nau-dam' ||
+    payload.template.slug === 'minimalism-nau' ||
+    payload.template.slug === 'minimalism-nau-dam'
+  ) {
+    return (
+      <MinimalismBrownTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
+
+  if (
+    layoutVariant === 'ren-theu-trang' ||
+    payload.template.slug === 'ren-theu-trang'
+  ) {
+    return (
+      <RenTheuTrangTemplate
         payload={payload}
         guestName={guestName}
         preferredSide={preferredSide}

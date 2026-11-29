@@ -433,7 +433,7 @@ export function VintageCollageTemplate({
                     <p
                       className="text-4xl text-[#F7ECE6]/90 sm:text-[42px]"
                       style={{
-                        fontFamily: 'var(--font-dancing-script), Georgia, cursive',
+                        fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif',
                         transform: 'rotate(-4deg)',
                       }}
                     >
@@ -448,7 +448,7 @@ export function VintageCollageTemplate({
                       </h1>
                       <span
                         className="-my-1 pr-6 text-lg italic text-[#F5EDED]/90"
-                        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                       >
                         &amp;
                       </span>
@@ -468,7 +468,7 @@ export function VintageCollageTemplate({
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute right-3 top-2 z-0 max-w-[140px] select-none text-right text-xs italic leading-relaxed text-[#6E4D37]/40"
-                      style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                      style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
                     >
                       you make my heart smile every day &amp; always...
                     </div>
@@ -501,7 +501,7 @@ export function VintageCollageTemplate({
                         >
                           <p
                             className="text-base text-[#FFFDF9]"
-                            style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                            style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
                           >
                             Ngàn năm chung lối — Một đời yêu em
                           </p>
@@ -721,7 +721,7 @@ export function VintageCollageTemplate({
                     />
                     <p
                       className="mt-3 text-xs italic text-[#7A2929]/75"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       Brief is life, but love is long
                     </p>
@@ -747,7 +747,7 @@ export function VintageCollageTemplate({
                       />
                       <span
                         className="pointer-events-none absolute inset-x-0 bottom-5 text-center text-3xl text-[#FFFDF9]/95 drop-shadow"
-                        style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                        style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
                       >
                         We got Married
                       </span>

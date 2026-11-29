@@ -114,7 +114,7 @@ function BaroqueSplitDateLockup({ event }: { event: WeddingEventDetail }) {
         <div className="grid grid-cols-[auto_1px_auto] items-center gap-4">
           <span
             className="text-[46px] leading-none text-[#FFDFAF] sm:text-[52px]"
-            style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+            style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
           >
             {dayStr}
           </span>
@@ -154,7 +154,7 @@ function BaroqueCountdownAndCalendar({
       </p>
       <p
         className="mt-3 text-base font-medium tracking-wide text-[#FFEFD6] tabular-nums"
-        style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+        style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
       >
         {hasMounted
           ? `${countdown.days} ngày ${String(countdown.hours).padStart(2, '0')} giờ ${String(
@@ -167,7 +167,7 @@ function BaroqueCountdownAndCalendar({
       <div className="mt-9 w-full max-w-[320px]">
         <p
           className="text-center text-base font-medium tracking-wide text-[#FFEFD6]"
-          style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+          style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
         >
           {calendar.monthLabel}
         </p>
@@ -364,7 +364,7 @@ export function BaroqueCrimsonTemplate({
                 <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal">
                   <p
                     className="text-sm font-semibold uppercase tracking-[0.26em] text-[#FFDFAF]"
-                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
                     SAVE THE DATE
                   </p>
@@ -392,19 +392,19 @@ export function BaroqueCrimsonTemplate({
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-[90px] italic leading-none text-[#FFEFD6]/15"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       &amp;
                     </span>
                     <p
                       className="relative z-10 text-[34px] uppercase leading-none tracking-[0.12em] text-[#FFEFD6] sm:text-[40px]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       {wedding.groom_info.short_name}
                     </p>
                     <p
                       className="relative z-10 mt-2 text-[34px] uppercase leading-none tracking-[0.12em] text-[#FFEFD6] sm:text-[40px]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       {wedding.bride_info.short_name}
                     </p>
@@ -422,7 +422,7 @@ export function BaroqueCrimsonTemplate({
                 <ScrollReveal variant="text-reveal">
                   <h2
                     className="mt-7 text-xl font-bold uppercase tracking-[0.14em] text-[#FFDFAF]"
-                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
                     THÔNG TIN LỄ CƯỚI
                   </h2>
@@ -485,7 +485,7 @@ export function BaroqueCrimsonTemplate({
 
                     <p
                       className="text-[32px] italic leading-tight text-[#FFDFAF] sm:text-[36px]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       {wedding.groom_info.full_name}
                     </p>
@@ -495,14 +495,14 @@ export function BaroqueCrimsonTemplate({
 
                     <p
                       className="my-2 text-2xl italic text-[#FFDFAF]/80"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       &amp;
                     </p>
 
                     <p
                       className="text-[32px] italic leading-tight text-[#FFDFAF] sm:text-[36px]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       {wedding.bride_info.full_name}
                     </p>
@@ -518,7 +518,7 @@ export function BaroqueCrimsonTemplate({
                     </p>
                     <p
                       className="text-xl font-bold uppercase tracking-[0.18em] text-[#FFDFAF]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       TƯ GIA
                     </p>
@@ -563,7 +563,7 @@ export function BaroqueCrimsonTemplate({
                 <ScrollReveal variant="text-reveal">
                   <h2
                     className="mt-4 text-xl font-bold uppercase tracking-[0.14em] text-[#FFDFAF]"
-                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
                     THÔNG TIN TIỆC CƯỚI
                   </h2>
@@ -623,7 +623,7 @@ export function BaroqueCrimsonTemplate({
                     <ScrollReveal variant="text-reveal">
                       <h2
                         className="text-xl font-bold uppercase tracking-[0.14em] text-[#FFDFAF]"
-                        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                       >
                         TIỆC CƯỚI SẼ TỔ CHỨC TẠI
                       </h2>
@@ -684,7 +684,7 @@ export function BaroqueCrimsonTemplate({
                 <div className="mt-12 w-full">
                   <h3
                     className="text-lg font-bold uppercase tracking-[0.16em] text-[#FFDFAF]"
-                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
                     DRESS CODE
                   </h3>
@@ -706,7 +706,7 @@ export function BaroqueCrimsonTemplate({
                   <div id="lich-trinh" className="relative mt-14 w-full max-w-[360px] scroll-mt-6">
                     <h3
                       className="text-lg font-bold uppercase tracking-[0.14em] text-[#FFDFAF]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       LỊCH TRÌNH NGÀY CƯỚI
                     </h3>
@@ -778,7 +778,7 @@ export function BaroqueCrimsonTemplate({
                   <ScrollReveal variant="text-reveal">
                     <h2
                       className="text-xl font-bold uppercase tracking-[0.14em] text-[#FFDFAF]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       HỘP QUÀ MỪNG
                     </h2>

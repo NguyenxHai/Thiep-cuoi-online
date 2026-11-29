@@ -112,7 +112,7 @@ function EmeraldSplitDateRow({ event }: { event: WeddingEventDetail }) {
         <div className="border-x border-[#E9CE9E]/45 px-5 py-0.5">
           <span
             className="text-[38px] leading-none text-[#E9CE9E] sm:text-[44px]"
-            style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+            style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
           >
             {dayStr}
           </span>
@@ -123,7 +123,7 @@ function EmeraldSplitDateRow({ event }: { event: WeddingEventDetail }) {
       </div>
       <p
         className="mt-2 text-lg tracking-[0.22em] text-[#D9BC86]"
-        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
       >
         {year}
       </p>
@@ -147,7 +147,7 @@ function EmeraldMinimalCalendar({
       <div className="rounded-xl border border-[#E9CE9E]/25 bg-white/[0.03] px-5 pb-6 pt-5 shadow-[0_12px_30px_rgba(0,0,0,0.28)]">
         <p
           className="text-center text-base font-medium tracking-wide text-[#E9CE9E]"
-          style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
+          style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
         >
           {calendar.monthLabel}
         </p>
@@ -339,19 +339,19 @@ export function LongPhungEmeraldTemplate({
                   <div className="relative z-10 flex flex-col items-center">
                     <h1
                       className="text-[44px] italic leading-tight text-[#E9CE9E] sm:text-[52px]"
-                      style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                      style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
                     >
                       {wedding.groom_info.short_name}
                     </h1>
                     <span
                       className="my-2 text-2xl italic text-[#D9BC86]"
-                      style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                      style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
                     >
                       &amp;
                     </span>
                     <h2
                       className="text-[44px] italic leading-tight text-[#E9CE9E] sm:text-[52px]"
-                      style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                      style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
                     >
                       {wedding.bride_info.short_name}
                     </h2>
@@ -381,7 +381,7 @@ export function LongPhungEmeraldTemplate({
                 <ScrollReveal variant="text-reveal">
                   <h2
                     className="text-xl font-semibold uppercase tracking-[0.18em] text-[#E9CE9E]"
-                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
                     THÔNG TIN LỄ CƯỚI
                   </h2>
@@ -429,7 +429,7 @@ export function LongPhungEmeraldTemplate({
 
                     <p
                       className="mt-7 text-[36px] italic leading-tight text-[#E9CE9E] sm:text-[42px]"
-                      style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                      style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
                     >
                       {wedding.groom_info.full_name}
                     </p>
@@ -439,14 +439,14 @@ export function LongPhungEmeraldTemplate({
 
                     <p
                       className="my-3 text-2xl italic text-[#D9BC86]"
-                      style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                      style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
                     >
                       &amp;
                     </p>
 
                     <p
                       className="text-[36px] italic leading-tight text-[#E9CE9E] sm:text-[42px]"
-                      style={{ fontFamily: 'var(--font-dancing-script), Georgia, cursive' }}
+                      style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
                     >
                       {wedding.bride_info.full_name}
                     </p>
@@ -462,7 +462,7 @@ export function LongPhungEmeraldTemplate({
                     </p>
                     <p
                       className="text-xl font-semibold uppercase tracking-[0.2em] text-[#E9CE9E]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       TƯ GIA
                     </p>
@@ -483,7 +483,7 @@ export function LongPhungEmeraldTemplate({
                 <ScrollReveal variant="text-reveal">
                   <h2
                     className="text-xl font-semibold uppercase tracking-[0.18em] text-[#E9CE9E]"
-                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
                     THÔNG TIN TIỆC CƯỚI
                   </h2>
@@ -532,7 +532,7 @@ export function LongPhungEmeraldTemplate({
                     <ScrollReveal variant="text-reveal">
                       <h2
                         className="text-xl font-semibold uppercase tracking-[0.18em] text-[#E9CE9E]"
-                        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                       >
                         ĐỊA ĐIỂM TỔ CHỨC
                       </h2>
@@ -593,7 +593,7 @@ export function LongPhungEmeraldTemplate({
                 <div className="mt-12 w-full">
                   <h3
                     className="text-lg font-semibold uppercase tracking-[0.18em] text-[#E9CE9E]"
-                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
                     DRESS CODE
                   </h3>
@@ -615,7 +615,7 @@ export function LongPhungEmeraldTemplate({
                   <div id="lich-trinh" className="relative mt-14 w-full max-w-[340px] scroll-mt-6">
                     <h3
                       className="text-lg font-semibold uppercase tracking-[0.16em] text-[#E9CE9E]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       LỊCH TRÌNH NGÀY CƯỚI
                     </h3>
@@ -669,7 +669,7 @@ export function LongPhungEmeraldTemplate({
                   <ScrollReveal variant="text-reveal">
                     <h2
                       className="text-xl font-semibold uppercase tracking-[0.16em] text-[#E9CE9E]"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       HỘP QUÀ MỪNG
                     </h2>

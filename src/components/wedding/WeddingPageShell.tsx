@@ -267,7 +267,7 @@ export async function WeddingPageShell(options: {
           </p>
           <h1
             className="mt-4 text-2xl font-semibold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+            style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
           >
             Liên kết xem thử đã hết hạn
           </h1>
@@ -302,7 +302,7 @@ export async function WeddingPageShell(options: {
             </p>
             <h1
               className="mt-4 text-3xl font-semibold sm:text-4xl"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
             >
               {unavailable.coupleLabel
                 ? `Thiệp cưới ${unavailable.coupleLabel} tạm ngừng hiển thị`

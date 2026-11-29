@@ -255,7 +255,7 @@ export function ChampagnePopSketch() {
         fill="#2D2A28"
         fontSize="11"
         fontStyle="italic"
-        fontFamily="Georgia, serif"
+        fontFamily="'Times New Roman', Times, serif"
         transform="rotate(-18 105 62)"
       >
         Our Wedding

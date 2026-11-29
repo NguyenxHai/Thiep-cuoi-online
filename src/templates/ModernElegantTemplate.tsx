@@ -50,7 +50,7 @@ export function ModernElegantTemplate({
 
                 <h1
                   className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl"
-                  style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
                   {wedding.groom_info.short_name}
                   <span
@@ -116,7 +116,7 @@ export function ModernElegantTemplate({
                 </p>
                 <h2
                   className="mt-2 text-2xl font-semibold sm:text-3xl"
-                  style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                  style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
                   Chú Rể &amp; Cô Dâu
                 </h2>
@@ -150,7 +150,7 @@ export function ModernElegantTemplate({
                     </p>
                     <h3
                       className="mt-1.5 text-2xl font-semibold"
-                      style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                     >
                       {profile.full_name}
                     </h3>
@@ -181,7 +181,7 @@ export function ModernElegantTemplate({
                   </p>
                   <h2
                     className="mt-2 text-2xl font-semibold sm:text-3xl"
-                    style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                    style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                   >
                     Câu Chuyện Tình Yêu
                   </h2>
@@ -213,7 +213,7 @@ export function ModernElegantTemplate({
                         </p>
                         <h3
                           className="mt-2 text-xl font-semibold"
-                          style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                          style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                         >
                           {story.title}
                         </h3>

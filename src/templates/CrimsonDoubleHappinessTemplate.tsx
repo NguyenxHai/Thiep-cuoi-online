@@ -107,7 +107,7 @@ function SectionBanner({ title }: { title: string }) {
     <div className="w-full bg-[#882925] py-3.5 text-center shadow-sm">
       <h2
         className="text-lg font-medium uppercase tracking-[0.16em] text-white sm:text-xl"
-        style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+        style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
       >
         {title}
       </h2>
@@ -139,7 +139,7 @@ function RoyalCountdownAndCalendar({
           <div key={unit.label} className="flex flex-col items-center">
             <span
               className="text-3xl font-bold tabular-nums leading-none text-[#680E0E]"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+              style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
             >
               {unit.value}
             </span>
@@ -154,7 +154,7 @@ function RoyalCountdownAndCalendar({
       <div className="mx-auto mt-8 max-w-[332px] rounded-2xl border border-[#882925]/35 bg-[#FDF9F6]/45 px-5 py-6">
         <p
           className="text-xl font-semibold text-[#680E0E]"
-          style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+          style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
         >
           Tháng {month} &nbsp; {year}
         </p>
@@ -397,7 +397,7 @@ export function CrimsonDoubleHappinessTemplate({
               style={
                 {
                   overflowX: 'clip',
-                  fontFamily: 'var(--font-lora), Georgia, serif',
+                  fontFamily: 'var(--font-lora), "Times New Roman", Times, serif',
                 } as CSSProperties
               }
             >
@@ -435,7 +435,7 @@ export function CrimsonDoubleHappinessTemplate({
                         <p className="mt-4 text-xs text-[#4F4F4F]">Chú rể</p>
                         <p
                           className="mt-1 text-xl font-medium text-[#882925] sm:text-2xl"
-                          style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                          style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                         >
                           {wedding.groom_info.short_name}
                         </p>
@@ -467,7 +467,7 @@ export function CrimsonDoubleHappinessTemplate({
                         <p className="mt-4 text-xs text-[#4F4F4F]">Cô dâu</p>
                         <p
                           className="mt-1 text-xl font-medium text-[#882925] sm:text-2xl"
-                          style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                          style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                         >
                           {wedding.bride_info.short_name}
                         </p>
@@ -521,7 +521,7 @@ export function CrimsonDoubleHappinessTemplate({
                     <div className="mx-auto mt-9 flex h-14 w-14 items-center justify-center rounded-full border border-[#680E0E]/75 bg-[#FDF9F6]/40">
                       <span
                         className="text-base font-medium italic text-[#680E0E]"
-                        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                       >
                         {groomInitial} &amp; {brideInitial}
                       </span>
@@ -532,7 +532,7 @@ export function CrimsonDoubleHappinessTemplate({
                     </p>
                     <p
                       className="mt-3 text-2xl font-bold text-[#680E0E]"
-                      style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                     >
                       {resolvedGuestName}
                     </p>
@@ -544,7 +544,7 @@ export function CrimsonDoubleHappinessTemplate({
 
                     <div
                       className="mt-8 space-y-1.5 uppercase tracking-wide text-[#680E0E]"
-                      style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                     >
                       <p className="text-2xl font-medium">{wedding.groom_info.full_name}</p>
                       <p className="text-base italic text-[#882925]">&amp;</p>
@@ -575,7 +575,7 @@ export function CrimsonDoubleHappinessTemplate({
 
                     <p
                       className="mt-8 text-lg font-bold tracking-wider text-[#680E0E]"
-                      style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                     >
                       {formatHourColon(displayEvent.time_range)}, {getWeekdayUpper(displayEvent.solar_date)}
                     </p>
@@ -587,7 +587,7 @@ export function CrimsonDoubleHappinessTemplate({
                       </span>
                       <span
                         className="text-5xl font-bold leading-none text-[#680E0E]"
-                        style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                        style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                       >
                         {dateParts.day}
                       </span>
@@ -603,7 +603,7 @@ export function CrimsonDoubleHappinessTemplate({
                     <p className="mt-8 text-sm text-[#680E0E]/90">Tổ chức tại</p>
                     <p
                       className="mt-1.5 text-lg font-bold uppercase tracking-wide text-[#680E0E]"
-                      style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                     >
                       {displayEvent.venue_name}
                     </p>
@@ -671,7 +671,7 @@ export function CrimsonDoubleHappinessTemplate({
                   <ScrollReveal>
                     <h2
                       className="text-center text-2xl font-medium uppercase tracking-[0.2em] text-[#680E0E]"
-                      style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                     >
                       TIMELINE
                     </h2>

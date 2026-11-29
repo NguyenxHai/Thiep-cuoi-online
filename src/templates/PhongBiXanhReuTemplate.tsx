@@ -110,7 +110,7 @@ export function PhongBiXanhReuTemplate({
             className="pbxr-root relative min-h-screen text-[#1C261C] selection:bg-[#2E3D2E] selection:text-[#FFFFFF]"
             style={{
               backgroundColor: '#FAF7F2',
-              fontFamily: '"EB Garamond", "Cormorant Garamond", Georgia, serif',
+              fontFamily: '"EB Garamond", "Cormorant Garamond", "Times New Roman", Times, serif',
             }}
           >
             {/* Style Keyframes & Animations của phong bì xanh rêu & polaroid */}

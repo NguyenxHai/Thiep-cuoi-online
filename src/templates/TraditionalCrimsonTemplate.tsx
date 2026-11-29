@@ -84,7 +84,7 @@ export function TraditionalCrimsonTemplate({
                       {/* Tên cô dâu chú rể */}
                       <h1
                         className="mt-6 break-words text-3xl font-semibold leading-[1.2] text-[#7A131A] sm:text-4xl"
-                        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                       >
                         {wedding.groom_info.full_name}
                         <span className="my-1.5 block text-xl font-normal italic text-[#B8860B]">
@@ -185,7 +185,7 @@ export function TraditionalCrimsonTemplate({
                     </p>
                     <h2
                       className="mt-2 text-2xl font-semibold sm:text-3xl"
-                      style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
                       Thông Tin Song Thân &amp; Đôi Uyên Ương
                     </h2>
@@ -250,7 +250,7 @@ export function TraditionalCrimsonTemplate({
                         </p>
                         <h3
                           className="mt-1 text-2xl font-semibold"
-                          style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                          style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                         >
                           {profile.full_name}
                         </h3>

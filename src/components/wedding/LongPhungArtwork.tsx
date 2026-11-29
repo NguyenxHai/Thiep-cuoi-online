@@ -194,7 +194,7 @@ export function LongPhungPlaqueHeading({ children }: { children: ReactNode }) {
       </svg>
       <h2
         className="relative z-10 text-base font-semibold uppercase tracking-[0.14em] text-[#FFBE89] sm:text-lg"
-        style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
       >
         {children}
       </h2>

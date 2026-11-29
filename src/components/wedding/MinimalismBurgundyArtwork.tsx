@@ -12,6 +12,101 @@ interface ParallaxRoseProps {
 }
 
 /**
+ * Phông nền kiến trúc cung điện hoàng gia châu Âu màu kem ấm cổ điển.
+ */
+export function VintagePalaceBackdrop({ className = '' }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 select-none overflow-hidden ${className}`}
+    >
+      <img
+        src="/templates/minimalism-burgundy/palace-architecture-bg.webp"
+        alt=""
+        className="h-full w-full object-cover object-top opacity-40 mix-blend-multiply"
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+  );
+}
+
+/**
+ * Cành hoa mẫu đơn cổ điển nghệ thuật châu Âu vươn dọc cạnh phải thiệp.
+ */
+export function VintagePeonyBranch({
+  className = '',
+  parallax = true,
+  factor = 0.12,
+  durationSec = 6,
+  delaySec = 0.3,
+}: {
+  className?: string;
+  parallax?: boolean;
+  factor?: number;
+  durationSec?: number;
+  delaySec?: number;
+}) {
+  const outerRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    if (!parallax || typeof window === 'undefined') {
+      return undefined;
+    }
+
+    let rafId = 0;
+    const updateOffset = () => {
+      rafId = 0;
+      const el = outerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const viewportCenter = window.innerHeight * 0.5;
+      const distanceFromCenter = rect.top - viewportCenter;
+      const clampedY = Math.max(-28, Math.min(28, -distanceFromCenter * factor * 0.28));
+      el.style.transform = `translate3d(0, ${clampedY.toFixed(1)}px, 0)`;
+    };
+
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateOffset);
+      }
+    };
+
+    updateOffset();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [factor, parallax]);
+
+  return (
+    <span
+      ref={parallax ? outerRef : undefined}
+      aria-hidden="true"
+      className={`pointer-events-none block select-none ${className}`}
+      style={parallax ? { willChange: 'transform' } : undefined}
+    >
+      <span
+        className="block"
+        style={{
+          animation: `dr-float ${durationSec}s ease-in-out ${delaySec}s infinite`,
+          willChange: 'transform',
+        }}
+      >
+        <img
+          src="/templates/minimalism-burgundy/vintage-peony-branch.webp"
+          alt=""
+          className="block h-auto w-full drop-shadow-[4px_12px_24px_rgba(20,4,6,0.42)]"
+          loading="lazy"
+          decoding="async"
+        />
+      </span>
+    </span>
+  );
+}
+
+/**
  * Lớp vân giấy mỹ thuật mịn dùng chung cho nền kem #FFF7EB và các thẻ nhung đỏ #511419.
  */
 export function BurgundyPaperGrainOverlay({
@@ -241,10 +336,9 @@ export function BurgundyPocketEnvelope({
           </div>
         </div>
 
-        {/* Cành hoa trà góc trái đè lên mép ảnh */}
-        <BurgundyRoseSprig
-          className="absolute -left-[4%] -top-[10%] z-[25] w-[42%]"
-          innerClassName="rotate-[-16deg]"
+        {/* Cành hoa mẫu đơn cổ điển góc trái đè lên mép ảnh */}
+        <VintagePeonyBranch
+          className="absolute -left-[14%] -top-[16%] z-[25] w-[46%]"
           parallax={false}
           durationSec={5}
           delaySec={0}
@@ -438,7 +532,7 @@ export function BurgundyGiftEnvelopeTrigger({ onOpen }: { onOpen: () => void }) 
               textAnchor="middle"
               fill="#ECE4D8"
               fontSize="12"
-              fontFamily="Georgia, serif"
+              fontFamily="'Times New Roman', Times, serif"
               letterSpacing="2"
             >
               MỪNG CƯỚI

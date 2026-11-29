@@ -69,32 +69,32 @@
   </g>
 
   <!-- Ten Chu re / Co dau duoi khung tron -->
-  <text x="145" y="362" fill="#4F4F4F" text-anchor="middle" font-family="Georgia, serif" font-size="18">Chú rể</text>
-  <text x="145" y="395" fill="#882925" text-anchor="middle" font-family="Georgia, serif" font-size="28">Đức Huân</text>
-  <text x="455" y="362" fill="#4F4F4F" text-anchor="middle" font-family="Georgia, serif" font-size="18">Cô dâu</text>
-  <text x="455" y="395" fill="#882925" text-anchor="middle" font-family="Georgia, serif" font-size="28">Minh Phương</text>
+  <text x="145" y="362" fill="#4F4F4F" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-size="18">Chú rể</text>
+  <text x="145" y="395" fill="#882925" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-size="28">Đức Huấn</text>
+  <text x="455" y="362" fill="#4F4F4F" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-size="18">Cô dâu</text>
+  <text x="455" y="395" fill="#882925" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-size="28">Minh Phương</text>
 
   <!-- Bang do THONG TIN LE CUOI -->
   <rect y="432" width="600" height="58" fill="url(#khyRedBand)"/>
-  <text x="300" y="469" fill="#FFFFFF" text-anchor="middle" font-family="Georgia, serif" font-size="25" letter-spacing="2">THÔNG TIN LỄ CƯỚI</text>
+  <text x="300" y="469" fill="#FFFFFF" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-size="25" letter-spacing="2">THÔNG TIN LỄ CƯỚI</text>
 
   <!-- Hai ben gia dinh -->
-  <text x="160" y="534" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-size="16">Nhà Trai</text>
-  <text x="160" y="564" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-size="18">Ông Nguyễn Văn Hùng</text>
-  <text x="160" y="592" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-size="18">Bà Trần Thị Lan</text>
+  <text x="160" y="534" fill="#680E0E" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-size="16">Nhà Trai</text>
+  <text x="160" y="564" fill="#680E0E" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-size="18">Ông Nguyễn Văn Hùng</text>
+  <text x="160" y="592" fill="#680E0E" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-size="18">Bà Trần Thị Lan</text>
 
   <line x1="300" y1="520" x2="300" y2="606" stroke="#882925" stroke-opacity="0.4" stroke-width="1.5"/>
 
-  <text x="440" y="534" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-size="16">Nhà Gái</text>
-  <text x="440" y="564" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-size="18">Ông Lê Quang Huy</text>
-  <text x="440" y="592" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-size="18">Bà Phạm Thị Hương</text>
+  <text x="440" y="534" fill="#680E0E" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-size="16">Nhà Gái</text>
+  <text x="440" y="564" fill="#680E0E" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-size="18">Ông Lê Quang Huy</text>
+  <text x="440" y="592" fill="#680E0E" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-size="18">Bà Phạm Thị Hương</text>
 
   <!-- Huy hieu ten viet tat + Tran trong kinh moi -->
   <circle cx="300" cy="656" r="28" stroke="#680E0E" stroke-width="1.6"/>
-  <text x="300" y="663" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="19">H &amp; P</text>
+  <text x="300" y="663" fill="#680E0E" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-style="italic" font-size="19">H &amp; P</text>
 
   <text x="300" y="714" fill="#680E0E" text-anchor="middle" font-family="sans-serif" font-size="14" letter-spacing="2.5">TRÂN TRỌNG KÍNH MỜI</text>
-  <text x="300" y="746" fill="#680E0E" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="23">Quý khách</text>
+  <text x="300" y="746" fill="#680E0E" text-anchor="middle" font-family="'Playfair Display', 'Lora', 'Times New Roman', serif" font-weight="bold" font-size="23">Quý khách</text>
 
   <!-- Dai rong cuoi -->
   <rect y="772" width="600" height="28" fill="url(#khyRedBand)"/>

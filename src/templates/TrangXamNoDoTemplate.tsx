@@ -110,7 +110,7 @@ export function TrangXamNoDoTemplate({
             className="txnd-root relative min-h-screen text-[#212529] selection:bg-[#D32F2F] selection:text-white"
             style={{
               backgroundColor: '#F8F9FA',
-              fontFamily: '"Playfair Display", Georgia, "Be Vietnam Pro", serif',
+              fontFamily: '"Playfair Display", "Times New Roman", "Be Vietnam Pro", serif',
             }}
           >
             {/* Style Keyframes & Animation nơ đỏ */}

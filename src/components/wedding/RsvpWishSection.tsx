@@ -54,7 +54,7 @@ export function RsvpWishSection({
   sectionTitle = 'Xác Nhận Tham Dự & Sổ Lưu Bút',
   revealOnScroll = false,
   revealReady = true,
-  singleColumn = false,
+  singleColumn = true,
 }: RsvpWishSectionProps) {
   const formIdPrefix = useId();
   const guestNameId = `${formIdPrefix}-guest-name`;
@@ -120,7 +120,7 @@ export function RsvpWishSection({
         revealReady={revealReady}
       />
       <section className="px-4 py-14">
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-2xl">
         <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
           <div className="text-center">
             <p
@@ -138,12 +138,12 @@ export function RsvpWishSection({
           </div>
         </ScrollReveal>
 
-        <div className={`mt-10 grid gap-8 ${singleColumn ? 'grid-cols-1' : 'md:grid-cols-12'}`}>
+        <div className="mt-10 flex flex-col gap-10">
           <ScrollReveal
             disabled={!revealOnScroll}
             ready={revealReady}
             variant="slide-up"
-            className={singleColumn ? 'col-span-1' : 'md:col-span-6'}
+            className="w-full"
           >
             <div className="p-6 sm:p-8" style={surfaceStyle}>
               {!canSubmit ? (
@@ -352,7 +352,7 @@ export function RsvpWishSection({
             </div>
           </ScrollReveal>
 
-          <div className={`${singleColumn ? 'col-span-1' : 'md:col-span-6'} space-y-4`}>
+          <div className="w-full space-y-4">
             <ScrollReveal disabled={!revealOnScroll} ready={revealReady} variant="text-reveal">
               <div
                 className="flex items-center justify-between border-b pb-3"
