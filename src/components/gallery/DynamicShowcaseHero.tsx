@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { MobileNavMenu } from '@/components/gallery/MobileNavMenu';
 import { SmoothScrollLink } from '@/components/shared/SmoothScrollLink';
@@ -106,14 +107,16 @@ export function DynamicShowcaseHero({
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg sm:gap-2.5"
+          className="group flex min-w-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
         >
-          <span
-            aria-hidden="true"
-            className="font-serifEditorial inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-bold text-white shadow-sm"
-          >
-            CS
-          </span>
+          <Image
+            src="/brand/logo.webp"
+            alt={SITE_CONTACT_INFO.brandName}
+            width={36}
+            height={36}
+            className="h-9 w-9 shrink-0 rounded-full object-cover shadow-sm ring-1 ring-gold-400/40 transition-transform duration-300 group-hover:scale-105"
+            priority
+          />
           <span className="font-serifEditorial truncate whitespace-nowrap text-sm font-semibold tracking-wide text-site-ink sm:text-base">
             {SITE_CONTACT_INFO.brandName}
           </span>
@@ -230,9 +233,11 @@ export function DynamicShowcaseHero({
               </p>
               <span aria-hidden="true" className="hidden h-px w-8 bg-brand-300/50 sm:block" />
             </div>
-            <h1 className="font-serifSoft text-balance mt-3 max-w-4xl text-4xl font-bold leading-[1.12] tracking-[-0.015em] text-site-ink drop-shadow-sm sm:text-5xl lg:text-6xl xl:text-[4rem]">
+            <h1 className="font-serifClassic text-balance mt-3 max-w-4xl text-4xl font-light leading-[1.15] tracking-tight text-site-ink drop-shadow-sm sm:text-5xl lg:text-6xl xl:text-[4.25rem]">
               Trao lời mời{' '}
-              <span className="font-semibold italic text-brand-300">trọn vẹn</span>{' '}
+              <span className="font-highSpirited inline-block px-1 font-normal italic text-brand-300 text-[1.18em] tracking-normal">
+                trọn vẹn
+              </span>{' '}
               <span className="md:mt-1 md:block">trên từng điểm chạm</span>
             </h1>
             <p className="mt-4 max-w-[58ch] text-sm leading-relaxed text-site-ink/85 sm:text-base">

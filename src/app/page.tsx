@@ -64,11 +64,11 @@ export default async function HomePage() {
             <Card key={item.title} variant="surface">
               <span
                 aria-hidden="true"
-                className="font-serifSoft block text-3xl font-semibold italic leading-none text-site-accent-text/85"
+                className="font-serifClassic block text-3xl font-light italic leading-none text-site-accent-text/85"
               >
                 0{idx + 1}
               </span>
-              <h2 className="font-serifSoft mt-3 text-lg font-semibold text-site-ink md:text-xl">
+              <h2 className="font-serifClassic mt-3 text-lg font-normal text-site-ink md:text-xl">
                 {item.title}
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-site-muted">{item.detail}</p>

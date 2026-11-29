@@ -29,6 +29,15 @@ export const metadata: Metadata = {
   title: SITE_CONTACT_INFO.brandName,
   description:
     'Mẫu thiệp cưới trực tuyến sang trọng, có nhạc nền, mã QR mừng cưới và sổ lưu bút gửi khách mời nhanh chóng qua Zalo.',
+  icons: {
+    icon: [
+      { url: '/brand/logo.webp', type: 'image/webp' },
+      { url: '/brand/logo.png', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/brand/logo.png', sizes: '180x180', type: 'image/png' },
+    ],
+  },
   openGraph: {
     type: 'website',
     locale: 'vi_VN',
@@ -53,6 +62,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           name="format-detection"
           content="telephone=no, date=no, address=no, email=no"
         />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </head>
       <body className="bg-site-bg font-sansModern text-site-ink">
         <ClientErrorTracker />

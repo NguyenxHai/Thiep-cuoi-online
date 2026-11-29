@@ -37,7 +37,7 @@ export const beVietnamProFont = Be_Vietnam_Pro({
 
 export const cormorantGaramondFont = Cormorant_Garamond({
   subsets: ['vietnamese', 'latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['300', '400', '500', '600', '700'],
   style: ['normal', 'italic'],
   variable: '--font-cormorant',
   display: 'swap',
@@ -97,7 +97,7 @@ export const charmFont = Charm({
 /**
  * Cặp font mặc định gắn ở layout gốc (cho trang chủ, quản trị và văn bản phổ thông).
  */
-export const DEFAULT_SITE_FONT_CLASSES = `${frauncesFont.variable} ${playfairDisplayFont.variable} ${beVietnamProFont.variable} ${loraFont.variable}`;
+export const DEFAULT_SITE_FONT_CLASSES = `${cormorantGaramondFont.variable} ${frauncesFont.variable} ${playfairDisplayFont.variable} ${beVietnamProFont.variable} ${loraFont.variable}`;
 
 const FONT_PAIR_CLASS_MAP: Record<FontPairId, string> = {
   'playfair-be-vietnam': `${playfairDisplayFont.variable} ${beVietnamProFont.variable}`,

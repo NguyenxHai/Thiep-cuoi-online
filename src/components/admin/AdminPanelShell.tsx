@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -36,11 +37,20 @@ export function AdminPanelShell({ children }: AdminPanelShellProps) {
         {/* Thanh bên điều hướng khu vực quản trị */}
         <aside className="border-b border-site-line bg-site-surface px-4 py-4 lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-5 lg:py-7">
           <div className="flex items-center justify-between gap-3 lg:block">
-            <div>
-              <Eyebrow>Hệ thống quản trị</Eyebrow>
-              <p className="font-serifEditorial mt-1 text-lg font-semibold text-site-ink">
-                Không gian quản lý
-              </p>
+            <div className="flex items-center gap-3">
+              <Image
+                src="/brand/logo.webp"
+                alt="Logo Chạm Studio"
+                width={36}
+                height={36}
+                className="h-9 w-9 shrink-0 rounded-full object-cover shadow-sm ring-1 ring-gold-400/40"
+              />
+              <div>
+                <Eyebrow>Hệ thống quản trị</Eyebrow>
+                <p className="font-serifEditorial mt-0.5 text-base font-semibold text-site-ink">
+                  Chạm Studio
+                </p>
+              </div>
             </div>
 
             <Button

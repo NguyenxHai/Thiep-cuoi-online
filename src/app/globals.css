@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'HighSpirited';
+  src: url('/fonts/high-spirited.otf') format('opentype');
+  font-weight: 300 400 600;
+  font-style: normal italic;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

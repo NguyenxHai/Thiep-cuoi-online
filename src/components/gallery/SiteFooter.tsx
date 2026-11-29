@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { AdminAccessTrigger } from '@/components/shared/AdminAccessTrigger';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import { ButtonLink, Eyebrow } from '@/components/ui';
@@ -34,10 +35,22 @@ export function SiteFooter({
           <div className="grid gap-8 md:grid-cols-12">
             <div className="md:col-span-5">
               <Eyebrow>Thông tin liên hệ</Eyebrow>
-              <h2 className="font-serifEditorial mt-2 text-xl font-semibold text-site-ink">
-                {SITE_CONTACT_INFO.brandName}
-              </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-site-muted">
+              <div className="mt-2.5 flex items-center gap-3">
+                <Image
+                  src="/brand/logo.webp"
+                  alt={SITE_CONTACT_INFO.brandName}
+                  width={44}
+                  height={44}
+                  className="h-11 w-11 shrink-0 rounded-full object-cover shadow-sm ring-1 ring-gold-400/40"
+                />
+                <div>
+                  <h2 className="font-serifEditorial text-xl font-semibold text-site-ink">
+                    {SITE_CONTACT_INFO.brandName}
+                  </h2>
+                  <p className="text-xs text-site-muted">Thiệp cưới trực tuyến</p>
+                </div>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-site-muted">
                 {SITE_CONTACT_INFO.tagline}
               </p>
             </div>

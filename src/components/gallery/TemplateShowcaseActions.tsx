@@ -52,7 +52,7 @@ export function TemplateShowcaseActions({
 
   return (
     <Card variant="soft" className="mt-10 border border-site-line">
-      <h2 className="font-serifSoft text-xl font-semibold text-site-ink md:text-2xl">
+      <h2 className="font-serifClassic text-xl font-normal text-site-ink md:text-2xl">
         Thử cá nhân hóa lời mời
       </h2>
       <p className="mt-1.5 text-sm leading-relaxed text-site-muted">

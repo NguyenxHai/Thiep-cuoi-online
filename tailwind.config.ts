@@ -87,6 +87,7 @@ const config: Config = {
         sansClean: ['var(--font-plus-jakarta)', 'var(--font-be-vietnam)', 'sans-serif'],
         scriptRomantic: ['var(--font-dancing-script)', 'var(--font-playfair)', 'serif'],
         scriptAccent: ['var(--font-charm)', 'var(--font-dancing-script)', 'cursive'],
+        highSpirited: ['HighSpirited', 'var(--font-charm)', 'var(--font-dancing-script)', 'cursive'],
       },
       keyframes: {
         'fade-in-up': {
