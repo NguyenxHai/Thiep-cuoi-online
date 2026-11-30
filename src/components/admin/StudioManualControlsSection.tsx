@@ -181,11 +181,10 @@ export function StudioManualControlsSection({
                 {liveContrastItems.map((item) => (
                   <div
                     key={item.id}
-                    className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
-                      item.passed
+                    className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${item.passed
                         ? 'border-success/30 bg-site-surface text-success'
                         : 'border-danger/40 bg-danger-soft font-medium text-danger'
-                    }`}
+                      }`}
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       <span
@@ -425,7 +424,6 @@ export function StudioManualControlsSection({
           onChange={onChangeMusicConfig}
           allowCustomUpload={true}
           weddingSlug={toTemplateSlug(studioSlugHint) || 'studio-template'}
-          suggestedMoodTag={aiConfig.suggestedMoodTag ?? null}
           onPreviewPlay={onMusicPreviewPlay}
           disabled={isSaving || isGenerating}
         />

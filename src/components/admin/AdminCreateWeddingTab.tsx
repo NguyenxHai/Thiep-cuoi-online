@@ -18,7 +18,6 @@ import {
   Textarea,
 } from '@/components/ui';
 import type { PricingPackageSpec, PricingPackageType } from '@/config/pricing-packages';
-import type { AiDynamicTemplateConfig } from '@/types/ai-template.types';
 import type { OrderRecord, OrderStatus } from '@/types/order.types';
 import type { TemplateRecord, TemplateStyleCategory } from '@/types/template.types';
 import { copyTextToClipboard } from '@/utils/clipboard';
@@ -99,9 +98,6 @@ export function AdminCreateWeddingTab({
 
   const selectedPackageSpec =
     pricingPackages.find((p) => p.code === selectedPackageType) ?? pricingPackages[0];
-  const selectedTemplate = templates.find((t) => t.id === selectedTemplateId) ?? null;
-  const selectedTemplateSuggestedMood =
-    (selectedTemplate?.config as Partial<AiDynamicTemplateConfig> | null)?.suggestedMoodTag ?? null;
 
   function patchDraft(patch: Partial<CreateWeddingDraftState>) {
     setDraft((prev) => ({ ...prev, ...patch }));
@@ -389,7 +385,6 @@ export function AdminCreateWeddingTab({
         onPatch={patchDraft}
         selectedPackageType={selectedPackageType}
         selectedPackageSpec={selectedPackageSpec}
-        suggestedMoodTag={selectedTemplateSuggestedMood}
       />
 
       <div className="flex justify-end border-t border-site-line pt-5">

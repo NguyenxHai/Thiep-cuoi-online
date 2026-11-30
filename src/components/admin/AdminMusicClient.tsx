@@ -12,13 +12,11 @@ import {
 } from '@/components/ui';
 import { PauseIcon, PlayIcon } from '@/components/wedding/ButtonIcons';
 import type { AdminMusicTrackItem } from '@/services/wedding-music.service';
-import type { MusicTrackMoodTag, MusicTrackStatus } from '@/types/database.types';
+import type { MusicTrackStatus } from '@/types/database.types';
 import { AdminMusicTrackModal } from './AdminMusicTrackModal';
 import {
   formatAudioSizeLabel,
   formatSecondsToMmSs,
-  MOOD_TAG_MAP,
-  MOOD_TAG_OPTIONS,
 } from './music-library-constants';
 
 interface AdminMusicClientProps {
@@ -27,12 +25,11 @@ interface AdminMusicClientProps {
   initialLoadError: string | null;
 }
 
-type MoodFilterValue = 'all' | MusicTrackMoodTag;
 type StatusFilterValue = 'all' | MusicTrackStatus;
 
 /**
  * Trang Quản lý Kho nhạc cưới dùng chung (/admin/music):
- * - Bộ lọc theo nhóm cảm xúc và trạng thái
+ * - Bộ lọc theo trạng thái
  * - Một trình phát duy nhất quản lý qua playingTrackId để không bao giờ phát chồng hai bài
  * - Thêm mới / Chỉnh sửa / Ẩn hoặc Xóa an toàn
  */
@@ -43,7 +40,6 @@ export function AdminMusicClient({
 }: AdminMusicClientProps) {
   const [tracks, setTracks] = useState<AdminMusicTrackItem[]>(initialTracks);
   const [schemaReady, setSchemaReady] = useState(initialSchemaReady);
-  const [moodFilter, setMoodFilter] = useState<MoodFilterValue>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilterValue>('all');
   const [isLoading, setIsLoading] = useState(false);
   const [busyTrackId, setBusyTrackId] = useState<string | null>(null);
@@ -79,14 +75,11 @@ export function AdminMusicClient({
     setPlayingTrackId(null);
   }
 
-  async function fetchTracks(nextMood: MoodFilterValue, nextStatus: StatusFilterValue) {
+  async function fetchTracks(nextStatus: StatusFilterValue) {
     setIsLoading(true);
     setErrorMessage(null);
     try {
       const params = new URLSearchParams();
-      if (nextMood !== 'all') {
-        params.set('mood_tag', nextMood);
-      }
       if (nextStatus !== 'all') {
         params.set('status', nextStatus);
       }
@@ -111,14 +104,9 @@ export function AdminMusicClient({
     }
   }
 
-  function handleChangeMoodFilter(nextMood: MoodFilterValue) {
-    setMoodFilter(nextMood);
-    void fetchTracks(nextMood, statusFilter);
-  }
-
   function handleChangeStatusFilter(nextStatus: StatusFilterValue) {
     setStatusFilter(nextStatus);
-    void fetchTracks(moodFilter, nextStatus);
+    void fetchTracks(nextStatus);
   }
 
   async function handleTogglePlayTrack(track: AdminMusicTrackItem) {
@@ -205,7 +193,7 @@ export function AdminMusicClient({
           ? `Đã thêm bài "${savedTrack.title}" vào Kho nhạc dùng chung.`
           : `Đã cập nhật thông tin bài "${savedTrack.title}".`,
     });
-    void fetchTracks(moodFilter, statusFilter);
+    void fetchTracks(statusFilter);
   }
 
   async function handleToggleArchiveStatus(track: AdminMusicTrackItem) {
@@ -234,7 +222,7 @@ export function AdminMusicClient({
             ? `Đã chuyển bài "${track.title}" sang mục Lưu trữ.`
             : `Đã khôi phục bài "${track.title}" về trạng thái Đang dùng.`,
       });
-      void fetchTracks(moodFilter, statusFilter);
+      void fetchTracks(statusFilter);
     } catch {
       setErrorMessage('Lỗi kết nối khi cập nhật trạng thái bài hát.');
     } finally {
@@ -285,7 +273,7 @@ export function AdminMusicClient({
         });
       }
 
-      void fetchTracks(moodFilter, statusFilter);
+      void fetchTracks(statusFilter);
     } catch {
       setErrorMessage('Lỗi kết nối khi xóa bài hát.');
     } finally {
@@ -323,7 +311,7 @@ export function AdminMusicClient({
             variant="secondary"
             size="md"
             disabled={isLoading}
-            onClick={() => void fetchTracks(moodFilter, statusFilter)}
+            onClick={() => void fetchTracks(statusFilter)}
           >
             {isLoading ? 'Đang tải...' : 'Làm mới'}
           </Button>
@@ -342,33 +330,13 @@ export function AdminMusicClient({
       {notice && <Notice variant={notice.variant}>{notice.text}</Notice>}
       {errorMessage && <Notice variant="danger">{errorMessage}</Notice>}
 
-      {/* Thanh công cụ lọc nhanh theo phong cách (mood_tag) & trạng thái */}
+      {/* Thanh công cụ lọc nhanh theo trạng thái */}
       <Card variant="surface" className="space-y-4 rounded-3xl p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-site-muted">
-              Phong cách:
-            </span>
-            <Button
-              type="button"
-              size="sm"
-              variant={moodFilter === 'all' ? 'primary' : 'secondary'}
-              onClick={() => handleChangeMoodFilter('all')}
-            >
-              Tất cả
-            </Button>
-            {MOOD_TAG_OPTIONS.map((opt) => (
-              <Button
-                key={opt.value}
-                type="button"
-                size="sm"
-                variant={moodFilter === opt.value ? 'primary' : 'secondary'}
-                onClick={() => handleChangeMoodFilter(opt.value)}
-              >
-                {opt.label}
-              </Button>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-site-muted">
+            Hiển thị <strong className="text-site-ink">{tracks.length}</strong> bài hát (
+            <strong className="text-site-ink">{activeCount}</strong> đang dùng)
+          </p>
 
           <div className="flex items-center gap-2.5">
             <label
@@ -402,12 +370,11 @@ export function AdminMusicClient({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[780px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[680px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-site-line text-xs font-semibold uppercase tracking-wider text-site-muted">
                   <th className="py-3 pr-3">Nghe thử</th>
                   <th className="px-3 py-3">Tên bài hát &amp; Ca sĩ</th>
-                  <th className="px-3 py-3">Phong cách</th>
                   <th className="px-3 py-3">Thời lượng</th>
                   <th className="px-3 py-3">Bắt đầu mặc định</th>
                   <th className="px-3 py-3">Trạng thái</th>
@@ -418,7 +385,6 @@ export function AdminMusicClient({
                 {tracks.map((track) => {
                   const isPlaying = playingTrackId === track.id;
                   const isBusy = busyTrackId === track.id;
-                  const moodSpec = track.mood_tag ? MOOD_TAG_MAP[track.mood_tag] : null;
 
                   return (
                     <tr
@@ -455,14 +421,6 @@ export function AdminMusicClient({
                         <p className="mt-0.5 text-xs text-site-muted">
                           {track.artist || 'Chưa rõ ca sĩ'} · {formatAudioSizeLabel(track.file_size_bytes)}
                         </p>
-                      </td>
-
-                      <td className="px-3 py-3.5">
-                        {moodSpec ? (
-                          <Badge variant={moodSpec.badgeVariant}>{moodSpec.label}</Badge>
-                        ) : (
-                          <Badge variant="neutral">Khác</Badge>
-                        )}
                       </td>
 
                       <td className="px-3 py-3.5 font-medium text-site-ink">

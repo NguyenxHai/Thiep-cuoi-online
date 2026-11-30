@@ -9,9 +9,13 @@ import { attachPublicUrlToTrack } from '@/services/wedding-music.service';
 const createMusicTrackSchema = z.object({
   title: z.string().trim().min(1, 'Vui lòng nhập tiêu đề bài hát').max(120),
   artist: z.string().trim().max(100).optional().nullable(),
-  mood_tag: z.enum(['romantic', 'traditional', 'modern', 'cheerful', 'instrumental'], {
-    errorMap: () => ({ message: 'Giai điệu phải thuộc nhóm: romantic, traditional, modern, cheerful hoặc instrumental' }),
-  }),
+  mood_tag: z
+    .enum(['romantic', 'traditional', 'modern', 'cheerful', 'instrumental'], {
+      errorMap: () => ({ message: 'Nhóm nhạc phải thuộc giá trị hợp lệ hoặc để trống' }),
+    })
+    .optional()
+    .nullable()
+    .default(null),
   storage_path: z.string().trim().min(5, 'Đường dẫn tệp âm thanh không hợp lệ'),
   duration_seconds: z.number().int().min(1).optional().nullable(),
   default_start_time: z.number().int().min(0).default(0),
@@ -91,7 +95,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await repo.createTrack({
       title: trackData.title,
       artist: trackData.artist || null,
-      mood_tag: trackData.mood_tag,
+      mood_tag: trackData.mood_tag ?? null,
       storage_path: trackData.storage_path,
       duration_seconds: trackData.duration_seconds || null,
       default_start_time: trackData.default_start_time,

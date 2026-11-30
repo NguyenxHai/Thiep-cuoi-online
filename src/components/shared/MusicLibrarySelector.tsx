@@ -5,8 +5,6 @@ import {
   extractTitleFromMp3Filename,
   formatAudioSizeLabel,
   formatSecondsToMmSs,
-  MOOD_TAG_MAP,
-  MOOD_TAG_OPTIONS,
 } from '@/components/admin/music-library-constants';
 import { MusicSegmentEditor } from '@/components/shared/MusicSegmentEditor';
 import { Badge, Button, Field, FieldError, Input, Label, Notice } from '@/components/ui';
@@ -40,7 +38,6 @@ export function MusicLibrarySelector({
   onChange,
   allowCustomUpload,
   weddingSlug,
-  suggestedMoodTag,
   onPreviewPlay,
   disabled = false,
   label = 'Nhạc nền thiệp cưới',
@@ -60,7 +57,6 @@ export function MusicLibrarySelector({
   const [libraryError, setLibraryError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [moodFilter, setMoodFilter] = useState<MusicTrackMoodTag | 'all'>('all');
 
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadWarning, setUploadWarning] = useState<string | null>(null);
@@ -134,16 +130,13 @@ export function MusicLibrarySelector({
   const filteredActiveTracks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return tracks.filter((track) => {
-      if (moodFilter !== 'all' && track.mood_tag !== moodFilter) {
-        return false;
-      }
       if (!q) {
         return true;
       }
       const haystack = `${track.title} ${track.artist || ''}`.toLowerCase();
       return haystack.includes(q);
     });
-  }, [tracks, moodFilter, searchQuery]);
+  }, [tracks, searchQuery]);
 
   function handleSelectTab(nextMode: MusicMode) {
     if (disabled) {
@@ -312,14 +305,7 @@ export function MusicLibrarySelector({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Label>{label}</Label>
-        {suggestedMoodTag && MOOD_TAG_MAP[suggestedMoodTag] && (
-          <Badge variant={MOOD_TAG_MAP[suggestedMoodTag].badgeVariant}>
-            Gợi ý phong cách: {MOOD_TAG_MAP[suggestedMoodTag].label}
-          </Badge>
-        )}
-      </div>
+      <Label>{label}</Label>
 
       {/* Thanh chuyển 3 chế độ nhạc */}
       <div
@@ -359,59 +345,14 @@ export function MusicLibrarySelector({
             </Notice>
           )}
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="flex-1">
-              <Input
-                type="search"
-                value={searchQuery}
-                disabled={disabled}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm theo tên bài hát hoặc ca sĩ..."
-                aria-label="Tìm kiếm bài hát trong kho nhạc chung"
-              />
-            </div>
-            {suggestedMoodTag && moodFilter !== suggestedMoodTag && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={disabled}
-                onClick={() => setMoodFilter(suggestedMoodTag)}
-              >
-                Lọc gợi ý: {MOOD_TAG_MAP[suggestedMoodTag].label}
-              </Button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => setMoodFilter('all')}
-              className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition ${
-                moodFilter === 'all'
-                  ? 'border-site-accent bg-site-accent text-site-accent-contrast'
-                  : 'border-site-line bg-site-surface-soft text-site-muted hover:text-site-ink'
-              }`}
-            >
-              Tất cả
-            </button>
-            {MOOD_TAG_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                disabled={disabled}
-                onClick={() => setMoodFilter(opt.value)}
-                className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition ${
-                  moodFilter === opt.value
-                    ? 'border-site-accent bg-site-accent text-site-accent-contrast'
-                    : 'border-site-line bg-site-surface-soft text-site-muted hover:text-site-ink'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <Input
+            type="search"
+            value={searchQuery}
+            disabled={disabled}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Tìm theo tên bài hát hoặc ca sĩ..."
+            aria-label="Tìm kiếm bài hát trong kho nhạc chung"
+          />
 
           {libraryError && <FieldError>{libraryError}</FieldError>}
 
@@ -452,14 +393,13 @@ export function MusicLibrarySelector({
               </div>
             ) : filteredActiveTracks.length === 0 ? (
               <div className="rounded-xl border border-site-line bg-site-surface-soft px-3 py-4 text-center text-xs text-site-muted">
-                Không tìm thấy bài hát phù hợp bộ lọc hiện tại.
+                Không tìm thấy bài hát phù hợp với từ khóa hiện tại.
               </div>
             ) : (
               filteredActiveTracks.map((track) => {
                 const isSelected =
                   value.mode === 'library' &&
                   (value.trackId === track.id || (value.url && value.url === track.public_url));
-                const moodMeta = track.mood_tag ? MOOD_TAG_MAP[track.mood_tag] : null;
 
                 return (
                   <button
@@ -474,14 +414,9 @@ export function MusicLibrarySelector({
                     }`}
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="truncate text-sm font-semibold text-site-ink">
-                          {track.title}
-                        </span>
-                        {moodMeta && (
-                          <Badge variant={moodMeta.badgeVariant}>{moodMeta.label}</Badge>
-                        )}
-                      </div>
+                      <p className="truncate text-sm font-semibold text-site-ink">
+                        {track.title}
+                      </p>
                       <p className="mt-0.5 truncate text-xs text-site-muted">
                         {track.artist || 'Kho nhạc cưới'} •{' '}
                         {formatSecondsToMmSs(track.duration_seconds)}

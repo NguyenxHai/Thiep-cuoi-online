@@ -38,6 +38,7 @@ export function Dialog({
   const titleId = `${instanceId}-dialog-title`;
   const descriptionId = `${instanceId}-dialog-description`;
   const panelRef = useRef<HTMLDivElement>(null);
+  const mouseDownOnBackdropRef = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -46,6 +47,7 @@ export function Dialog({
 
   useEffect(() => {
     if (!open) {
+      mouseDownOnBackdropRef.current = false;
       return;
     }
 
@@ -67,6 +69,7 @@ export function Dialog({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => {
+      mouseDownOnBackdropRef.current = false;
       document.removeEventListener('keydown', handleKeyDown);
       const index = activeDialogStack.lastIndexOf(instanceId);
       if (index !== -1) {
@@ -79,8 +82,15 @@ export function Dialog({
     return null;
   }
 
+  function handleBackdropMouseDown(event: MouseEvent<HTMLDivElement>) {
+    mouseDownOnBackdropRef.current = event.target === event.currentTarget;
+  }
+
   function handleBackdropClick(event: MouseEvent<HTMLDivElement>) {
-    if (!closeOnBackdropClick) {
+    const startedOnBackdrop = mouseDownOnBackdropRef.current;
+    mouseDownOnBackdropRef.current = false;
+
+    if (!closeOnBackdropClick || !startedOnBackdrop) {
       return;
     }
     if (event.target === event.currentTarget) {
@@ -91,6 +101,7 @@ export function Dialog({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
+      onMouseDown={handleBackdropMouseDown}
       onClick={handleBackdropClick}
     >
       <div

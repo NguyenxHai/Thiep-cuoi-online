@@ -7,7 +7,6 @@ import type { VideoManagerValue } from '@/components/shared/VideoManagerField';
 import { Card, Field, Input, Label, Textarea } from '@/components/ui';
 import type { PricingPackageSpec, PricingPackageType } from '@/config/pricing-packages';
 import { DEFAULT_WEDDING_MUSIC_TRACK } from '@/config/wedding-music-library';
-import type { MusicTrackMoodTag } from '@/types/database.types';
 import type { MusicConfig } from '@/types/music.types';
 import type { AlbumPhoto } from '@/types/wedding.types';
 import { normalizeMusicConfig } from '@/validators/music.validator';
@@ -112,7 +111,6 @@ interface AdminCreateWeddingDetailsProps {
   onPatch: (patch: Partial<CreateWeddingDraftState>) => void;
   selectedPackageType: PricingPackageType;
   selectedPackageSpec?: PricingPackageSpec;
-  suggestedMoodTag?: MusicTrackMoodTag | null;
 }
 
 /**
@@ -123,7 +121,6 @@ export function AdminCreateWeddingDetails({
   onPatch,
   selectedPackageType,
   selectedPackageSpec,
-  suggestedMoodTag,
 }: AdminCreateWeddingDetailsProps) {
   return (
     <details className="rounded-2xl border border-site-line bg-site-surface-soft/50 p-4 sm:p-5">
@@ -400,7 +397,6 @@ export function AdminCreateWeddingDetails({
               onChange={(nextMusicConfig) => onPatch({ musicConfig: nextMusicConfig })}
               allowCustomUpload={true}
               weddingSlug={`${draft.groomShortName || draft.customerName || 'wedding'}-${draft.brideShortName || 'new'}`}
-              suggestedMoodTag={suggestedMoodTag}
             />
             <Field>
               <Label>Lời mời trang trọng đầu thiệp</Label>

@@ -20,13 +20,12 @@ import {
   Select,
 } from '@/components/ui';
 import type { AdminMusicTrackItem } from '@/services/wedding-music.service';
-import type { MusicTrackMoodTag, MusicTrackStatus } from '@/types/database.types';
+import type { MusicTrackStatus } from '@/types/database.types';
 import { validateMusicUploadFile } from '@/validators/music.validator';
 import {
   extractTitleFromMp3Filename,
   formatAudioSizeLabel,
   formatSecondsToMmSs,
-  MOOD_TAG_OPTIONS,
   TRACK_STATUS_OPTIONS,
 } from './music-library-constants';
 
@@ -65,7 +64,6 @@ export function AdminMusicTrackModal({
 
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
-  const [moodTag, setMoodTag] = useState<MusicTrackMoodTag>('romantic');
   const [durationSeconds, setDurationSeconds] = useState<number | null>(null);
   const [defaultStartTime, setDefaultStartTime] = useState<number>(0);
   const [status, setStatus] = useState<MusicTrackStatus>('active');
@@ -101,7 +99,6 @@ export function AdminMusicTrackModal({
     if (mode === 'edit' && editingTrack) {
       setTitle(editingTrack.title);
       setArtist(editingTrack.artist ?? '');
-      setMoodTag(editingTrack.mood_tag ?? 'romantic');
       setDurationSeconds(editingTrack.duration_seconds ?? null);
       setDefaultStartTime(editingTrack.default_start_time ?? 0);
       setStatus(editingTrack.status);
@@ -115,7 +112,6 @@ export function AdminMusicTrackModal({
 
     setTitle('');
     setArtist('');
-    setMoodTag('romantic');
     setDurationSeconds(null);
     setDefaultStartTime(0);
     setStatus('active');
@@ -235,7 +231,6 @@ export function AdminMusicTrackModal({
           body: JSON.stringify({
             title: trimmedTitle,
             artist: artist.trim() || null,
-            mood_tag: moodTag,
             duration_seconds: durationSeconds,
             default_start_time: Math.floor(defaultStartTime),
             status,
@@ -298,7 +293,6 @@ export function AdminMusicTrackModal({
         body: JSON.stringify({
           title: trimmedTitle,
           artist: artist.trim() || null,
-          mood_tag: moodTag,
           storage_path: uploadUrlBody.storagePath,
           duration_seconds: durationSeconds,
           default_start_time: Math.floor(defaultStartTime),
@@ -326,17 +320,20 @@ export function AdminMusicTrackModal({
     }
   }
 
+  const hasUnsavedInput =
+    mode === 'edit' || Boolean(selectedFile) || Boolean(title.trim()) || Boolean(artist.trim());
+
   return (
     <Dialog
       open={open}
       onClose={isSubmitting ? () => {} : onClose}
-      closeOnBackdropClick={!isSubmitting}
+      closeOnBackdropClick={!isSubmitting && !hasUnsavedInput}
       maxWidthClassName="sm:max-w-xl"
       title={mode === 'create' ? 'Thêm bài nhạc cưới mới' : 'Chỉnh sửa bài nhạc'}
       description={
         mode === 'create'
           ? 'Tải lên tệp .mp3 (tối đa 5MB), nghe thử và chốt giây bắt đầu đoạn điệp khúc mặc định.'
-          : 'Cập nhật tên hiển thị, thể loại giai điệu hoặc mốc giây bắt đầu phát mặc định.'
+          : 'Cập nhật tên hiển thị, ca sĩ, trạng thái hoặc mốc giây bắt đầu phát mặc định.'
       }
       footer={
         <div className="flex flex-wrap items-center justify-end gap-2.5">
@@ -458,24 +455,7 @@ export function AdminMusicTrackModal({
           </Field>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field>
-            <Label htmlFor="music-mood-select" required>
-              Phong cách
-            </Label>
-            <Select
-              id="music-mood-select"
-              value={moodTag}
-              onChange={(e) => setMoodTag(e.target.value as MusicTrackMoodTag)}
-            >
-              {MOOD_TAG_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field>
             <Label htmlFor="music-start-input">Giây bắt đầu mặc định</Label>
             <Input
