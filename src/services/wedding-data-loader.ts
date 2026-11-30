@@ -52,7 +52,7 @@ export interface ResolveInvitationMusicParams {
       musicTitle?: string | null;
     } | null;
   };
-  template?: Pick<TemplateRecord, 'config'> | null;
+  template?: Partial<Pick<TemplateRecord, 'config' | 'default_config'>> | null;
   supabaseClient?: TypedSupabaseClient | null;
   preferTemplateMusic?: boolean;
 }
@@ -62,6 +62,7 @@ function selectMusicFallbackCandidate(params: ResolveInvitationMusicParams): Mus
 
   const rawTemplateMusic =
     (template?.config as { musicConfig?: unknown } | null | undefined)?.musicConfig ??
+    (template?.default_config as { musicConfig?: unknown } | null | undefined)?.musicConfig ??
     (wedding.template_config_snapshot as { musicConfig?: unknown } | null | undefined)
       ?.musicConfig ??
     null;
@@ -591,7 +592,7 @@ async function fetchRenderedWeddingFromSupabase(
           baseTemplate,
           wishes,
           wishesPagination,
-          { supabaseClient: client },
+          { supabaseClient: client, preferTemplateMusic: Boolean(templateSlugOverride) },
         ),
         source: 'supabase',
         error: null,

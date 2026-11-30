@@ -3,6 +3,7 @@
  */
 
 import type { AiDynamicTemplateConfig } from './ai-template.types.js';
+import type { MusicConfig } from './music.types.js';
 
 export type TemplateStyleCategory = 'modern' | 'traditional' | 'chibi' | 'minimalist';
 
@@ -31,6 +32,7 @@ export interface TemplateDefaultConfig {
   heading_font?: string;
   body_font?: string;
   layout_variant?: string;
+  musicConfig?: MusicConfig | null;
 }
 
 export interface TemplateRecord {

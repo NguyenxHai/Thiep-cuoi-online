@@ -187,6 +187,10 @@ export async function loadAdminStudioPreviewPayload(options: {
   }
 
   const baseTemplate = targetTemplate ?? MOCK_TEMPLATES[0]!;
+  const baseTemplateMusic =
+    (baseTemplate.config as { musicConfig?: unknown } | null | undefined)?.musicConfig ??
+    baseTemplate.default_config?.musicConfig ??
+    null;
   const dynamicPreviewTemplate: TemplateRecord = {
     ...baseTemplate,
     render_mode: 'ai_dynamic',
@@ -197,6 +201,9 @@ export async function loadAdminStudioPreviewPayload(options: {
         ? baseTemplate.config
         : {
             ...DEFAULT_AI_DYNAMIC_TEMPLATE_CONFIG,
+            ...(baseTemplateMusic
+              ? { musicConfig: baseTemplateMusic as typeof DEFAULT_AI_DYNAMIC_TEMPLATE_CONFIG.musicConfig }
+              : {}),
             tokens: {
               ...DEFAULT_AI_DYNAMIC_TEMPLATE_CONFIG.tokens,
               bgPrimary: resolveSafeHexColor(baseTemplate.default_config.background_color, '#FAF6F2'),

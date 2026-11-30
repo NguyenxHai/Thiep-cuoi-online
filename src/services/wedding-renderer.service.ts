@@ -157,7 +157,8 @@ function resolveFallbackPayloadMusicConfig(
   }
   const tplMusic =
     aiConfig?.musicConfig ??
-    (template.config as { musicConfig?: unknown } | null | undefined)?.musicConfig;
+    (template.config as { musicConfig?: unknown } | null | undefined)?.musicConfig ??
+    (template.default_config as { musicConfig?: unknown } | null | undefined)?.musicConfig;
   if (tplMusic) {
     const normalizedTpl = normalizeMusicConfig(tplMusic);
     if (normalizedTpl.mode !== 'none' && normalizedTpl.url) {

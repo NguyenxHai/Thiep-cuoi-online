@@ -474,8 +474,13 @@ export class TemplateLifecycleService {
         patch.background_path,
       );
 
+      const mergedDefaultConfig =
+        patch.default_config !== undefined
+          ? { ...(existingRes.data.default_config ?? {}), ...patch.default_config }
+          : undefined;
       let preparedPatch: UpdateTemplateInput = {
         ...patch,
+        ...(mergedDefaultConfig !== undefined ? { default_config: mergedDefaultConfig } : {}),
         ...(syncedConfig !== undefined ? { config: syncedConfig } : {}),
       };
       const targetStatus = patch.status ?? existingRes.data.status;
@@ -569,8 +574,13 @@ export class TemplateLifecycleService {
       patch.background_path,
     );
 
+    const mergedLocalDefaultConfig =
+      patch.default_config !== undefined
+        ? { ...(localExisting.default_config ?? {}), ...patch.default_config }
+        : undefined;
     let preparedLocalPatch: UpdateTemplateInput = {
       ...patch,
+      ...(mergedLocalDefaultConfig !== undefined ? { default_config: mergedLocalDefaultConfig } : {}),
       ...(syncedLocalConfig !== undefined ? { config: syncedLocalConfig } : {}),
     };
     const targetLocalStatus = patch.status ?? localExisting.status;

@@ -56,6 +56,12 @@ export function useTemplateStudioController({
     if (initialTemplate && isNonEmptyAiConfig(initialTemplate.config)) {
       return initialTemplate.config;
     }
+    if (initialTemplate?.default_config?.musicConfig) {
+      return {
+        ...STUDIO_DEFAULT_AI_CONFIG,
+        musicConfig: initialTemplate.default_config.musicConfig,
+      };
+    }
     return STUDIO_DEFAULT_AI_CONFIG;
   }, [initialTemplate]);
 

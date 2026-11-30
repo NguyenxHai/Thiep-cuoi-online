@@ -20,7 +20,7 @@ export interface TrackUsageSummary {
  * Kho dữ liệu quản lý các bản ghi bài hát trong bảng music_tracks
  */
 export class MusicTrackRepository {
-  constructor(private readonly client: TypedSupabaseClient) {}
+  constructor(private readonly client: TypedSupabaseClient) { }
 
   /**
    * Lấy danh sách các bài hát trong kho (hỗ trợ lọc theo giai điệu mood_tag và trạng thái status)
@@ -165,10 +165,18 @@ export class MusicTrackRepository {
     let inWeddings = 0;
 
     try {
-      // 1. Kiểm tra trong templates
-      const { data: templates } = await this.client
+      // 1. Kiểm tra trong templates (tương thích cả bảng đã có hoặc chưa có cột config)
+      let { data: templates, error: tplErr } = await this.client
         .from('templates')
         .select('id, default_config, config');
+
+      if (tplErr && /config/i.test(tplErr.message)) {
+        const retry = await this.client
+          .from('templates')
+          .select('id, default_config');
+        templates = retry.data as typeof templates;
+        tplErr = retry.error;
+      }
 
       if (Array.isArray(templates)) {
         for (const t of templates) {
