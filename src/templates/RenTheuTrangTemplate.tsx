@@ -1,5 +1,6 @@
 'use client';
 
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { SmoothScrollLink } from '@/components/shared/SmoothScrollLink';
 import { BurgundyCoverflowAlbum } from '@/components/wedding/BurgundyCoverflowAlbum';
 import {
@@ -238,10 +239,11 @@ export function RenTheuTrangTemplate({
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const ceremonyEvent = wedding.groom_event;
         const receptionEvent = primaryEvent;
         const ceremonyParts = parseVietnamDateParts(ceremonyEvent.solar_date);
@@ -300,48 +302,52 @@ export function RenTheuTrangTemplate({
                 id="mo-dau"
                 className="relative z-10 flex scroll-mt-6 flex-col items-center overflow-x-clip px-6 pb-14 pt-12 text-center"
               >
-                <p
-                  className="relative z-10 text-[14px] font-semibold uppercase tracking-[0.25em] text-[#D4AF37] sm:text-[16px]"
-                  style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
-                >
-                  Wedding Invitation
-                </p>
+                <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal" className="relative z-10">
+                  <p
+                    className="text-[14px] font-semibold uppercase tracking-[0.25em] text-[#D4AF37] sm:text-[16px]"
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
+                  >
+                    Wedding Invitation
+                  </p>
+                </ScrollReveal>
 
-                <div className="relative z-10 mt-12 w-full sm:mt-14">
+                <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={100} variant="scale-pop" className="relative z-10 mt-12 w-full sm:mt-14">
                   <WhiteLacePocketEnvelope
                     photoUrl={heroPhotoUrl}
                     altText={`Ảnh cưới ${coupleTitle}`}
                   />
-                </div>
+                </ScrollReveal>
 
                 {/* Tên cặp đôi font Serif lộng lẫy màu trắng tinh khôi */}
-                <div className="relative z-10 mt-12 flex flex-col items-center gap-1.5 sm:mt-14">
-                  <p
-                    className="text-[clamp(34px,8vw,48px)] font-serif font-bold tracking-[0.03em] leading-tight text-[#FFFFFF] drop-shadow-[0_2px_12px_rgba(255,255,255,0.25)]"
-                    style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", serif' }}
-                  >
-                    {wedding.groom_info.short_name}
-                  </p>
-                  <span
-                    aria-hidden="true"
-                    className="italic font-serif text-[28px] leading-none text-[#D4AF37]"
-                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
-                  >
-                    &amp;
-                  </span>
-                  <p
-                    className="text-[clamp(34px,8vw,48px)] font-serif font-bold tracking-[0.03em] leading-tight text-[#FFFFFF] drop-shadow-[0_2px_12px_rgba(255,255,255,0.25)]"
-                    style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", serif' }}
-                  >
-                    {wedding.bride_info.short_name}
-                  </p>
-                </div>
+                <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={180} variant="text-reveal" className="relative z-10 flex flex-col items-center">
+                  <div className="mt-12 flex flex-col items-center gap-1.5 sm:mt-14">
+                    <p
+                      className="text-[clamp(34px,8vw,48px)] font-serif font-bold tracking-[0.03em] leading-tight text-[#FFFFFF] drop-shadow-[0_2px_12px_rgba(255,255,255,0.25)]"
+                      style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", serif' }}
+                    >
+                      {wedding.groom_info.short_name}
+                    </p>
+                    <span
+                      aria-hidden="true"
+                      className="italic font-serif text-[28px] leading-none text-[#D4AF37]"
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
+                    >
+                      &amp;
+                    </span>
+                    <p
+                      className="text-[clamp(34px,8vw,48px)] font-serif font-bold tracking-[0.03em] leading-tight text-[#FFFFFF] drop-shadow-[0_2px_12px_rgba(255,255,255,0.25)]"
+                      style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", serif' }}
+                    >
+                      {wedding.bride_info.short_name}
+                    </p>
+                  </div>
 
-                <div className="mt-4 flex items-center justify-center gap-3 text-xs tracking-widest text-[#D4AF37] uppercase">
-                  <span className="h-px w-8 bg-[#D4AF37]/40" />
-                  <span>{receptionEvent.solar_date}</span>
-                  <span className="h-px w-8 bg-[#D4AF37]/40" />
-                </div>
+                  <div className="mt-4 flex items-center justify-center gap-3 text-xs tracking-widest text-[#D4AF37] uppercase">
+                    <span className="h-px w-8 bg-[#D4AF37]/40" />
+                    <span>{receptionEvent.solar_date}</span>
+                    <span className="h-px w-8 bg-[#D4AF37]/40" />
+                  </div>
+                </ScrollReveal>
               </header>
 
               {/* 2. THẺ VIỀN REN 1: THÔNG TIN LỄ CƯỚI */}
@@ -358,19 +364,21 @@ export function RenTheuTrangTemplate({
 
                 <WhiteLaceBorderFrame>
                   <div className="flex flex-col items-center gap-6 text-center">
-                    <h2
-                      className="text-[21px] font-bold uppercase tracking-[0.12em] text-[#FFFFFF]"
-                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
-                    >
-                      Thông Tin Lễ Cưới
-                    </h2>
+                    <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                      <h2
+                        className="text-[21px] font-bold uppercase tracking-[0.12em] text-[#FFFFFF]"
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
+                      >
+                        Thông Tin Lễ Cưới
+                      </h2>
+                    </ScrollReveal>
 
                     {/* Hai họ song song với đường kẻ dọc vàng kim */}
                     <div
                       className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-x-5 text-center text-[#FFFFFF]"
                       style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
                     >
-                      <div className="space-y-0.5">
+                      <ScrollReveal ready={isIntroReady} variant="slide-left" className="space-y-0.5">
                         <p className="text-[11px] text-[#D4AF37]">Ông Bà</p>
                         <p className="text-[13px] font-semibold">
                           {wedding.groom_info.father_name || 'Thân phụ Nhà Trai'}
@@ -383,11 +391,11 @@ export function RenTheuTrangTemplate({
                             {wedding.groom_info.family_address}
                           </p>
                         )}
-                      </div>
+                      </ScrollReveal>
 
                       <div className="h-[54px] w-px bg-[#D4AF37]/50" />
 
-                      <div className="space-y-0.5">
+                      <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="space-y-0.5">
                         <p className="text-[11px] text-[#D4AF37]">Ông Bà</p>
                         <p className="text-[13px] font-semibold">
                           {wedding.bride_info.father_name || 'Thân phụ Nhà Gái'}
@@ -400,87 +408,89 @@ export function RenTheuTrangTemplate({
                             {wedding.bride_info.family_address}
                           </p>
                         )}
-                      </div>
+                      </ScrollReveal>
                     </div>
 
-                    <p
-                      className="text-xs sm:text-sm uppercase tracking-[0.14em] text-white/90"
-                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
-                    >
-                      Trân trọng báo tin lễ thành hôn của con chúng tôi
-                    </p>
-
-                    <div className="flex w-full flex-col items-center gap-1.5 text-center">
-                      <h3
-                        className="text-[32px] sm:text-[38px] font-semibold leading-tight text-[#FFFFFF] tracking-[0.02em]"
-                        style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", serif' }}
+                    <ScrollReveal ready={isIntroReady} variant="scale-pop" className="flex w-full flex-col items-center gap-6">
+                      <p
+                        className="text-xs sm:text-sm uppercase tracking-[0.14em] text-white/90"
+                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
                       >
-                        {wedding.groom_info.full_name}
-                      </h3>
-                      <p className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37]">
-                        {wedding.groom_info.birth_order || 'TRƯỞNG NAM'}
+                        Trân trọng báo tin lễ thành hôn của con chúng tôi
                       </p>
-                      <span
-                        className="italic font-serif text-[24px] leading-none text-[#D4AF37] my-1"
-                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
-                      >
-                        &amp;
-                      </span>
-                      <h3
-                        className="text-[32px] sm:text-[38px] font-semibold leading-tight text-[#FFFFFF] tracking-[0.02em]"
-                        style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", serif' }}
-                      >
-                        {wedding.bride_info.full_name}
-                      </h3>
-                      <p className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37]">
-                        {wedding.bride_info.birth_order || 'ÚT NỮ'}
-                      </p>
-                    </div>
 
-                    <div className="w-full max-w-[260px] rounded-full border border-white/60 bg-[#1E2026] px-4 py-1.5 text-xs text-white shadow-md">
-                      Thân mời <span className="font-semibold text-[#D4AF37]">{resolvedGuestName}</span>
-                    </div>
-
-                    {/* Khối ngày giờ cử hành nghi lễ */}
-                    <div
-                      className="flex flex-col items-center gap-3 pt-1"
-                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
-                    >
-                      <p className="text-xs uppercase tracking-[0.14em] text-white/80">
-                        {ceremonyEvent.ceremony_name}
-                      </p>
-                      <div className="flex items-center gap-5 text-xs uppercase tracking-wider text-white/80">
-                        <span>Vào lúc {formatTimeDigits(ceremonyEvent.time_range)}</span>
-                        <span>{ceremonyWeekday}</span>
-                      </div>
-
-                      <div className="flex items-center justify-center gap-4 text-white">
+                      <div className="flex w-full flex-col items-center gap-1.5 text-center">
+                        <h3
+                          className="text-[32px] sm:text-[38px] font-semibold leading-tight text-[#FFFFFF] tracking-[0.02em]"
+                          style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", serif' }}
+                        >
+                          {wedding.groom_info.full_name}
+                        </h3>
+                        <p className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37]">
+                          {wedding.groom_info.birth_order || 'TRƯỞNG NAM'}
+                        </p>
                         <span
-                          className="text-[42px] font-bold leading-none text-white"
+                          className="italic font-serif text-[24px] leading-none text-[#D4AF37] my-1"
                           style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
                         >
-                          {String(ceremonyParts.day).padStart(2, '0')}
+                          &amp;
                         </span>
-                        <div className="h-[46px] w-px bg-[#D4AF37]/60" />
-                        <div className="flex flex-col items-start text-left text-sm uppercase tracking-wider text-white/90">
-                          <span>Tháng {String(ceremonyParts.month).padStart(2, '0')}</span>
-                          <span>{ceremonyParts.year}</span>
-                        </div>
+                        <h3
+                          className="text-[32px] sm:text-[38px] font-semibold leading-tight text-[#FFFFFF] tracking-[0.02em]"
+                          style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", serif' }}
+                        >
+                          {wedding.bride_info.full_name}
+                        </h3>
+                        <p className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37]">
+                          {wedding.bride_info.birth_order || 'ÚT NỮ'}
+                        </p>
                       </div>
 
-                      <p className="text-xs uppercase tracking-[0.1em] text-white/70">
-                        ({ceremonyEvent.lunar_date})
-                      </p>
-                    </div>
+                      <div className="w-full max-w-[260px] rounded-full border border-white/60 bg-[#1E2026] px-4 py-1.5 text-xs text-white shadow-md">
+                        Thân mời <span className="font-semibold text-[#D4AF37]">{resolvedGuestName}</span>
+                      </div>
+
+                      {/* Khối ngày giờ cử hành nghi lễ */}
+                      <div
+                        className="flex flex-col items-center gap-3 pt-1"
+                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
+                      >
+                        <p className="text-xs uppercase tracking-[0.14em] text-white/80">
+                          {ceremonyEvent.ceremony_name}
+                        </p>
+                        <div className="flex items-center gap-5 text-xs uppercase tracking-wider text-white/80">
+                          <span>Vào lúc {formatTimeDigits(ceremonyEvent.time_range)}</span>
+                          <span>{ceremonyWeekday}</span>
+                        </div>
+
+                        <div className="flex items-center justify-center gap-4 text-white">
+                          <span
+                            className="text-[42px] font-bold leading-none text-white"
+                            style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
+                          >
+                            {String(ceremonyParts.day).padStart(2, '0')}
+                          </span>
+                          <div className="h-[46px] w-px bg-[#D4AF37]/60" />
+                          <div className="flex flex-col items-start text-left text-sm uppercase tracking-wider text-white/90">
+                            <span>Tháng {String(ceremonyParts.month).padStart(2, '0')}</span>
+                            <span>{ceremonyParts.year}</span>
+                          </div>
+                        </div>
+
+                        <p className="text-xs uppercase tracking-[0.1em] text-white/70">
+                          ({ceremonyEvent.lunar_date})
+                        </p>
+                      </div>
+                    </ScrollReveal>
                   </div>
                 </WhiteLaceBorderFrame>
               </section>
 
               {/* 3. ALBUM ẢNH PHỐI CẢNH 3D */}
               {sections.album && sorted_album.length > 0 && (
-                <div className="relative z-10 overflow-x-clip py-4">
+                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative z-10 overflow-x-clip py-4">
                   <BurgundyCoverflowAlbum photos={sorted_album} title="Album Ảnh Cưới" />
-                </div>
+                </ScrollReveal>
               )}
 
               {/* 4. THẺ VIỀN REN 2: THÔNG TIN TIỆC CƯỚI + ĐẾM NGƯỢC + LỊCH TIM */}
@@ -496,7 +506,7 @@ export function RenTheuTrangTemplate({
                 />
 
                 <WhiteLaceBorderFrame>
-                  <div className="flex flex-col items-center gap-5 text-center">
+                  <ScrollReveal ready={isIntroReady} variant="slide-up" className="flex flex-col items-center gap-5 text-center">
                     <h2
                       className="text-[21px] font-bold uppercase tracking-[0.08em] text-[#FFFFFF]"
                       style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
@@ -570,7 +580,7 @@ export function RenTheuTrangTemplate({
                         XÁC NHẬN THAM DỰ
                       </SmoothScrollLink>
                     )}
-                  </div>
+                  </ScrollReveal>
                 </WhiteLaceBorderFrame>
               </section>
 
@@ -578,26 +588,28 @@ export function RenTheuTrangTemplate({
               <div id="dia-diem" className="relative z-10 scroll-mt-6 overflow-x-clip">
                 {sections.map && (
                   <section className="relative z-10 flex w-full flex-col items-center px-6 pb-6 pt-9 text-center">
-                    <h2
-                      className="text-[20px] font-bold uppercase tracking-[0.06em] text-[#FFFFFF]"
-                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
-                    >
-                      Tiệc Cưới Sẽ Tổ Chức Tại
-                    </h2>
-                    <p
-                      className="mt-2 max-w-[340px] text-sm font-semibold text-[#D4AF37]"
-                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
-                    >
-                      {receptionEvent.venue_name}
-                    </p>
-                    <p
-                      className="mt-1 max-w-[340px] text-xs leading-relaxed text-white/80"
-                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
-                    >
-                      {receptionEvent.address_text || receptionEvent.address}
-                    </p>
+                    <ScrollReveal ready={isIntroReady} variant="text-reveal" className="flex flex-col items-center">
+                      <h2
+                        className="text-[20px] font-bold uppercase tracking-[0.06em] text-[#FFFFFF]"
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
+                      >
+                        Tiệc Cưới Sẽ Tổ Chức Tại
+                      </h2>
+                      <p
+                        className="mt-2 max-w-[340px] text-sm font-semibold text-[#D4AF37]"
+                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
+                      >
+                        {receptionEvent.venue_name}
+                      </p>
+                      <p
+                        className="mt-1 max-w-[340px] text-xs leading-relaxed text-white/80"
+                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
+                      >
+                        {receptionEvent.address_text || receptionEvent.address}
+                      </p>
+                    </ScrollReveal>
 
-                    <div className="mt-4 w-full max-w-[340px] overflow-hidden rounded-2xl border border-white/40 bg-[#16181C] p-4 shadow-lg">
+                    <ScrollReveal ready={isIntroReady} variant="slide-up" className="mt-4 w-full max-w-[340px] overflow-hidden rounded-2xl border border-white/40 bg-[#16181C] p-4 shadow-lg">
                       <p className="text-xs text-white/80">
                         Quý khách có thể mở bản đồ dẫn đường trực tiếp tới địa điểm tổ chức lễ tiệc.
                       </p>
@@ -621,40 +633,42 @@ export function RenTheuTrangTemplate({
                         </svg>
                         <span>Chỉ đường</span>
                       </a>
-                    </div>
+                    </ScrollReveal>
                   </section>
                 )}
 
                 {/* DRESS CODE */}
                 <section className="relative z-10 flex flex-col items-center gap-4 px-6 py-8 text-center">
-                  <div>
-                    <h2
-                      className="text-[21px] font-bold uppercase tracking-[0.08em] text-[#FFFFFF]"
-                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
-                    >
-                      Dress Code
-                    </h2>
-                    <p
-                      className="mt-1 text-xs text-white/80 sm:text-sm"
-                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
-                    >
-                      Tone màu trang phục dạ tiệc hài hòa và trang trọng
-                    </p>
-                  </div>
+                  <ScrollReveal ready={isIntroReady} variant="slide-up" className="flex flex-col items-center gap-4">
+                    <div>
+                      <h2
+                        className="text-[21px] font-bold uppercase tracking-[0.08em] text-[#FFFFFF]"
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
+                      >
+                        Dress Code
+                      </h2>
+                      <p
+                        className="mt-1 text-xs text-white/80 sm:text-sm"
+                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
+                      >
+                        Tone màu trang phục dạ tiệc hài hòa và trang trọng
+                      </p>
+                    </div>
 
-                  <div className="flex flex-wrap items-center justify-center gap-5 pt-1">
-                    {dresscodeSwatches.map((color) => (
-                      <div key={color.name} className="flex flex-col items-center gap-2">
-                        <span
-                          className="h-11 w-11 rounded-full shadow-[0_4px_12px_rgba(255,255,255,0.2)] ring-2 ring-white/80"
-                          style={{ backgroundColor: color.hex }}
-                        />
-                        <span className="text-[11px] font-medium tracking-wide text-white/90">
-                          {color.name}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                    <div className="flex flex-wrap items-center justify-center gap-5 pt-1">
+                      {dresscodeSwatches.map((color) => (
+                        <div key={color.name} className="flex flex-col items-center gap-2">
+                          <span
+                            className="h-11 w-11 rounded-full shadow-[0_4px_12px_rgba(255,255,255,0.2)] ring-2 ring-white/80"
+                            style={{ backgroundColor: color.hex }}
+                          />
+                          <span className="text-[11px] font-medium tracking-wide text-white/90">
+                            {color.name}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollReveal>
                 </section>
               </div>
 
@@ -666,7 +680,7 @@ export function RenTheuTrangTemplate({
                 >
                   <WhiteLaceBorderFrame>
                     <div className="flex flex-col items-center gap-7 text-center">
-                      <div className="space-y-1">
+                      <ScrollReveal ready={isIntroReady} variant="text-reveal" className="space-y-1">
                         <h2
                           className="text-[21px] font-bold uppercase tracking-[0.08em] text-[#FFFFFF]"
                           style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
@@ -676,7 +690,7 @@ export function RenTheuTrangTemplate({
                         <p className="text-xs text-white/80">
                           Timeline chi tiết ngày trọng đại của chúng mình
                         </p>
-                      </div>
+                      </ScrollReveal>
 
                       <div className="relative flex w-full flex-col gap-6 pl-2">
                         <div className="absolute bottom-4 left-[23px] top-4 w-px bg-white/40" />
@@ -684,7 +698,7 @@ export function RenTheuTrangTemplate({
                         {timelineItems.map((item, idx) => {
                           const badgeKind = resolveTimelineBadgeKind(idx, timelineItems.length);
                           return (
-                            <div key={item.time + item.title} className="relative flex items-center gap-4 text-left">
+                            <ScrollReveal key={item.time + item.title} ready={isIntroReady} delayMs={idx * 70} variant="slide-up" className="relative flex items-center gap-4 text-left">
                               <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/60 bg-[#141619] shadow-md">
                                 {badgeKind ? (
                                   <LaceTimelineIcon kind={badgeKind} />
@@ -710,7 +724,7 @@ export function RenTheuTrangTemplate({
                                   </span>
                                 )}
                               </div>
-                            </div>
+                            </ScrollReveal>
                           );
                         })}
                       </div>
@@ -725,7 +739,7 @@ export function RenTheuTrangTemplate({
                   id="hop-mung-cuoi"
                   className="relative z-10 flex scroll-mt-6 flex-col items-center px-6 py-10 text-center"
                 >
-                  <div className="relative z-10 flex flex-col items-center gap-3">
+                  <ScrollReveal ready={isIntroReady} variant="slide-up" className="relative z-10 flex flex-col items-center gap-3">
                     <h2
                       className="text-[21px] font-bold uppercase tracking-[0.08em] text-[#FFFFFF]"
                       style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
@@ -741,9 +755,11 @@ export function RenTheuTrangTemplate({
                         theme={theme}
                         styleCategory="modern"
                         preferredSide={resolvedSide}
+                        revealOnScroll
+                        revealReady={isIntroReady}
                       />
                     </div>
-                  </div>
+                  </ScrollReveal>
                 </section>
               )}
 
@@ -766,6 +782,8 @@ export function RenTheuTrangTemplate({
                         theme={theme}
                         styleCategory="modern"
                         sectionTitle="Sổ Lưu Bút & Xác Nhận Tham Dự"
+                        revealOnScroll
+                        revealReady={isIntroReady}
                       />
                     </div>
                   </div>
@@ -774,15 +792,17 @@ export function RenTheuTrangTemplate({
 
               {/* 9. CHÂN TRANG & LỜI CẢM ƠN */}
               <footer className="relative z-10 flex flex-col items-center gap-2 px-6 pb-14 pt-8 text-center text-white">
-                <p
-                  className="text-xl font-medium sm:text-2xl"
-                  style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
-                >
-                  Cảm ơn quý khách đã chung vui cùng chúng tôi
-                </p>
-                <p className="text-xs tracking-widest text-[#D4AF37] uppercase">
-                  {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
-                </p>
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="flex flex-col items-center gap-2">
+                  <p
+                    className="text-xl font-medium sm:text-2xl"
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
+                  >
+                    Cảm ơn quý khách đã chung vui cùng chúng tôi
+                  </p>
+                  <p className="text-xs tracking-widest text-[#D4AF37] uppercase">
+                    {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
+                  </p>
+                </ScrollReveal>
               </footer>
             </div>
           </DesktopSplitInvitationLayout>

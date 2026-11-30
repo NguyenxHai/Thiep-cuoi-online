@@ -8,11 +8,13 @@ import {
   type AiDynamicTemplateConfig,
 } from '../types/ai-template.types.js';
 import type { ServiceResult } from '../types/common.types.js';
+import { DEFAULT_NONE_MUSIC_CONFIG, type MusicConfig } from '../types/music.types.js';
 import type { TemplateRecord } from '../types/template.types.js';
 import type { AlbumPhoto, PublicWeddingRecord, WeddingStatus } from '../types/wedding.types.js';
 import type { PublicWishDto, WishPaginationMeta } from '../types/wish.types.js';
 import { resolveTemplateAssetPublicUrl } from '../utils/storage-url.js';
 import { parseSafeTemplateConfig } from '../validators/ai-template.validator.js';
+import { normalizeMusicConfig } from '../validators/music.validator.js';
 
 export interface ResolvedWeddingTheme {
   primary_color: string;
@@ -49,6 +51,7 @@ export interface RenderedWeddingPayload {
   template: TemplateRecord;
   theme: ResolvedWeddingTheme;
   sections: WeddingSectionVisibility;
+  music_config: MusicConfig;
   sorted_album: AlbumPhoto[];
   wishes: PublicWishDto[];
   wishes_pagination: WishPaginationMeta;
@@ -97,6 +100,7 @@ function resolveTheme(
 
 function resolveSectionVisibility(
   wedding: PublicWeddingRecord,
+  musicConfig?: MusicConfig,
 ): WeddingSectionVisibility {
   const custom = wedding.custom_config ?? {};
 
@@ -114,6 +118,10 @@ function resolveSectionVisibility(
     wedding.status === 'published' &&
     !isWeddingLinkExpired(wedding.expires_at);
 
+  const hasMusicActive = musicConfig
+    ? musicConfig.mode !== 'none' && Boolean(musicConfig.url)
+    : custom.show_music !== false && Boolean(wedding.music_url);
+
   // Mọi mẫu thiệp và mọi gói dịch vụ đều mở khóa đầy đủ toàn bộ tính năng, không rẽ nhánh ẩn/hiện theo giá
   return {
     countdown: true,
@@ -121,11 +129,42 @@ function resolveSectionVisibility(
     love_story: custom.show_love_story !== false && wedding.love_story.length > 0,
     timeline: custom.show_timeline !== false && wedding.timeline.length > 0,
     map: custom.show_map !== false && hasMapData,
-    music: custom.show_music !== false && Boolean(wedding.music_url),
+    music: hasMusicActive,
     bank_qr: custom.show_bank_info !== false && hasBankData,
     rsvp: rsvpVisible,
     can_submit_rsvp: rsvpVisible && isActiveAndUnexpired,
   };
+}
+
+function resolveFallbackPayloadMusicConfig(
+  wedding: PublicWeddingRecord,
+  template: TemplateRecord,
+  aiConfig: AiDynamicTemplateConfig | null,
+): MusicConfig {
+  if (wedding.custom_config?.music_config) {
+    return normalizeMusicConfig(wedding.custom_config.music_config);
+  }
+  if (wedding.custom_config?.show_music === false) {
+    return { ...DEFAULT_NONE_MUSIC_CONFIG };
+  }
+  if (wedding.music_url) {
+    return normalizeMusicConfig({
+      music_url: wedding.music_url,
+      music_title: wedding.music_title,
+      show_music: wedding.custom_config?.show_music,
+      autoplay_music: wedding.custom_config?.autoplay_music,
+    });
+  }
+  const tplMusic =
+    aiConfig?.musicConfig ??
+    (template.config as { musicConfig?: unknown } | null | undefined)?.musicConfig;
+  if (tplMusic) {
+    const normalizedTpl = normalizeMusicConfig(tplMusic);
+    if (normalizedTpl.mode !== 'none' && normalizedTpl.url) {
+      return normalizedTpl;
+    }
+  }
+  return { ...DEFAULT_NONE_MUSIC_CONFIG };
 }
 
 function resolveDynamicBackgroundAssets(
@@ -152,6 +191,7 @@ export function buildRenderedWeddingPayload(
   template: TemplateRecord,
   wishes: PublicWishDto[],
   wishesPagination?: WishPaginationMeta,
+  resolvedMusicConfig?: MusicConfig,
 ): RenderedWeddingPayload {
   const sortedAlbum = [...(wedding.album_urls ?? [])].sort((a, b) => a.order - b.order);
 
@@ -186,11 +226,15 @@ export function buildRenderedWeddingPayload(
     }
   }
 
+  const finalMusicConfig =
+    resolvedMusicConfig ?? resolveFallbackPayloadMusicConfig(wedding, template, aiConfig);
+
   return {
     wedding,
     template,
     theme: resolveTheme(wedding, template, aiConfig),
-    sections: resolveSectionVisibility(wedding),
+    sections: resolveSectionVisibility(wedding, finalMusicConfig),
+    music_config: finalMusicConfig,
     sorted_album: sortedAlbum,
     wishes,
     wishes_pagination: wishesPagination ?? {

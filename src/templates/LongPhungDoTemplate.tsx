@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
 import { CountdownTimer } from '@/components/wedding/CountdownTimer';
 import {
@@ -15,6 +16,7 @@ import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationSh
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface LongPhungDoTemplateProps {
   payload: RenderedWeddingPayload;
@@ -111,33 +113,32 @@ export function LongPhungDoTemplate({
   const brideMom = wedding.bride_info.mother_name || 'Nguyễn Kim Oanh';
   const brideAddress = wedding.bride_info.family_address || 'Ngõ 95 Láng Hạ, Láng Hạ, Đống Đa, Hà Nội';
 
-  const albumImages: string[] =
-    wedding.album_urls && wedding.album_urls.length > 0
-      ? wedding.album_urls
-          .map((photo) => (typeof photo === 'string' ? photo : photo?.url))
-          .filter((u): u is string => typeof u === 'string' && u.length > 0)
-      : DEFAULT_ALBUM_PHOTOS;
+  const albumImages = resolveCuratedAlbumPhotos(
+    wedding.cover_image_url,
+    wedding.album_urls ?? [],
+    DEFAULT_ALBUM_PHOTOS,
+  );
 
   const endingPhoto: string =
     albumImages[albumImages.length - 1] ||
-    wedding.cover_image_url ||
-    DEFAULT_ALBUM_PHOTOS[0]!;
+    resolveCuratedHeroPhoto(wedding.cover_image_url, DEFAULT_ALBUM_PHOTOS[0]!);
 
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const weddingContent = (
           <div
             className="relative min-h-screen bg-[#680E0E] text-[#E9CE9E] font-serifLora selection:bg-[#E9CE9E] selection:text-[#680E0E] pb-24 overflow-x-hidden"
             style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
           >
             {/* Background texture & CSS Keyframe Animations */}
-            <style dangerouslySetInnerHTML={{ __html: `
+            <style dangerouslySetInnerHTML={{
+              __html: `
               @keyframes lpdc-rise {
                 0% { transform: translateY(4vh); opacity: 0; }
                 15% { opacity: 0.6; }
@@ -194,7 +195,7 @@ export function LongPhungDoTemplate({
               </div>
 
               {/* Tên cặp đôi & Tagline */}
-              <div className="space-y-2 mb-6">
+              <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal" className="space-y-2 mb-6">
                 <span className="text-xs uppercase tracking-[0.2em] text-[#E9CE9E]/70 block font-sansModern">
                   Lễ Thành Hôn
                 </span>
@@ -210,10 +211,10 @@ export function LongPhungDoTemplate({
                     : '30 . 05 . 2026'}
                   <span className="block text-xs text-[#E9CE9E]/60 mt-0.5">2026年5月30日</span>
                 </div>
-              </div>
+              </ScrollReveal>
 
               {/* Tên khách mời cá nhân hóa */}
-              <div className="px-6 py-2.5 rounded-2xl bg-black/40 border border-[#E9CE9E]/40 shadow-lg inline-block max-w-xs mb-8 backdrop-blur-sm">
+              <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={90} variant="slide-up" className="px-6 py-2.5 rounded-2xl bg-black/40 border border-[#E9CE9E]/40 shadow-lg inline-block max-w-xs mb-8 backdrop-blur-sm">
                 <span className="text-[11px] text-[#E9CE9E]/80 tracking-widest block uppercase font-sansModern">
                   Thân Mời / 誠摯邀請
                 </span>
@@ -223,10 +224,16 @@ export function LongPhungDoTemplate({
                 >
                   {resolvedGuestName || 'Quý Khách & Gia Đình'}
                 </span>
-              </div>
+              </ScrollReveal>
 
               {/* Bìa hoa văn Long Phụng Dát Vàng */}
-              <div className="relative w-full max-w-[340px] aspect-[1/1.25] rounded-3xl overflow-hidden p-3 gold-border bg-[#520A0A] shadow-2xl">
+              <ScrollReveal
+                ready={isIntroReady}
+                requireScroll={false}
+                delayMs={150}
+                variant="scale-pop"
+                className="relative w-full max-w-[340px] aspect-[1/1.25] rounded-3xl overflow-hidden p-3 gold-border bg-[#520A0A] shadow-2xl"
+              >
                 <div className="relative w-full h-full rounded-2xl overflow-hidden border border-[#E9CE9E]/30">
                   <Image
                     src={albumImages[0] || DEFAULT_ALBUM_PHOTOS[0]!}
@@ -248,12 +255,12 @@ export function LongPhungDoTemplate({
                     </p>
                   </div>
                 </div>
-              </div>
+              </ScrollReveal>
             </section>
 
             {/* 2. SECTION LỜI NGỎ CHÂN THÀNH */}
             <section id="letter" className="py-12 px-4 max-w-xl mx-auto">
-              <div className="relative p-6 sm:p-8 rounded-3xl bg-[#520A0A] gold-border text-center shadow-xl">
+              <ScrollReveal ready={isIntroReady} variant="slide-up" className="relative p-6 sm:p-8 rounded-3xl bg-[#520A0A] gold-border text-center shadow-xl">
                 {/* Họa tiết quạt xếp dát vàng */}
                 <div className="w-10 h-10 mx-auto mb-3 opacity-90">
                   <Image
@@ -288,12 +295,12 @@ export function LongPhungDoTemplate({
                     Trân trọng kính mời quý khách đến chung vui và chứng kiến khoảnh khắc kết duyên trăm năm!
                   </p>
                 </div>
-              </div>
+              </ScrollReveal>
             </section>
 
             {/* 3. SECTION THÔNG TIN HAI HỌ (NHÀ TRAI - NHÀ GÁI) */}
             <section id="family-info" className="py-10 px-4 max-w-xl mx-auto">
-              <div className="text-center mb-8">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-8">
                 <h2
                   className="text-2xl sm:text-3xl font-bold gold-gradient-text font-serifLora"
                   style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
@@ -304,11 +311,11 @@ export function LongPhungDoTemplate({
                   婚禮資訊
                 </span>
                 <div className="h-px w-16 bg-[#E9CE9E]/40 mx-auto mt-3" />
-              </div>
+              </ScrollReveal>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Nhà trai */}
-                <div className="p-5 rounded-3xl bg-[#520A0A] gold-border text-center space-y-2.5">
+                <ScrollReveal ready={isIntroReady} variant="slide-left" className="p-5 rounded-3xl bg-[#520A0A] gold-border text-center space-y-2.5">
                   <span className="text-xs font-sansModern tracking-widest uppercase text-[#FFE8B8] font-bold block pb-1 border-b border-[#E9CE9E]/20">
                     Nhà Trai / 男方
                   </span>
@@ -337,10 +344,10 @@ export function LongPhungDoTemplate({
                       {groomFullName}
                     </span>
                   </div>
-                </div>
+                </ScrollReveal>
 
                 {/* Nhà gái */}
-                <div className="p-5 rounded-3xl bg-[#520A0A] gold-border text-center space-y-2.5">
+                <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="p-5 rounded-3xl bg-[#520A0A] gold-border text-center space-y-2.5">
                   <span className="text-xs font-sansModern tracking-widest uppercase text-[#FFE8B8] font-bold block pb-1 border-b border-[#E9CE9E]/20">
                     Nhà Gái / 女方
                   </span>
@@ -369,14 +376,14 @@ export function LongPhungDoTemplate({
                       {brideFullName}
                     </span>
                   </div>
-                </div>
+                </ScrollReveal>
               </div>
             </section>
 
             {/* 4. SECTION LỄ THÀNH HÔN & TIỆC CƯỚI CHI TIẾT */}
             <section id="ceremony" className="py-10 px-4 max-w-xl mx-auto space-y-6">
               {/* Lễ Thành Hôn tại tư gia */}
-              <div className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center space-y-3">
+              <ScrollReveal ready={isIntroReady} variant="slide-up" className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center space-y-3">
                 <span className="text-xs uppercase tracking-widest text-[#FFE8B8] font-bold font-sansModern block">
                   Lễ Thành Hôn / 婚禮儀式
                 </span>
@@ -394,10 +401,10 @@ export function LongPhungDoTemplate({
                     (Nhằm ngày 14 tháng 12 năm Ất Tỵ / 農曆乙巳年臘月十四)
                   </span>
                 </div>
-              </div>
+              </ScrollReveal>
 
               {/* Tiệc cưới chính */}
-              <div id="reception" className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center space-y-3">
+              <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-up" className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center space-y-3">
                 <span className="text-xs uppercase tracking-widest text-[#FFE8B8] font-bold font-sansModern block">
                   Thông Tin Tiệc Cưới / 婚宴資訊
                 </span>
@@ -415,7 +422,7 @@ export function LongPhungDoTemplate({
                     Khai tiệc mừng / 開席
                   </span>
                 </div>
-              </div>
+              </ScrollReveal>
             </section>
 
             {/* 5. SECTION LỊCH CƯỚI & ĐẾM NGƯỢC COUNTDOWN */}
@@ -441,6 +448,8 @@ export function LongPhungDoTemplate({
                     ceremonyTitle={primaryEvent.ceremony_name}
                     theme={theme}
                     styleCategory={template.style_category}
+                    revealOnScroll
+                    revealReady={isIntroReady}
                   />
                 </div>
 
@@ -452,6 +461,8 @@ export function LongPhungDoTemplate({
                     ceremonyLabel={primaryEvent.ceremony_name}
                     theme={theme}
                     styleCategory={template.style_category}
+                    revealOnScroll
+                    revealReady={isIntroReady}
                   />
                 </div>
               </div>
@@ -466,12 +477,14 @@ export function LongPhungDoTemplate({
                 theme={theme}
                 styleCategory={template.style_category}
                 preferredSide={resolvedSide}
+                revealOnScroll
+                revealReady={isIntroReady}
               />
             </section>
 
             {/* 7. SECTION LỊCH TRÌNH TIỆC CƯỚI (TIMELINE) */}
             <section id="timeline" className="py-10 px-4 max-w-xl mx-auto">
-              <div className="text-center mb-8">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-8">
                 <h2
                   className="text-2xl font-bold gold-gradient-text font-serifLora"
                   style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
@@ -482,11 +495,17 @@ export function LongPhungDoTemplate({
                   婚禮當日流程
                 </span>
                 <div className="h-px w-16 bg-[#E9CE9E]/40 mx-auto mt-3" />
-              </div>
+              </ScrollReveal>
 
               <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#E9CE9E]/30">
                 {TIMELINE_STEPS.map((step, idx) => (
-                  <div key={idx} className="relative flex items-start gap-4">
+                  <ScrollReveal
+                    key={idx}
+                    ready={isIntroReady}
+                    delayMs={idx * 70}
+                    variant="slide-up"
+                    className="relative flex items-start gap-4"
+                  >
                     <div className="absolute -left-6 top-1.5 w-5 h-5 rounded-full bg-[#E9CE9E] text-[#680E0E] flex items-center justify-center text-[10px] font-bold font-sansModern ring-4 ring-[#520A0A]">
                       {idx + 1}
                     </div>
@@ -509,14 +528,14 @@ export function LongPhungDoTemplate({
                         {step.desc}
                       </p>
                     </div>
-                  </div>
+                  </ScrollReveal>
                 ))}
               </div>
             </section>
 
             {/* 8. SECTION TRANG PHỤC TIỆC CƯỚI (DRESS CODE) */}
             <section id="dress-code" className="py-10 px-4 max-w-xl mx-auto">
-              <div className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center shadow-md">
+              <ScrollReveal ready={isIntroReady} variant="slide-up" className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center shadow-md">
                 <h3
                   className="text-lg font-bold gold-gradient-text uppercase tracking-[0.03em] mb-1 font-serifLora"
                   style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
@@ -543,12 +562,12 @@ export function LongPhungDoTemplate({
                     </div>
                   ))}
                 </div>
-              </div>
+              </ScrollReveal>
             </section>
 
             {/* 9. SECTION ALBUM ẢNH CƯỚI (GALLERY) */}
             <section id="album" className="py-10 px-4 max-w-xl mx-auto">
-              <div className="text-center mb-8">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-8">
                 <h2
                   className="text-2xl font-bold gold-gradient-text font-serifLora"
                   style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
@@ -559,41 +578,47 @@ export function LongPhungDoTemplate({
                   相簿 / Wedding Gallery
                 </span>
                 <div className="h-px w-16 bg-[#E9CE9E]/40 mx-auto mt-3" />
-              </div>
+              </ScrollReveal>
 
               <div className="grid grid-cols-2 gap-3">
                 {albumImages.map((photo, idx) => (
-                  <div
+                  <ScrollReveal
                     key={idx}
-                    onClick={() => setSelectedPhotoIndex(idx)}
-                    className={`group relative rounded-2xl overflow-hidden cursor-pointer gold-border bg-[#520A0A] ${
-                      idx === 0 ? 'col-span-2 aspect-[16/10]' : 'aspect-square'
-                    }`}
+                    ready={isIntroReady}
+                    delayMs={(idx % 4) * 75}
+                    variant="scale-pop"
+                    className={idx === 0 ? 'col-span-2' : ''}
                   >
-                    <Image
-                      src={photo}
-                      alt={`Ảnh cưới ${idx + 1}`}
-                      fill
-                      className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="text-[#680E0E] text-xs bg-[#E9CE9E] font-sansModern font-semibold px-3 py-1 rounded-full shadow-md">
-                        Xem ảnh
-                      </span>
+                    <div
+                      onClick={() => setSelectedPhotoIndex(idx)}
+                      className={`group relative rounded-2xl overflow-hidden cursor-pointer gold-border bg-[#520A0A] ${idx === 0 ? 'aspect-[16/10]' : 'aspect-square'
+                        }`}
+                    >
+                      <Image
+                        src={photo}
+                        alt={`Ảnh cưới ${idx + 1}`}
+                        fill
+                        className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span className="text-[#680E0E] text-xs bg-[#E9CE9E] font-sansModern font-semibold px-3 py-1 rounded-full shadow-md">
+                          Xem ảnh
+                        </span>
+                      </div>
                     </div>
-                  </div>
+                  </ScrollReveal>
                 ))}
               </div>
             </section>
 
             {/* Video cưới nếu có */}
             <div className="max-w-xl mx-auto px-4">
-              <WeddingVideoShowcase theme={theme} />
+              <WeddingVideoShowcase theme={theme} revealOnScroll revealReady={isIntroReady} />
             </div>
 
             {/* 10. SECTION HỘP MỪNG CƯỚI (GIFT BOX MODAL) */}
             <section id="gift" className="py-10 px-4 max-w-xl mx-auto text-center">
-              <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#520A0A] to-[#3B0707] gold-border shadow-xl space-y-4">
+              <ScrollReveal ready={isIntroReady} variant="scale-pop" className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#520A0A] to-[#3B0707] gold-border shadow-xl space-y-4">
                 <div className="w-12 h-12 mx-auto">
                   <Image
                     src="/templates/long-phung-do/images/asset_13.webp"
@@ -618,9 +643,11 @@ export function LongPhungDoTemplate({
                     theme={theme}
                     styleCategory={template.style_category}
                     preferredSide={resolvedSide}
+                    revealOnScroll
+                    revealReady={isIntroReady}
                   />
                 </div>
-              </div>
+              </ScrollReveal>
             </section>
 
             {/* 11. SECTION SỔ LƯU BÚT & XÁC NHẬN THAM DỰ */}
@@ -635,37 +662,41 @@ export function LongPhungDoTemplate({
                 theme={theme}
                 styleCategory={template.style_category}
                 sectionTitle="Sổ Lưu Bút / 賓客留言"
+                revealOnScroll
+                revealReady={isIntroReady}
               />
             </section>
 
             {/* LỜI CẢM ƠN CHÂN THÀNH TỪ HAI GIA ĐÌNH */}
             <footer className="pt-8 pb-16 px-4 text-center space-y-3 border-t border-[#E9CE9E]/20 bg-[#4A0808]">
-              <div className="relative w-28 h-36 mx-auto mb-3 rounded-2xl overflow-hidden gold-border shadow-md">
+              <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative w-28 h-36 mx-auto mb-3 rounded-2xl overflow-hidden gold-border shadow-md">
                 <Image
                   src={endingPhoto}
                   alt="Lời cảm ơn từ cô dâu chú rể"
                   fill
                   className="object-cover"
                 />
-              </div>
-              <h4
-                className="text-xl font-bold gold-gradient-text font-serifLora"
-                style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
-              >
-                Xin Chân Thành Cảm Ơn
-              </h4>
-              <p className="text-xs text-[#E9CE9E]/80 font-sansModern max-w-xs mx-auto leading-relaxed">
-                Gia đình xin chân thành cảm ơn quý khách đã đến chung vui và chúc phúc cho ngày trọng đại của chúng tôi!
-              </p>
-              <p className="text-[11px] text-[#E9CE9E]/60 font-sansModern">
-                您的蒞臨是我們最大的榮幸！
-              </p>
-              <p
-                className="text-base font-bold gold-gradient-text pt-1 font-serifLora"
-                style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
-              >
-                {groomShortName} &amp; {brideShortName}
-              </p>
+              </ScrollReveal>
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="space-y-3">
+                <h4
+                  className="text-xl font-bold gold-gradient-text font-serifLora"
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
+                >
+                  Xin Chân Thành Cảm Ơn
+                </h4>
+                <p className="text-xs text-[#E9CE9E]/80 font-sansModern max-w-xs mx-auto leading-relaxed">
+                  Gia đình xin chân thành cảm ơn quý khách đã đến chung vui và chúc phúc cho ngày trọng đại của chúng tôi!
+                </p>
+                <p className="text-[11px] text-[#E9CE9E]/60 font-sansModern">
+                  您的蒞臨是我們最大的榮幸！
+                </p>
+                <p
+                  className="text-base font-bold gold-gradient-text pt-1 font-serifLora"
+                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
+                >
+                  {groomShortName} &amp; {brideShortName}
+                </p>
+              </ScrollReveal>
             </footer>
 
             {/* Lightbox phóng to ảnh cưới */}

@@ -1,0 +1,102 @@
+-- Migration 057: Thêm 6 mẫu thiệp phong cách Jmii kế tiếp (#11-#16)
+INSERT INTO templates (
+  id,
+  name,
+  slug,
+  description,
+  thumbnail_url,
+  demo_url,
+  style_category,
+  features,
+  default_config,
+  sort_order,
+  is_active
+) VALUES
+  (
+    '11111111-1111-4111-8111-111111111147',
+    'Red Wine - Rượu Vang Đỏ',
+    'red-wine',
+    'Phong cách ảnh đen trắng sang trọng trên nền lụa trắng động kèm hiệu ứng kim tuyến rơi, phong bì đỏ rượu dập nổi lá bạch quả và dải ảnh photobooth 3 khung.',
+    '/templates/red-wine/thumb.png',
+    '/phuong-huan-wedding?template=red-wine',
+    'modern',
+    '["countdown", "album", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
+    '{"primary_color":"#670202","secondary_color":"#940202","background_color":"#FAF8F5","text_color":"#670202","heading_font":"Jmii Ecatherina","body_font":"Lora","layout_variant":"red-wine"}'::jsonb,
+    1,
+    true
+  ),
+  (
+    '11111111-1111-4111-8111-111111111148',
+    'Floral Garden - Vườn Hoa Cánh Bướm',
+    'floral-garden',
+    'Bìa vải lanh hồng nhạt buộc dây thừng vàng và dấu sáp tim đỏ thẫm, mở ra khu vườn hoa cúc bướm hồng tím, lịch dệt hồng và timeline trục đứng nét mảnh.',
+    '/templates/floral-garden/thumb.png',
+    '/phuong-huan-wedding?template=floral-garden',
+    'modern',
+    '["countdown", "album", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
+    '{"primary_color":"#840B1D","secondary_color":"#AC5F2A","background_color":"#FAF6F5","text_color":"#840B1D","heading_font":"Jmii Ecatherina","body_font":"Lora","layout_variant":"floral-garden"}'::jsonb,
+    1,
+    true
+  ),
+  (
+    '11111111-1111-4111-8111-111111111149',
+    'Thành Đạt - Cẩm Tú Ô-Liu',
+    'thanh-dat',
+    'Bìa giấy cotton dập nổi kèm phong bì cẩm tú cầu xanh ô-liu, lịch tháng phủ trên vườn tranh sơn dầu Monet, timeline màu nước và cặp ảnh polaroid nối dấu sáp.',
+    '/templates/thanh-dat/thumb.png',
+    '/phuong-huan-wedding?template=thanh-dat',
+    'modern',
+    '["countdown", "album", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
+    '{"primary_color":"#52613E","secondary_color":"#CCB9A4","background_color":"#FAF9F6","text_color":"#52613E","heading_font":"Jmii Hastegi","body_font":"Lora","layout_variant":"thanh-dat"}'::jsonb,
+    1,
+    true
+  ),
+  (
+    '11111111-1111-4111-8111-111111111150',
+    'Pearl Orchid - Lan Trắng Ngọc Trai',
+    'pearl-orchid',
+    'Bìa phong bì gắn lan hồ điệp trắng buông chuỗi ngọc trai kép, tấm thiệp giấy rách xé viền trồi lên, timeline icon trắng trên nền đêm và album sắc đồng cát.',
+    '/templates/pearl-orchid/thumb.png',
+    '/phuong-huan-wedding?template=pearl-orchid',
+    'modern',
+    '["countdown", "album", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
+    '{"primary_color":"#928362","secondary_color":"#A29578","background_color":"#FAF9F6","text_color":"#928362","heading_font":"Jmii Beyond","body_font":"Lora","layout_variant":"pearl-orchid"}'::jsonb,
+    1,
+    true
+  ),
+  (
+    '11111111-1111-4111-8111-111111111151',
+    'Autumn - Mùa Thu Nắng Vàng',
+    'autumn',
+    'Bìa gấp dọc vải lanh kem điểm hoa cúc dại khô mùa thu và dấu sáp lá đồng hổ phách, nổi bật với chữ lồng đôi và bộ sưu tập ảnh ghép hình chữ L-O-V-E.',
+    '/templates/autumn/thumb.png',
+    '/phuong-huan-wedding?template=autumn',
+    'modern',
+    '["countdown", "album", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
+    '{"primary_color":"#865C24","secondary_color":"#8D5F25","background_color":"#FCFBF8","text_color":"#865C24","heading_font":"Jmii Flavinda","body_font":"Lora","layout_variant":"autumn"}'::jsonb,
+    1,
+    true
+  ),
+  (
+    '11111111-1111-4111-8111-111111111152',
+    'Việt Hoàng - Xanh Rừng Hương Thảo',
+    'viet-hoang',
+    'Bìa vải lanh xanh rừng thẫm ép dấu sáp lá hương thảo lục bảo, cặp ảnh đôi thắt nơ ruy-băng lụa xanh ngọc, hiệu ứng ánh sáng rơi và album ghép chữ L-O-V-E.',
+    '/templates/viet-hoang/thumb.png',
+    '/phuong-huan-wedding?template=viet-hoang',
+    'modern',
+    '["countdown", "album", "timeline", "map", "music", "bank_qr", "rsvp"]'::jsonb,
+    '{"primary_color":"#0E4C05","secondary_color":"#ADD7A7","background_color":"#FCFBF8","text_color":"#0E4C05","heading_font":"Jmii Flavinda","body_font":"Lora","layout_variant":"viet-hoang"}'::jsonb,
+    1,
+    true
+  )
+ON CONFLICT (slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  description = EXCLUDED.description,
+  thumbnail_url = EXCLUDED.thumbnail_url,
+  demo_url = EXCLUDED.demo_url,
+  style_category = EXCLUDED.style_category,
+  features = EXCLUDED.features,
+  default_config = EXCLUDED.default_config,
+  sort_order = EXCLUDED.sort_order,
+  is_active = EXCLUDED.is_active;

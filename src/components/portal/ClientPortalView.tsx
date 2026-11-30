@@ -13,6 +13,7 @@ import {
 import type { PricingPackageSpec } from '@/config/pricing-packages';
 import type { PublicWeddingRecord } from '@/types/wedding.types';
 import type { RsvpAnalyticsSummary, WishRecord } from '@/types/wish.types';
+import { MIN_LOOP_DURATION_SECONDS } from '@/validators/music.validator';
 import {
   buildPortalSavePayload,
   EMPTY_PORTAL_FORM_VALUES,
@@ -129,6 +130,19 @@ export function ClientPortalView({
 
     setSaveError(null);
     setSaveSuccess(null);
+
+    if (
+      formValues.musicConfig.mode !== 'none' &&
+      formValues.musicConfig.endTime !== null &&
+      formValues.musicConfig.endTime <
+        formValues.musicConfig.startTime + MIN_LOOP_DURATION_SECONDS
+    ) {
+      setSaveError(
+        `Giây kết thúc nhạc nền phải lớn hơn giây bắt đầu ít nhất ${MIN_LOOP_DURATION_SECONDS} giây (hoặc để trống).`,
+      );
+      return;
+    }
+
     setIsSaving(true);
 
     try {
@@ -274,8 +288,7 @@ export function ClientPortalView({
               brideEvent={formValues.brideEvent}
               groomBank={formValues.groomBank}
               brideBank={formValues.brideBank}
-              musicUrl={formValues.musicUrl}
-              musicTitle={formValues.musicTitle}
+              musicConfig={formValues.musicConfig}
               invitationQuote={formValues.invitationQuote}
               ogImageUrl={formValues.ogImageUrl}
               albumPhotos={formValues.albumPhotos}
@@ -321,11 +334,10 @@ export function ClientPortalView({
                   brideBank: { ...prev.brideBank, ...patch },
                 }))
               }
-              onChangeMusic={(nextUrl, nextTitle) =>
+              onChangeMusicConfig={(nextMusicConfig) =>
                 setFormValues((prev) => ({
                   ...prev,
-                  musicUrl: nextUrl,
-                  musicTitle: nextTitle,
+                  musicConfig: nextMusicConfig,
                 }))
               }
               onChangeInvitationQuote={(value) =>

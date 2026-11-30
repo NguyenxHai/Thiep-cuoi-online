@@ -24,6 +24,7 @@ export function AdminPanelShell({ children }: AdminPanelShellProps) {
   const router = useRouter();
 
   const isStudioRoute = pathname?.startsWith('/admin/studio');
+  const isMusicRoute = pathname?.startsWith('/admin/music');
   const isDashboardRoute = pathname === '/admin';
 
   async function handleLogout() {
@@ -88,6 +89,16 @@ export function AdminPanelShell({ children }: AdminPanelShellProps) {
               Xưởng tạo mẫu thiệp
             </Link>
             <Link
+              href="/admin/music"
+              className={`inline-flex min-h-[44px] items-center rounded-xl px-4 text-sm font-semibold transition ${FOCUS_RING} ${
+                isMusicRoute
+                  ? 'bg-site-accent text-site-on-accent'
+                  : 'text-site-ink hover:bg-site-surface-soft hover:text-site-accent-text'
+              }`}
+            >
+              Kho nhạc dùng chung
+            </Link>
+            <Link
               href="/"
               className={`inline-flex min-h-[44px] items-center rounded-xl px-4 text-sm font-semibold text-site-muted transition hover:bg-site-surface-soft hover:text-site-accent-text ${FOCUS_RING}`}
             >
@@ -113,9 +124,20 @@ export function AdminPanelShell({ children }: AdminPanelShellProps) {
             <p className="text-sm font-medium text-site-muted">
               {isStudioRoute
                 ? 'Xưởng thiết kế mẫu thiệp và xem trước trực tiếp'
-                : 'Quản lý thiệp cưới, kho mẫu, bảng giá và yêu cầu khách hàng'}
+                : isMusicRoute
+                  ? 'Quản lý kho nhạc cưới dùng chung, nghe thử và chọn đoạn bắt đầu'
+                  : 'Quản lý thiệp cưới, kho mẫu, bảng giá và yêu cầu khách hàng'}
             </p>
             <div className="flex items-center gap-3">
+              {isMusicRoute ? (
+                <ButtonLink href="/admin" variant="secondary" size="sm">
+                  Về bảng điều khiển
+                </ButtonLink>
+              ) : (
+                <ButtonLink href="/admin/music" variant="secondary" size="sm">
+                  Kho nhạc dùng chung
+                </ButtonLink>
+              )}
               <ButtonLink
                 href={isStudioRoute ? '/admin' : '/admin/studio'}
                 variant="secondary"

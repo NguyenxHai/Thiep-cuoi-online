@@ -9,9 +9,9 @@ import {
 } from '@/config/font-registry';
 import { useGuestPersonalization } from '@/hooks/useGuestPersonalization';
 import { useInvitationAudio } from '@/hooks/useInvitationAudio';
-import { normalizeMusicConfig } from '@/validators/music.validator';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { AiDynamicTemplateConfig } from '@/types/ai-template.types';
+import type { MusicConfig } from '@/types/music.types';
 import type { WeddingEventDetail } from '@/types/wedding.types';
 import {
   parseGuestSideFromSearchString,
@@ -19,6 +19,7 @@ import {
 } from '@/utils/guest-personalization';
 import { MusicPlayerButton } from './MusicPlayerButton';
 import { SplashEnvelope } from './SplashEnvelope';
+import { UniversalAmbientEffect } from './UniversalAmbientEffect';
 import { WeddingVideoContext } from './WeddingVideoShowcase';
 import {
   buildWeddingThemeCssVars,
@@ -27,32 +28,51 @@ import {
 
 interface WeddingInvitationShellProps {
   payload: RenderedWeddingPayload;
+  musicConfig?: MusicConfig;
   guestName: string;
   preferredSide?: PreferredGuestSide;
   aiConfig?: AiDynamicTemplateConfig | null;
   showEnvelope?: boolean;
+  isStudioPreview?: boolean;
+  customEnvelope?: (helpers: {
+    primaryEvent: WeddingEventDetail;
+    resolvedGuestName: string;
+    resolvedSide: PreferredGuestSide;
+    isOpened: boolean;
+    onOpen: () => void;
+  }) => ReactNode;
   ambientOverlay?: ReactNode;
+  disableDefaultAmbient?: boolean;
+  hideDefaultMusicButton?: boolean;
   children: (helpers: {
     primaryEvent: WeddingEventDetail;
     resolvedGuestName: string;
     resolvedSide: PreferredGuestSide;
     isOpened: boolean;
     isIntroReady: boolean;
+    isPlaying: boolean;
+    hasMusic: boolean;
+    toggleMusic: () => void;
   }) => ReactNode;
 }
 
 /**
- * Khung bao bọc dùng chung cho cả 4 mẫu tĩnh và mẫu cấu hình động:
+ * Khung bao bọc dùng chung cho cả mẫu tĩnh và mẫu cấu hình động:
  * - Gắn tập biến CSS (--t-*) và AnimationProfileProvider ở cấp khung gốc.
  * - Kết nối Hook cá nhân hóa URL (?name=...&side=...) và Hook nhạc nền/màn hình chờ.
  */
 export function WeddingInvitationShell({
   payload,
+  musicConfig,
   guestName,
   preferredSide = null,
   aiConfig = null,
   showEnvelope = true,
+  isStudioPreview = false,
+  customEnvelope,
   ambientOverlay = null,
+  disableDefaultAmbient = false,
+  hideDefaultMusicButton = false,
   children,
 }: WeddingInvitationShellProps) {
   const { wedding, template, theme, sections } = payload;
@@ -104,17 +124,10 @@ export function WeddingInvitationShell({
 
   const layoutVariant = template.default_config?.layout_variant;
 
-  // Chuẩn hóa cấu hình âm thanh tự động tương thích ngược
-  const effectiveMusicConfig = useMemo(() => {
-    return normalizeMusicConfig(
-      wedding.custom_config?.music_config ?? {
-        music_url: wedding.music_url,
-        music_title: wedding.music_title,
-        show_music: sections.music,
-        autoplay_music: wedding.custom_config?.autoplay_music ?? true,
-      },
-    );
-  }, [wedding.custom_config, wedding.music_url, wedding.music_title, sections.music]);
+  // Nhận duy nhất musicConfig đã được giải mã tập trung từ Server
+  const effectiveMusicConfig = musicConfig ?? payload.music_config;
+  const isMusicEnabled =
+    sections.music && effectiveMusicConfig.mode !== 'none' && Boolean(effectiveMusicConfig.url);
 
   const {
     audioRef,
@@ -130,9 +143,8 @@ export function WeddingInvitationShell({
     handleTimeUpdate,
     handleEnded,
   } = useInvitationAudio({
-    musicUrl: effectiveMusicConfig.url,
     musicConfig: effectiveMusicConfig,
-    enabled: sections.music && effectiveMusicConfig.mode !== 'none',
+    enabled: isMusicEnabled,
     splashDurationMs:
       layoutVariant === 'love-letter-toast'
         ? 1750
@@ -145,6 +157,26 @@ export function WeddingInvitationShell({
           ? 750
           : 650,
   });
+
+  // Lắng nghe sự kiện STUDIO_PAUSE_AUDIO chỉ khi chạy trong chế độ xem trước của Xưởng thiết kế
+  useEffect(() => {
+    if (!isStudioPreview || typeof window === 'undefined') {
+      return undefined;
+    }
+
+    function handleStudioAudioMessage(event: MessageEvent<unknown>) {
+      if (event.origin !== window.location.origin) {
+        return;
+      }
+      const data = event.data as { type?: string } | null;
+      if (data?.type === 'STUDIO_PAUSE_AUDIO') {
+        pauseMusic();
+      }
+    }
+
+    window.addEventListener('message', handleStudioAudioMessage);
+    return () => window.removeEventListener('message', handleStudioAudioMessage);
+  }, [isStudioPreview, pauseMusic]);
 
   // Chỉ cho phép hiệu ứng phần mở đầu bắt đầu chạy sau khi phong bì đã mở (tránh chạy ngầm phía sau lớp phủ)
   const [isIntroReady, setIsIntroReady] = useState(false);
@@ -233,9 +265,18 @@ export function WeddingInvitationShell({
     ],
   );
 
+  const defaultProfileByCategory =
+    template.style_category === 'traditional'
+      ? 'romantic-scale'
+      : template.style_category === 'minimalist'
+        ? 'gentle-fade'
+        : 'editorial-slide';
+
   return (
     <WeddingThemeCssVarsProvider cssVars={cssVars} fontClassName={fontClassName}>
-      <AnimationProfileProvider profile={effectiveAiConfig?.animationProfile ?? 'editorial-slide'}>
+      <AnimationProfileProvider
+        profile={effectiveAiConfig?.animationProfile ?? defaultProfileByCategory}
+      >
         <WeddingVideoContext.Provider value={videoContextValue}>
           <div
           data-wedding-theme-root="true"
@@ -247,7 +288,15 @@ export function WeddingInvitationShell({
             fontFamily: 'var(--t-font-body)',
           }}
         >
-          {ambientOverlay}
+          {ambientOverlay ??
+            (!disableDefaultAmbient && (
+              <UniversalAmbientEffect
+                styleCategory={template.style_category}
+                layoutVariant={layoutVariant}
+                templateSlug={template.slug}
+                primaryColor={theme.primary_color}
+              />
+            ))}
 
           {sections.music && effectiveMusicConfig.mode !== 'none' && effectiveMusicConfig.url && (
             <audio
@@ -264,20 +313,30 @@ export function WeddingInvitationShell({
             />
           )}
 
-          {showEnvelope && isSplashMounted && (
-            <SplashEnvelope
-              groomName={wedding.groom_info.short_name}
-              brideName={wedding.bride_info.short_name}
-              guestName={resolvedGuestName}
-              solarDate={primaryEvent.solar_date}
-              lunarDate={primaryEvent.lunar_date}
-              openingEyebrow={effectiveAiConfig?.styleCopy.openingEyebrow}
-              theme={theme}
-              styleCategory={template.style_category}
-              layoutVariant={layoutVariant}
-              onOpen={openInvitation}
-            />
-          )}
+          {showEnvelope &&
+            isSplashMounted &&
+            (customEnvelope ? (
+              customEnvelope({
+                primaryEvent,
+                resolvedGuestName,
+                resolvedSide,
+                isOpened,
+                onOpen: openInvitation,
+              })
+            ) : (
+              <SplashEnvelope
+                groomName={wedding.groom_info.short_name}
+                brideName={wedding.bride_info.short_name}
+                guestName={resolvedGuestName}
+                solarDate={primaryEvent.solar_date}
+                lunarDate={primaryEvent.lunar_date}
+                openingEyebrow={effectiveAiConfig?.styleCopy.openingEyebrow}
+                theme={theme}
+                styleCategory={template.style_category}
+                layoutVariant={layoutVariant}
+                onOpen={openInvitation}
+              />
+            ))}
 
           <main className={!shouldLockScroll ? 'overflow-x-clip' : 'h-[100dvh] overflow-hidden'}>
             {children({
@@ -286,15 +345,16 @@ export function WeddingInvitationShell({
               resolvedSide,
               isOpened: effectiveOpened,
               isIntroReady: effectiveIntroReady,
+              isPlaying,
+              hasMusic: isMusicEnabled,
+              toggleMusic,
             })}
           </main>
 
-          {effectiveOpened && sections.music && effectiveMusicConfig.mode !== 'none' && (
+          {!hideDefaultMusicButton && effectiveOpened && isMusicEnabled && (
             <MusicPlayerButton
               isPlaying={isPlaying}
-              musicTitle={effectiveMusicConfig.title || wedding.music_title}
               musicConfig={effectiveMusicConfig}
-              mode={effectiveMusicConfig.mode}
               theme={theme}
               onToggle={toggleMusic}
               hidden={isTypingOrKeyboardOpen}

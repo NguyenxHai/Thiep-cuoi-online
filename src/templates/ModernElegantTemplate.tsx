@@ -1,5 +1,6 @@
 'use client';
 
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { AlbumLightboxGallery } from '@/components/wedding/AlbumLightboxGallery';
 import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
 import { CountdownTimer } from '@/components/wedding/CountdownTimer';
@@ -32,70 +33,87 @@ export function ModernElegantTemplate({
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => (
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => (
         <div>
           {/* Phần mở đầu phong cách tạp chí */}
           <header className="px-4 pb-14 pt-10 sm:pt-14">
             <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-12">
               <div className="md:col-span-6 text-center md:text-left">
-                <p
-                  className="text-xs uppercase tracking-[0.28em]"
-                  style={{ color: theme.primary_color }}
-                >
-                  Save The Date - {formatVietnamSolarDateDisplay(primaryEvent.solar_date)}
-                </p>
-
-                <h1
-                  className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl"
-                  style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
-                >
-                  {wedding.groom_info.short_name}
-                  <span
-                    className="my-1 block text-2xl font-normal italic sm:text-3xl"
-                    style={{ color: theme.primary_color }}
-                  >
-                    &amp;
-                  </span>
-                  {wedding.bride_info.short_name}
-                </h1>
-
-                <div
-                  className="mt-7 rounded-2xl border p-5"
-                  style={{
-                    borderColor: `${theme.primary_color}30`,
-                    backgroundColor: `${theme.secondary_color}65`,
-                  }}
-                >
-                  <p className="text-xs uppercase tracking-[0.2em] opacity-70">
-                    Trân trọng kính mời
-                  </p>
+                <ScrollReveal variant="text-reveal" ready={isIntroReady} requireScroll={false}>
                   <p
-                    className="mt-1.5 break-words text-xl font-semibold"
+                    className="text-xs uppercase tracking-[0.28em]"
                     style={{ color: theme.primary_color }}
                   >
-                    {resolvedGuestName}
+                    Save The Date - {formatVietnamSolarDateDisplay(primaryEvent.solar_date)}
                   </p>
-                  {wedding.custom_config.invitation_quote && (
-                    <p className="mt-2.5 text-sm leading-relaxed opacity-80">
-                      {wedding.custom_config.invitation_quote}
+
+                  <h1
+                    className="mt-4 text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl"
+                    style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
+                  >
+                    {wedding.groom_info.short_name}
+                    <span
+                      className="my-1 block text-2xl font-normal italic sm:text-3xl"
+                      style={{ color: theme.primary_color }}
+                    >
+                      &amp;
+                    </span>
+                    {wedding.bride_info.short_name}
+                  </h1>
+                </ScrollReveal>
+
+                <ScrollReveal
+                  variant="slide-up"
+                  delayMs={120}
+                  ready={isIntroReady}
+                  requireScroll={false}
+                >
+                  <div
+                    className="mt-7 rounded-2xl border p-5"
+                    style={{
+                      borderColor: `${theme.primary_color}30`,
+                      backgroundColor: `${theme.secondary_color}65`,
+                    }}
+                  >
+                    <p className="text-xs uppercase tracking-[0.2em] opacity-70">
+                      Trân trọng kính mời
                     </p>
-                  )}
-                </div>
+                    <p
+                      className="mt-1.5 break-words text-xl font-semibold"
+                      style={{ color: theme.primary_color }}
+                    >
+                      {resolvedGuestName}
+                    </p>
+                    {wedding.custom_config.invitation_quote && (
+                      <p className="mt-2.5 text-sm leading-relaxed opacity-80">
+                        {wedding.custom_config.invitation_quote}
+                      </p>
+                    )}
+                  </div>
+                </ScrollReveal>
               </div>
 
               <div className="md:col-span-6">
                 {wedding.cover_image_url && (
-                  <div className="relative overflow-hidden rounded-[2rem] border border-black/5 shadow-xl">
-                    <img
-                      src={wedding.cover_image_url}
-                      alt={`${wedding.groom_info.short_name} và ${wedding.bride_info.short_name}`}
-                      decoding="async"
-                      className="aspect-[4/5] w-full object-cover"
-                    />
-                  </div>
+                  <ScrollReveal
+                    variant="scale-pop"
+                    delayMs={80}
+                    ready={isIntroReady}
+                    requireScroll={false}
+                  >
+                    <div className="relative overflow-hidden rounded-[2rem] border border-black/5 shadow-xl">
+                      <img
+                        src={wedding.cover_image_url}
+                        alt={`${wedding.groom_info.short_name} và ${wedding.bride_info.short_name}`}
+                        decoding="async"
+                        className="aspect-[4/5] w-full object-cover"
+                      />
+                    </div>
+                  </ScrollReveal>
                 )}
               </div>
             </div>
@@ -107,62 +125,68 @@ export function ModernElegantTemplate({
             style={{ backgroundColor: `${theme.secondary_color}55` }}
           >
             <div className="mx-auto max-w-5xl">
-              <div className="text-center">
-                <p
-                  className="text-xs uppercase tracking-[0.26em]"
-                  style={{ color: theme.primary_color }}
-                >
-                  Nhân vật chính
-                </p>
-                <h2
-                  className="mt-2 text-2xl font-semibold sm:text-3xl"
-                  style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
-                >
-                  Chú Rể &amp; Cô Dâu
-                </h2>
-              </div>
+              <ScrollReveal variant="text-reveal" ready={isIntroReady}>
+                <div className="text-center">
+                  <p
+                    className="text-xs uppercase tracking-[0.26em]"
+                    style={{ color: theme.primary_color }}
+                  >
+                    Nhân vật chính
+                  </p>
+                  <h2
+                    className="mt-2 text-2xl font-semibold sm:text-3xl"
+                    style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
+                  >
+                    Chú Rể &amp; Cô Dâu
+                  </h2>
+                </div>
+              </ScrollReveal>
 
               <div className="mt-10 grid gap-8 md:grid-cols-2">
                 {[
                   { label: 'Chú rể', profile: wedding.groom_info },
                   { label: 'Cô dâu', profile: wedding.bride_info },
-                ].map(({ label, profile }) => (
-                  <div
+                ].map(({ label, profile }, idx) => (
+                  <ScrollReveal
                     key={label}
-                    className="flex flex-col items-center rounded-2xl bg-white p-7 text-center shadow-sm"
+                    variant={idx === 0 ? 'slide-left' : 'slide-right'}
+                    delayMs={idx * 100}
+                    ready={isIntroReady}
                   >
-                    {profile.avatar_url && (
-                      <img
-                        src={profile.avatar_url}
-                        alt={profile.full_name}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-36 w-36 rounded-full border-4 object-cover shadow"
-                        style={{ borderColor: theme.secondary_color }}
-                      />
-                    )}
-                    <p
-                      className="mt-5 text-xs uppercase tracking-[0.2em]"
-                      style={{ color: theme.primary_color }}
-                    >
-                      {label}
-                      {profile.birth_order ? ` - ${profile.birth_order}` : ''}
-                    </p>
-                    <h3
-                      className="mt-1.5 text-2xl font-semibold"
-                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
-                    >
-                      {profile.full_name}
-                    </h3>
-                    {profile.bio && (
-                      <p className="mt-3 text-sm leading-relaxed opacity-75">{profile.bio}</p>
-                    )}
-                    <div className="mt-5 w-full border-t border-black/10 pt-4 text-xs leading-relaxed opacity-80">
-                      {profile.father_name && <p>Con ông: {profile.father_name}</p>}
-                      {profile.mother_name && <p>Con bà: {profile.mother_name}</p>}
-                      {profile.family_address && <p className="mt-1">{profile.family_address}</p>}
+                    <div className="flex h-full flex-col items-center rounded-2xl bg-white p-7 text-center shadow-sm">
+                      {profile.avatar_url && (
+                        <img
+                          src={profile.avatar_url}
+                          alt={profile.full_name}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-36 w-36 rounded-full border-4 object-cover shadow"
+                          style={{ borderColor: theme.secondary_color }}
+                        />
+                      )}
+                      <p
+                        className="mt-5 text-xs uppercase tracking-[0.2em]"
+                        style={{ color: theme.primary_color }}
+                      >
+                        {label}
+                        {profile.birth_order ? ` - ${profile.birth_order}` : ''}
+                      </p>
+                      <h3
+                        className="mt-1.5 text-2xl font-semibold"
+                        style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
+                      >
+                        {profile.full_name}
+                      </h3>
+                      {profile.bio && (
+                        <p className="mt-3 text-sm leading-relaxed opacity-75">{profile.bio}</p>
+                      )}
+                      <div className="mt-5 w-full border-t border-black/10 pt-4 text-xs leading-relaxed opacity-80">
+                        {profile.father_name && <p>Con ông: {profile.father_name}</p>}
+                        {profile.mother_name && <p>Con bà: {profile.mother_name}</p>}
+                        {profile.family_address && <p className="mt-1">{profile.family_address}</p>}
+                      </div>
                     </div>
-                  </div>
+                  </ScrollReveal>
                 ))}
               </div>
             </div>
@@ -172,56 +196,62 @@ export function ModernElegantTemplate({
           {sections.love_story && (
             <section className="py-14 px-4">
               <div className="mx-auto max-w-4xl">
-                <div className="text-center">
-                  <p
-                    className="text-xs uppercase tracking-[0.26em]"
-                    style={{ color: theme.primary_color }}
-                  >
-                    Hành trình yêu thương
-                  </p>
-                  <h2
-                    className="mt-2 text-2xl font-semibold sm:text-3xl"
-                    style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
-                  >
-                    Câu Chuyện Tình Yêu
-                  </h2>
-                </div>
+                <ScrollReveal variant="text-reveal" ready={isIntroReady}>
+                  <div className="text-center">
+                    <p
+                      className="text-xs uppercase tracking-[0.26em]"
+                      style={{ color: theme.primary_color }}
+                    >
+                      Hành trình yêu thương
+                    </p>
+                    <h2
+                      className="mt-2 text-2xl font-semibold sm:text-3xl"
+                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
+                    >
+                      Câu Chuyện Tình Yêu
+                    </h2>
+                  </div>
+                </ScrollReveal>
 
                 <div className="mt-10 space-y-8">
                   {wedding.love_story.map((story, idx) => (
-                    <div
+                    <ScrollReveal
                       key={`${story.date}-${idx}`}
-                      className="grid items-center gap-6 rounded-2xl border border-black/5 bg-white p-5 shadow-sm sm:grid-cols-12 sm:p-6"
+                      variant={idx % 2 === 0 ? 'slide-left' : 'slide-right'}
+                      delayMs={Math.min(idx * 80, 240)}
+                      ready={isIntroReady}
                     >
-                      {story.image_url && (
-                        <div className="sm:col-span-5">
-                          <img
-                            src={story.image_url}
-                            alt={story.title}
-                            loading="lazy"
-                            decoding="async"
-                            className="aspect-[4/3] w-full rounded-xl object-cover"
-                          />
+                      <div className="grid items-center gap-6 rounded-2xl border border-black/5 bg-white p-5 shadow-sm sm:grid-cols-12 sm:p-6">
+                        {story.image_url && (
+                          <div className="sm:col-span-5">
+                            <img
+                              src={story.image_url}
+                              alt={story.title}
+                              loading="lazy"
+                              decoding="async"
+                              className="aspect-[4/3] w-full rounded-xl object-cover"
+                            />
+                          </div>
+                        )}
+                        <div className={story.image_url ? 'sm:col-span-7' : 'sm:col-span-12'}>
+                          <p
+                            className="text-xs font-semibold uppercase tracking-[0.2em]"
+                            style={{ color: theme.primary_color }}
+                          >
+                            {story.date}
+                          </p>
+                          <h3
+                            className="mt-2 text-xl font-semibold"
+                            style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
+                          >
+                            {story.title}
+                          </h3>
+                          <p className="mt-2.5 text-sm leading-relaxed opacity-80">
+                            {story.description}
+                          </p>
                         </div>
-                      )}
-                      <div className={story.image_url ? 'sm:col-span-7' : 'sm:col-span-12'}>
-                        <p
-                          className="text-xs font-semibold uppercase tracking-[0.2em]"
-                          style={{ color: theme.primary_color }}
-                        >
-                          {story.date}
-                        </p>
-                        <h3
-                          className="mt-2 text-xl font-semibold"
-                          style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
-                        >
-                          {story.title}
-                        </h3>
-                        <p className="mt-2.5 text-sm leading-relaxed opacity-80">
-                          {story.description}
-                        </p>
                       </div>
-                    </div>
+                    </ScrollReveal>
                   ))}
                 </div>
               </div>
@@ -237,6 +267,8 @@ export function ModernElegantTemplate({
                 ceremonyLabel={`${primaryEvent.ceremony_name} (${formatVietnamSolarDateDisplay(primaryEvent.solar_date)})`}
                 theme={theme}
                 styleCategory={template.style_category}
+                revealOnScroll
+                revealReady={isIntroReady}
               />
               <CalendarHighlight
                 solarDate={primaryEvent.solar_date}
@@ -244,6 +276,8 @@ export function ModernElegantTemplate({
                 ceremonyTitle={primaryEvent.ceremony_name}
                 theme={theme}
                 styleCategory={template.style_category}
+                revealOnScroll
+                revealReady={isIntroReady}
               />
             </div>
           )}
@@ -256,6 +290,8 @@ export function ModernElegantTemplate({
             theme={theme}
             styleCategory={template.style_category}
             preferredSide={resolvedSide}
+            revealOnScroll
+            revealReady={isIntroReady}
           />
 
           {/* Lịch trình & Trang phục gợi ý */}
@@ -267,6 +303,8 @@ export function ModernElegantTemplate({
                 theme={theme}
                 styleCategory={template.style_category}
                 preferredSide={resolvedSide}
+                revealOnScroll
+                revealReady={isIntroReady}
               />
             </div>
           )}
@@ -277,6 +315,8 @@ export function ModernElegantTemplate({
               photos={sorted_album}
               theme={theme}
               styleCategory={template.style_category}
+              revealOnScroll
+              revealReady={isIntroReady}
             />
           )}
 
@@ -288,6 +328,8 @@ export function ModernElegantTemplate({
                 theme={theme}
                 styleCategory={template.style_category}
                 preferredSide={resolvedSide}
+                revealOnScroll
+                revealReady={isIntroReady}
               />
             </div>
           )}
@@ -303,14 +345,18 @@ export function ModernElegantTemplate({
               canSubmit={sections.can_submit_rsvp}
               theme={theme}
               styleCategory={template.style_category}
+              revealOnScroll
+              revealReady={isIntroReady}
             />
           )}
 
           <footer className="border-t border-black/10 py-10 text-center text-xs opacity-70">
-            <p>
-              {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name} - Trân trọng
-              cảm ơn
-            </p>
+            <ScrollReveal variant="text-reveal" ready={isIntroReady}>
+              <p>
+                {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name} - Trân trọng
+                cảm ơn
+              </p>
+            </ScrollReveal>
           </footer>
         </div>
       )}

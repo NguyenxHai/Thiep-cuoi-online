@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
 import { CountdownTimer } from '@/components/wedding/CountdownTimer';
 import {
@@ -15,6 +16,7 @@ import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationSh
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface TrangXamNoDoTemplateProps {
   payload: RenderedWeddingPayload;
@@ -83,28 +85,29 @@ export function TrangXamNoDoTemplate({
   const groomFullName = wedding.groom_info.full_name;
   const brideFullName = wedding.bride_info.full_name;
 
-  const heroImage = wedding.cover_image_url || '/templates/trang-xam-no-do/images/img_26.jpeg';
+  const heroImage = resolveCuratedHeroPhoto(
+    wedding.cover_image_url,
+    '/templates/trang-xam-no-do/images/img_26.jpeg',
+  );
 
-  const albumImages: string[] =
-    wedding.album_urls && wedding.album_urls.length > 0
-      ? wedding.album_urls
-          .map((photo) => (typeof photo === 'string' ? photo : photo?.url))
-          .filter((u): u is string => typeof u === 'string' && u.length > 0)
-      : DEFAULT_ALBUM_PHOTOS;
+  const albumImages = resolveCuratedAlbumPhotos(
+    wedding.cover_image_url,
+    wedding.album_urls ?? [],
+    DEFAULT_ALBUM_PHOTOS,
+  );
 
   const endingPhoto: string =
     albumImages[albumImages.length - 1] ||
-    wedding.cover_image_url ||
     heroImage;
 
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const weddingContent = (
           <div
             className="txnd-root relative min-h-screen text-[#212529] selection:bg-[#D32F2F] selection:text-white"
@@ -149,7 +152,7 @@ export function TrangXamNoDoTemplate({
                 </p>
 
                 {/* Tên cô dâu chú rể phong cách chữ hoa thanh mảnh */}
-                <div className="my-4 space-y-1">
+                <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal" className="my-4 space-y-1">
                   <h1 className="text-3xl font-normal tracking-wider text-[#212529] sm:text-4xl">
                     {groomFullName}
                   </h1>
@@ -157,10 +160,16 @@ export function TrangXamNoDoTemplate({
                   <h1 className="text-3xl font-normal tracking-wider text-[#212529] sm:text-4xl">
                     {brideFullName}
                   </h1>
-                </div>
+                </ScrollReveal>
 
                 {/* Khung ảnh vòm Studio phong cách Hàn Quốc */}
-                <div className="txnd-arch relative mx-auto my-6 aspect-[3/4] w-full max-w-[340px] overflow-hidden border-4 border-white shadow-xl ring-1 ring-black/5">
+                <ScrollReveal
+                  ready={isIntroReady}
+                  requireScroll={false}
+                  delayMs={110}
+                  variant="scale-pop"
+                  className="txnd-arch relative mx-auto my-6 aspect-[3/4] w-full max-w-[340px] overflow-hidden border-4 border-white shadow-xl ring-1 ring-black/5"
+                >
                   <Image
                     src={heroImage}
                     alt="Ảnh cưới studio"
@@ -178,7 +187,7 @@ export function TrangXamNoDoTemplate({
                       className="h-auto w-full object-contain filter drop-shadow"
                     />
                   </div>
-                </div>
+                </ScrollReveal>
 
                 {/* Ngày tháng cưới thanh lịch */}
                 <div className="my-4 flex items-center justify-center gap-3 text-xs tracking-widest text-[#495057]">
@@ -188,7 +197,13 @@ export function TrangXamNoDoTemplate({
                 </div>
 
                 {/* Khung mời khách trân trọng */}
-                <div className="mx-auto mt-6 max-w-[340px] rounded-2xl border border-[#E9ECEF] bg-[#F8F9FA] p-4 text-[#212529] shadow-sm">
+                <ScrollReveal
+                  ready={isIntroReady}
+                  requireScroll={false}
+                  delayMs={180}
+                  variant="slide-up"
+                  className="mx-auto mt-6 max-w-[340px] rounded-2xl border border-[#E9ECEF] bg-[#F8F9FA] p-4 text-[#212529] shadow-sm"
+                >
                   <p className="text-xs uppercase tracking-wider text-[#6C757D]">
                     Thư mời tiệc cưới
                   </p>
@@ -198,12 +213,12 @@ export function TrangXamNoDoTemplate({
                   <p className="mt-1 text-xs text-[#6C757D]">
                     Rất hân hạnh được đón tiếp bạn trong ngày vui của chúng mình
                   </p>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* 2. SECTION ANNOUNCEMENT: LỜI NGỎ & BÁO TIN MỪNG */}
               <section id="announcement" className="relative bg-[#F8F9FA] px-6 py-12 text-center">
-                <div className="mx-auto max-w-sm rounded-2xl border border-[#E9ECEF] bg-white p-6 shadow-sm">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="mx-auto max-w-sm rounded-2xl border border-[#E9ECEF] bg-white p-6 shadow-sm">
                   {/* Nơ đỏ trang trí tiêu đề */}
                   <div className="mx-auto mb-2 h-7 w-12">
                     <Image
@@ -231,12 +246,12 @@ export function TrangXamNoDoTemplate({
                     Sau những ngày tháng cùng sẻ chia và gắn kết, chúng mình quyết định bước tiếp cùng nhau
                     trên con đường phía trước với tư cách là vợ chồng.
                   </p>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* 3. SECTION COUPLE: CHÚ RỂ & CÔ DÂU */}
               <section id="couple" className="relative bg-[#FFFFFF] px-6 py-12">
-                <div className="text-center">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#6C757D]">
                     Cô Dâu &amp; Chú Rể
                   </p>
@@ -244,11 +259,11 @@ export function TrangXamNoDoTemplate({
                     Cặp Đôi
                   </h2>
                   <div className="mx-auto my-3 h-[1px] w-12 bg-[#D32F2F]" />
-                </div>
+                </ScrollReveal>
 
                 <div className="mt-8 grid grid-cols-2 gap-4">
                   {/* Chú rể */}
-                  <div className="rounded-2xl border border-[#E9ECEF] bg-[#F8F9FA] p-3 text-center shadow-sm">
+                  <ScrollReveal ready={isIntroReady} variant="slide-left" className="rounded-2xl border border-[#E9ECEF] bg-[#F8F9FA] p-3 text-center shadow-sm">
                     <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-gray-100">
                       <Image
                         src={albumImages[0] || heroImage}
@@ -266,10 +281,10 @@ export function TrangXamNoDoTemplate({
                         {wedding.groom_info.birth_order || 'Trưởng Nam'}
                       </p>
                     </div>
-                  </div>
+                  </ScrollReveal>
 
                   {/* Cô dâu */}
-                  <div className="rounded-2xl border border-[#E9ECEF] bg-[#F8F9FA] p-3 text-center shadow-sm">
+                  <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="rounded-2xl border border-[#E9ECEF] bg-[#F8F9FA] p-3 text-center shadow-sm">
                     <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-gray-100">
                       <Image
                         src={albumImages[1] || heroImage}
@@ -287,14 +302,14 @@ export function TrangXamNoDoTemplate({
                         {wedding.bride_info.birth_order || 'Út Nữ'}
                       </p>
                     </div>
-                  </div>
+                  </ScrollReveal>
                 </div>
               </section>
 
               {/* 4. SECTION FAMILY: THÔNG TIN HAI NHÀ */}
               <section id="family-info" className="relative bg-[#F8F9FA] px-6 py-10">
                 <div className="rounded-2xl border border-[#E9ECEF] bg-white p-6 shadow-sm">
-                  <div className="text-center">
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                     <p className="text-xs uppercase tracking-[0.2em] text-[#6C757D]">
                       Thông Tin Hai Họ
                     </p>
@@ -302,11 +317,11 @@ export function TrangXamNoDoTemplate({
                       Đại Diện Gia Đình
                     </h2>
                     <div className="mx-auto my-3 h-[1px] w-12 bg-[#D32F2F]" />
-                  </div>
+                  </ScrollReveal>
 
                   <div className="mt-6 grid grid-cols-2 gap-4 text-left">
                     {/* Nhà trai */}
-                    <div className="rounded-xl border border-[#E9ECEF] bg-[#F8F9FA] p-3.5">
+                    <ScrollReveal ready={isIntroReady} variant="slide-left" className="rounded-xl border border-[#E9ECEF] bg-[#F8F9FA] p-3.5">
                       <p className="text-xs font-bold uppercase tracking-wider text-[#D32F2F]">
                         Nhà Trai
                       </p>
@@ -319,10 +334,10 @@ export function TrangXamNoDoTemplate({
                       <p className="mt-1 text-[11px] text-[#6C757D]">
                         {wedding.groom_event.address}
                       </p>
-                    </div>
+                    </ScrollReveal>
 
                     {/* Nhà gái */}
-                    <div className="rounded-xl border border-[#E9ECEF] bg-[#F8F9FA] p-3.5">
+                    <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="rounded-xl border border-[#E9ECEF] bg-[#F8F9FA] p-3.5">
                       <p className="text-xs font-bold uppercase tracking-wider text-[#D32F2F]">
                         Nhà Gái
                       </p>
@@ -335,7 +350,7 @@ export function TrangXamNoDoTemplate({
                       <p className="mt-1 text-[11px] text-[#6C757D]">
                         {wedding.bride_event.address}
                       </p>
-                    </div>
+                    </ScrollReveal>
                   </div>
                 </div>
               </section>
@@ -359,6 +374,8 @@ export function TrangXamNoDoTemplate({
                       ceremonyTitle={primaryEvent.ceremony_name}
                       theme={theme}
                       styleCategory={template.style_category}
+                      revealOnScroll
+                      revealReady={isIntroReady}
                     />
                   </div>
 
@@ -370,6 +387,8 @@ export function TrangXamNoDoTemplate({
                       ceremonyLabel={primaryEvent.ceremony_name}
                       theme={theme}
                       styleCategory={template.style_category}
+                      revealOnScroll
+                      revealReady={isIntroReady}
                     />
                   </div>
                 </div>
@@ -377,7 +396,7 @@ export function TrangXamNoDoTemplate({
 
               {/* 6. SECTION EVENTS: SỰ KIỆN CƯỚI & BẢN ĐỒ CHỈ ĐƯỜNG */}
               <section id="events" className="relative bg-[#F8F9FA] px-6 py-12">
-                <div className="text-center">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#6C757D]">
                     Địa Điểm Tổ Chức
                   </p>
@@ -385,7 +404,7 @@ export function TrangXamNoDoTemplate({
                     Sự Kiện Cưới &amp; Chỉ Đường
                   </h2>
                   <div className="mx-auto my-3 h-[1px] w-12 bg-[#D32F2F]" />
-                </div>
+                </ScrollReveal>
 
                 <div className="mt-6">
                   <EventsAndMapSection
@@ -395,6 +414,8 @@ export function TrangXamNoDoTemplate({
                     theme={theme}
                     styleCategory={template.style_category}
                     preferredSide={resolvedSide}
+                    revealOnScroll
+                    revealReady={isIntroReady}
                   />
                 </div>
               </section>
@@ -402,7 +423,7 @@ export function TrangXamNoDoTemplate({
               {/* 7. SECTION TIMELINE: LỊCH TRÌNH NGÀY CƯỚI */}
               <section id="timeline" className="relative bg-[#FFFFFF] px-6 py-12">
                 <div className="rounded-2xl border border-[#E9ECEF] bg-[#F8F9FA] p-6 shadow-sm">
-                  <div className="text-center">
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                     <p className="text-xs uppercase tracking-[0.2em] text-[#6C757D]">
                       Chương Trình
                     </p>
@@ -410,12 +431,15 @@ export function TrangXamNoDoTemplate({
                       Lịch Trình Tiệc Cưới
                     </h2>
                     <div className="mx-auto my-3 h-[1px] w-12 bg-[#D32F2F]" />
-                  </div>
+                  </ScrollReveal>
 
                   <div className="mt-6 space-y-4">
                     {WEDDING_TIMELINE_ITEMS.map((item, idx) => (
-                      <div
+                      <ScrollReveal
                         key={idx}
+                        ready={isIntroReady}
+                        delayMs={idx * 65}
+                        variant="slide-up"
                         className="flex items-center gap-4 rounded-xl border border-[#E9ECEF] bg-white p-3.5 transition hover:border-[#D32F2F]/50 shadow-sm"
                       >
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#D32F2F] text-xs font-bold text-white shadow-sm">
@@ -429,7 +453,7 @@ export function TrangXamNoDoTemplate({
                             {item.desc}
                           </p>
                         </div>
-                      </div>
+                      </ScrollReveal>
                     ))}
                   </div>
                 </div>
@@ -437,7 +461,7 @@ export function TrangXamNoDoTemplate({
 
               {/* 8. SECTION DRESS CODE: TRANG PHỤC GỢI Ý */}
               <section id="dress-code" className="relative bg-[#F8F9FA] px-6 py-10 text-center">
-                <div className="rounded-2xl border border-[#E9ECEF] bg-white p-6 shadow-sm">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-2xl border border-[#E9ECEF] bg-white p-6 shadow-sm">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#6C757D]">
                     Trang Phục Gợi Ý
                   </p>
@@ -459,15 +483,15 @@ export function TrangXamNoDoTemplate({
                       </div>
                     ))}
                   </div>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* 9. VIDEO SHOWCASE (NẾU ĐƯỢC BẬT) */}
-              <WeddingVideoShowcase theme={theme} />
+              <WeddingVideoShowcase theme={theme} revealOnScroll revealReady={isIntroReady} />
 
               {/* 10. SECTION ALBUM: BỘ SƯU TẬP STUDIO */}
               <section id="album" className="relative bg-[#FFFFFF] px-6 py-12 text-center">
-                <div className="text-center">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                   <div className="mx-auto mb-2 h-7 w-12">
                     <Image
                       src="/templates/trang-xam-no-do/images/img_11.png"
@@ -484,22 +508,28 @@ export function TrangXamNoDoTemplate({
                     Album Ảnh Cưới
                   </h2>
                   <div className="mx-auto my-3 h-[1px] w-12 bg-[#D32F2F]" />
-                </div>
+                </ScrollReveal>
 
                 <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {albumImages.map((url, index) => (
-                    <div
+                    <ScrollReveal
                       key={index}
-                      onClick={() => setSelectedPhotoIndex(index)}
-                      className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-xl border border-[#E9ECEF] bg-gray-100 shadow-sm"
+                      ready={isIntroReady}
+                      delayMs={(index % 3) * 80}
+                      variant="scale-pop"
                     >
-                      <Image
-                        src={url}
-                        alt={`Ảnh studio ${index + 1}`}
-                        fill
-                        className="object-cover transition duration-300 group-hover:scale-105"
-                      />
-                    </div>
+                      <div
+                        onClick={() => setSelectedPhotoIndex(index)}
+                        className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-xl border border-[#E9ECEF] bg-gray-100 shadow-sm"
+                      >
+                        <Image
+                          src={url}
+                          alt={`Ảnh studio ${index + 1}`}
+                          fill
+                          className="object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                    </ScrollReveal>
                   ))}
                 </div>
 
@@ -552,6 +582,8 @@ export function TrangXamNoDoTemplate({
                         theme={theme}
                         styleCategory={template.style_category}
                         preferredSide={resolvedSide}
+                        revealOnScroll
+                        revealReady={isIntroReady}
                       />
                     </div>
                   </div>
@@ -570,19 +602,21 @@ export function TrangXamNoDoTemplate({
                   theme={theme}
                   styleCategory={template.style_category}
                   sectionTitle="Sổ Lưu Bút & Xác Nhận Tham Dự"
+                  revealOnScroll
+                  revealReady={isIntroReady}
                 />
               </section>
 
               {/* 13. LỜI CẢM ƠN KẾT THIỆP */}
               <footer className="relative bg-[#212529] px-6 py-14 text-center text-white">
-                <div className="relative mx-auto aspect-[3/4] w-full max-w-[220px] overflow-hidden rounded-xl border-2 border-white/20 shadow-xl">
+                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mx-auto aspect-[3/4] w-full max-w-[220px] overflow-hidden rounded-xl border-2 border-white/20 shadow-xl">
                   <Image
                     src={endingPhoto}
                     alt="Lời cảm ơn"
                     fill
                     className="object-cover"
                   />
-                </div>
+                </ScrollReveal>
 
                 <div className="mx-auto mt-6 h-8 w-14">
                   <Image

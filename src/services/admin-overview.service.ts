@@ -18,6 +18,7 @@ import { toPublicWishDto } from '@/repositories/wish.repository';
 import {
   isSupabaseConfigured,
   loadEffectivePricingPackageList,
+  resolveInvitationMusic,
 } from '@/services/wedding-data-loader';
 import {
   buildRenderedWeddingPayload,
@@ -209,11 +210,28 @@ export async function loadAdminStudioPreviewPayload(options: {
     (wish): wish is PublicWishDto => wish !== null,
   );
 
+  const previewBaseWedding = {
+    ...MOCK_WEDDING_PHUONG_HUAN,
+    template_id: dynamicPreviewTemplate.id,
+    template_config_snapshot: null,
+  };
+  const resolvedMusic = await resolveInvitationMusic({
+    wedding: previewBaseWedding,
+    template: dynamicPreviewTemplate,
+    preferTemplateMusic: true,
+  });
+
   return buildRenderedWeddingPayload(
     {
-      ...MOCK_WEDDING_PHUONG_HUAN,
-      template_id: dynamicPreviewTemplate.id,
-      template_config_snapshot: null,
+      ...previewBaseWedding,
+      music_url: resolvedMusic.url,
+      music_title: resolvedMusic.title || null,
+      custom_config: {
+        ...previewBaseWedding.custom_config,
+        music_config: resolvedMusic,
+        show_music: resolvedMusic.mode !== 'none' && Boolean(resolvedMusic.url),
+        autoplay_music: resolvedMusic.autoplayOnOpen,
+      },
     },
     dynamicPreviewTemplate,
     visibleWishes.slice(0, 20),
@@ -224,5 +242,6 @@ export async function loadAdminStudioPreviewPayload(options: {
       total_pages: Math.max(1, Math.ceil(visibleWishes.length / 20)),
       has_more: visibleWishes.length > 20,
     },
+    resolvedMusic,
   );
 }

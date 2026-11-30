@@ -1,5 +1,6 @@
 'use client';
 
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { SmoothScrollLink } from '@/components/shared/SmoothScrollLink';
 import { BurgundyCoverflowAlbum } from '@/components/wedding/BurgundyCoverflowAlbum';
 import {
@@ -245,10 +246,11 @@ export function MinimalismBurgundyTemplate({
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const ceremonyEvent = wedding.groom_event;
         const receptionEvent = primaryEvent;
         const ceremonyParts = parseVietnamDateParts(ceremonyEvent.solar_date);
@@ -310,22 +312,24 @@ export function MinimalismBurgundyTemplate({
               >
                 <BurgundyCastleWatermark className="left-1/2 top-[24%] w-[155%] -translate-x-1/2" />
 
-                <p
-                  className="relative z-10 text-[15px] font-semibold uppercase tracking-[0.2em] text-[#590310] sm:text-[17px]"
-                  style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
-                >
-                  Save The Date
-                </p>
+                <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal" className="relative z-10">
+                  <p
+                    className="text-[15px] font-semibold uppercase tracking-[0.2em] text-[#590310] sm:text-[17px]"
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                  >
+                    Save The Date
+                  </p>
+                </ScrollReveal>
 
-                <div className="relative z-10 mt-14 w-full sm:mt-16">
+                <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={100} variant="scale-pop" className="relative z-10 mt-14 w-full sm:mt-16">
                   <BurgundyPocketEnvelope
                     photoUrl={heroPhotoUrl}
                     altText={`Ảnh cưới ${coupleTitle}`}
                   />
-                </div>
+                </ScrollReveal>
 
                 {/* Tên cặp đôi font Serif hoàng gia cổ điển */}
-                <div className="relative z-10 mt-12 flex flex-col items-center gap-2 sm:mt-14">
+                <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={180} variant="text-reveal" className="relative z-10 mt-12 flex flex-col items-center gap-2 sm:mt-14">
                   <p
                     className="text-[clamp(32px,8vw,44px)] font-serif font-medium tracking-[0.03em] leading-tight text-[#511419]"
                     style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", Times, serif' }}
@@ -345,7 +349,7 @@ export function MinimalismBurgundyTemplate({
                   >
                     {wedding.bride_info.short_name}
                   </p>
-                </div>
+                </ScrollReveal>
               </header>
 
               {/* 2. THẺ ĐỎ ĐẬM 1: THÔNG TIN LỄ CƯỚI */}
@@ -364,19 +368,21 @@ export function MinimalismBurgundyTemplate({
                   <BurgundyPaperGrainOverlay opacity={0.16} roundedClass="rounded-[16px]" />
 
                   <div className="relative z-10 flex flex-col items-center gap-6">
-                    <h2
-                      className="text-[20px] font-bold uppercase tracking-[0.12em] text-[#FAF2EB]"
-                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
-                    >
-                      Thông Tin Lễ Cưới
-                    </h2>
+                    <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                      <h2
+                        className="text-[20px] font-bold uppercase tracking-[0.12em] text-[#FAF2EB]"
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                      >
+                        Thông Tin Lễ Cưới
+                      </h2>
+                    </ScrollReveal>
 
                     {/* Hai họ song song với đường kẻ dọc mảnh */}
                     <div
                       className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-x-5 text-center text-[#FAF2EB]"
                       style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                     >
-                      <div className="space-y-0.5">
+                      <ScrollReveal ready={isIntroReady} variant="slide-left" className="space-y-0.5">
                         <p className="text-[11px] text-[#FAF2EB]/70">Ông Bà</p>
                         <p className="text-[13px] font-semibold">
                           {wedding.groom_info.father_name || 'Thân phụ Nhà Trai'}
@@ -389,11 +395,11 @@ export function MinimalismBurgundyTemplate({
                             {wedding.groom_info.family_address}
                           </p>
                         )}
-                      </div>
+                      </ScrollReveal>
 
                       <div className="h-[54px] w-px bg-[#FAF2EB]/35" />
 
-                      <div className="space-y-0.5">
+                      <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="space-y-0.5">
                         <p className="text-[11px] text-[#FAF2EB]/70">Ông Bà</p>
                         <p className="text-[13px] font-semibold">
                           {wedding.bride_info.father_name || 'Thân phụ Nhà Gái'}
@@ -406,78 +412,80 @@ export function MinimalismBurgundyTemplate({
                             {wedding.bride_info.family_address}
                           </p>
                         )}
-                      </div>
+                      </ScrollReveal>
                     </div>
 
-                    <p
-                      className="text-xs sm:text-sm uppercase tracking-[0.14em] text-[#FAF2EB]/90"
-                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
-                    >
-                      Trân trọng báo tin lễ thành hôn của con chúng tôi
-                    </p>
-
-                    <div className="flex w-full flex-col items-center gap-1.5 text-center">
-                      <h3
-                        className="text-[32px] sm:text-[38px] font-normal leading-tight text-[#FAF2EB] tracking-[0.02em]"
-                        style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", Times, serif' }}
+                    <ScrollReveal ready={isIntroReady} variant="scale-pop" className="flex w-full flex-col items-center gap-6">
+                      <p
+                        className="text-xs sm:text-sm uppercase tracking-[0.14em] text-[#FAF2EB]/90"
+                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                       >
-                        {wedding.groom_info.full_name}
-                      </h3>
-                      <p className="text-[10px] uppercase tracking-[0.25em] text-[#FAF2EB]/70">
-                        {wedding.groom_info.birth_order || 'TRƯỞNG NAM'}
+                        Trân trọng báo tin lễ thành hôn của con chúng tôi
                       </p>
-                      <span
-                        className="italic font-serif text-[24px] leading-none text-[#FAF2EB]/80 my-1"
-                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
-                      >
-                        &amp;
-                      </span>
-                      <h3
-                        className="text-[32px] sm:text-[38px] font-normal leading-tight text-[#FAF2EB] tracking-[0.02em]"
-                        style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", Times, serif' }}
-                      >
-                        {wedding.bride_info.full_name}
-                      </h3>
-                      <p className="text-[10px] uppercase tracking-[0.25em] text-[#FAF2EB]/70">
-                        {wedding.bride_info.birth_order || 'ÚT NỮ'}
-                      </p>
-                    </div>
 
-                    <div className="w-full max-w-[260px] rounded-full border border-[#C9A24A]/45 bg-[#3B0C11]/60 px-4 py-1.5 text-xs text-[#FAF2EB]">
-                      Thân mời <span className="font-semibold">{resolvedGuestName}</span>
-                    </div>
-
-                    {/* Khối ngày giờ cử hành nghi lễ */}
-                    <div
-                      className="flex flex-col items-center gap-3 pt-1"
-                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
-                    >
-                      <p className="text-xs uppercase tracking-[0.14em] text-[#ECE4D8]/75">
-                        {ceremonyEvent.ceremony_name}
-                      </p>
-                      <div className="flex items-center gap-5 text-xs uppercase tracking-wider text-[#ECE4D8]/75">
-                        <span>Vào lúc {formatTimeDigits(ceremonyEvent.time_range)}</span>
-                        <span>{ceremonyWeekday}</span>
-                      </div>
-
-                      <div className="flex items-center justify-center gap-4 text-[#ECE4D8]">
+                      <div className="flex w-full flex-col items-center gap-1.5 text-center">
+                        <h3
+                          className="text-[32px] sm:text-[38px] font-normal leading-tight text-[#FAF2EB] tracking-[0.02em]"
+                          style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", Times, serif' }}
+                        >
+                          {wedding.groom_info.full_name}
+                        </h3>
+                        <p className="text-[10px] uppercase tracking-[0.25em] text-[#FAF2EB]/70">
+                          {wedding.groom_info.birth_order || 'TRƯỞNG NAM'}
+                        </p>
                         <span
-                          className="text-[42px] font-semibold leading-none"
+                          className="italic font-serif text-[24px] leading-none text-[#FAF2EB]/80 my-1"
                           style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                         >
-                          {String(ceremonyParts.day).padStart(2, '0')}
+                          &amp;
                         </span>
-                        <div className="h-[46px] w-px bg-[#ECE4D8]/45" />
-                        <div className="flex flex-col items-start text-left text-sm uppercase tracking-wider">
-                          <span>Tháng {String(ceremonyParts.month).padStart(2, '0')}</span>
-                          <span>{ceremonyParts.year}</span>
-                        </div>
+                        <h3
+                          className="text-[32px] sm:text-[38px] font-normal leading-tight text-[#FAF2EB] tracking-[0.02em]"
+                          style={{ fontFamily: 'var(--font-cormorant), var(--font-playfair), "Times New Roman", Times, serif' }}
+                        >
+                          {wedding.bride_info.full_name}
+                        </h3>
+                        <p className="text-[10px] uppercase tracking-[0.25em] text-[#FAF2EB]/70">
+                          {wedding.bride_info.birth_order || 'ÚT NỮ'}
+                        </p>
                       </div>
 
-                      <p className="text-xs uppercase tracking-[0.1em] text-[#ECE4D8]/70">
-                        ({ceremonyEvent.lunar_date})
-                      </p>
-                    </div>
+                      <div className="w-full max-w-[260px] rounded-full border border-[#C9A24A]/45 bg-[#3B0C11]/60 px-4 py-1.5 text-xs text-[#FAF2EB]">
+                        Thân mời <span className="font-semibold">{resolvedGuestName}</span>
+                      </div>
+
+                      {/* Khối ngày giờ cử hành nghi lễ */}
+                      <div
+                        className="flex flex-col items-center gap-3 pt-1"
+                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
+                      >
+                        <p className="text-xs uppercase tracking-[0.14em] text-[#ECE4D8]/75">
+                          {ceremonyEvent.ceremony_name}
+                        </p>
+                        <div className="flex items-center gap-5 text-xs uppercase tracking-wider text-[#ECE4D8]/75">
+                          <span>Vào lúc {formatTimeDigits(ceremonyEvent.time_range)}</span>
+                          <span>{ceremonyWeekday}</span>
+                        </div>
+
+                        <div className="flex items-center justify-center gap-4 text-[#ECE4D8]">
+                          <span
+                            className="text-[42px] font-semibold leading-none"
+                            style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                          >
+                            {String(ceremonyParts.day).padStart(2, '0')}
+                          </span>
+                          <div className="h-[46px] w-px bg-[#ECE4D8]/45" />
+                          <div className="flex flex-col items-start text-left text-sm uppercase tracking-wider">
+                            <span>Tháng {String(ceremonyParts.month).padStart(2, '0')}</span>
+                            <span>{ceremonyParts.year}</span>
+                          </div>
+                        </div>
+
+                        <p className="text-xs uppercase tracking-[0.1em] text-[#ECE4D8]/70">
+                          ({ceremonyEvent.lunar_date})
+                        </p>
+                      </div>
+                    </ScrollReveal>
                   </div>
                 </div>
               </section>
@@ -486,7 +494,9 @@ export function MinimalismBurgundyTemplate({
               {sections.album && sorted_album.length > 0 && (
                 <div className="relative z-10 overflow-x-clip">
                   <BurgundyCastleWatermark className="left-1/2 top-[-4%] w-[150%] -translate-x-1/2" />
-                  <BurgundyCoverflowAlbum photos={sorted_album} title="Album Ảnh" />
+                  <ScrollReveal ready={isIntroReady} variant="scale-pop">
+                    <BurgundyCoverflowAlbum photos={sorted_album} title="Album Ảnh" />
+                  </ScrollReveal>
                 </div>
               )}
 
@@ -502,7 +512,7 @@ export function MinimalismBurgundyTemplate({
                   delaySec={0.5}
                 />
 
-                <div className="relative overflow-hidden rounded-[12px] bg-[#511419] px-5 py-9 text-center text-[#ECE4D8] shadow-[4px_4px_12px_rgba(32,6,8,0.28)]">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="relative overflow-hidden rounded-[12px] bg-[#511419] px-5 py-9 text-center text-[#ECE4D8] shadow-[4px_4px_12px_rgba(32,6,8,0.28)]">
                   <BurgundyPaperGrainOverlay opacity={0.16} roundedClass="rounded-[12px]" />
 
                   <div className="relative z-10 flex flex-col items-center gap-5">
@@ -580,7 +590,7 @@ export function MinimalismBurgundyTemplate({
                       </SmoothScrollLink>
                     )}
                   </div>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* 5. ĐỊA ĐIỂM TỔ CHỨC & DRESS CODE */}
@@ -589,26 +599,28 @@ export function MinimalismBurgundyTemplate({
 
                 {sections.map && (
                   <section className="relative z-10 flex w-full flex-col items-center px-6 pb-6 pt-9 text-center">
-                    <h2
-                      className="text-[19px] font-bold uppercase tracking-[0.04em] text-[#511419]"
-                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
-                    >
-                      Tiệc cưới sẽ tổ chức tại
-                    </h2>
-                    <p
-                      className="mt-2 max-w-[340px] text-xs font-semibold text-[#511419] sm:text-sm"
-                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
-                    >
-                      {receptionEvent.venue_name}
-                    </p>
-                    <p
-                      className="mt-1 max-w-[340px] text-xs leading-relaxed text-[#511419]/80"
-                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
-                    >
-                      {receptionEvent.address_text || receptionEvent.address}
-                    </p>
+                    <ScrollReveal ready={isIntroReady} variant="text-reveal" className="flex flex-col items-center">
+                      <h2
+                        className="text-[19px] font-bold uppercase tracking-[0.04em] text-[#511419]"
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                      >
+                        Tiệc cưới sẽ tổ chức tại
+                      </h2>
+                      <p
+                        className="mt-2 max-w-[340px] text-xs font-semibold text-[#511419] sm:text-sm"
+                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
+                      >
+                        {receptionEvent.venue_name}
+                      </p>
+                      <p
+                        className="mt-1 max-w-[340px] text-xs leading-relaxed text-[#511419]/80"
+                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
+                      >
+                        {receptionEvent.address_text || receptionEvent.address}
+                      </p>
+                    </ScrollReveal>
 
-                    <div className="mt-4 w-full max-w-[340px] overflow-hidden rounded-2xl border border-[#511419]/25 bg-[#FFFDF8] p-4 shadow-sm">
+                    <ScrollReveal ready={isIntroReady} variant="slide-up" className="mt-4 w-full max-w-[340px] overflow-hidden rounded-2xl border border-[#511419]/25 bg-[#FFFDF8] p-4 shadow-sm">
                       <p className="text-xs text-[#511419]/75">
                         Quý khách có thể mở bản đồ dẫn đường trực tiếp tới địa điểm tổ chức lễ tiệc.
                       </p>
@@ -632,40 +644,42 @@ export function MinimalismBurgundyTemplate({
                         </svg>
                         <span>Chỉ đường</span>
                       </a>
-                    </div>
+                    </ScrollReveal>
                   </section>
                 )}
 
                 {/* DRESS CODE */}
                 <section className="relative z-10 flex flex-col items-center gap-4 px-6 py-8 text-center">
-                  <div>
-                    <h2
-                      className="text-[20px] font-bold uppercase tracking-[0.05em] text-[#511419]"
-                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
-                    >
-                      Dress Code
-                    </h2>
-                    <p
-                      className="mt-1 text-xs text-[#511419]/80 sm:text-sm"
-                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
-                    >
-                      {wedding.custom_config.dresscode?.note || 'Trang phục dự tiệc gợi ý'}
-                    </p>
-                  </div>
+                  <ScrollReveal ready={isIntroReady} variant="slide-up" className="flex flex-col items-center gap-4">
+                    <div>
+                      <h2
+                        className="text-[20px] font-bold uppercase tracking-[0.05em] text-[#511419]"
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                      >
+                        Dress Code
+                      </h2>
+                      <p
+                        className="mt-1 text-xs text-[#511419]/80 sm:text-sm"
+                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
+                      >
+                        {wedding.custom_config.dresscode?.note || 'Trang phục dự tiệc gợi ý'}
+                      </p>
+                    </div>
 
-                  <div className="flex flex-wrap justify-center gap-4 sm:gap-5">
-                    {dresscodeSwatches.map((swatch) => (
-                      <div key={swatch.name} className="flex flex-col items-center gap-1.5">
-                        <span
-                          className="block h-10 w-10 rounded-full border border-[#511419]/20 shadow-md sm:h-11 sm:w-11"
-                          style={{ backgroundColor: swatch.hex }}
-                        />
-                        <span className="text-[11px] font-medium text-[#511419]/75">
-                          {swatch.name}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                    <div className="flex flex-wrap justify-center gap-4 sm:gap-5">
+                      {dresscodeSwatches.map((swatch) => (
+                        <div key={swatch.name} className="flex flex-col items-center gap-1.5">
+                          <span
+                            className="block h-10 w-10 rounded-full border border-[#511419]/20 shadow-md sm:h-11 sm:w-11"
+                            style={{ backgroundColor: swatch.hex }}
+                          />
+                          <span className="text-[11px] font-medium text-[#511419]/75">
+                            {swatch.name}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollReveal>
                 </section>
               </div>
 
@@ -682,7 +696,7 @@ export function MinimalismBurgundyTemplate({
                     delaySec={0.8}
                   />
 
-                  <div className="relative overflow-hidden rounded-[12px] bg-[#511419] px-6 py-9 text-[#ECE4D8] shadow-[4px_4px_12px_rgba(32,6,8,0.28)]">
+                  <ScrollReveal ready={isIntroReady} variant="slide-up" className="relative overflow-hidden rounded-[12px] bg-[#511419] px-6 py-9 text-[#ECE4D8] shadow-[4px_4px_12px_rgba(32,6,8,0.28)]">
                     <BurgundyPaperGrainOverlay opacity={0.16} roundedClass="rounded-[12px]" />
 
                     <div className="relative z-10 flex flex-col gap-6">
@@ -732,7 +746,7 @@ export function MinimalismBurgundyTemplate({
                         })}
                       </ol>
                     </div>
-                  </div>
+                  </ScrollReveal>
                 </section>
               )}
 
@@ -752,6 +766,8 @@ export function MinimalismBurgundyTemplate({
                       styleCategory="minimalist"
                       sectionTitle="Sổ Lưu Bút & Xác Nhận Tham Dự"
                       singleColumn
+                      revealOnScroll
+                      revealReady={isIntroReady}
                     />
                   </div>
                 </section>
@@ -766,18 +782,22 @@ export function MinimalismBurgundyTemplate({
                     id="hop-mung-cuoi"
                     className="relative z-10 flex scroll-mt-6 flex-col items-center px-6 pb-8 pt-10 text-center"
                   >
-                    <h2
-                      className="mb-2 text-[20px] font-bold uppercase tracking-[0.05em] text-[#511419]"
-                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
-                    >
-                      Hộp Quà Mừng
-                    </h2>
+                    <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                      <h2
+                        className="mb-2 text-[20px] font-bold uppercase tracking-[0.05em] text-[#511419]"
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                      >
+                        Hộp Quà Mừng
+                      </h2>
+                    </ScrollReveal>
 
                     <GiftBoxModal
                       bankInfo={wedding.bank_info}
                       theme={theme}
                       styleCategory="minimalist"
                       preferredSide={resolvedSide}
+                      revealOnScroll
+                      revealReady={isIntroReady}
                       renderTrigger={(openModal) => (
                         <BurgundyGiftEnvelopeTrigger onOpen={openModal} />
                       )}
@@ -786,12 +806,14 @@ export function MinimalismBurgundyTemplate({
                 )}
 
                 <footer className="relative z-10 flex flex-col items-center px-6 pb-12 pt-4 text-center">
-                  <p
-                    className="max-w-[420px] text-xs leading-relaxed text-[#511419]/85 sm:text-sm"
-                    style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
-                  >
-                    Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi!
-                  </p>
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                    <p
+                      className="max-w-[420px] text-xs leading-relaxed text-[#511419]/85 sm:text-sm"
+                      style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
+                    >
+                      Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi!
+                    </p>
+                  </ScrollReveal>
                 </footer>
               </div>
             </div>

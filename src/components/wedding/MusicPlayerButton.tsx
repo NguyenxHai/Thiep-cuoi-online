@@ -2,14 +2,12 @@
 
 import { useState } from 'react';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
-import type { MusicConfig, MusicMode } from '@/types/music.types';
+import type { MusicConfig } from '@/types/music.types';
 import { PauseIcon, PlayIcon } from './ButtonIcons';
 
 interface MusicPlayerButtonProps {
   isPlaying: boolean;
-  musicTitle?: string | null;
-  musicConfig?: MusicConfig | null;
-  mode?: MusicMode;
+  musicConfig: MusicConfig;
   theme: ResolvedWeddingTheme;
   onToggle: () => void;
   hidden?: boolean;
@@ -24,9 +22,7 @@ interface MusicPlayerButtonProps {
  */
 export function MusicPlayerButton({
   isPlaying,
-  musicTitle,
   musicConfig,
-  mode,
   theme,
   onToggle,
   hidden = false,
@@ -35,15 +31,12 @@ export function MusicPlayerButton({
   const [isHoveredOrTouched, setIsHoveredOrTouched] = useState(false);
 
   // 1. Tự động ẩn hoàn toàn nếu tắt nhạc
-  const effectiveMode = mode ?? musicConfig?.mode;
-  if (hidden || effectiveMode === 'none') {
+  if (hidden || musicConfig.mode === 'none' || !musicConfig.url) {
     return null;
   }
 
   const displayTitle =
-    musicConfig?.title?.trim() ||
-    musicTitle?.trim() ||
-    (isPlaying ? 'Đang phát nhạc' : 'Nhạc nền thiệp cưới');
+    musicConfig.title?.trim() || (isPlaying ? 'Đang phát nhạc' : 'Nhạc nền thiệp cưới');
 
   const wrapperPositionClass =
     position === 'top-right'

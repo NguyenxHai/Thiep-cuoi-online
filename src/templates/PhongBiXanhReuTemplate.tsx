@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
 import { CountdownTimer } from '@/components/wedding/CountdownTimer';
 import {
@@ -15,6 +16,7 @@ import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationSh
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface PhongBiXanhReuTemplateProps {
   payload: RenderedWeddingPayload;
@@ -83,28 +85,29 @@ export function PhongBiXanhReuTemplate({
   const groomFullName = wedding.groom_info.full_name;
   const brideFullName = wedding.bride_info.full_name;
 
-  const heroImage = wedding.cover_image_url || '/templates/phong-bi-xanh-reu/images/img_27.jpg';
+  const heroImage = resolveCuratedHeroPhoto(
+    wedding.cover_image_url,
+    '/templates/phong-bi-xanh-reu/images/img_27.jpg',
+  );
 
-  const albumImages: string[] =
-    wedding.album_urls && wedding.album_urls.length > 0
-      ? wedding.album_urls
-          .map((photo) => (typeof photo === 'string' ? photo : photo?.url))
-          .filter((u): u is string => typeof u === 'string' && u.length > 0)
-      : DEFAULT_ALBUM_PHOTOS;
+  const albumImages = resolveCuratedAlbumPhotos(
+    wedding.cover_image_url,
+    wedding.album_urls ?? [],
+    DEFAULT_ALBUM_PHOTOS,
+  );
 
   const endingPhoto: string =
     albumImages[albumImages.length - 1] ||
-    wedding.cover_image_url ||
     heroImage;
 
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const weddingContent = (
           <div
             className="pbxr-root relative min-h-screen text-[#1C261C] selection:bg-[#2E3D2E] selection:text-[#FFFFFF]"
@@ -181,7 +184,7 @@ export function PhongBiXanhReuTemplate({
                   </p>
 
                   {/* Tên cô dâu chú rể */}
-                  <div className="my-6 space-y-1">
+                  <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal" className="my-6 space-y-1">
                     <h1 className="text-3xl font-bold tracking-wide text-[#FFFFFF] sm:text-4xl">
                       {groomFullName}
                     </h1>
@@ -193,10 +196,16 @@ export function PhongBiXanhReuTemplate({
                     <h1 className="text-3xl font-bold tracking-wide text-[#FFFFFF] sm:text-4xl">
                       {brideFullName}
                     </h1>
-                  </div>
+                  </ScrollReveal>
 
                   {/* Khung ảnh Polaroid chính giữa kèm ghim vintage */}
-                  <div className="relative mx-auto my-6 max-w-[320px] p-3 pb-8 bg-white shadow-2xl pbxr-polaroid-1 rounded-sm">
+                  <ScrollReveal
+                    ready={isIntroReady}
+                    requireScroll={false}
+                    delayMs={110}
+                    variant="scale-pop"
+                    className="relative mx-auto my-6 max-w-[320px] p-3 pb-8 bg-white shadow-2xl pbxr-polaroid-1 rounded-sm"
+                  >
                     {/* Ảnh Polaroid */}
                     <div className="relative aspect-[4/5] w-full overflow-hidden bg-gray-100">
                       <Image
@@ -216,10 +225,16 @@ export function PhongBiXanhReuTemplate({
                         Our Happy Beginning
                       </p>
                     </div>
-                  </div>
+                  </ScrollReveal>
 
                   {/* Thiệp mời đề tên khách */}
-                  <div className="mx-auto mt-6 max-w-[320px] rounded-xl border border-[#D4AF37]/40 bg-[#FAF7F2] p-4 text-[#2E3D2E] shadow-md">
+                  <ScrollReveal
+                    ready={isIntroReady}
+                    requireScroll={false}
+                    delayMs={180}
+                    variant="slide-up"
+                    className="mx-auto mt-6 max-w-[320px] rounded-xl border border-[#D4AF37]/40 bg-[#FAF7F2] p-4 text-[#2E3D2E] shadow-md"
+                  >
                     <p className="text-xs uppercase tracking-wider text-[#5C6E5C]">
                       Trân trọng kính mời
                     </p>
@@ -229,13 +244,13 @@ export function PhongBiXanhReuTemplate({
                     <p className="mt-1 text-xs text-[#5C6E5C]">
                       Đến dự buổi tiệc chung vui cùng gia đình chúng tôi
                     </p>
-                  </div>
+                  </ScrollReveal>
                 </div>
               </section>
 
               {/* 2. SECTION ANNOUNCEMENT: LỜI NGỎ & BÁO TIN MỪNG */}
               <section id="announcement" className="relative bg-[#FAF7F2] px-6 py-12 text-center">
-                <div className="mx-auto max-w-sm rounded-2xl border border-[#2E3D2E]/15 bg-white p-6 shadow-sm">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="mx-auto max-w-sm rounded-2xl border border-[#2E3D2E]/15 bg-white p-6 shadow-sm">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#5C6E5C]">
                     Lời Ngỏ Yêu Thương
                   </p>
@@ -253,12 +268,12 @@ export function PhongBiXanhReuTemplate({
                     Hạnh phúc lớn nhất trong đời là tìm thấy một người để cùng sẻ chia từng niềm vui,
                     nỗi buồn và cùng nhau bước qua mọi chặng đường tương lai.
                   </p>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* 3. SECTION COUPLE: CÔ DÂU & CHÚ RỂ POLAROID */}
               <section id="couple" className="relative bg-[#F3EDE2] px-6 py-12">
-                <div className="text-center">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#5C6E5C]">
                     Hai Nhân Vật Chính
                   </p>
@@ -266,11 +281,11 @@ export function PhongBiXanhReuTemplate({
                     Chú Rể &amp; Cô Dâu
                   </h2>
                   <div className="mx-auto my-3 h-[1px] w-12 bg-[#2E3D2E]/30" />
-                </div>
+                </ScrollReveal>
 
                 <div className="mt-8 grid grid-cols-2 gap-4">
                   {/* Chú rể */}
-                  <div className="pbxr-polaroid-1 rounded-sm bg-white p-2.5 pb-5 shadow-lg">
+                  <ScrollReveal ready={isIntroReady} variant="slide-left" className="pbxr-polaroid-1 rounded-sm bg-white p-2.5 pb-5 shadow-lg">
                     <div className="relative aspect-square w-full overflow-hidden bg-gray-100">
                       <Image
                         src={albumImages[0] || heroImage}
@@ -288,10 +303,10 @@ export function PhongBiXanhReuTemplate({
                         {wedding.groom_info.birth_order || 'Trưởng Nam'}
                       </p>
                     </div>
-                  </div>
+                  </ScrollReveal>
 
                   {/* Cô dâu */}
-                  <div className="pbxr-polaroid-2 rounded-sm bg-white p-2.5 pb-5 shadow-lg">
+                  <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="pbxr-polaroid-2 rounded-sm bg-white p-2.5 pb-5 shadow-lg">
                     <div className="relative aspect-square w-full overflow-hidden bg-gray-100">
                       <Image
                         src={albumImages[1] || heroImage}
@@ -309,14 +324,14 @@ export function PhongBiXanhReuTemplate({
                         {wedding.bride_info.birth_order || 'Út Nữ'}
                       </p>
                     </div>
-                  </div>
+                  </ScrollReveal>
                 </div>
               </section>
 
               {/* 4. SECTION FAMILY: THÔNG TIN HAI NHÀ */}
               <section id="family-info" className="relative bg-[#FAF7F2] px-6 py-10">
                 <div className="rounded-2xl border border-[#2E3D2E]/15 bg-white p-6 shadow-sm">
-                  <div className="text-center">
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                     <p className="text-xs uppercase tracking-[0.2em] text-[#5C6E5C]">
                       Thông Tin Hai Họ
                     </p>
@@ -324,11 +339,11 @@ export function PhongBiXanhReuTemplate({
                       Đại Diện Gia Đình
                     </h2>
                     <div className="mx-auto my-3 h-[1px] w-12 bg-[#2E3D2E]/30" />
-                  </div>
+                  </ScrollReveal>
 
                   <div className="mt-6 grid grid-cols-2 gap-4 text-left">
                     {/* Nhà trai */}
-                    <div className="rounded-xl border border-[#2E3D2E]/10 bg-[#FAF7F2] p-3.5">
+                    <ScrollReveal ready={isIntroReady} variant="slide-left" className="rounded-xl border border-[#2E3D2E]/10 bg-[#FAF7F2] p-3.5">
                       <p className="text-xs font-bold uppercase tracking-wider text-[#2E3D2E]">
                         Nhà Trai
                       </p>
@@ -341,10 +356,10 @@ export function PhongBiXanhReuTemplate({
                       <p className="mt-1 text-[11px] text-[#5C6E5C]">
                         {wedding.groom_event.address}
                       </p>
-                    </div>
+                    </ScrollReveal>
 
                     {/* Nhà gái */}
-                    <div className="rounded-xl border border-[#2E3D2E]/10 bg-[#FAF7F2] p-3.5">
+                    <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="rounded-xl border border-[#2E3D2E]/10 bg-[#FAF7F2] p-3.5">
                       <p className="text-xs font-bold uppercase tracking-wider text-[#2E3D2E]">
                         Nhà Gái
                       </p>
@@ -357,7 +372,7 @@ export function PhongBiXanhReuTemplate({
                       <p className="mt-1 text-[11px] text-[#5C6E5C]">
                         {wedding.bride_event.address}
                       </p>
-                    </div>
+                    </ScrollReveal>
                   </div>
                 </div>
               </section>
@@ -365,13 +380,15 @@ export function PhongBiXanhReuTemplate({
               {/* 5. SECTION CALENDAR: LỊCH CƯỚI & ĐẾM NGƯỢC */}
               <section id="calendar" className="relative bg-[#F3EDE2] px-6 py-12 text-center">
                 <div className="rounded-2xl border border-[#2E3D2E]/15 bg-white p-6 shadow-sm">
-                  <p className="text-xs uppercase tracking-[0.2em] text-[#5C6E5C]">
-                    Thời Gian Hôn Lễ
-                  </p>
-                  <h2 className="mt-1 text-2xl font-bold text-[#2E3D2E]">
-                    Lịch Cưới &amp; Đếm Ngược
-                  </h2>
-                  <div className="mx-auto my-3 h-[1px] w-12 bg-[#2E3D2E]/30" />
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#5C6E5C]">
+                      Thời Gian Hôn Lễ
+                    </p>
+                    <h2 className="mt-1 text-2xl font-bold text-[#2E3D2E]">
+                      Lịch Cưới &amp; Đếm Ngược
+                    </h2>
+                    <div className="mx-auto my-3 h-[1px] w-12 bg-[#2E3D2E]/30" />
+                  </ScrollReveal>
 
                   {/* Lịch nổi bật */}
                   <div className="mt-6 rounded-xl border border-[#2E3D2E]/10 bg-[#FAF7F2] p-4">
@@ -381,6 +398,8 @@ export function PhongBiXanhReuTemplate({
                       ceremonyTitle={primaryEvent.ceremony_name}
                       theme={theme}
                       styleCategory={template.style_category}
+                      revealOnScroll
+                      revealReady={isIntroReady}
                     />
                   </div>
 
@@ -392,6 +411,8 @@ export function PhongBiXanhReuTemplate({
                       ceremonyLabel={primaryEvent.ceremony_name}
                       theme={theme}
                       styleCategory={template.style_category}
+                      revealOnScroll
+                      revealReady={isIntroReady}
                     />
                   </div>
                 </div>
@@ -399,7 +420,7 @@ export function PhongBiXanhReuTemplate({
 
               {/* 6. SECTION EVENTS: SỰ KIỆN CƯỚI & BẢN ĐỒ CHỈ ĐƯỜNG */}
               <section id="events" className="relative bg-[#FAF7F2] px-6 py-12">
-                <div className="text-center">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#5C6E5C]">
                     Địa Điểm Tổ Chức
                   </p>
@@ -407,7 +428,7 @@ export function PhongBiXanhReuTemplate({
                     Sự Kiện Cưới &amp; Chỉ Đường
                   </h2>
                   <div className="mx-auto my-3 h-[1px] w-12 bg-[#2E3D2E]/30" />
-                </div>
+                </ScrollReveal>
 
                 <div className="mt-6">
                   <EventsAndMapSection
@@ -417,6 +438,8 @@ export function PhongBiXanhReuTemplate({
                     theme={theme}
                     styleCategory={template.style_category}
                     preferredSide={resolvedSide}
+                    revealOnScroll
+                    revealReady={isIntroReady}
                   />
                 </div>
               </section>
@@ -424,7 +447,7 @@ export function PhongBiXanhReuTemplate({
               {/* 7. SECTION TIMELINE: LỊCH TRÌNH NGÀY CƯỚI */}
               <section id="timeline" className="relative bg-[#F3EDE2] px-6 py-12">
                 <div className="rounded-2xl border border-[#2E3D2E]/15 bg-white p-6 shadow-sm">
-                  <div className="text-center">
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                     <p className="text-xs uppercase tracking-[0.2em] text-[#5C6E5C]">
                       Chương Trình
                     </p>
@@ -432,12 +455,15 @@ export function PhongBiXanhReuTemplate({
                       Lịch Trình Tiệc Cưới
                     </h2>
                     <div className="mx-auto my-3 h-[1px] w-12 bg-[#2E3D2E]/30" />
-                  </div>
+                  </ScrollReveal>
 
                   <div className="mt-6 space-y-4">
                     {WEDDING_TIMELINE_ITEMS.map((item, idx) => (
-                      <div
+                      <ScrollReveal
                         key={idx}
+                        ready={isIntroReady}
+                        delayMs={idx * 65}
+                        variant="slide-up"
                         className="flex items-center gap-4 rounded-xl border border-[#2E3D2E]/10 bg-[#FAF7F2] p-3.5 transition hover:border-[#2E3D2E]/40"
                       >
                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#2E3D2E] text-xs font-bold text-white shadow-sm">
@@ -451,7 +477,7 @@ export function PhongBiXanhReuTemplate({
                             {item.desc}
                           </p>
                         </div>
-                      </div>
+                      </ScrollReveal>
                     ))}
                   </div>
                 </div>
@@ -459,7 +485,7 @@ export function PhongBiXanhReuTemplate({
 
               {/* 8. SECTION DRESS CODE: TRANG PHỤC GỢI Ý */}
               <section id="dress-code" className="relative bg-[#FAF7F2] px-6 py-10 text-center">
-                <div className="rounded-2xl border border-[#2E3D2E]/15 bg-white p-6 shadow-sm">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-2xl border border-[#2E3D2E]/15 bg-white p-6 shadow-sm">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#5C6E5C]">
                     Trang Phục Gợi Ý
                   </p>
@@ -481,15 +507,15 @@ export function PhongBiXanhReuTemplate({
                       </div>
                     ))}
                   </div>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* 9. VIDEO SHOWCASE (NẾU ĐƯỢC BẬT) */}
-              <WeddingVideoShowcase theme={theme} />
+              <WeddingVideoShowcase theme={theme} revealOnScroll revealReady={isIntroReady} />
 
               {/* 10. SECTION ALBUM: ALBUM ẢNH POLAROID NGHỆ THUẬT */}
               <section id="album" className="relative bg-[#F3EDE2] px-6 py-12 text-center">
-                <div className="text-center">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#5C6E5C]">
                     Bộ Sưu Tập Kỷ Niệm
                   </p>
@@ -497,29 +523,35 @@ export function PhongBiXanhReuTemplate({
                     Album Ảnh Cưới
                   </h2>
                   <div className="mx-auto my-3 h-[1px] w-12 bg-[#2E3D2E]/30" />
-                </div>
+                </ScrollReveal>
 
                 <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {albumImages.map((url, index) => {
                     const rotClass = index % 3 === 0 ? 'pbxr-polaroid-1' : index % 3 === 1 ? 'pbxr-polaroid-2' : 'pbxr-polaroid-3';
                     return (
-                      <div
+                      <ScrollReveal
                         key={index}
-                        onClick={() => setSelectedPhotoIndex(index)}
-                        className={`cursor-pointer rounded-sm bg-white p-2 pb-5 shadow-lg ${rotClass}`}
+                        ready={isIntroReady}
+                        delayMs={(index % 3) * 80}
+                        variant="scale-pop"
                       >
-                        <div className="relative aspect-[3/4] w-full overflow-hidden bg-gray-100">
-                          <Image
-                            src={url}
-                            alt={`Khoảnh khắc cưới ${index + 1}`}
-                            fill
-                            className="object-cover"
-                          />
+                        <div
+                          onClick={() => setSelectedPhotoIndex(index)}
+                          className={`cursor-pointer rounded-sm bg-white p-2 pb-5 shadow-lg ${rotClass}`}
+                        >
+                          <div className="relative aspect-[3/4] w-full overflow-hidden bg-gray-100">
+                            <Image
+                              src={url}
+                              alt={`Khoảnh khắc cưới ${index + 1}`}
+                              fill
+                              className="object-cover"
+                            />
+                          </div>
+                          <p className="mt-2 text-[11px] italic text-[#5C6E5C]">
+                            Love Story #{index + 1}
+                          </p>
                         </div>
-                        <p className="mt-2 text-[11px] italic text-[#5C6E5C]">
-                          Love Story #{index + 1}
-                        </p>
-                      </div>
+                      </ScrollReveal>
                     );
                   })}
                 </div>
@@ -573,6 +605,8 @@ export function PhongBiXanhReuTemplate({
                         theme={theme}
                         styleCategory={template.style_category}
                         preferredSide={resolvedSide}
+                        revealOnScroll
+                        revealReady={isIntroReady}
                       />
                     </div>
                   </div>
@@ -591,12 +625,14 @@ export function PhongBiXanhReuTemplate({
                   theme={theme}
                   styleCategory={template.style_category}
                   sectionTitle="Sổ Lưu Bút & Xác Nhận Tham Dự"
+                  revealOnScroll
+                  revealReady={isIntroReady}
                 />
               </section>
 
               {/* 13. LỜI CẢM ƠN KẾT THIỆP */}
               <footer className="relative bg-[#2E3D2E] px-6 py-14 text-center text-white">
-                <div className="pbxr-polaroid-1 relative mx-auto aspect-[4/5] w-full max-w-[240px] rounded-sm bg-white p-2 pb-6 shadow-2xl">
+                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="pbxr-polaroid-1 relative mx-auto aspect-[4/5] w-full max-w-[240px] rounded-sm bg-white p-2 pb-6 shadow-2xl">
                   <div className="relative h-full w-full overflow-hidden bg-gray-100">
                     <Image
                       src={endingPhoto}
@@ -605,7 +641,7 @@ export function PhongBiXanhReuTemplate({
                       className="object-cover"
                     />
                   </div>
-                </div>
+                </ScrollReveal>
 
                 <h3 className="mt-8 text-2xl font-bold text-[#D4AF37]">
                   Thank You!

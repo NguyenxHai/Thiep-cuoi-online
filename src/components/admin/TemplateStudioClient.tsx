@@ -203,6 +203,9 @@ export function TemplateStudioClient({
             isPublishedWithWeddings={s.isPublishedWithWeddings}
             onOpenMobileQrPreview={() => void s.handleOpenMobileQrPreview()}
             onSaveTemplate={s.handleSaveTemplate}
+            studioSlugHint={s.slug || s.name || 'studio-template'}
+            onChangeMusicConfig={s.handleChangeMusicConfig}
+            onMusicPreviewPlay={s.handlePreviewPlayMusic}
           />
         </div>
 

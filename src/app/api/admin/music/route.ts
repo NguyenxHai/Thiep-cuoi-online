@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import { MusicTrackRepository } from '@/repositories/music-track.repository';
 import { requireAdminApiAccess } from '@/security/admin-session';
+import { revalidateMusicLibraryCache } from '@/services/cache-revalidation';
+import { attachPublicUrlToTrack } from '@/services/wedding-music.service';
 
 const createMusicTrackSchema = z.object({
   title: z.string().trim().min(1, 'Vui lòng nhập tiêu đề bài hát').max(120),
@@ -45,7 +47,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error }, { status: 400 });
     }
 
-    return NextResponse.json({ tracks: data ?? [] });
+    const tracks = (data ?? []).map((track) => attachPublicUrlToTrack(client, track));
+    return NextResponse.json({ tracks });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Chưa thể tải danh sách bài hát' },
@@ -101,7 +104,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: error || 'Chưa thể thêm bài hát vào kho.' }, { status: 400 });
     }
 
-    return NextResponse.json({ track: data }, { status: 201 });
+    revalidateMusicLibraryCache();
+    return NextResponse.json({ track: attachPublicUrlToTrack(client, data) }, { status: 201 });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Lỗi hệ thống khi lưu bài hát.' },

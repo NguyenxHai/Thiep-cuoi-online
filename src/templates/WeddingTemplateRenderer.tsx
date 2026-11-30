@@ -121,6 +121,73 @@ const ThiepCuoi14Template = dynamic(() =>
 const ThiepCuoi68Template = dynamic(() =>
   import('./ThiepCuoi68Template').then((mod) => mod.ThiepCuoi68Template),
 );
+const RoyalIvoryTemplate = dynamic(() =>
+  import('./RoyalIvoryTemplate').then((mod) => mod.RoyalIvoryTemplate),
+);
+const NavyRomanceTemplate = dynamic(() =>
+  import('./NavyRomanceTemplate').then((mod) => mod.NavyRomanceTemplate),
+);
+const RubyCallaTemplate = dynamic(() =>
+  import('./RubyCallaTemplate').then((mod) => mod.RubyCallaTemplate),
+);
+const OliveCallaTemplate = dynamic(() =>
+  import('./OliveCallaTemplate').then((mod) => mod.OliveCallaTemplate),
+);
+const VelvetRomanceTemplate = dynamic(() =>
+  import('./VelvetRomanceTemplate').then((mod) => mod.VelvetRomanceTemplate),
+);
+const GoldenHourTemplate = dynamic(() =>
+  import('./GoldenHourTemplate').then((mod) => mod.GoldenHourTemplate),
+);
+const PinkLoveTemplate = dynamic(() =>
+  import('./PinkLoveTemplate').then((mod) => mod.PinkLoveTemplate),
+);
+const LotusGraceTemplate = dynamic(() =>
+  import('./LotusGraceTemplate').then((mod) => mod.LotusGraceTemplate),
+);
+const HongLienTemplate = dynamic(() =>
+  import('./HongLienTemplate').then((mod) => mod.HongLienTemplate),
+);
+const BachLienTemplate = dynamic(() =>
+  import('./BachLienTemplate').then((mod) => mod.BachLienTemplate),
+);
+const RedWineTemplate = dynamic(() =>
+  import('./RedWineTemplate').then((mod) => mod.RedWineTemplate),
+);
+const FloralGardenTemplate = dynamic(() =>
+  import('./FloralGardenTemplate').then((mod) => mod.FloralGardenTemplate),
+);
+const ThanhDatTemplate = dynamic(() =>
+  import('./ThanhDatTemplate').then((mod) => mod.ThanhDatTemplate),
+);
+const PearlOrchidTemplate = dynamic(() =>
+  import('./PearlOrchidTemplate').then((mod) => mod.PearlOrchidTemplate),
+);
+const AutumnTemplate = dynamic(() =>
+  import('./AutumnTemplate').then((mod) => mod.AutumnTemplate),
+);
+const VietHoangTemplate = dynamic(() =>
+  import('./VietHoangTemplate').then((mod) => mod.VietHoangTemplate),
+);
+
+const JMII_TEMPLATE_COMPONENTS = {
+  'royal-ivory': RoyalIvoryTemplate,
+  'navy-romance': NavyRomanceTemplate,
+  'ruby-calla': RubyCallaTemplate,
+  'olive-calla': OliveCallaTemplate,
+  'velvet-romance': VelvetRomanceTemplate,
+  'golden-hour': GoldenHourTemplate,
+  'pink-love': PinkLoveTemplate,
+  'lotus-grace': LotusGraceTemplate,
+  'hong-lien': HongLienTemplate,
+  'bach-lien': BachLienTemplate,
+  'red-wine': RedWineTemplate,
+  'floral-garden': FloralGardenTemplate,
+  'thanh-dat': ThanhDatTemplate,
+  'pearl-orchid': PearlOrchidTemplate,
+  autumn: AutumnTemplate,
+  'viet-hoang': VietHoangTemplate,
+} as const;
 
 interface WeddingTemplateRendererProps {
   payload: RenderedWeddingPayload;
@@ -150,6 +217,25 @@ export function WeddingTemplateRenderer({
 
   const styleCategory = payload.template.style_category;
   const layoutVariant = payload.template.default_config?.layout_variant;
+
+  const matchedJmiiSlug = (
+    layoutVariant && layoutVariant in JMII_TEMPLATE_COMPONENTS
+      ? layoutVariant
+      : payload.template.slug in JMII_TEMPLATE_COMPONENTS
+        ? payload.template.slug
+        : null
+  ) as keyof typeof JMII_TEMPLATE_COMPONENTS | null;
+
+  if (matchedJmiiSlug) {
+    const JmiiTemplate = JMII_TEMPLATE_COMPONENTS[matchedJmiiSlug];
+    return (
+      <JmiiTemplate
+        payload={payload}
+        guestName={guestName}
+        preferredSide={preferredSide}
+      />
+    );
+  }
 
   if (
     layoutVariant === 'thiep-cuoi-68' ||

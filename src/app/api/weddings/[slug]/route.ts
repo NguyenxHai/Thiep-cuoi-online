@@ -16,6 +16,11 @@ import {
 } from '@/security/portal-passcode-guard';
 import { revalidateWeddingCache } from '@/services/cache-revalidation';
 import { loadRenderedWedding } from '@/services/wedding-data-loader';
+import { authorizeAndResolvePortalMusicState } from '@/services/wedding-music.service';
+import {
+  cleanupReplacedWeddingCustomMusic,
+  resolvePortalUpdatedMusicState,
+} from '@/services/wedding-music.service';
 import {
   cleanupRemovedWeddingMedia,
   collectWeddingMediaUrls,
@@ -165,9 +170,31 @@ export async function PUT(
     return NextResponse.json({ error: albumCheck.error }, { status: 400 });
   }
 
+  const client =
+    found.source === 'supabase' && hasAdminSupabaseConfigured()
+      ? createSupabaseAdminClient()
+      : undefined;
+
+  const musicAuth = await authorizeAndResolvePortalMusicState({
+    existingMusicUrl: found.wedding.music_url,
+    existingMusicTitle: found.wedding.music_title,
+    existingCustomConfig: found.wedding.custom_config,
+    incomingMusicUrl: input.music_url,
+    incomingMusicTitle: input.music_title,
+    incomingCustomConfig: input.custom_config,
+    client,
+  });
+
+  if (!musicAuth.allowed) {
+    return NextResponse.json({ error: musicAuth.error }, { status: musicAuth.status });
+  }
+
   const lockedCustomConfig = {
     ...found.wedding.custom_config,
     ...(input.custom_config ?? {}),
+    music_config: musicAuth.nextMusicConfig,
+    show_music: musicAuth.showMusic,
+    autoplay_music: musicAuth.autoplayMusic,
     video_url: found.wedding.custom_config?.video_url,
     video_title: found.wedding.custom_config?.video_title,
     video_duration_seconds: found.wedding.custom_config?.video_duration_seconds,
@@ -176,8 +203,7 @@ export async function PUT(
 
   const coverPhoto = reindexedAlbum.find((p) => p.type === 'cover') ?? reindexedAlbum[0] ?? null;
 
-  if (found.source === 'supabase' && hasAdminSupabaseConfigured()) {
-    const client = createSupabaseAdminClient();
+  if (client) {
     const repo = new WeddingRepository(client);
     const nextCoverUrl = toSafeSupabaseUrl(coverPhoto?.full_url || coverPhoto?.url);
     const updatedRes = await repo.updateWeddingWithPasscode(found.wedding.id, passcode, {
@@ -186,10 +212,8 @@ export async function PUT(
       bride_info: input.bride_info,
       groom_event: input.groom_event,
       bride_event: input.bride_event,
-      music_title: input.music_title ?? found.wedding.music_title,
-      ...(input.music_url !== undefined
-        ? { music_url: sanitizeMediaPathOrUrl(input.music_url) }
-        : {}),
+      music_title: musicAuth.musicTitle,
+      music_url: musicAuth.musicUrl,
       bank_info: input.bank_info ?? found.wedding.bank_info,
       album_urls: reindexedAlbum,
       ...(nextCoverUrl ? { cover_image_url: nextCoverUrl } : {}),
@@ -240,10 +264,8 @@ export async function PUT(
     bride_info: input.bride_info,
     groom_event: input.groom_event,
     bride_event: input.bride_event,
-    music_title: input.music_title ?? found.wedding.music_title,
-    ...(input.music_url !== undefined
-      ? { music_url: sanitizeMediaPathOrUrl(input.music_url) }
-      : {}),
+    music_title: musicAuth.musicTitle,
+    music_url: musicAuth.musicUrl,
     bank_info: input.bank_info ?? found.wedding.bank_info,
     album_urls: reindexedAlbum,
     cover_image_url: nextCoverLocal,
@@ -264,6 +286,7 @@ export async function PUT(
     updatedLocal.data.custom_config?.video_url,
   );
   await cleanupRemovedWeddingMedia(previousLocalMedia, currentLocalMedia);
+  revalidateWeddingCache({ slug: updatedLocal.data.slug, weddingId: updatedLocal.data.id });
 
   return NextResponse.json({ source: 'local', wedding: updatedLocal.data });
 }

@@ -9,6 +9,7 @@ import {
   resolveEffectiveWeddingPackageType,
   type PricingPackageSpec,
 } from '@/config/pricing-packages';
+import type { MusicConfig } from '@/types/music.types';
 import type { AlbumPhoto, PublicWeddingRecord } from '@/types/wedding.types';
 import {
   PortalWeddingFormSections,
@@ -29,8 +30,7 @@ interface PortalEditWeddingTabProps {
   brideEvent: EventSideFormState;
   groomBank: BankSideFormState;
   brideBank: BankSideFormState;
-  musicUrl: string;
-  musicTitle: string;
+  musicConfig: MusicConfig;
   invitationQuote: string;
   ogImageUrl: string;
   albumPhotos: AlbumPhoto[];
@@ -44,7 +44,7 @@ interface PortalEditWeddingTabProps {
   onChangeBrideEvent: (patch: Partial<EventSideFormState>) => void;
   onChangeGroomBank: (patch: Partial<BankSideFormState>) => void;
   onChangeBrideBank: (patch: Partial<BankSideFormState>) => void;
-  onChangeMusic: (nextUrl: string, nextTitle: string) => void;
+  onChangeMusicConfig: (nextConfig: MusicConfig) => void;
   onChangeInvitationQuote: (value: string) => void;
   onChangeOgImageUrl: (value: string) => void;
   onChangeAlbumPhotos: (photos: AlbumPhoto[]) => void;
@@ -66,8 +66,7 @@ export function PortalEditWeddingTab({
   brideEvent,
   groomBank,
   brideBank,
-  musicUrl,
-  musicTitle,
+  musicConfig,
   invitationQuote,
   ogImageUrl,
   albumPhotos,
@@ -81,7 +80,7 @@ export function PortalEditWeddingTab({
   onChangeBrideEvent,
   onChangeGroomBank,
   onChangeBrideBank,
-  onChangeMusic,
+  onChangeMusicConfig,
   onChangeInvitationQuote,
   onChangeOgImageUrl,
   onChangeAlbumPhotos,
@@ -135,12 +134,17 @@ export function PortalEditWeddingTab({
 
       {/* Nhạc nền từ kho chuẩn & Lời ngỏ */}
       <div className="grid gap-6 md:grid-cols-2">
-        <Card variant="surface" className="p-4">
+        <Card variant="surface" className="space-y-3 p-4">
           <MusicLibrarySelector
-            musicUrl={musicUrl}
-            musicTitle={musicTitle}
-            onChangeMusic={onChangeMusic}
+            value={musicConfig}
+            onChange={onChangeMusicConfig}
+            allowCustomUpload={false}
+            weddingSlug={slug}
+            disabled={isSaving}
           />
+          <p className="text-xs leading-relaxed text-site-muted">
+            Bạn có thể chọn bài trong kho nhạc chung, nghe thử, cắt đoạn điệp khúc yêu thích hoặc tắt nhạc nền. Nếu muốn dùng bài hát riêng ngoài kho, vui lòng gửi tệp nhạc qua Zalo để quản trị viên hỗ trợ gắn lên thiệp.
+          </p>
         </Card>
         <Card variant="surface" className="p-4">
           <Field>

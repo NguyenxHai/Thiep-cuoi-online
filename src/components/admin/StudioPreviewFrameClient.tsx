@@ -36,6 +36,9 @@ export type StudioPreviewMessage =
   }
   | {
     type: 'PING_PREVIEW';
+  }
+  | {
+    type: 'STUDIO_PAUSE_AUDIO';
   };
 
 export type StudioPreviewSyncMessage = Extract<
@@ -63,8 +66,35 @@ function buildUpdatedPreviewPayload(
   const effectiveSvg =
     msg.svgEnabled === false ? null : (nextConfig.decorativeSvg ?? null);
 
+  const musicConfig = nextConfig.musicConfig;
+  const nextWedding = musicConfig
+    ? {
+        ...basePayload.wedding,
+        music_url: musicConfig.url,
+        music_title: musicConfig.title || null,
+        custom_config: {
+          ...basePayload.wedding.custom_config,
+          music_config: musicConfig,
+          show_music: musicConfig.mode !== 'none' && Boolean(musicConfig.url),
+        },
+      }
+    : basePayload.wedding;
+
+  const nextSections = musicConfig
+    ? {
+        ...basePayload.sections,
+        music:
+          musicConfig.mode !== 'none' &&
+          Boolean(musicConfig.url) &&
+          nextConfig.optionalSections.includes('music'),
+      }
+    : basePayload.sections;
+
   return {
     ...basePayload,
+    wedding: nextWedding,
+    sections: nextSections,
+    music_config: musicConfig ?? basePayload.music_config,
     template: {
       ...basePayload.template,
       name: msg.templateName?.trim() || basePayload.template.name,
@@ -280,6 +310,7 @@ export function StudioPreviewFrameClient({ initialPayload }: StudioPreviewFrameC
         guestName="Anh Tuấn"
         preferredSide={null}
         bypassSplash={bypassSplash}
+        isStudioPreview={true}
       />
     </div>
   );

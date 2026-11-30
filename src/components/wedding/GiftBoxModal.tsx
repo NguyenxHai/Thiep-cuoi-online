@@ -21,6 +21,8 @@ interface GiftBoxModalProps {
   preferredSide?: PreferredGuestSide;
   revealOnScroll?: boolean;
   revealReady?: boolean;
+  externalOpen?: boolean;
+  onExternalClose?: () => void;
   renderTrigger?: (openModal: () => void) => React.ReactNode;
 }
 
@@ -35,9 +37,16 @@ export function GiftBoxModal({
   preferredSide = null,
   revealOnScroll = false,
   revealReady = true,
+  externalOpen,
+  onExternalClose,
   renderTrigger,
 }: GiftBoxModalProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const effectiveOpen = externalOpen !== undefined ? externalOpen : isOpen;
+  const closeModal = () => {
+    setIsOpen(false);
+    onExternalClose?.();
+  };
   const [downloadingSide, setDownloadingSide] = useState<string | null>(null);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
   const modalPanelRef = useRef<HTMLDivElement>(null);
@@ -46,22 +55,22 @@ export function GiftBoxModal({
   const portalCssVars = themeContext?.cssVars ?? buildWeddingThemeCssVars({ theme, styleCategory });
   const portalFontClass = themeContext?.fontClassName ?? '';
 
-  useBodyScrollLock(isOpen);
-  useFocusTrap(modalPanelRef, isOpen);
+  useBodyScrollLock(effectiveOpen);
+  useFocusTrap(modalPanelRef, effectiveOpen);
 
   useEffect(() => {
-    if (!isOpen) {
+    if (!effectiveOpen) {
       return undefined;
     }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
-        setIsOpen(false);
+        closeModal();
       }
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [effectiveOpen]);
 
   if (!bankInfo || bankInfo.length === 0) {
     return null;
@@ -149,14 +158,14 @@ export function GiftBoxModal({
         </section>
       )}
 
-      {isOpen &&
+      {effectiveOpen &&
         typeof document !== 'undefined' &&
         createPortal(
           <div
             className={`fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/70 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${portalFontClass}`}
             onClick={(event) => {
               if (event.target === event.currentTarget) {
-                setIsOpen(false);
+                closeModal();
               }
             }}
             style={{
@@ -200,7 +209,7 @@ export function GiftBoxModal({
 
                 <button
                   type="button"
-                  onClick={() => setIsOpen(false)}
+                  onClick={closeModal}
                   className="flex h-9 w-9 items-center justify-center rounded-full border transition hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
                   style={{ borderColor: 'var(--t-border-muted)' }}
                   aria-label="Đóng hộp mừng cưới"
@@ -261,15 +270,15 @@ export function GiftBoxModal({
                       </span>
 
                       {account.qr_image_url && (
-                        <div className="mt-4">
-                          <div className="overflow-hidden rounded-xl border border-black/10 bg-white p-2">
+                        <div className="mt-4 w-full">
+                          <div className="mx-auto w-fit overflow-hidden rounded-xl border border-black/10 bg-white p-2">
                             <img
                               src={account.qr_image_url}
                               alt={`Mã chuyển khoản ${sideTitle}`}
                               data-qr-image="true"
                               loading="lazy"
                               decoding="async"
-                              className="h-48 w-40 object-contain"
+                              className="mx-auto h-48 w-40 object-contain"
                             />
                           </div>
                           <p className="mt-1.5 text-xs opacity-70">

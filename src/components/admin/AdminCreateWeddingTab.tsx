@@ -18,9 +18,11 @@ import {
   Textarea,
 } from '@/components/ui';
 import type { PricingPackageSpec, PricingPackageType } from '@/config/pricing-packages';
+import type { AiDynamicTemplateConfig } from '@/types/ai-template.types';
 import type { OrderRecord, OrderStatus } from '@/types/order.types';
 import type { TemplateRecord, TemplateStyleCategory } from '@/types/template.types';
 import { copyTextToClipboard } from '@/utils/clipboard';
+import { MIN_LOOP_DURATION_SECONDS } from '@/validators/music.validator';
 
 const STYLE_LABELS: Record<TemplateStyleCategory, string> = {
   modern: 'Hiện đại',
@@ -97,6 +99,9 @@ export function AdminCreateWeddingTab({
 
   const selectedPackageSpec =
     pricingPackages.find((p) => p.code === selectedPackageType) ?? pricingPackages[0];
+  const selectedTemplate = templates.find((t) => t.id === selectedTemplateId) ?? null;
+  const selectedTemplateSuggestedMood =
+    (selectedTemplate?.config as Partial<AiDynamicTemplateConfig> | null)?.suggestedMoodTag ?? null;
 
   function patchDraft(patch: Partial<CreateWeddingDraftState>) {
     setDraft((prev) => ({ ...prev, ...patch }));
@@ -107,6 +112,18 @@ export function AdminCreateWeddingTab({
     onError(null);
     onNotice(null);
     setPublishedOutcome(null);
+
+    if (
+      draft.musicConfig.mode !== 'none' &&
+      draft.musicConfig.endTime !== null &&
+      draft.musicConfig.endTime < draft.musicConfig.startTime + MIN_LOOP_DURATION_SECONDS
+    ) {
+      onError(
+        `Giây kết thúc nhạc nền phải lớn hơn giây bắt đầu ít nhất ${MIN_LOOP_DURATION_SECONDS} giây (hoặc để trống).`,
+      );
+      return;
+    }
+
     setIsPublishingWedding(true);
 
     try {
@@ -140,8 +157,9 @@ export function AdminCreateWeddingTab({
           bride_venue_name: draft.brideVenueName,
           bride_address: draft.brideAddress,
           bride_map_url: draft.brideMapUrl,
-          music_title: draft.musicTitle,
-          music_url: draft.musicUrl,
+          music_title: draft.musicConfig.title,
+          music_url: draft.musicConfig.url ?? '',
+          music_config: draft.musicConfig,
           invitation_quote: draft.invitationQuote,
           groom_bank_name: draft.groomBankName,
           groom_account_number: draft.groomAccountNumber,
@@ -371,6 +389,7 @@ export function AdminCreateWeddingTab({
         onPatch={patchDraft}
         selectedPackageType={selectedPackageType}
         selectedPackageSpec={selectedPackageSpec}
+        suggestedMoodTag={selectedTemplateSuggestedMood}
       />
 
       <div className="flex justify-end border-t border-site-line pt-5">

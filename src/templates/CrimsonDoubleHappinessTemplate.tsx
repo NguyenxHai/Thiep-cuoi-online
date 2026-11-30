@@ -371,6 +371,7 @@ export function CrimsonDoubleHappinessTemplate({
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
     >

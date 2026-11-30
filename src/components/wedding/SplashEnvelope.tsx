@@ -25,6 +25,61 @@ import {
 } from './LongPhungArtwork';
 import { OliveDoorWaxSealSvg } from './LoveLetterArtwork';
 import { BurgundyRoseSprig } from './MinimalismBurgundyArtwork';
+import { UniversalAmbientEffect } from './UniversalAmbientEffect';
+
+type SplashEmblemKind = 'double-happiness' | 'bow' | 'crest' | 'leaf' | 'heart' | 'wax-seal';
+
+const BESPOKE_SPLASH_META: Record<
+  string,
+  { eyebrow: string; emblem: SplashEmblemKind }
+> = {
+  'long-phung-do': { eyebrow: 'Lễ Thành Hôn • 龍鳳呈祥', emblem: 'double-happiness' },
+  'trang-xam-no-do': { eyebrow: 'The Wedding Of', emblem: 'bow' },
+  'thiep-cuoi-56': { eyebrow: 'The Wedding Of', emblem: 'bow' },
+  'phong-bi-xanh-reu': { eyebrow: 'Save The Date', emblem: 'wax-seal' },
+  'hoang-kim-ii-tim': { eyebrow: 'Royal Wedding Invitation', emblem: 'crest' },
+  'hoang-kim-ii-do': { eyebrow: 'Royal Wedding Invitation', emblem: 'crest' },
+  'to-duyen-xanh': { eyebrow: 'Tơ Duyên Khởi Sắc', emblem: 'leaf' },
+  'song-hy-hong-lien': { eyebrow: 'Lễ Thành Hôn • Song Hỷ', emblem: 'double-happiness' },
+  'anh-dao-hong': { eyebrow: 'Cherry Blossom Invitation', emblem: 'heart' },
+  'hoa-lua-nau': { eyebrow: 'Silk & Botanical Invitation', emblem: 'wax-seal' },
+  'chibi-chu-hy-cam': { eyebrow: 'Ngày Chung Đôi', emblem: 'double-happiness' },
+  'thiep-cuoi-158': { eyebrow: 'Ngày Chung Đôi', emblem: 'double-happiness' },
+  'ngay-thanh-doi': { eyebrow: 'Ngày Thành Đôi', emblem: 'heart' },
+  'khung-dem-diu-em': { eyebrow: 'Two Of Us', emblem: 'crest' },
+  'phong-do-i-love-you': { eyebrow: 'I Love You Forever', emblem: 'heart' },
+};
+
+function renderSplashEmblem(kind: SplashEmblemKind) {
+  if (kind === 'double-happiness') {
+    return <span className="font-serif text-xl font-bold leading-none">囍</span>;
+  }
+  if (kind === 'bow') {
+    return (
+      <svg viewBox="0 0 28 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
+        <path d="M14 11 C9 5 3 6 4 11 C5 15 10 14 14 11 Z" />
+        <path d="M14 11 C19 5 25 6 24 11 C23 15 18 14 14 11 Z" />
+        <path d="M14 12 L9 21 M14 12 L19 21" />
+      </svg>
+    );
+  }
+  if (kind === 'leaf') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
+        <path d="M12 3 C7 8 6 15 12 21 C18 15 17 8 12 3 Z" />
+        <path d="M12 6 V19" />
+      </svg>
+    );
+  }
+  if (kind === 'heart') {
+    return (
+      <svg viewBox="0 0 24 22" fill="currentColor" className="h-5 w-5" aria-hidden="true">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+      </svg>
+    );
+  }
+  return <SealCrestIcon className="h-6 w-6" />;
+}
 
 interface SplashEnvelopeProps {
   groomName: string;
@@ -123,9 +178,8 @@ export function SplashEnvelope({
 
     return (
       <div
-        className={`fixed inset-0 z-50 flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden p-5 transition-opacity duration-700 ${
-          isOpening ? 'pointer-events-none opacity-0' : 'opacity-100'
-        }`}
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden p-5 transition-opacity duration-700 ${isOpening ? 'pointer-events-none opacity-0' : 'opacity-100'
+          }`}
         style={{
           backgroundColor: '#110C26',
           backgroundImage:
@@ -161,9 +215,8 @@ export function SplashEnvelope({
 
         {/* Huy hiệu ON AIR phát nhịp thở ánh vàng */}
         <div
-          className={`relative z-10 mb-5 inline-flex items-center gap-2 rounded-full border border-[#FFC24D]/55 bg-[#1C1540]/90 px-5 py-1.5 text-xs font-bold uppercase tracking-[0.26em] text-[#FFC24D] transition-opacity duration-300 ${
-            isOpening ? 'opacity-0' : 'opacity-100'
-          }`}
+          className={`relative z-10 mb-5 inline-flex items-center gap-2 rounded-full border border-[#FFC24D]/55 bg-[#1C1540]/90 px-5 py-1.5 text-xs font-bold uppercase tracking-[0.26em] text-[#FFC24D] transition-opacity duration-300 ${isOpening ? 'opacity-0' : 'opacity-100'
+            }`}
           style={{ animation: 'lvo-onair-glow 2.4s ease-in-out infinite' }}
         >
           <span
@@ -231,9 +284,8 @@ export function SplashEnvelope({
         <button
           type="button"
           onClick={handleOpenClick}
-          className={`relative z-10 mt-6 inline-flex items-center gap-2.5 rounded-full px-9 py-3 text-sm font-bold uppercase tracking-wider text-white shadow-[0_0_28px_rgba(255,77,141,0.5)] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2 ${
-            isOpening ? 'opacity-0' : 'opacity-100'
-          }`}
+          className={`relative z-10 mt-6 inline-flex items-center gap-2.5 rounded-full px-9 py-3 text-sm font-bold uppercase tracking-wider text-white shadow-[0_0_28px_rgba(255,77,141,0.5)] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2 ${isOpening ? 'opacity-0' : 'opacity-100'
+            }`}
           style={{ backgroundImage: 'linear-gradient(90deg, #B91C1C 0%, #FF4D8D 100%)' }}
         >
           <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
@@ -256,9 +308,8 @@ export function SplashEnvelope({
 
     return (
       <div
-        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${
-          isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
-        }`}
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+          }`}
         style={{
           background: 'radial-gradient(circle at 50% 40%, #882925 0%, #680E0E 65%, #460707 100%)',
         }}
@@ -334,9 +385,8 @@ export function SplashEnvelope({
 
     return (
       <div
-        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden bg-[#913636] p-5 transition-all duration-700 ${
-          isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
-        }`}
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden bg-[#913636] p-5 transition-all duration-700 ${isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+          }`}
         role="dialog"
         aria-modal="true"
         aria-label="Màn hình mở thiệp Cắt Dán Cổ Điển"
@@ -420,9 +470,8 @@ export function SplashEnvelope({
 
     return (
       <div
-        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${
-          isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
-        }`}
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+          }`}
         style={{
           background: 'radial-gradient(circle at 50% 38%, #1C2E1A 0%, #0E180D 58%, #070C07 100%)',
         }}
@@ -529,9 +578,8 @@ export function SplashEnvelope({
 
     return (
       <div
-        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${
-          isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
-        }`}
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+          }`}
         style={{
           background: 'radial-gradient(circle at 50% 35%, #440809 0%, #2B0303 60%, #190101 100%)',
         }}
@@ -646,9 +694,8 @@ export function SplashEnvelope({
 
     return (
       <div
-        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${
-          isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
-        }`}
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+          }`}
         style={{
           background: 'radial-gradient(circle at 50% 35%, #8F081D 0%, #7A0014 55%, #4A000A 100%)',
         }}
@@ -755,9 +802,8 @@ export function SplashEnvelope({
 
     return (
       <div
-        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden ${
-          isOpening ? 'pointer-events-none' : ''
-        }`}
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden ${isOpening ? 'pointer-events-none' : ''
+          }`}
         role="dialog"
         aria-modal="true"
         aria-label="Màn hình cửa mở thiệp Thư Tình Đôi Ta"
@@ -803,9 +849,8 @@ export function SplashEnvelope({
 
         {/* Cụm thông tin nhỏ & nút Mở thiệp màu vàng cát ở phía dưới */}
         <div
-          className={`relative z-20 mt-auto flex flex-col items-center pb-14 text-center transition-opacity duration-300 ${
-            isOpening ? 'opacity-0' : 'opacity-100'
-          }`}
+          className={`relative z-20 mt-auto flex flex-col items-center pb-14 text-center transition-opacity duration-300 ${isOpening ? 'opacity-0' : 'opacity-100'
+            }`}
         >
           <p
             className="text-xs uppercase tracking-[0.22em] text-[#FBF4E4]/90"
@@ -839,9 +884,8 @@ export function SplashEnvelope({
   if (layoutVariant === 'burgundy-editorial') {
     return (
       <div
-        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] transition-opacity duration-500 ${
-          isOpening ? 'pointer-events-none opacity-0' : 'opacity-100'
-        }`}
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] transition-opacity duration-500 ${isOpening ? 'pointer-events-none opacity-0' : 'opacity-100'
+          }`}
         style={{
           background: 'linear-gradient(to bottom right, #6E1A20, #511419, #380A0E)',
           transitionDelay: isOpening ? '220ms' : '0ms',
@@ -1034,6 +1078,10 @@ export function SplashEnvelope({
   }
 
   const isTraditional = styleCategory === 'traditional';
+  const bespokeMeta = layoutVariant ? BESPOKE_SPLASH_META[layoutVariant] : undefined;
+  const resolvedEyebrow = bespokeMeta?.eyebrow ?? openingEyebrow;
+  const emblemKind: SplashEmblemKind =
+    bespokeMeta?.emblem ?? (isTraditional ? 'double-happiness' : 'wax-seal');
 
   return (
     <div
@@ -1047,76 +1095,58 @@ export function SplashEnvelope({
       aria-modal="true"
       aria-label="Màn hình chờ mở thiệp cưới"
     >
+      {/* Lớp hạt / cánh hoa rơi nhẹ tạo chiều sâu trước khi mở thiệp */}
+      <UniversalAmbientEffect
+        styleCategory={styleCategory}
+        layoutVariant={layoutVariant}
+        primaryColor={theme.primary_color}
+        className="z-[1]"
+      />
+
       <div
-        className={`relative w-full max-w-md px-7 py-10 text-center shadow-2xl transition-all duration-700 ${isOpening ? '-translate-y-4 scale-[1.03]' : 'translate-y-0 scale-100'
+        className={`relative z-10 w-full max-w-[360px] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-all duration-700 sm:max-w-md ${isOpening ? '-translate-y-4 scale-[1.03]' : 'translate-y-0 scale-100'
           }`}
         style={{
           backgroundColor: 'var(--t-splash-card, #FFFFFF)',
           borderColor: 'var(--t-border-color)',
           borderStyle: 'solid',
           borderWidth: 'var(--t-border-width, 1px)',
-          borderRadius: 'var(--t-radius-card, 16px)',
+          borderRadius: 'var(--t-radius-card, 20px)',
         }}
       >
-        {isTraditional && (
-          <div
-            className="pointer-events-none absolute inset-3 border"
-            style={{ borderColor: 'var(--t-border-color)' }}
-          />
-        )}
-
-        <p
-          className="text-xs uppercase tracking-[0.28em]"
-          style={{
-            color: `var(--t-splash-accent, ${theme.primary_color})`,
-          }}
-        >
-          {openingEyebrow}
-        </p>
-
-        <h1
-          className="mt-5 py-1 text-3xl font-semibold leading-[1.35] tracking-wide sm:text-4xl"
-          style={{
-            fontFamily: 'var(--t-font-heading)',
-          }}
-        >
-          {groomName}
-          <span
-            className="mx-3 inline-block text-xl font-normal italic"
-            style={{ color: `var(--t-splash-accent, ${theme.primary_color})` }}
-          >
-            &amp;
-          </span>
-          {brideName}
-        </h1>
-
+        {/* Nắp tam giác phong bì trang trọng ở phần đầu thiệp */}
         <div
-          className="mx-auto my-6 h-px w-24 opacity-60"
-          style={{ backgroundColor: `var(--t-splash-accent, ${theme.primary_color})` }}
-        />
-
-        <div className="space-y-1.5">
-          <p className="text-xs uppercase tracking-[0.2em] opacity-75">Trân trọng kính mời</p>
-          <p
-            className="break-words text-xl font-medium"
+          aria-hidden="true"
+          className="relative h-24 w-full overflow-hidden"
+        >
+          <div
+            className="absolute inset-0 opacity-20"
             style={{
-              color: `var(--t-splash-text, ${theme.text_color})`,
+              backgroundColor: `var(--t-splash-accent, ${theme.primary_color})`,
+              clipPath: 'polygon(0 0, 100% 0, 50% 92%)',
             }}
+          />
+          <svg
+            viewBox="0 0 400 96"
+            preserveAspectRatio="none"
+            className="absolute inset-0 h-full w-full"
           >
-            {guestName}
-          </p>
+            <polyline
+              points="0,0 200,84 400,0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.25"
+              strokeOpacity="0.28"
+            />
+          </svg>
         </div>
 
-        <div className="mt-5 space-y-1 text-sm opacity-80">
-          <p>{formatVietnamSolarDateDisplay(solarDate)}</p>
-          <p>{lunarDate}</p>
-        </div>
-
-        <ViewportAnimationPause className="mt-8 flex flex-col items-center">
+        {/* Con dấu sáp / biểu tượng trung tâm ngay đỉnh nắp phong bì */}
+        <ViewportAnimationPause className="relative -mt-12 flex flex-col items-center">
           <button
             type="button"
             onClick={handleOpenClick}
-            className="group relative flex h-24 w-24 animate-seal-pulse select-none flex-col items-center justify-center rounded-full shadow-lg transition-transform duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
+            className="group relative z-20 flex h-16 w-16 animate-seal-pulse cursor-pointer select-none items-center justify-center rounded-full shadow-lg transition-transform duration-300 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
             style={{
               backgroundColor: `var(--t-splash-button-bg, ${theme.primary_color})`,
               color: 'var(--t-splash-button-text, #FFFFFF)',
@@ -1127,15 +1157,98 @@ export function SplashEnvelope({
               className="pointer-events-none absolute inset-1.5 rounded-full border border-current opacity-45"
               aria-hidden="true"
             />
-            <SealCrestIcon className="h-6 w-6 transition-transform duration-300 group-hover:-translate-y-0.5" />
-            <span className="mt-1 text-xs font-medium uppercase tracking-widest">
-              Mở thiệp
-            </span>
+            {renderSplashEmblem(emblemKind)}
           </button>
-          <p className="mt-4 select-none text-xs opacity-70">
-            Chạm vào con dấu để mở thiệp và thưởng thức âm nhạc
-          </p>
+          {isOpening && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 z-10 h-16 w-16 rounded-full border-2 border-current opacity-75"
+              style={{ animation: 'wax-seal-ring 0.55s ease-out forwards' }}
+            />
+          )}
         </ViewportAnimationPause>
+
+        {isTraditional && (
+          <div
+            className="pointer-events-none absolute inset-3 rounded-[inherit] border opacity-70"
+            style={{ borderColor: 'var(--t-border-color)' }}
+          />
+        )}
+
+        <div className="px-7 pb-9 pt-5 text-center">
+          <p
+            className="text-xs font-semibold uppercase tracking-[0.26em]"
+            style={{
+              color: `var(--t-splash-accent, ${theme.primary_color})`,
+            }}
+          >
+            {resolvedEyebrow}
+          </p>
+
+          <h1
+            className="mt-4 py-1 text-3xl font-semibold leading-[1.3] tracking-wide sm:text-4xl"
+            style={{
+              fontFamily: 'var(--t-font-heading)',
+            }}
+          >
+            {groomName}
+            <span
+              className="mx-2.5 inline-block text-xl font-normal italic"
+              style={{ color: `var(--t-splash-accent, ${theme.primary_color})` }}
+            >
+              &amp;
+            </span>
+            {brideName}
+          </h1>
+
+          <div
+            className="mx-auto my-5 h-px w-24 opacity-45"
+            style={{ backgroundColor: `var(--t-splash-accent, ${theme.primary_color})` }}
+          />
+
+          <div className="space-y-1">
+            <p className="text-xs uppercase tracking-[0.2em] opacity-75">Trân trọng kính mời</p>
+            <p
+              className="break-words text-xl font-semibold"
+              style={{
+                color: `var(--t-splash-text, ${theme.text_color})`,
+              }}
+            >
+              {guestName}
+            </p>
+          </div>
+
+          <div className="mt-4 space-y-0.5 text-sm opacity-80">
+            <p>{formatVietnamSolarDateDisplay(solarDate)}</p>
+            <p className="text-xs">{lunarDate}</p>
+          </div>
+
+          <div className="mt-7 flex flex-col items-center">
+            <button
+              type="button"
+              onClick={handleOpenClick}
+              className="relative inline-flex items-center justify-center overflow-hidden rounded-full px-9 py-3 text-xs font-bold uppercase tracking-[0.2em] shadow-lg transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
+              style={{
+                backgroundColor: `var(--t-splash-button-bg, ${theme.primary_color})`,
+                color: 'var(--t-splash-button-text, #FFFFFF)',
+              }}
+            >
+              <span className="relative z-10">Chạm để mở thiệp</span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 h-full w-10"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent)',
+                  animation: 'button-shine 3s ease-in-out infinite',
+                }}
+              />
+            </button>
+            <p className="mt-3 select-none text-[11px] opacity-70">
+              Chạm để mở thiệp và thưởng thức âm nhạc
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

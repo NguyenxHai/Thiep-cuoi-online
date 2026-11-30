@@ -33,6 +33,7 @@ import {
   type SectionBlockId,
 } from '../types/ai-template.types';
 import type { ServiceResult } from '../types/common.types';
+import { MUSIC_TRACK_MOOD_TAGS } from '../types/music.types';
 import type { TemplateStyleCategory } from '../types/template.types';
 import {
   calculateHexContrastRatio,
@@ -360,6 +361,13 @@ export function buildGeminiTemplateResponseSchema(
         description:
           'Chuỗi SVG họa tiết trang trí duy nhất có viewBox hợp lệ (<svg viewBox="0 0 120 24">...</svg>), nét/tô dùng currentColor, dưới 4 KB, không chứa script, style, defs, gradient, image, use, width/height; hoặc null.',
       },
+      suggestedMoodTag: {
+        type: Type.STRING,
+        format: 'enum',
+        enum: [...MUSIC_TRACK_MOOD_TAGS],
+        description:
+          'Thẻ phong cách nhạc nền phù hợp nhất với bầu không khí mẫu thiệp: romantic, traditional, modern, cheerful hoặc instrumental.',
+      },
       styleCopy: {
         type: Type.OBJECT,
         properties: {
@@ -396,6 +404,7 @@ export function buildGeminiTemplateResponseSchema(
       'sectionOrder',
       'patternRepeat',
       'decorativeSvg',
+      'suggestedMoodTag',
       'styleCopy',
     ],
   };
@@ -564,6 +573,7 @@ function buildPromptText(options: {
     options.lockedAmbientEffect
       ? `Hiệu ứng nền BẮT BUỘC giữ nguyên: ${options.lockedAmbientEffect}`
       : `Chọn 1 ambientEffect tinh tế trong: ${AMBIENT_EFFECTS.join(', ')}`,
+    `Chọn 1 suggestedMoodTag cho nhạc nền thiệp cưới trong: ${MUSIC_TRACK_MOOD_TAGS.join(', ')}`,
     `Yêu cầu số lượng & sắp xếp khối: ${options.sectionGuidance}`,
     options.preferredOptionalSections.length > 0
       ? `Ưu tiên đưa các khối tùy chọn này vào optionalSections và sectionOrder: ${options.preferredOptionalSections.join(', ')}`
@@ -686,6 +696,11 @@ function assembleAndValidateCandidate(
       patternRepeat,
     },
     decorativeSvg: structuralIssues.length === 0 ? cleanedSvg : null,
+    suggestedMoodTag:
+      typeof parsedJson.suggestedMoodTag === 'string' &&
+      (MUSIC_TRACK_MOOD_TAGS as readonly string[]).includes(parsedJson.suggestedMoodTag)
+        ? parsedJson.suggestedMoodTag
+        : null,
   };
 
   // 2. Chạy Strict Validator trong src/validators

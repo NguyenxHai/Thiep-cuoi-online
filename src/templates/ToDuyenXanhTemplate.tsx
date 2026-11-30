@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
 import { CountdownTimer } from '@/components/wedding/CountdownTimer';
 import {
@@ -15,6 +16,7 @@ import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationSh
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { resolveCuratedAlbumPhotos } from '@/utils/storage-url';
 
 interface ToDuyenXanhTemplateProps {
   payload: RenderedWeddingPayload;
@@ -81,30 +83,27 @@ export function ToDuyenXanhTemplate({
   const groomFullName = wedding.groom_info.full_name;
   const brideFullName = wedding.bride_info.full_name;
 
-  const heroImage1 = '/templates/to-duyen-xanh/images/img_36.jpg';
-  const heroImage2 = '/templates/to-duyen-xanh/images/img_45.jpg';
+  const albumImages = resolveCuratedAlbumPhotos(
+    wedding.cover_image_url,
+    wedding.album_urls ?? [],
+    DEFAULT_ALBUM_PHOTOS,
+  );
+  const heroImage1 = albumImages[0] || '/templates/to-duyen-xanh/images/img_36.jpg';
+  const heroImage2 = albumImages[1] || '/templates/to-duyen-xanh/images/img_45.jpg';
   const lilyBannerImage = '/templates/to-duyen-xanh/images/img_18.webp';
-
-  const albumImages: string[] =
-    wedding.album_urls && wedding.album_urls.length > 0
-      ? wedding.album_urls
-          .map((photo) => (typeof photo === 'string' ? photo : photo?.url))
-          .filter((u): u is string => typeof u === 'string' && u.length > 0)
-      : DEFAULT_ALBUM_PHOTOS;
 
   const endingPhoto: string =
     albumImages[albumImages.length - 1] ||
-    wedding.cover_image_url ||
     heroImage1;
 
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const weddingContent = (
           <div className="relative mx-auto max-w-[500px] overflow-hidden bg-[#FFFFFF] text-[#1A3500] shadow-2xl selection:bg-[#E2EBD2] selection:text-[#1A3500]">
             
@@ -132,31 +131,6 @@ export function ToDuyenXanhTemplate({
               .tdx-amp { animation: tdx-amp-in 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
               .tdx-lily { animation: tdx-lily-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards, tdx-sway 8s ease-in-out 1.4s infinite; }
             ` }} />
-
-            {/* Hiệu ứng cánh hoa rum & lá xanh bay bổng nền thiệp */}
-            <div className="fixed inset-0 pointer-events-none overflow-hidden z-[2]" aria-hidden="true">
-              {[
-                { left: '8%', delay: '0s', dur: '12s', size: '16px' },
-                { left: '22%', delay: '3s', dur: '15s', size: '20px' },
-                { left: '45%', delay: '1s', dur: '13s', size: '18px' },
-                { left: '68%', delay: '4.5s', dur: '16s', size: '22px' },
-                { left: '86%', delay: '2s', dur: '14s', size: '17px' },
-                { left: '94%', delay: '6s', dur: '18s', size: '21px' },
-              ].map((petal, idx) => (
-                <span
-                  key={idx}
-                  className="absolute top-0 select-none leading-none opacity-60"
-                  style={{
-                    left: petal.left,
-                    fontSize: petal.size,
-                    color: '#A9BE86',
-                    animation: `tdx-fall ${petal.dur} linear ${petal.delay} infinite`,
-                  }}
-                >
-                  
-                </span>
-              ))}
-            </div>
 
             {/* ==================== 1. BÌA THIỆP / HERO SECTION (TẠP CHÍ TƠ DUYÊN) ==================== */}
             <section id="cover" className="relative isolate overflow-hidden pt-8 pb-12 px-4 sm:px-6 border-b border-[#E8EFE0]">
@@ -225,22 +199,23 @@ export function ToDuyenXanhTemplate({
                   </div>
                 </div>
 
-                {/* Ký tự & khổng lồ & Tên cô dâu chú rể Typography phong cách tạp chí */}
+                {/* Ký tự & mờ trang trí & Tên cô dâu chú rể Typography phong cách tạp chí */}
                 <div className="relative mt-8 text-center pt-2 pb-4">
                   <span
-                    className="tdx-amp pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-serif text-[150px] sm:text-[180px] font-thin leading-none select-none text-[#5E813C]/12"
+                    className="tdx-amp pointer-events-none absolute left-1/2 top-1/2 z-0 -translate-x-1/2 -translate-y-1/2 font-serif text-[140px] sm:text-[165px] font-thin leading-none select-none"
+                    style={{ color: 'rgba(94, 129, 60, 0.13)' }}
                     aria-hidden="true"
                   >
-                    &
+                    &amp;
                   </span>
                   <div className="relative z-10 flex flex-col items-center">
-                    <h1 className="tdx-name-l font-serif text-[32px] sm:text-[40px] font-bold italic tracking-wide uppercase text-[#1A3500] leading-none">
+                    <h1 className="tdx-name-l font-serif text-[26px] sm:text-[32px] font-bold italic tracking-wide uppercase text-[#1A3500] leading-tight">
                       {groomFullName || groomShortName}
                     </h1>
-                    <span className="my-2 text-[13px] sm:text-[14px] tracking-[0.3em] uppercase text-[#7D9663] font-serif">
+                    <span className="my-2 text-[12px] sm:text-[13px] tracking-[0.3em] uppercase text-[#7D9663] font-serif">
                       VÀ
                     </span>
-                    <h1 className="tdx-name-r font-serif text-[32px] sm:text-[40px] font-bold italic tracking-wide uppercase text-[#5E813C] leading-none">
+                    <h1 className="tdx-name-r font-serif text-[26px] sm:text-[32px] font-bold italic tracking-wide uppercase text-[#5E813C] leading-tight">
                       {brideFullName || brideShortName}
                     </h1>
                   </div>
@@ -267,7 +242,7 @@ export function ToDuyenXanhTemplate({
 
             {/* ==================== 2. LỜI NGỎ & THÔNG TIN HAI NHÀ ==================== */}
             <section id="letter" className="py-12 px-6 bg-[#FAF9F5] border-b border-[#E8EFE0]">
-              <div className="mx-auto max-w-sm text-center">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="mx-auto max-w-sm text-center">
                 <span className="text-[11px] uppercase tracking-[0.25em] text-[#5E813C] font-semibold">
                   TRÂN TRỌNG BÁO TIN
                 </span>
@@ -286,12 +261,12 @@ export function ToDuyenXanhTemplate({
                     <p className="font-serif text-base font-bold text-[#5E813C] mt-0.5">{resolvedGuestName}</p>
                   </div>
                 )}
-              </div>
+              </ScrollReveal>
 
               {/* Thông tin phụ mẫu hai họ */}
               <div id="family-info" className="mt-8 grid grid-cols-2 gap-3 text-left">
                 {/* Nhà Trai */}
-                <div className="p-4 rounded-xl bg-white border border-[#D4DFA0] shadow-sm">
+                <ScrollReveal ready={isIntroReady} variant="slide-left" className="p-4 rounded-xl bg-white border border-[#D4DFA0] shadow-sm">
                   <p className="font-serif font-bold text-base text-[#1A3500]">{groomFullName}</p>
                   <p className="text-[10px] uppercase font-bold tracking-wider text-[#5E813C] mt-0.5">Nhà Trai</p>
                   <div className="mt-2 text-xs text-[#7D9663] space-y-0.5">
@@ -301,10 +276,10 @@ export function ToDuyenXanhTemplate({
                       <p className="text-[11px] text-[#A9BE86] pt-1">{wedding.groom_info.family_address}</p>
                     )}
                   </div>
-                </div>
+                </ScrollReveal>
 
                 {/* Nhà Gái */}
-                <div className="p-4 rounded-xl bg-white border border-[#D4DFA0] shadow-sm">
+                <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="p-4 rounded-xl bg-white border border-[#D4DFA0] shadow-sm">
                   <p className="font-serif font-bold text-base text-[#5E813C]">{brideFullName}</p>
                   <p className="text-[10px] uppercase font-bold tracking-wider text-[#5E813C] mt-0.5">Nhà Gái</p>
                   <div className="mt-2 text-xs text-[#7D9663] space-y-0.5">
@@ -314,19 +289,21 @@ export function ToDuyenXanhTemplate({
                       <p className="text-[11px] text-[#A9BE86] pt-1">{wedding.bride_info.family_address}</p>
                     )}
                   </div>
-                </div>
+                </ScrollReveal>
               </div>
             </section>
 
             {/* ==================== 3. LỊCH CƯỚI & ĐẾM NGƯỢC ==================== */}
             <section id="calendar" className="py-12 px-6 bg-white border-b border-[#E8EFE0] text-center">
-              <span className="text-[11px] uppercase tracking-[0.25em] text-[#5E813C] font-semibold">
-                SAVE OUR DATE
-              </span>
-              <h2 className="mt-1 font-serif text-2xl font-bold text-[#1A3500]">
-                Cùng Đếm Ngược
-              </h2>
-              <div className="mx-auto my-3 w-10 h-px bg-[#A9BE86]" />
+              <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                <span className="text-[11px] uppercase tracking-[0.25em] text-[#5E813C] font-semibold">
+                  SAVE OUR DATE
+                </span>
+                <h2 className="mt-1 font-serif text-2xl font-bold text-[#1A3500]">
+                  Cùng Đếm Ngược
+                </h2>
+                <div className="mx-auto my-3 w-10 h-px bg-[#A9BE86]" />
+              </ScrollReveal>
 
               <div className="mt-6 space-y-4 max-w-sm mx-auto">
                 <div className="p-4 rounded-2xl bg-[#FAF9F5] border border-[#D4DFA0] shadow-sm">
@@ -336,6 +313,8 @@ export function ToDuyenXanhTemplate({
                     ceremonyLabel={primaryEvent.ceremony_name}
                     theme={theme}
                     styleCategory={template.style_category}
+                    revealOnScroll
+                    revealReady={isIntroReady}
                   />
                 </div>
 
@@ -346,6 +325,8 @@ export function ToDuyenXanhTemplate({
                     ceremonyTitle={primaryEvent.ceremony_name}
                     theme={theme}
                     styleCategory={template.style_category}
+                    revealOnScroll
+                    revealReady={isIntroReady}
                   />
                 </div>
               </div>
@@ -353,7 +334,7 @@ export function ToDuyenXanhTemplate({
 
             {/* ==================== 4. SỰ KIỆN CƯỚI & BẢN ĐỒ ==================== */}
             <section id="events" className="py-12 px-6 bg-[#FAF9F5] border-b border-[#E8EFE0]">
-              <div className="text-center mb-6">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-6">
                 <span className="text-[11px] uppercase tracking-[0.25em] text-[#5E813C] font-semibold">
                   THÔNG TIN TIỆC CƯỚI
                 </span>
@@ -361,7 +342,7 @@ export function ToDuyenXanhTemplate({
                   Thời Gian &amp; Địa Điểm
                 </h2>
                 <div className="mx-auto my-3 w-10 h-px bg-[#A9BE86]" />
-              </div>
+              </ScrollReveal>
 
               <EventsAndMapSection
                 groomEvent={wedding.groom_event}
@@ -370,12 +351,14 @@ export function ToDuyenXanhTemplate({
                 theme={theme}
                 styleCategory={template.style_category}
                 preferredSide={resolvedSide}
+                revealOnScroll
+                revealReady={isIntroReady}
               />
             </section>
 
             {/* ==================== 5. LỊCH TRÌNH NGÀY CƯỚI ==================== */}
             <section id="timeline" className="py-12 px-6 bg-white border-b border-[#E8EFE0]">
-              <div className="text-center mb-6">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-6">
                 <span className="text-[11px] uppercase tracking-[0.25em] text-[#5E813C] font-semibold">
                   WEDDING SCHEDULE
                 </span>
@@ -383,11 +366,11 @@ export function ToDuyenXanhTemplate({
                   Lịch Trình Hôn Lễ
                 </h2>
                 <div className="mx-auto my-3 w-10 h-px bg-[#A9BE86]" />
-              </div>
+              </ScrollReveal>
 
               <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#5E813C]/20">
                 {WEDDING_TIMELINE_ITEMS.map((item, idx) => (
-                  <div key={idx} className="relative pl-3">
+                  <ScrollReveal key={idx} ready={isIntroReady} delayMs={idx * 70} variant="slide-up" className="relative pl-3">
                     <span className="absolute -left-[19px] top-1.5 w-3 h-3 rounded-full border-2 border-white bg-[#5E813C] shadow" />
                     <div className="p-3.5 rounded-xl bg-[#FAF9F5] border border-[#D4DFA0] shadow-sm">
                       <div className="flex items-center justify-between">
@@ -402,38 +385,40 @@ export function ToDuyenXanhTemplate({
                         {item.desc}
                       </p>
                     </div>
-                  </div>
+                  </ScrollReveal>
                 ))}
               </div>
             </section>
 
             {/* ==================== 6. TRANG PHỤC DỰ TIỆC (DRESS CODE) ==================== */}
             <section id="dress-code" className="py-10 px-6 bg-[#FAF9F5] border-b border-[#E8EFE0] text-center">
-              <span className="text-[11px] uppercase tracking-[0.25em] text-[#5E813C] font-semibold">
-                DRESS CODE
-              </span>
-              <h2 className="mt-1 font-serif text-xl font-bold text-[#1A3500]">
-                Trang Phục Dự Tiệc
-              </h2>
-              <p className="mt-1.5 text-xs text-[#7D9663] max-w-xs mx-auto">
-                Để những khung hình kỷ niệm thêm phần đồng điệu, quý khách có thể chọn trang phục theo gợi ý:
-              </p>
-              <div className="mt-4 flex items-center justify-center gap-5">
-                {DRESS_CODES.map((dc, i) => (
-                  <div key={i} className="flex flex-col items-center gap-1.5">
-                    <div
-                      className="w-9 h-9 rounded-full border-2 border-white shadow-sm"
-                      style={{ backgroundColor: dc.color }}
-                    />
-                    <span className="text-[11px] font-medium text-[#1A3500]">{dc.label}</span>
-                  </div>
-                ))}
-              </div>
+              <ScrollReveal ready={isIntroReady} variant="slide-up">
+                <span className="text-[11px] uppercase tracking-[0.25em] text-[#5E813C] font-semibold">
+                  DRESS CODE
+                </span>
+                <h2 className="mt-1 font-serif text-xl font-bold text-[#1A3500]">
+                  Trang Phục Dự Tiệc
+                </h2>
+                <p className="mt-1.5 text-xs text-[#7D9663] max-w-xs mx-auto">
+                  Để những khung hình kỷ niệm thêm phần đồng điệu, quý khách có thể chọn trang phục theo gợi ý:
+                </p>
+                <div className="mt-4 flex items-center justify-center gap-5">
+                  {DRESS_CODES.map((dc, i) => (
+                    <div key={i} className="flex flex-col items-center gap-1.5">
+                      <div
+                        className="w-9 h-9 rounded-full border-2 border-white shadow-sm"
+                        style={{ backgroundColor: dc.color }}
+                      />
+                      <span className="text-[11px] font-medium text-[#1A3500]">{dc.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </ScrollReveal>
             </section>
 
             {/* ==================== 7. ALBUM ẢNH CƯỚI NGHỆ THUẬT ==================== */}
             <section id="album" className="py-12 px-4 sm:px-6 bg-white border-b border-[#E8EFE0] text-center">
-              <div className="text-center mb-6">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-6">
                 <span className="text-[11px] uppercase tracking-[0.25em] text-[#5E813C] font-semibold">
                   MEMORIES &amp; GALLERY
                 </span>
@@ -441,37 +426,44 @@ export function ToDuyenXanhTemplate({
                   Khoảnh Khắc Hạnh Phúc
                 </h2>
                 <div className="mx-auto my-3 w-10 h-px bg-[#A9BE86]" />
-              </div>
+              </ScrollReveal>
 
               <div className="grid grid-cols-3 gap-2">
                 {albumImages.map((url, index) => (
-                  <button
+                  <ScrollReveal
                     key={index}
-                    type="button"
-                    onClick={() => setSelectedPhotoIndex(index)}
-                    className={`relative aspect-[3/4] overflow-hidden rounded-lg bg-black/5 focus:outline-none focus:ring-2 focus:ring-[#5E813C] transition-transform active:scale-95 ${
-                      index === 0 ? 'col-span-2 row-span-2 aspect-[3/3.8]' : ''
-                    }`}
+                    ready={isIntroReady}
+                    delayMs={(index % 3) * 80}
+                    variant="scale-pop"
+                    className={index === 0 ? 'col-span-2 row-span-2' : ''}
                   >
-                    <Image
-                      src={url}
-                      alt={`Ảnh cưới ${index + 1}`}
-                      fill
-                      sizes="(max-width: 500px) 33vw, 160px"
-                      className="object-cover transition-transform duration-500 hover:scale-105"
-                    />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPhotoIndex(index)}
+                      className={`relative w-full overflow-hidden rounded-lg bg-black/5 focus:outline-none focus:ring-2 focus:ring-[#5E813C] transition-transform active:scale-95 ${
+                        index === 0 ? 'h-full aspect-[3/3.8]' : 'aspect-[3/4]'
+                      }`}
+                    >
+                      <Image
+                        src={url}
+                        alt={`Ảnh cưới ${index + 1}`}
+                        fill
+                        sizes="(max-width: 500px) 33vw, 160px"
+                        className="object-cover transition-transform duration-500 hover:scale-105"
+                      />
+                    </button>
+                  </ScrollReveal>
                 ))}
               </div>
             </section>
 
             {/* Video kỷ niệm */}
-            <WeddingVideoShowcase theme={theme} />
+            <WeddingVideoShowcase theme={theme} revealOnScroll revealReady={isIntroReady} />
 
             {/* ==================== 8. HỘP MỪNG CƯỚI TRỰC TUYẾN ==================== */}
             {sections.bank_qr && (
               <section id="gift" className="py-12 px-6 bg-[#FAF9F5] border-b border-[#E8EFE0] text-center">
-                <div className="max-w-sm mx-auto space-y-3">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="max-w-sm mx-auto space-y-3">
                   <span className="text-[11px] uppercase tracking-[0.25em] text-[#5E813C] font-semibold">
                     WEDDING GIFT
                   </span>
@@ -487,9 +479,11 @@ export function ToDuyenXanhTemplate({
                       theme={theme}
                       styleCategory={template.style_category}
                       preferredSide={resolvedSide}
+                      revealOnScroll
+                      revealReady={isIntroReady}
                     />
                   </div>
-                </div>
+                </ScrollReveal>
               </section>
             )}
 
@@ -505,13 +499,15 @@ export function ToDuyenXanhTemplate({
                 theme={theme}
                 styleCategory={template.style_category}
                 sectionTitle="Sổ Lưu Bút & Xác Nhận Tham Dự"
+                revealOnScroll
+                revealReady={isIntroReady}
               />
             </section>
 
             {/* ==================== 10. LỜI CẢM ƠN (THANK YOU) ==================== */}
             <footer className="relative px-6 py-12 text-center bg-gradient-to-b from-white via-[#FAF9F5] to-[#FAF9F5]">
               <div className="max-w-sm mx-auto space-y-4">
-                <div className="relative w-32 h-44 mx-auto rounded-xl overflow-hidden shadow-md border-2 border-[#D4DFA0]">
+                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative w-32 h-44 mx-auto rounded-xl overflow-hidden shadow-md border-2 border-[#D4DFA0]">
                   <Image
                     src={endingPhoto}
                     alt="Lời cảm ơn từ cô dâu chú rể"
@@ -519,17 +515,19 @@ export function ToDuyenXanhTemplate({
                     sizes="140px"
                     className="object-cover"
                   />
-                </div>
-                <h3 className="font-serif text-2xl font-bold text-[#1A3500]">
-                  Thank You!
-                </h3>
-                <div className="mx-auto w-10 h-px bg-[#5E813C]" />
-                <p className="text-xs text-[#7D9663] leading-relaxed max-w-xs mx-auto">
-                  Cảm ơn quý khách đã luôn yêu thương, đồng hành và hiện diện cùng chúng tôi trong ngày khởi đầu cho một hành trình hạnh phúc mới.
-                </p>
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#5E813C] pt-2">
-                  {groomShortName} &amp; {brideShortName}
-                </p>
+                </ScrollReveal>
+                <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                  <h3 className="font-serif text-2xl font-bold text-[#1A3500]">
+                    Thank You!
+                  </h3>
+                  <div className="mx-auto w-10 h-px bg-[#5E813C]" />
+                  <p className="text-xs text-[#7D9663] leading-relaxed max-w-xs mx-auto">
+                    Cảm ơn quý khách đã luôn yêu thương, đồng hành và hiện diện cùng chúng tôi trong ngày khởi đầu cho một hành trình hạnh phúc mới.
+                  </p>
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[#5E813C] pt-2">
+                    {groomShortName} &amp; {brideShortName}
+                  </p>
+                </ScrollReveal>
               </div>
             </footer>
 

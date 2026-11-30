@@ -7,7 +7,10 @@ import type { VideoManagerValue } from '@/components/shared/VideoManagerField';
 import { Card, Field, Input, Label, Textarea } from '@/components/ui';
 import type { PricingPackageSpec, PricingPackageType } from '@/config/pricing-packages';
 import { DEFAULT_WEDDING_MUSIC_TRACK } from '@/config/wedding-music-library';
+import type { MusicTrackMoodTag } from '@/types/database.types';
+import type { MusicConfig } from '@/types/music.types';
 import type { AlbumPhoto } from '@/types/wedding.types';
+import { normalizeMusicConfig } from '@/validators/music.validator';
 import {
   extractEndTimeValue,
   formatCeremonyTimeRange,
@@ -40,8 +43,7 @@ export interface CreateWeddingDraftState {
   brideVenueName: string;
   brideAddress: string;
   brideMapUrl: string;
-  musicTitle: string;
-  musicUrl: string;
+  musicConfig: MusicConfig;
   invitationQuote: string;
   groomBankName: string;
   groomAccountNumber: string;
@@ -81,8 +83,12 @@ export function createInitialWeddingDraftState(): CreateWeddingDraftState {
     brideVenueName: '',
     brideAddress: '',
     brideMapUrl: '',
-    musicTitle: DEFAULT_WEDDING_MUSIC_TRACK.title,
-    musicUrl: DEFAULT_WEDDING_MUSIC_TRACK.url,
+    musicConfig: normalizeMusicConfig({
+      music_url: DEFAULT_WEDDING_MUSIC_TRACK.url,
+      music_title: DEFAULT_WEDDING_MUSIC_TRACK.title,
+      show_music: true,
+      autoplay_music: true,
+    }),
     invitationQuote: '',
     groomBankName: '',
     groomAccountNumber: '',
@@ -106,6 +112,7 @@ interface AdminCreateWeddingDetailsProps {
   onPatch: (patch: Partial<CreateWeddingDraftState>) => void;
   selectedPackageType: PricingPackageType;
   selectedPackageSpec?: PricingPackageSpec;
+  suggestedMoodTag?: MusicTrackMoodTag | null;
 }
 
 /**
@@ -116,6 +123,7 @@ export function AdminCreateWeddingDetails({
   onPatch,
   selectedPackageType,
   selectedPackageSpec,
+  suggestedMoodTag,
 }: AdminCreateWeddingDetailsProps) {
   return (
     <details className="rounded-2xl border border-site-line bg-site-surface-soft/50 p-4 sm:p-5">
@@ -388,11 +396,11 @@ export function AdminCreateWeddingDetails({
           <Card variant="surface" className="space-y-3 p-4">
             <h3 className="text-sm font-semibold text-site-ink">Nhạc nền &amp; Lời ngỏ</h3>
             <MusicLibrarySelector
-              musicUrl={draft.musicUrl}
-              musicTitle={draft.musicTitle}
-              onChangeMusic={(nextUrl, nextTitle) =>
-                onPatch({ musicUrl: nextUrl, musicTitle: nextTitle })
-              }
+              value={draft.musicConfig}
+              onChange={(nextMusicConfig) => onPatch({ musicConfig: nextMusicConfig })}
+              allowCustomUpload={true}
+              weddingSlug={`${draft.groomShortName || draft.customerName || 'wedding'}-${draft.brideShortName || 'new'}`}
+              suggestedMoodTag={suggestedMoodTag}
             />
             <Field>
               <Label>Lời mời trang trọng đầu thiệp</Label>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
 import { CountdownTimer } from '@/components/wedding/CountdownTimer';
 import {
@@ -15,6 +16,7 @@ import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationSh
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface HoangKimIiTimTemplateProps {
   payload: RenderedWeddingPayload;
@@ -78,28 +80,29 @@ export function HoangKimIiTimTemplate({
   const groomFullName = wedding.groom_info.full_name;
   const brideFullName = wedding.bride_info.full_name;
 
-  const heroImage = wedding.cover_image_url || '/templates/hoang-kim-ii-tim/images/asset_07.webp';
+  const heroImage = resolveCuratedHeroPhoto(
+    wedding.cover_image_url,
+    '/templates/hoang-kim-ii-tim/images/asset_07.webp',
+  );
 
-  const albumImages: string[] =
-    wedding.album_urls && wedding.album_urls.length > 0
-      ? wedding.album_urls
-          .map((photo) => (typeof photo === 'string' ? photo : photo?.url))
-          .filter((u): u is string => typeof u === 'string' && u.length > 0)
-      : DEFAULT_ALBUM_PHOTOS;
+  const albumImages = resolveCuratedAlbumPhotos(
+    wedding.cover_image_url,
+    wedding.album_urls ?? [],
+    DEFAULT_ALBUM_PHOTOS,
+  );
 
   const endingPhoto: string =
     albumImages[albumImages.length - 1] ||
-    wedding.cover_image_url ||
     heroImage;
 
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const weddingContent = (
           <div
             className="hk2t-root relative min-h-screen text-[#FFFFFF] selection:bg-[#B1804C] selection:text-[#FFFFFF]"
@@ -180,7 +183,7 @@ export function HoangKimIiTimTemplate({
                   </div>
 
                   {/* Tên cô dâu chú rể phong cách viết tay hoàng gia */}
-                  <div className="my-6 space-y-1">
+                  <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal" className="my-6 space-y-1">
                     <h1 className="text-3xl font-bold tracking-wide text-[#FFFFFF] sm:text-4xl">
                       {groomFullName}
                     </h1>
@@ -192,10 +195,16 @@ export function HoangKimIiTimTemplate({
                     <h1 className="text-3xl font-bold tracking-wide text-[#FFFFFF] sm:text-4xl">
                       {brideFullName}
                     </h1>
-                  </div>
+                  </ScrollReveal>
 
                   {/* Ảnh cưới chân dung đại diện */}
-                  <div className="relative mx-auto my-5 aspect-[4/5] w-full max-w-[280px] overflow-hidden rounded-xl border-2 border-[#B1804C] shadow-lg">
+                  <ScrollReveal
+                    ready={isIntroReady}
+                    requireScroll={false}
+                    delayMs={110}
+                    variant="scale-pop"
+                    className="relative mx-auto my-5 aspect-[4/5] w-full max-w-[280px] overflow-hidden rounded-xl border-2 border-[#B1804C] shadow-lg"
+                  >
                     <Image
                       src={heroImage}
                       alt="Ảnh cưới cặp đôi"
@@ -203,10 +212,10 @@ export function HoangKimIiTimTemplate({
                       className="object-cover"
                       priority
                     />
-                  </div>
+                  </ScrollReveal>
 
                   {/* Lời trân trọng kính mời khách */}
-                  <div className="mt-4 rounded-lg bg-[#25112E]/90 p-3.5 border border-[#B1804C]/30">
+                  <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={180} variant="slide-up" className="mt-4 rounded-lg bg-[#25112E]/90 p-3.5 border border-[#B1804C]/30">
                     <p className="text-xs uppercase tracking-wider text-[#C9B8D2]">
                       Trân trọng kính mời
                     </p>
@@ -216,7 +225,7 @@ export function HoangKimIiTimTemplate({
                     <p className="mt-1 text-xs text-[#C9B8D2]">
                       Đến dự buổi tiệc chung vui cùng gia đình chúng tôi
                     </p>
-                  </div>
+                  </ScrollReveal>
 
                   {/* Dải phân cách viền phát sáng */}
                   <div className="mx-auto mt-5 w-40 hk2t-glow">
@@ -233,7 +242,7 @@ export function HoangKimIiTimTemplate({
 
               {/* 2. SECTION ANNOUNCEMENT: BÁO TIN MỪNG & LỜI NGỎ */}
               <section id="announcement" className="relative bg-[#190C1F] px-6 py-10 text-center">
-                <div className="rounded-2xl border border-[#B1804C]/40 bg-[#25112E]/80 p-6 backdrop-blur-sm">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-2xl border border-[#B1804C]/40 bg-[#25112E]/80 p-6 backdrop-blur-sm">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#FFE491]">
                     Báo Tin Mừng
                   </p>
@@ -250,12 +259,12 @@ export function HoangKimIiTimTemplate({
                   <div className="mt-5 border-t border-[#B1804C]/25 pt-4 text-xs italic text-[#FFE491]">
                     &quot;Hạnh phúc trọn vẹn nhất là khi được bên cạnh người mình yêu thương và nhận được lời chúc phúc từ những người thân quý.&quot;
                   </div>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* 3. SECTION COUPLE: CÔ DÂU & CHÚ RỂ */}
               <section id="couple" className="relative bg-[#190C1F] px-6 py-10">
-                <div className="text-center">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#FFE491]">
                     Cặp Đôi
                   </p>
@@ -263,11 +272,11 @@ export function HoangKimIiTimTemplate({
                     Chú Rể & Cô Dâu
                   </h2>
                   <div className="mx-auto my-3 h-[1px] w-16 bg-[#B1804C]" />
-                </div>
+                </ScrollReveal>
 
                 <div className="mt-6 grid grid-cols-2 gap-4">
                   {/* Chú rể */}
-                  <div className="rounded-xl border border-[#B1804C]/40 bg-[#25112E]/90 p-4 text-center">
+                  <ScrollReveal ready={isIntroReady} variant="slide-left" className="rounded-xl border border-[#B1804C]/40 bg-[#25112E]/90 p-4 text-center">
                     <div className="relative mx-auto aspect-square w-full max-w-[140px] overflow-hidden rounded-full border-2 border-[#B1804C] shadow-md">
                       <Image
                         src={albumImages[0] || heroImage}
@@ -283,10 +292,10 @@ export function HoangKimIiTimTemplate({
                     <p className="mt-1 text-xs text-[#C9B8D2]">
                       {wedding.groom_info.birth_order || 'Trưởng Nam'}
                     </p>
-                  </div>
+                  </ScrollReveal>
 
                   {/* Cô dâu */}
-                  <div className="rounded-xl border border-[#B1804C]/40 bg-[#25112E]/90 p-4 text-center">
+                  <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="rounded-xl border border-[#B1804C]/40 bg-[#25112E]/90 p-4 text-center">
                     <div className="relative mx-auto aspect-square w-full max-w-[140px] overflow-hidden rounded-full border-2 border-[#B1804C] shadow-md">
                       <Image
                         src={albumImages[1] || heroImage}
@@ -302,24 +311,26 @@ export function HoangKimIiTimTemplate({
                     <p className="mt-1 text-xs text-[#C9B8D2]">
                       {wedding.bride_info.birth_order || 'Út Nữ'}
                     </p>
-                  </div>
+                  </ScrollReveal>
                 </div>
               </section>
 
               {/* 4. SECTION FAMILY: THÔNG TIN HAI NHÀ */}
               <section id="family-info" className="relative bg-[#190C1F] px-6 py-10">
                 <div className="rounded-2xl border border-[#B1804C]/40 bg-[#25112E]/80 p-6 text-center">
-                  <p className="text-xs uppercase tracking-[0.2em] text-[#FFE491]">
-                    Thông Tin Hai Họ
-                  </p>
-                  <h2 className="mt-1 text-2xl font-bold text-[#FFFFFF]">
-                    Đại Diện Hai Gia Đình
-                  </h2>
-                  <div className="mx-auto my-3 h-[1px] w-16 bg-[#B1804C]" />
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#FFE491]">
+                      Thông Tin Hai Họ
+                    </p>
+                    <h2 className="mt-1 text-2xl font-bold text-[#FFFFFF]">
+                      Đại Diện Hai Gia Đình
+                    </h2>
+                    <div className="mx-auto my-3 h-[1px] w-16 bg-[#B1804C]" />
+                  </ScrollReveal>
 
                   <div className="mt-6 grid grid-cols-2 gap-4 text-left">
                     {/* Nhà Trai */}
-                    <div className="rounded-lg border border-[#B1804C]/25 bg-[#190C1F]/60 p-3">
+                    <ScrollReveal ready={isIntroReady} variant="slide-left" className="rounded-lg border border-[#B1804C]/25 bg-[#190C1F]/60 p-3">
                       <p className="text-xs font-bold uppercase tracking-wider text-[#FFE491]">
                         Nhà Trai
                       </p>
@@ -332,10 +343,10 @@ export function HoangKimIiTimTemplate({
                       <p className="mt-1 text-[11px] text-[#C9B8D2]">
                         {wedding.groom_event.address}
                       </p>
-                    </div>
+                    </ScrollReveal>
 
                     {/* Nhà Gái */}
-                    <div className="rounded-lg border border-[#B1804C]/25 bg-[#190C1F]/60 p-3">
+                    <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="rounded-lg border border-[#B1804C]/25 bg-[#190C1F]/60 p-3">
                       <p className="text-xs font-bold uppercase tracking-wider text-[#FFE491]">
                         Nhà Gái
                       </p>
@@ -348,7 +359,7 @@ export function HoangKimIiTimTemplate({
                       <p className="mt-1 text-[11px] text-[#C9B8D2]">
                         {wedding.bride_event.address}
                       </p>
-                    </div>
+                    </ScrollReveal>
                   </div>
                 </div>
               </section>
@@ -356,13 +367,15 @@ export function HoangKimIiTimTemplate({
               {/* 5. SECTION CALENDAR: LỊCH CƯỚI & ĐẾM NGƯỢC */}
               <section id="calendar" className="relative bg-[#190C1F] px-6 py-10 text-center">
                 <div className="rounded-2xl border border-[#B1804C]/40 bg-[#25112E]/90 p-6">
-                  <p className="text-xs uppercase tracking-[0.2em] text-[#FFE491]">
-                    Thời Gian
-                  </p>
-                  <h2 className="mt-1 text-2xl font-bold text-[#FFFFFF]">
-                    Lịch Cưới & Đếm Ngược
-                  </h2>
-                  <div className="mx-auto my-3 h-[1px] w-16 bg-[#B1804C]" />
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#FFE491]">
+                      Thời Gian
+                    </p>
+                    <h2 className="mt-1 text-2xl font-bold text-[#FFFFFF]">
+                      Lịch Cưới & Đếm Ngược
+                    </h2>
+                    <div className="mx-auto my-3 h-[1px] w-16 bg-[#B1804C]" />
+                  </ScrollReveal>
 
                   {/* Khối lịch nổi bật */}
                   <div className="mt-6 rounded-xl border border-[#B1804C]/30 bg-[#190C1F]/70 p-4">
@@ -372,14 +385,18 @@ export function HoangKimIiTimTemplate({
                       ceremonyTitle={primaryEvent.ceremony_name}
                       theme={theme}
                       styleCategory={template.style_category}
+                      revealOnScroll
+                      revealReady={isIntroReady}
                     />
                   </div>
 
                   {/* Đồng hồ đếm ngược */}
                   <div className="mt-6">
-                    <p className="text-xs uppercase tracking-wider text-[#C9B8D2]">
-                      Cùng đếm ngược ngày trọng đại
-                    </p>
+                    <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                      <p className="text-xs uppercase tracking-wider text-[#C9B8D2]">
+                        Cùng đếm ngược ngày trọng đại
+                      </p>
+                    </ScrollReveal>
                     <div className="mt-3">
                       <CountdownTimer
                         solarDate={primaryEvent.solar_date}
@@ -387,6 +404,8 @@ export function HoangKimIiTimTemplate({
                         ceremonyLabel={primaryEvent.ceremony_name}
                         theme={theme}
                         styleCategory={template.style_category}
+                        revealOnScroll
+                        revealReady={isIntroReady}
                       />
                     </div>
                   </div>
@@ -395,7 +414,7 @@ export function HoangKimIiTimTemplate({
 
               {/* 6. SECTION EVENTS: SỰ KIỆN CƯỚI & BẢN ĐỒ CHỈ ĐƯỜNG */}
               <section id="events" className="relative bg-[#190C1F] px-6 py-10">
-                <div className="text-center">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#FFE491]">
                     Địa Điểm
                   </p>
@@ -403,7 +422,7 @@ export function HoangKimIiTimTemplate({
                     Sự Kiện Cưới & Chỉ Đường
                   </h2>
                   <div className="mx-auto my-3 h-[1px] w-16 bg-[#B1804C]" />
-                </div>
+                </ScrollReveal>
 
                 <div className="mt-6">
                   <EventsAndMapSection
@@ -413,6 +432,8 @@ export function HoangKimIiTimTemplate({
                     theme={theme}
                     styleCategory={template.style_category}
                     preferredSide={resolvedSide}
+                    revealOnScroll
+                    revealReady={isIntroReady}
                   />
                 </div>
               </section>
@@ -420,7 +441,7 @@ export function HoangKimIiTimTemplate({
               {/* 7. SECTION TIMELINE: LỊCH TRÌNH NGÀY CƯỚI */}
               <section id="timeline" className="relative bg-[#190C1F] px-6 py-10">
                 <div className="rounded-2xl border border-[#B1804C]/40 bg-[#25112E]/80 p-6">
-                  <div className="text-center">
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                     <p className="text-xs uppercase tracking-[0.2em] text-[#FFE491]">
                       Chương Trình
                     </p>
@@ -428,12 +449,15 @@ export function HoangKimIiTimTemplate({
                       Lịch Trình Tiệc Cưới
                     </h2>
                     <div className="mx-auto my-3 h-[1px] w-16 bg-[#B1804C]" />
-                  </div>
+                  </ScrollReveal>
 
                   <div className="mt-6 space-y-4">
                     {WEDDING_TIMELINE_ITEMS.map((item, index) => (
-                      <div
+                      <ScrollReveal
                         key={index}
+                        ready={isIntroReady}
+                        delayMs={index * 70}
+                        variant="slide-up"
                         className="flex items-center gap-4 rounded-xl border border-[#B1804C]/25 bg-[#190C1F]/60 p-3.5 transition hover:border-[#FFE491]/50"
                       >
                         <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[#B1804C] bg-[#25112E] p-2">
@@ -458,7 +482,7 @@ export function HoangKimIiTimTemplate({
                             {item.desc}
                           </p>
                         </div>
-                      </div>
+                      </ScrollReveal>
                     ))}
                   </div>
                 </div>
@@ -466,7 +490,7 @@ export function HoangKimIiTimTemplate({
 
               {/* 8. SECTION DRESS CODE: TRANG PHỤC GỢI Ý */}
               <section id="dress-code" className="relative bg-[#190C1F] px-6 py-8 text-center">
-                <div className="rounded-2xl border border-[#B1804C]/40 bg-[#25112E]/80 p-6">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-2xl border border-[#B1804C]/40 bg-[#25112E]/80 p-6">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#FFE491]">
                     Trang Phục Dự Tiệc
                   </p>
@@ -488,15 +512,15 @@ export function HoangKimIiTimTemplate({
                       </div>
                     ))}
                   </div>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* 9. VIDEO SHOWCASE (NẾU ĐƯỢC BẬT) */}
-              <WeddingVideoShowcase theme={theme} />
+              <WeddingVideoShowcase theme={theme} revealOnScroll revealReady={isIntroReady} />
 
               {/* 10. SECTION ALBUM: ALBUM ẢNH CƯỚI */}
               <section id="album" className="relative bg-[#190C1F] px-6 py-10">
-                <div className="text-center">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                   <p className="text-xs uppercase tracking-[0.2em] text-[#FFE491]">
                     Album Ảnh
                   </p>
@@ -504,23 +528,29 @@ export function HoangKimIiTimTemplate({
                     Khoảnh Khắc Ngọt Ngào
                   </h2>
                   <div className="mx-auto my-3 h-[1px] w-16 bg-[#B1804C]" />
-                </div>
+                </ScrollReveal>
 
                 <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {albumImages.map((photoUrl, idx) => (
-                    <div
+                    <ScrollReveal
                       key={idx}
-                      onClick={() => setSelectedPhotoIndex(idx)}
-                      className="hk2t-photo group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-xl border border-[#B1804C]/40 bg-[#25112E] shadow-md"
+                      ready={isIntroReady}
+                      delayMs={(idx % 3) * 80}
+                      variant="scale-pop"
                     >
-                      <Image
-                        src={photoUrl}
-                        alt={`Khoảnh khắc cưới ${idx + 1}`}
-                        fill
-                        className="object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
-                    </div>
+                      <div
+                        onClick={() => setSelectedPhotoIndex(idx)}
+                        className="hk2t-photo group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-xl border border-[#B1804C]/40 bg-[#25112E] shadow-md"
+                      >
+                        <Image
+                          src={photoUrl}
+                          alt={`Khoảnh khắc cưới ${idx + 1}`}
+                          fill
+                          className="object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
+                      </div>
+                    </ScrollReveal>
                   ))}
                 </div>
 

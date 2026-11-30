@@ -73,22 +73,25 @@ export function BeigeArchEnvelopeVeil({
   guestName,
   weddingDate,
 }: BeigeArchEnvelopeVeilProps) {
-  const [opening, setOpening] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(false);
 
-  if (isOpen) return null;
+  if (isDismissed) return null;
 
   const handleOpen = () => {
-    setOpening(true);
-    setTimeout(() => {
-      onOpen();
-    }, 600);
+    onOpen();
   };
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mở thiệp cưới khung vòm be kem"
       onClick={handleOpen}
+      onTransitionEnd={() => {
+        if (isOpen) setIsDismissed(true);
+      }}
       className={`fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-[#2B221B]/85 p-4 transition-all duration-700 backdrop-blur-sm ${
-        opening ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
+        isOpen ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
       }`}
     >
       <div className="relative w-full max-w-[340px] rounded-t-[170px] rounded-b-3xl border-2 border-[#D4BA94]/60 bg-[#FAF6F0] p-7 text-center text-[#3D2E26] shadow-2xl">

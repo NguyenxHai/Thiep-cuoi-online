@@ -4,6 +4,14 @@
  * mà không cần thêm cột dư thừa vào cơ sở dữ liệu.
  */
 
+export const MUSIC_TRACK_MOOD_TAGS = [
+  'romantic',
+  'traditional',
+  'modern',
+  'cheerful',
+  'instrumental',
+] as const;
+
 export type MusicMode = 'none' | 'library' | 'custom';
 
 export interface MusicConfig {

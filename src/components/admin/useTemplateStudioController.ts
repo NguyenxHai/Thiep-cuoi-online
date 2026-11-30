@@ -27,6 +27,7 @@ import {
   type SectionBlockId,
   type SemanticColorTokens,
 } from '@/types/ai-template.types';
+import type { MusicConfig } from '@/types/music.types';
 import type { TemplateRecord, TemplateStyleCategory } from '@/types/template.types';
 import { evaluateStudioLiveContrast } from '@/utils/color-contrast';
 
@@ -90,6 +91,9 @@ export function useTemplateStudioController({
   const [sectionDensity, setSectionDensity] = useState<'compact' | 'standard' | 'full'>('standard');
 
   const [aiConfig, setAiConfig] = useState<AiDynamicTemplateConfig>(initialAiConfig);
+  const [hasUserPickedMusicManually, setHasUserPickedMusicManually] = useState<boolean>(() =>
+    Boolean(initialAiConfig.musicConfig?.url),
+  );
   const [bypassSplash, setBypassSplash] = useState(true);
   const [svgEnabled, setSvgEnabled] = useState(Boolean(initialAiConfig.decorativeSvg));
   const [fullSyncNonce, setFullSyncNonce] = useState(0);
@@ -280,6 +284,7 @@ export function useTemplateStudioController({
     setActiveTemplateStatus,
     slugCheckState,
     hasCustomOrExistingConfig,
+    hasUserPickedMusicManually,
     hasLowContrast,
     liveContrastItems,
     currentSnapshotKey,
@@ -308,6 +313,27 @@ export function useTemplateStudioController({
   function handleToggleSvgEnabled(nextSvgEnabled: boolean) {
     setSvgEnabled(nextSvgEnabled);
     previewSync.scheduleVisualVarsPatch({ svgEnabled: nextSvgEnabled });
+  }
+
+  function handleChangeMusicConfig(nextMusicConfig: MusicConfig) {
+    setHasUserPickedMusicManually(true);
+    setAiConfig((prev) => {
+      const hasMusic = nextMusicConfig.mode !== 'none' && Boolean(nextMusicConfig.url);
+      const nextOptional = hasMusic
+        ? prev.optionalSections.includes('music')
+          ? prev.optionalSections
+          : [...prev.optionalSections, 'music' as const]
+        : prev.optionalSections.filter((id) => id !== 'music');
+      return {
+        ...prev,
+        musicConfig: nextMusicConfig,
+        optionalSections: nextOptional,
+      };
+    });
+  }
+
+  function handlePreviewPlayMusic() {
+    previewSync.postToPreview({ type: 'STUDIO_PAUSE_AUDIO' });
   }
 
   function handleToggleBypassSplash(nextBypassSplash: boolean) {
@@ -413,6 +439,8 @@ export function useTemplateStudioController({
     loadPricingPackagesFromStore,
     handleVisualTokenChange,
     handleToggleSvgEnabled,
+    handleChangeMusicConfig,
+    handlePreviewPlayMusic,
     handleToggleBypassSplash,
     handleNameChange: (nextName: string) => {
       setName(nextName);

@@ -73,3 +73,14 @@ export function revalidateTemplateCache(
     // Bỏ qua khi chạy ngoài ngữ cảnh yêu cầu Next.js
   }
 }
+
+/**
+ * Làm mới bộ nhớ đệm các trang thiệp và danh mục nhạc mỗi khi Kho nhạc dùng chung có cập nhật (thêm, sửa, lưu trữ/xóa).
+ */
+export function revalidateMusicLibraryCache(): void {
+  try {
+    revalidateTag('music-tracks', { expire: 0 });
+  } catch {
+    // Bỏ qua khi chạy ngoài ngữ cảnh yêu cầu Next.js
+  }
+}

@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import {
   createMusicSignedUploadUrl,
-  MAX_AUDIO_BYTES,
 } from '@/storage/supabase-storage.service';
+import { MAX_CUSTOM_MUSIC_BYTES } from '@/validators/music.validator';
 
 const uploadUrlPayloadSchema = z.object({
   scope: z.enum(['library', 'wedding'], {
@@ -15,7 +15,7 @@ const uploadUrlPayloadSchema = z.object({
     .number({ required_error: 'Vui lòng cung cấp dung lượng tệp tính bằng byte.' })
     .int('Dung lượng tệp phải là số nguyên.')
     .min(1, 'Dung lượng tệp không hợp lệ.')
-    .max(MAX_AUDIO_BYTES, 'Dung lượng tệp nhạc vượt quá giới hạn tối đa 5MB.'),
+    .max(MAX_CUSTOM_MUSIC_BYTES, 'Dung lượng tệp nhạc vượt quá giới hạn tối đa 5MB.'),
   contentType: z.literal('audio/mpeg', {
     errorMap: () => ({ message: 'Chỉ chấp nhận tệp âm thanh định dạng .mp3 (audio/mpeg).' }),
   }),

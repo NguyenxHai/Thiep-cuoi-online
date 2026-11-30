@@ -99,22 +99,25 @@ export function WeddingCardEnvelope({
   guestName,
   weddingDate,
 }: WeddingCardEnvelopeProps) {
-  const [opening, setOpening] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(false);
 
-  if (isOpen) return null;
+  if (isDismissed) return null;
 
   const handleOpen = () => {
-    setOpening(true);
-    setTimeout(() => {
-      onOpen();
-    }, 600);
+    onOpen();
   };
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mở thiệp cưới Xe Hoa Đỏ Rượu"
       onClick={handleOpen}
-      className={`fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-[#2B0707]/90 p-4 transition-all duration-700 ${
-        opening ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
+      onTransitionEnd={() => {
+        if (isOpen) setIsDismissed(true);
+      }}
+      className={`fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-[#2B0707]/90 p-4 backdrop-blur-sm transition-all duration-700 ${
+        isOpen ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
       }`}
     >
       <div className="relative w-full max-w-[340px] rounded-3xl border-2 border-[#DDAA12]/40 bg-[#611010] p-7 text-center text-white shadow-2xl">

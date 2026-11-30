@@ -76,22 +76,26 @@ export function TornPaperEnvelope({
   guestName,
   weddingDate,
 }: TornPaperEnvelopeProps) {
-  const [opening, setOpening] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(false);
 
-  if (isOpen) return null;
+  if (isDismissed) return null;
 
   const handleOpen = () => {
-    setOpening(true);
-    setTimeout(() => {
-      onOpen();
-    }, 600);
+    // Gọi trực tiếp hàm mở để kích hoạt phát nhạc hợp lệ trên Safari iOS / Zalo WebView
+    onOpen();
   };
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mở thiệp Giấy Đỏ Xé Ảnh"
       onClick={handleOpen}
-      className={`fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-[#3D0A11]/90 p-4 transition-all duration-700 ${
-        opening ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
+      onTransitionEnd={() => {
+        if (isOpen) setIsDismissed(true);
+      }}
+      className={`fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-[#3D0A11]/90 p-4 backdrop-blur-sm transition-all duration-700 ${
+        isOpen ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
       }`}
     >
       <div className="relative w-full max-w-[340px] rounded-3xl border-2 border-[#F5C26B]/50 bg-[#801825] p-7 text-center text-white shadow-2xl">

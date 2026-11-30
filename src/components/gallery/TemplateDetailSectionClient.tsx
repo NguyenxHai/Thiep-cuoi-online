@@ -74,10 +74,16 @@ export function TemplateDetailSectionClient({
       vip: vipPkg.retention_label,
     },
     {
+      label: 'Số lượng link thiệp',
+      basic: 'Chỉ có 1 link cho Nhà trai hoặc Nhà gái',
+      premium: 'Xuất 2 link cho Nhà trai và Nhà gái',
+      vip: 'Xuất link cho cả Nhà trai và Nhà gái',
+    },
+    {
       label: 'Thời gian hoàn thiện',
-      basic: 'Nhận thiệp hoàn chỉnh sau 2-3 ngày',
-      premium: 'Nhận thiệp hoàn chỉnh sau 2-3 ngày',
-      vip: 'Theo ý tưởng riêng (2-4 ngày)',
+      basic: 'Hoàn thành từ 2-3 ngày',
+      premium: 'Hoàn thành từ 2-3 ngày',
+      vip: 'Hoàn thành từ 7-10 ngày',
     },
   ];
 

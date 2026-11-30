@@ -9,7 +9,7 @@ import {
   updateRuntimePricingPackage,
 } from '../config/pricing-packages';
 import { resolveTemplateEngagementMetrics } from '../config/template-metrics';
-import { createSupabaseAdminClient } from '../config/supabase-client';
+import { createSupabaseAdminClient, type TypedSupabaseClient } from '../config/supabase-client';
 import {
   findMockWeddingBySlugForOwner,
   getMockRenderedWeddingFromStore,
@@ -19,15 +19,251 @@ import {
 } from '../data/mock-admin-store';
 import { MOCK_TEMPLATES } from '../data/mock-weddings';
 import { listPublicMockWishes } from '../data/mock-wish-store';
+import { MusicTrackRepository } from '../repositories/music-track.repository';
 import { TemplateRepository } from '../repositories/template.repository';
 import { WeddingRepository } from '../repositories/wedding.repository';
 import { WishRepository } from '../repositories/wish.repository';
+import { DEFAULT_NONE_MUSIC_CONFIG, type MusicConfig } from '../types/music.types';
 import type { TemplateRecord, TemplateSummary } from '../types/template.types';
 import type { AlbumPhoto, PublicWeddingRecord } from '../types/wedding.types';
+import { normalizeMusicConfig } from '../validators/music.validator';
+import {
+  attachPublicUrlToTrack,
+  isMusicTableUnavailableError,
+  listFallbackMusicTracks,
+  resolveMusicTrackPublicUrl,
+  type AdminMusicTrackItem,
+} from './wedding-music.service';
 import {
   buildRenderedWeddingPayload,
   type RenderedWeddingPayload,
 } from './wedding-renderer.service';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export interface ResolveInvitationMusicParams {
+  wedding: Pick<
+    PublicWeddingRecord,
+    'music_url' | 'music_title' | 'custom_config' | 'template_config_snapshot'
+  > & {
+    couple_data?: {
+      musicConfig?: unknown;
+      musicUrl?: string | null;
+      musicTitle?: string | null;
+    } | null;
+  };
+  template?: Pick<TemplateRecord, 'config'> | null;
+  supabaseClient?: TypedSupabaseClient | null;
+  preferTemplateMusic?: boolean;
+}
+
+function selectMusicFallbackCandidate(params: ResolveInvitationMusicParams): MusicConfig {
+  const { wedding, template, preferTemplateMusic } = params;
+
+  const rawTemplateMusic =
+    (template?.config as { musicConfig?: unknown } | null | undefined)?.musicConfig ??
+    (wedding.template_config_snapshot as { musicConfig?: unknown } | null | undefined)
+      ?.musicConfig ??
+    null;
+
+  // Khi đang xem thử riêng 1 mẫu trên /templates hoặc trong Studio Preview, ưu tiên nhạc mặc định gắn theo mẫu đó trước
+  if (preferTemplateMusic && rawTemplateMusic && typeof rawTemplateMusic === 'object') {
+    const normalizedPreviewMusic = normalizeMusicConfig(rawTemplateMusic);
+    if (normalizedPreviewMusic.mode === 'none') {
+      return { ...DEFAULT_NONE_MUSIC_CONFIG };
+    }
+    if (
+      normalizedPreviewMusic.url ||
+      (normalizedPreviewMusic.mode === 'library' && normalizedPreviewMusic.trackId)
+    ) {
+      return normalizedPreviewMusic;
+    }
+  }
+
+  const rawWeddingMusicConfig =
+    wedding.custom_config?.music_config ?? wedding.couple_data?.musicConfig ?? null;
+
+  // Ưu tiên 1: Cấu hình nhạc chuẩn của đơn cưới
+  if (rawWeddingMusicConfig && typeof rawWeddingMusicConfig === 'object') {
+    const normalized = normalizeMusicConfig(rawWeddingMusicConfig);
+    if (normalized.mode === 'none') {
+      return { ...DEFAULT_NONE_MUSIC_CONFIG };
+    }
+    if (normalized.url || (normalized.mode === 'library' && normalized.trackId)) {
+      return normalized;
+    }
+  }
+
+  // Nếu đơn cưới cũ chủ động ẩn khối nhạc dù chưa chuyển sang chuẩn music_config mới
+  if (wedding.custom_config?.show_music === false) {
+    return { ...DEFAULT_NONE_MUSIC_CONFIG };
+  }
+
+  // Ưu tiên 2: Đường dẫn nhạc kiểu cũ của đơn cưới
+  const legacyUrl = wedding.music_url ?? wedding.couple_data?.musicUrl ?? null;
+  if (typeof legacyUrl === 'string' && legacyUrl.trim()) {
+    const normalizedLegacy = normalizeMusicConfig({
+      music_url: legacyUrl,
+      music_title: wedding.music_title ?? wedding.couple_data?.musicTitle,
+      show_music: wedding.custom_config?.show_music,
+      autoplay_music: wedding.custom_config?.autoplay_music,
+    });
+    if (normalizedLegacy.mode !== 'none' && normalizedLegacy.url) {
+      return normalizedLegacy;
+    }
+  }
+
+  // Ưu tiên 3: Nhạc mặc định đi kèm cấu hình mẫu thiệp
+  if (rawTemplateMusic && typeof rawTemplateMusic === 'object') {
+    const normalizedTemplateMusic = normalizeMusicConfig(rawTemplateMusic);
+    if (
+      normalizedTemplateMusic.mode !== 'none' &&
+      (normalizedTemplateMusic.url || normalizedTemplateMusic.trackId)
+    ) {
+      return normalizedTemplateMusic;
+    }
+  }
+
+  // Ưu tiên 4: Không sử dụng nhạc nền
+  return { ...DEFAULT_NONE_MUSIC_CONFIG };
+}
+
+/**
+ * Hàm giải mã nhạc tập trung cho mọi loại thiệp cưới (mẫu cũ, mẫu AI mới, đơn cũ, đơn mới):
+ * 1) Theo chuỗi ưu tiên: nhạc đơn cưới (chuẩn mới) -> nhạc đơn cưới (kiểu cũ) -> nhạc mặc định mẫu -> tắt nhạc.
+ * 2) Nếu mode là 'library' có trackId, truy vấn bảng music_tracks (gồm cả bản ghi lưu trữ) để cập nhật url, title, artist mới nhất,
+ *    giữ nguyên startTime, endTime, autoplayOnOpen, loop của đơn cưới; nếu không tìm thấy bản ghi, giữ nguyên url dự phòng đã lưu.
+ */
+export async function resolveInvitationMusic(
+  params: ResolveInvitationMusicParams,
+): Promise<MusicConfig> {
+  const baseConfig = selectMusicFallbackCandidate(params);
+
+  if (baseConfig.mode !== 'library' || !baseConfig.trackId) {
+    return baseConfig;
+  }
+
+  if (!UUID_REGEX.test(baseConfig.trackId)) {
+    return baseConfig;
+  }
+
+  const dbClient =
+    params.supabaseClient !== undefined
+      ? params.supabaseClient
+      : isSupabaseConfigured()
+        ? createSupabaseAdminClient()
+        : null;
+
+  if (!dbClient) {
+    return baseConfig;
+  }
+
+  try {
+    const trackRepo = new MusicTrackRepository(dbClient);
+    const { data: trackRow } = await trackRepo.getTrackById(baseConfig.trackId);
+
+    if (!trackRow) {
+      return baseConfig;
+    }
+
+    const liveUrl = resolveMusicTrackPublicUrl(dbClient, trackRow.storage_path);
+    return {
+      ...baseConfig,
+      storagePath: trackRow.storage_path || baseConfig.storagePath,
+      url: liveUrl || baseConfig.url,
+      title: trackRow.title || baseConfig.title,
+      artist: trackRow.artist ?? '',
+    };
+  } catch {
+    return baseConfig;
+  }
+}
+
+async function buildWithResolvedMusic(
+  wedding: PublicWeddingRecord,
+  template: TemplateRecord,
+  wishes: Parameters<typeof buildRenderedWeddingPayload>[2],
+  wishesPagination: Parameters<typeof buildRenderedWeddingPayload>[3],
+  options: { supabaseClient?: TypedSupabaseClient | null; preferTemplateMusic?: boolean } = {},
+): Promise<RenderedWeddingPayload> {
+  const resolvedMusic = await resolveInvitationMusic({
+    wedding,
+    template,
+    supabaseClient: options.supabaseClient,
+    preferTemplateMusic: options.preferTemplateMusic,
+  });
+
+  const isMusicActive = resolvedMusic.mode !== 'none' && Boolean(resolvedMusic.url);
+  const syncedWedding: PublicWeddingRecord = {
+    ...wedding,
+    music_url: resolvedMusic.url,
+    music_title: resolvedMusic.title || null,
+    custom_config: {
+      ...wedding.custom_config,
+      music_config: resolvedMusic,
+      show_music: isMusicActive,
+      autoplay_music: resolvedMusic.autoplayOnOpen,
+    },
+  };
+
+  return buildRenderedWeddingPayload(
+    syncedWedding,
+    template,
+    wishes,
+    wishesPagination,
+    resolvedMusic,
+  );
+}
+
+const getCachedActiveMusicCatalogFromSupabase = unstable_cache(
+  async (): Promise<{ source: 'supabase' | 'fallback'; tracks: AdminMusicTrackItem[] }> => {
+    try {
+      const client = createSupabaseAdminClient();
+      const repo = new MusicTrackRepository(client);
+      const listRes = await repo.listTracks({ status: 'active' });
+
+      if (!listRes.error && listRes.data) {
+        return {
+          source: 'supabase',
+          tracks: listRes.data.map((track) => attachPublicUrlToTrack(client, track)),
+        };
+      }
+
+      if (!isMusicTableUnavailableError(listRes.error)) {
+        throw new Error(listRes.error || 'Không thể tải danh mục kho nhạc.');
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (!isMusicTableUnavailableError(msg)) {
+        throw err;
+      }
+    }
+
+    return {
+      source: 'fallback',
+      tracks: listFallbackMusicTracks(),
+    };
+  },
+  ['music-tracks-active-catalog'],
+  { revalidate: 60, tags: ['music-tracks'] },
+);
+
+/**
+ * Truy vấn danh mục bài hát đang mở trong Kho nhạc dùng chung (bọc unstable_cache gắn tag 'music-tracks').
+ */
+export async function loadActiveMusicCatalogCached(): Promise<{
+  source: 'supabase' | 'fallback';
+  tracks: AdminMusicTrackItem[];
+}> {
+  if (!isSupabaseConfigured()) {
+    return {
+      source: 'fallback',
+      tracks: listFallbackMusicTracks(),
+    };
+  }
+
+  return getCachedActiveMusicCatalogFromSupabase();
+}
 
 export interface LoadedWeddingResult {
   payload: RenderedWeddingPayload | null;
@@ -328,11 +564,12 @@ async function fetchRenderedWeddingFromSupabase(
 
         if (chosenTemplate) {
           return {
-            payload: buildRenderedWeddingPayload(
+            payload: await buildWithResolvedMusic(
               { ...normalizedWedding, template_config_snapshot: null },
               chosenTemplate,
               wishes,
               wishesPagination,
+              { supabaseClient: client, preferTemplateMusic: true },
             ),
             source: 'supabase',
             error: null,
@@ -349,11 +586,12 @@ async function fetchRenderedWeddingFromSupabase(
       }
 
       return {
-        payload: buildRenderedWeddingPayload(
+        payload: await buildWithResolvedMusic(
           normalizedWedding,
           baseTemplate,
           wishes,
           wishesPagination,
+          { supabaseClient: client },
         ),
         source: 'supabase',
         error: null,
@@ -394,18 +632,23 @@ async function fetchRenderedWeddingFromSupabase(
   });
 
   const effectiveTemplate = supabaseOverrideTemplate ?? mockPayload.template;
+  const normalizedMockWedding = normalizeWeddingAlbumMedia({
+    ...mockPayload.wedding,
+    ...(supabaseOverrideTemplate
+      ? { template_id: supabaseOverrideTemplate.id, template_config_snapshot: null }
+      : {}),
+  });
 
   return {
-    payload: buildRenderedWeddingPayload(
-      normalizeWeddingAlbumMedia({
-        ...mockPayload.wedding,
-        ...(supabaseOverrideTemplate
-          ? { template_id: supabaseOverrideTemplate.id, template_config_snapshot: null }
-          : {}),
-      }),
+    payload: await buildWithResolvedMusic(
+      normalizedMockWedding,
       effectiveTemplate,
       paginatedMockWishes.wishes,
       paginatedMockWishes.pagination,
+      {
+        supabaseClient: isSupabaseConfigured() ? createSupabaseAdminClient() : null,
+        preferTemplateMusic: Boolean(templateSlugOverride),
+      },
     ),
     source: supabaseOverrideTemplate ? 'supabase' : 'mock',
     error: null,
@@ -438,7 +681,7 @@ const loadRenderedWeddingPerRequest = cache(
         );
       }
 
-      const tags = ['templates', `wedding:${normalizedSlug}`];
+      const tags = ['templates', 'music-tracks', `wedding:${normalizedSlug}`];
       if (overrideSlug) {
         tags.push(`template:${overrideSlug}`);
       }
@@ -474,11 +717,12 @@ const loadRenderedWeddingPerRequest = cache(
     });
 
     return {
-      payload: buildRenderedWeddingPayload(
+      payload: await buildWithResolvedMusic(
         normalizeWeddingAlbumMedia(mockPayload.wedding),
         mockPayload.template,
         paginatedMockWishes.wishes,
         paginatedMockWishes.pagination,
+        { supabaseClient: null, preferTemplateMusic: Boolean(overrideSlug) },
       ),
       source: 'mock',
       error: null,

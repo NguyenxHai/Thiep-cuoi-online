@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import {
   GreenLoveFallingLeaves,
   GreenLoveHeartIcon,
@@ -19,6 +20,7 @@ import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service
 import type { WeddingEventDetail } from '@/types/wedding.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface GreenLoveTemplateProps {
   payload: RenderedWeddingPayload;
@@ -96,14 +98,14 @@ export function GreenLoveTemplate({
   const coupleTitle = `${groomShortName} & ${brideShortName}`;
 
   // Album ảnh cưới đồi cỏ thiên nhiên
-  const natureGallery = [
-    sorted_album[0]?.url || '/templates/green-love/images/gallery_01.webp',
-    sorted_album[1]?.url || '/templates/green-love/images/gallery_02.webp',
-    sorted_album[2]?.url || '/templates/green-love/images/gallery_03.webp',
-    sorted_album[3]?.url || '/templates/green-love/images/gallery_04.webp',
-    sorted_album[4]?.url || '/templates/green-love/images/gallery_05.webp',
-    sorted_album[5]?.url || '/templates/green-love/images/gallery_06.webp',
-  ];
+  const natureGallery = resolveCuratedAlbumPhotos(wedding.cover_image_url, sorted_album, [
+    '/templates/green-love/images/gallery_01.webp',
+    '/templates/green-love/images/gallery_02.webp',
+    '/templates/green-love/images/gallery_03.webp',
+    '/templates/green-love/images/gallery_04.webp',
+    '/templates/green-love/images/gallery_05.webp',
+    '/templates/green-love/images/gallery_06.webp',
+  ]);
 
   const quickTocItems: QuickTocSectionItem[] = [
     { id: 'loi-mo-dau', label: 'Lời ngỏ' },
@@ -117,10 +119,12 @@ export function GreenLoveTemplate({
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
+      disableDefaultAmbient
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuestName = resolvedGuestName || guestName || 'Quý Khách';
         const ceremonyEvent = wedding.groom_event;
         const receptionEvent = primaryEvent;
@@ -151,63 +155,70 @@ export function GreenLoveTemplate({
               {/* ==================== 1. HERO COVER ==================== */}
               <section className="relative flex flex-col items-center pt-8 pb-14 text-center px-4">
                 {/* Ảnh cưới dọc lớn */}
-                <div className="relative mx-auto w-full max-w-[420px] aspect-[3/4] overflow-hidden rounded-2xl shadow-xl">
+                <ScrollReveal ready={isIntroReady} requireScroll={false} variant="scale-pop" className="relative mx-auto w-full max-w-[420px] aspect-[3/4] overflow-hidden rounded-2xl shadow-xl">
                   <Image
-                    src={wedding.cover_image_url || '/templates/green-love/images/hero_cover.webp'}
+                    src={resolveCuratedHeroPhoto(
+                      wedding.cover_image_url,
+                      '/templates/green-love/images/hero_cover.webp',
+                    )}
                     alt={coupleTitle}
                     fill
                     priority
                     className="object-cover"
                     sizes="(max-width: 640px) 95vw, 420px"
                   />
-                </div>
+                </ScrollReveal>
 
                 {/* Chữ Wedding viết tay nghệ thuật */}
-                <div className="mt-6">
+                <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={100} variant="text-reveal" className="mt-6">
                   <span
                     className="text-4xl sm:text-5xl font-normal text-[#5B6E47] block"
                     style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
                   >
                     Wedding
                   </span>
-                </div>
+                </ScrollReveal>
 
                 {/* Tên cặp đôi in hoa thanh thoát */}
-                <h1
-                  className="mt-3 text-2xl sm:text-3xl font-light tracking-[0.25em] text-[#38472B] uppercase"
-                  style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
-                >
-                  {groomFullName} &amp; {brideFullName}
-                </h1>
+                <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={150} variant="text-reveal">
+                  <h1
+                    className="mt-3 text-2xl sm:text-3xl font-light tracking-[0.25em] text-[#38472B] uppercase"
+                    style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
+                  >
+                    {groomFullName} &amp; {brideFullName}
+                  </h1>
 
-                {/* Lời mở đầu & Ngày cưới */}
-                <p className="mt-3 text-xs uppercase tracking-[0.2em] text-[#6B7A63]">
-                  Save The Date
-                </p>
-                <p
-                  className="mt-1 text-base tracking-[0.2em] font-medium text-[#5B6E47]"
-                  style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
-                >
-                  {(() => {
-                    const { day, month, year } = parseVietnamDateParts(receptionEvent.solar_date);
-                    return `${String(day).padStart(2, '0')} . ${String(month).padStart(2, '0')} . ${year}`;
-                  })()}
-                </p>
+                  {/* Lời mở đầu & Ngày cưới */}
+                  <p className="mt-3 text-xs uppercase tracking-[0.2em] text-[#6B7A63]">
+                    Save The Date
+                  </p>
+                  <p
+                    className="mt-1 text-base tracking-[0.2em] font-medium text-[#5B6E47]"
+                    style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
+                  >
+                    {(() => {
+                      const { day, month, year } = parseVietnamDateParts(receptionEvent.solar_date);
+                      return `${String(day).padStart(2, '0')} . ${String(month).padStart(2, '0')} . ${year}`;
+                    })()}
+                  </p>
+                </ScrollReveal>
               </section>
 
               {/* ==================== 2. LỜI ĐỀ TỪ & NHÀ TRAI - NHÀ GÁI ==================== */}
               <section id="loi-mo-dau" className="px-5 py-10 max-w-xl mx-auto text-center">
-                <p className="text-xs uppercase tracking-[0.3em] text-[#5B6E47] font-semibold">
-                  OUR SPECIAL DAY
-                </p>
-                <blockquote className="mt-4 text-sm sm:text-base leading-relaxed text-[#4A5741] italic font-light px-2">
-                  &ldquo;Hôn nhân là chuyện cả đời, yêu người vừa ý, cưới người mình thương.
-                  Cảm ơn vì đã luôn đồng hành, cùng nhau đi qua những năm tháng thanh xuân rực rỡ nhất.&rdquo;
-                </blockquote>
+                <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                  <p className="text-xs uppercase tracking-[0.3em] text-[#5B6E47] font-semibold">
+                    OUR SPECIAL DAY
+                  </p>
+                  <blockquote className="mt-4 text-sm sm:text-base leading-relaxed text-[#4A5741] italic font-light px-2">
+                    &ldquo;Hôn nhân là chuyện cả đời, yêu người vừa ý, cưới người mình thương.
+                    Cảm ơn vì đã luôn đồng hành, cùng nhau đi qua những năm tháng thanh xuân rực rỡ nhất.&rdquo;
+                  </blockquote>
+                </ScrollReveal>
 
                 <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 items-center gap-6 pt-6 border-t border-[#5B6E47]/20">
                   {/* Cột Nhà Trai */}
-                  <div className="text-center sm:text-right space-y-1">
+                  <ScrollReveal ready={isIntroReady} variant="slide-left" className="text-center sm:text-right space-y-1">
                     <p className="text-xs tracking-wider uppercase font-semibold text-[#5B6E47]">
                       Nhà Trai
                     </p>
@@ -223,15 +234,15 @@ export function GreenLoveTemplate({
                     >
                       {groomShortName}
                     </p>
-                  </div>
+                  </ScrollReveal>
 
                   {/* Icon trái tim nét vẽ chì ở giữa */}
-                  <div className="flex justify-center">
+                  <ScrollReveal ready={isIntroReady} delayMs={60} variant="scale-pop" className="flex justify-center">
                     <GreenLoveHeartIcon className="h-10 w-10 text-[#5B6E47]" />
-                  </div>
+                  </ScrollReveal>
 
                   {/* Cột Nhà Gái */}
-                  <div className="text-center sm:text-left space-y-1">
+                  <ScrollReveal ready={isIntroReady} delayMs={120} variant="slide-right" className="text-center sm:text-left space-y-1">
                     <p className="text-xs tracking-wider uppercase font-semibold text-[#5B6E47]">
                       Nhà Gái
                     </p>
@@ -247,7 +258,7 @@ export function GreenLoveTemplate({
                     >
                       {brideShortName}
                     </p>
-                  </div>
+                  </ScrollReveal>
                 </div>
               </section>
 
@@ -255,7 +266,7 @@ export function GreenLoveTemplate({
               <section id="chuyen-tinh-yeu" className="px-4 py-8 max-w-xl mx-auto">
                 <div className="rounded-3xl bg-[#5B6E47] p-5 sm:p-7 shadow-lg">
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="relative aspect-[3/4] overflow-hidden rounded-2xl shadow-md">
+                    <ScrollReveal ready={isIntroReady} variant="slide-left" className="relative aspect-[3/4] overflow-hidden rounded-2xl shadow-md">
                       <Image
                         src="/templates/green-love/images/photo_left.webp"
                         alt={groomShortName}
@@ -263,8 +274,8 @@ export function GreenLoveTemplate({
                         className="object-cover"
                         sizes="(max-width: 640px) 45vw, 220px"
                       />
-                    </div>
-                    <div className="relative aspect-[3/4] overflow-hidden rounded-2xl shadow-md">
+                    </ScrollReveal>
+                    <ScrollReveal ready={isIntroReady} delayMs={100} variant="slide-right" className="relative aspect-[3/4] overflow-hidden rounded-2xl shadow-md">
                       <Image
                         src="/templates/green-love/images/photo_right.webp"
                         alt={brideShortName}
@@ -272,35 +283,39 @@ export function GreenLoveTemplate({
                         className="object-cover"
                         sizes="(max-width: 640px) 45vw, 220px"
                       />
-                    </div>
+                    </ScrollReveal>
                   </div>
-                  <p
-                    className="mt-5 text-center text-xl font-normal text-white/90"
-                    style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
-                  >
-                    Together is a wonderful place to be
-                  </p>
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                    <p
+                      className="mt-5 text-center text-xl font-normal text-white/90"
+                      style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
+                    >
+                      Together is a wonderful place to be
+                    </p>
+                  </ScrollReveal>
                 </div>
               </section>
 
               {/* ==================== 4. LỜI KÍNH MỜI & BỘ 3 ẢNH SO LE ==================== */}
               <section className="px-5 py-12 max-w-xl mx-auto text-center">
-                <span
-                  className="text-3xl sm:text-4xl text-[#5B6E47]"
-                  style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
-                >
-                  Trân trọng kính mời
-                </span>
-                <p className="mt-3 text-base sm:text-lg font-medium text-[#38472B]">
-                  Quý khách: <span className="text-[#5B6E47] font-semibold">{displayGuestName}</span>
-                </p>
-                <p className="mt-2 text-xs sm:text-sm text-[#6B7A63] leading-relaxed max-w-md mx-auto">
-                  Đến tham dự buổi tiệc chung vui và chia sẻ những khoảnh khắc hạnh phúc cùng gia đình chúng mình.
-                </p>
+                <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                  <span
+                    className="text-3xl sm:text-4xl text-[#5B6E47]"
+                    style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
+                  >
+                    Trân trọng kính mời
+                  </span>
+                  <p className="mt-3 text-base sm:text-lg font-medium text-[#38472B]">
+                    Quý khách: <span className="text-[#5B6E47] font-semibold">{displayGuestName}</span>
+                  </p>
+                  <p className="mt-2 text-xs sm:text-sm text-[#6B7A63] leading-relaxed max-w-md mx-auto">
+                    Đến tham dự buổi tiệc chung vui và chia sẻ những khoảnh khắc hạnh phúc cùng gia đình chúng mình.
+                  </p>
+                </ScrollReveal>
 
                 {/* Bộ 3 ảnh cưới so le */}
                 <div className="mt-8 grid grid-cols-3 items-center gap-3">
-                  <div className="relative aspect-[2/3] overflow-hidden rounded-xl shadow-md mt-6">
+                  <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative aspect-[2/3] overflow-hidden rounded-xl shadow-md mt-6">
                     <Image
                       src="/templates/green-love/images/triple_01.webp"
                       alt="Khoảnh khắc 1"
@@ -308,8 +323,8 @@ export function GreenLoveTemplate({
                       className="object-cover"
                       sizes="(max-width: 640px) 30vw, 150px"
                     />
-                  </div>
-                  <div className="relative aspect-[2/3] overflow-hidden rounded-xl shadow-lg -mb-2">
+                  </ScrollReveal>
+                  <ScrollReveal ready={isIntroReady} delayMs={90} variant="scale-pop" className="relative aspect-[2/3] overflow-hidden rounded-xl shadow-lg -mb-2">
                     <Image
                       src="/templates/green-love/images/triple_02.webp"
                       alt="Khoảnh khắc 2"
@@ -317,8 +332,8 @@ export function GreenLoveTemplate({
                       className="object-cover"
                       sizes="(max-width: 640px) 33vw, 170px"
                     />
-                  </div>
-                  <div className="relative aspect-[2/3] overflow-hidden rounded-xl shadow-md mt-6">
+                  </ScrollReveal>
+                  <ScrollReveal ready={isIntroReady} delayMs={180} variant="scale-pop" className="relative aspect-[2/3] overflow-hidden rounded-xl shadow-md mt-6">
                     <Image
                       src="/templates/green-love/images/triple_03.webp"
                       alt="Khoảnh khắc 3"
@@ -326,13 +341,13 @@ export function GreenLoveTemplate({
                       className="object-cover"
                       sizes="(max-width: 640px) 30vw, 150px"
                     />
-                  </div>
+                  </ScrollReveal>
                 </div>
               </section>
 
               {/* ==================== 5. SỰ KIỆN: BỮA TIỆC CHUNG VUI ==================== */}
               <section id="thoi-gian-dia-diem" className="px-4 py-8 max-w-xl mx-auto">
-                <div className="rounded-3xl border border-[#5B6E47]/25 bg-white p-6 sm:p-8 shadow-sm text-center">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-3xl border border-[#5B6E47]/25 bg-white p-6 sm:p-8 shadow-sm text-center">
                   <p className="text-xs uppercase tracking-[0.25em] text-[#5B6E47] font-semibold">
                     TIỆC MỪNG CHUNG VUI
                   </p>
@@ -423,15 +438,15 @@ export function GreenLoveTemplate({
                       Thêm vào lịch
                     </a>
                   </div>
-                </div>
+                </ScrollReveal>
 
                 {/* Phân cách nhẫn cưới */}
-                <div className="my-8 flex justify-center">
+                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="my-8 flex justify-center">
                   <GreenLoveRingsIcon className="h-10 w-10 text-[#5B6E47]" />
-                </div>
+                </ScrollReveal>
 
                 {/* Sự kiện 2: Lễ Thành Hôn */}
-                <div className="rounded-3xl border border-[#5B6E47]/25 bg-white p-6 sm:p-8 shadow-sm text-center">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-3xl border border-[#5B6E47]/25 bg-white p-6 sm:p-8 shadow-sm text-center">
                   <p className="text-xs uppercase tracking-[0.25em] text-[#5B6E47] font-semibold">
                     NGHI THỨC TRỌNG ĐẠI
                   </p>
@@ -520,13 +535,13 @@ export function GreenLoveTemplate({
                       Thêm vào lịch
                     </a>
                   </div>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* ==================== 6. GOLDEN HOUR OF LOVE & ALBUM ẢNH ==================== */}
               <section id="album-anh-cuoi" className="py-12">
                 {/* Banner xanh rêu thơ mộng */}
-                <div className="bg-[#5B6E47] px-6 py-10 text-center text-white">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="bg-[#5B6E47] px-6 py-10 text-center text-white">
                   <p className="text-xs tracking-[0.3em] uppercase opacity-80 font-medium">
                     SWEET MOMENTS
                   </p>
@@ -542,10 +557,10 @@ export function GreenLoveTemplate({
                   >
                     &ldquo;You are my today and all of my tomorrows. Every love story is beautiful, but ours is my favorite.&rdquo;
                   </p>
-                </div>
+                </ScrollReveal>
 
                 {/* Ảnh ngang rộng đồi cỏ */}
-                <div className="relative w-full aspect-[16/9] max-w-3xl mx-auto overflow-hidden shadow-md">
+                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative w-full aspect-[16/9] max-w-3xl mx-auto overflow-hidden shadow-md">
                   <Image
                     src="/templates/green-love/images/gallery_wide.webp"
                     alt="Đồi cỏ thiên nhiên"
@@ -553,32 +568,38 @@ export function GreenLoveTemplate({
                     className="object-cover"
                     sizes="(max-width: 768px) 100vw, 768px"
                   />
-                </div>
+                </ScrollReveal>
 
                 {/* Lưới ảnh 2 cột album cưới */}
                 <div className="mt-4 px-4 max-w-xl mx-auto grid grid-cols-2 gap-3">
                   {natureGallery.map((imgSrc, idx) => (
-                    <button
+                    <ScrollReveal
                       key={idx}
-                      type="button"
-                      onClick={() => setSelectedPhoto(imgSrc)}
-                      className="group relative aspect-[3/4] overflow-hidden rounded-2xl shadow-sm transition hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-[#5B6E47]"
+                      ready={isIntroReady}
+                      delayMs={(idx % 2) * 90}
+                      variant="scale-pop"
                     >
-                      <Image
-                        src={imgSrc}
-                        alt={`Ảnh cưới ${idx + 1}`}
-                        fill
-                        className="object-cover transition duration-300 group-hover:scale-105"
-                        sizes="(max-width: 640px) 48vw, 240px"
-                      />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPhoto(imgSrc)}
+                        className="group relative w-full aspect-[3/4] overflow-hidden rounded-2xl shadow-sm transition hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-[#5B6E47]"
+                      >
+                        <Image
+                          src={imgSrc}
+                          alt={`Ảnh cưới ${idx + 1}`}
+                          fill
+                          className="object-cover transition duration-300 group-hover:scale-105"
+                          sizes="(max-width: 640px) 48vw, 240px"
+                        />
+                      </button>
+                    </ScrollReveal>
                   ))}
                 </div>
               </section>
 
               {/* ==================== 7. HỘP MỪNG CƯỚI ==================== */}
               <section id="hop-mung-cuoi" className="px-4 py-8 max-w-xl mx-auto text-center">
-                <div className="rounded-3xl border border-[#5B6E47]/20 bg-white p-6 sm:p-8 shadow-sm">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-3xl border border-[#5B6E47]/20 bg-white p-6 sm:p-8 shadow-sm">
                   <span
                     className="text-3xl text-[#5B6E47] block"
                     style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
@@ -594,6 +615,8 @@ export function GreenLoveTemplate({
                       bankInfo={wedding.bank_info}
                       theme={theme}
                       preferredSide={preferredSide ?? resolvedSide}
+                      revealOnScroll
+                      revealReady={isIntroReady}
                       renderTrigger={(openModal) => (
                         <button
                           type="button"
@@ -605,7 +628,7 @@ export function GreenLoveTemplate({
                       )}
                     />
                   </div>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* ==================== 8. XÁC NHẬN THAM DỰ & SỔ LƯU BÚT ==================== */}
@@ -619,22 +642,26 @@ export function GreenLoveTemplate({
                   theme={theme}
                   singleColumn={true}
                   sectionTitle="Sổ Lưu Bút & Xác Nhận Tham Dự"
+                  revealOnScroll
+                  revealReady={isIntroReady}
                 />
               </section>
 
               {/* ==================== 9. ĐẾM NGƯỢC (COUNTDOWN) ==================== */}
               <section className="px-4 py-12 text-center max-w-xl mx-auto">
-                <span
-                  className="text-4xl text-[#5B6E47] block"
-                  style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
-                >
-                  Countdown
-                </span>
-                <p className="mt-1 text-xs uppercase tracking-[0.25em] text-[#6B7A63]">
-                  CÙNG ĐÓN CHỜ NGÀY CHUNG ĐÔI
-                </p>
+                <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                  <span
+                    className="text-4xl text-[#5B6E47] block"
+                    style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
+                  >
+                    Countdown
+                  </span>
+                  <p className="mt-1 text-xs uppercase tracking-[0.25em] text-[#6B7A63]">
+                    CÙNG ĐÓN CHỜ NGÀY CHUNG ĐÔI
+                  </p>
+                </ScrollReveal>
 
-                <div className="mt-6 grid grid-cols-4 gap-3 max-w-sm mx-auto">
+                <ScrollReveal ready={isIntroReady} delayMs={80} variant="scale-pop" className="mt-6 grid grid-cols-4 gap-3 max-w-sm mx-auto">
                   <div className="rounded-2xl bg-[#5B6E47] p-3 text-white shadow">
                     <span
                       className="block text-2xl sm:text-3xl font-bold"
@@ -679,12 +706,12 @@ export function GreenLoveTemplate({
                       GIÂY
                     </span>
                   </div>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* ==================== 10. LỜI CẢM ƠN (THANK YOU) ==================== */}
               <section className="relative px-4 pt-4 pb-20 text-center max-w-xl mx-auto">
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl shadow-xl mx-auto">
+                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl shadow-xl mx-auto">
                   <Image
                     src="/templates/green-love/images/thank_you.webp"
                     alt="Thank You"
@@ -692,9 +719,9 @@ export function GreenLoveTemplate({
                     className="object-cover"
                     sizes="(max-width: 640px) 95vw, 550px"
                   />
-                </div>
+                </ScrollReveal>
 
-                <div className="mt-8">
+                <ScrollReveal ready={isIntroReady} delayMs={90} variant="text-reveal" className="mt-8">
                   <span
                     className="text-4xl sm:text-5xl text-[#5B6E47] block"
                     style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
@@ -710,7 +737,7 @@ export function GreenLoveTemplate({
                   >
                     {groomShortName} &amp; {brideShortName}
                   </p>
-                </div>
+                </ScrollReveal>
               </section>
             </div>
 

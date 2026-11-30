@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
 import { CountdownTimer } from '@/components/wedding/CountdownTimer';
 import {
@@ -15,6 +16,7 @@ import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationSh
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface PhongDoILoveYouTemplateProps {
   payload: RenderedWeddingPayload;
@@ -61,26 +63,24 @@ export function PhongDoILoveYouTemplate({
   const groomFullName = wedding.groom_info.full_name;
   const brideFullName = wedding.bride_info.full_name;
 
-  const albumImages: string[] =
-    wedding.album_urls && wedding.album_urls.length > 0
-      ? wedding.album_urls
-          .map((photo) => (typeof photo === 'string' ? photo : photo?.url))
-          .filter((u): u is string => typeof u === 'string' && u.length > 0)
-      : DEFAULT_ALBUM_PHOTOS;
+  const albumImages = resolveCuratedAlbumPhotos(
+    wedding.cover_image_url,
+    wedding.album_urls ?? [],
+    DEFAULT_ALBUM_PHOTOS,
+  );
 
   const endingPhoto: string =
     albumImages[albumImages.length - 1] ||
-    wedding.cover_image_url ||
-    DEFAULT_ALBUM_PHOTOS[0]!;
+    resolveCuratedHeroPhoto(wedding.cover_image_url, DEFAULT_ALBUM_PHOTOS[0]!);
 
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const weddingContent = (
           <div className="relative min-h-screen bg-[#900C3F] text-white font-sans selection:bg-[#FFD54F] selection:text-[#B71C1C] pb-24 overflow-x-hidden">
             {/* CSS Animation keyframes cho Phông Đỏ I Love You */}
@@ -119,7 +119,7 @@ export function PhongDoILoveYouTemplate({
               </div>
 
               {/* Tên cặp đôi cách điệu */}
-              <div className="my-6 space-y-2">
+              <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal" className="my-6 space-y-2">
                 <div className="flex items-center justify-center gap-3">
                   <h1 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-wide">
                     {groomShortName}
@@ -132,22 +132,22 @@ export function PhongDoILoveYouTemplate({
                 <p className="text-xs tracking-widest text-[#FFE082] uppercase">
                   {primaryEvent?.solar_date ? primaryEvent.solar_date.replace(/-/g, ' . ') : '2026 . 08 . 20'}
                 </p>
-              </div>
+              </ScrollReveal>
 
               {/* Khách mời danh dự */}
-              <div className="px-6 py-2.5 rounded-2xl bg-black/30 border border-[#FFD54F]/30 shadow-md inline-block max-w-xs mb-8">
+              <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={80} variant="slide-up" className="px-6 py-2.5 rounded-2xl bg-black/30 border border-[#FFD54F]/30 shadow-md inline-block max-w-xs mb-8">
                 <span className="text-[11px] text-[#FFE082] uppercase tracking-wider block mb-0.5">
                   Trân trọng kính mời
                 </span>
                 <span className="text-base font-semibold text-white">
                   {resolvedGuestName || 'Quý Khách & Gia Đình'}
                 </span>
-              </div>
+              </ScrollReveal>
 
               {/* Khung đôi giới thiệu Ông xã của Tôi & Bà xã của Tôi */}
               <div id="intro" className="w-full max-w-md space-y-4">
                 {/* Khung ảnh 1: Bà xã của Tôi */}
-                <div className="relative rounded-2xl overflow-hidden border-2 border-[#FFD54F]/40 shadow-xl bg-black/40 group">
+                <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={140} variant="scale-pop" className="relative rounded-2xl overflow-hidden border-2 border-[#FFD54F]/40 shadow-xl bg-black/40 group">
                   <div className="relative w-full aspect-[16/10]">
                     <Image
                       src={albumImages[0] || DEFAULT_ALBUM_PHOTOS[0]!}
@@ -165,10 +165,10 @@ export function PhongDoILoveYouTemplate({
                       </h3>
                     </div>
                   </div>
-                </div>
+                </ScrollReveal>
 
                 {/* Khung ảnh 2: Ông xã của Tôi */}
-                <div className="relative rounded-2xl overflow-hidden border-2 border-[#FFD54F]/40 shadow-xl bg-black/40 group">
+                <ScrollReveal ready={isIntroReady} delayMs={90} variant="scale-pop" className="relative rounded-2xl overflow-hidden border-2 border-[#FFD54F]/40 shadow-xl bg-black/40 group">
                   <div className="relative w-full aspect-[16/10]">
                     <Image
                       src={albumImages[1] || DEFAULT_ALBUM_PHOTOS[1] || albumImages[0]!}
@@ -185,13 +185,13 @@ export function PhongDoILoveYouTemplate({
                       </h3>
                     </div>
                   </div>
-                </div>
+                </ScrollReveal>
               </div>
             </section>
 
             {/* 2. SECTION LỜI NGỎ: 100% Độ ngọt ngào */}
             <section id="letter" className="py-12 px-5 max-w-xl mx-auto">
-              <div className="relative p-6 sm:p-8 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 shadow-xl text-center">
+              <ScrollReveal ready={isIntroReady} variant="slide-up" className="relative p-6 sm:p-8 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 shadow-xl text-center">
                 <span className="text-xs uppercase tracking-widest text-[#FFD54F] font-semibold">
                   Hello! We Are Getting Married!
                 </span>
@@ -213,45 +213,47 @@ export function PhongDoILoveYouTemplate({
                   <span>Hẹn gặp bạn tại đám cưới tụi mình nhé!</span>
                   <span className="h-px w-8 bg-[#FFD54F]/40"></span>
                 </div>
-              </div>
+              </ScrollReveal>
             </section>
 
             {/* 3. SECTION TUYÊN NGÔN TÌNH YÊU: Thơ tình lãng mạn & I LOVE YOU */}
             <section id="love-quote" className="py-10 px-4 max-w-xl mx-auto text-center space-y-6">
-              <div className="p-6 rounded-3xl bg-black/20 border border-white/10">
+              <ScrollReveal ready={isIntroReady} variant="slide-up" className="p-6 rounded-3xl bg-black/20 border border-white/10">
                 <p className="text-base sm:text-lg italic font-serif text-[#FFE082] leading-relaxed">
                   “Em như chiếc lá đầu đông<br />
                   Anh là cơn gió theo lòng lặng ru<br />
                   Yêu nhau qua những mùa thu<br />
                   Nhẹ như nắng rụng, dịu như lời thầm.”
                 </p>
-              </div>
+              </ScrollReveal>
 
               {/* Typography I LOVE YOU lớn */}
-              <div className="py-6">
+              <ScrollReveal ready={isIntroReady} variant="scale-pop" className="py-6">
                 <div className="text-4xl sm:text-6xl font-serif font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-[#FFD54F] via-white to-[#FFD54F] red-glow">
                   I LOVE YOU
                 </div>
                 <p className="text-xs sm:text-sm text-[#FFCC80] tracking-wider mt-2">
                   Sun for morning, Moon for night, and You forever.
                 </p>
-              </div>
+              </ScrollReveal>
 
               {/* Bức thông điệp vĩnh hằng */}
-              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 text-xs sm:text-sm text-[#FFF3E0] leading-relaxed">
+              <ScrollReveal ready={isIntroReady} variant="slide-up" className="p-6 rounded-2xl bg-white/5 border border-white/10 text-xs sm:text-sm text-[#FFF3E0] leading-relaxed">
                 Vĩnh hằng không phải là một khoảng cách xa xôi, mà là một sự lựa chọn của hai trái tim. Chúng ta chọn cùng nhau đồng hành, trân trọng và giữ gìn trọn đời.
-              </div>
+              </ScrollReveal>
             </section>
 
             {/* 4. SECTION LỊCH CƯỚI & ĐẾM NGƯỢC */}
             <section id="calendar" className="py-10 px-4 max-w-xl mx-auto">
               <div className="p-6 rounded-3xl bg-white text-[#4A2810] shadow-xl text-center">
-                <span className="text-xs uppercase tracking-widest text-[#B71C1C] font-semibold">
-                  Wedding Information
-                </span>
-                <h2 className="text-2xl font-serif font-bold text-[#7A0C2E] mt-1 mb-6">
-                  Lịch Ngày Thành Hôn
-                </h2>
+                <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                  <span className="text-xs uppercase tracking-widest text-[#B71C1C] font-semibold">
+                    Wedding Information
+                  </span>
+                  <h2 className="text-2xl font-serif font-bold text-[#7A0C2E] mt-1 mb-6">
+                    Lịch Ngày Thành Hôn
+                  </h2>
+                </ScrollReveal>
 
                 <CalendarHighlight
                   solarDate={primaryEvent.solar_date}
@@ -259,6 +261,8 @@ export function PhongDoILoveYouTemplate({
                   ceremonyTitle={primaryEvent.ceremony_name || 'Lễ Thành Hôn'}
                   theme={theme}
                   styleCategory={template.style_category}
+                  revealOnScroll
+                  revealReady={isIntroReady}
                 />
 
                 <div className="mt-8 pt-6 border-t border-[#F5DADA]">
@@ -268,6 +272,8 @@ export function PhongDoILoveYouTemplate({
                     ceremonyLabel={primaryEvent.ceremony_name || 'Lễ Thành Hôn'}
                     theme={theme}
                     styleCategory={template.style_category}
+                    revealOnScroll
+                    revealReady={isIntroReady}
                   />
                 </div>
               </div>
@@ -275,14 +281,14 @@ export function PhongDoILoveYouTemplate({
 
             {/* 5. SECTION SỰ KIỆN TIỆC CƯỚI & BẢN ĐỒ CHỈ ĐƯỜNG */}
             <section id="events" className="py-10 px-4 max-w-xl mx-auto">
-              <div className="text-center mb-6">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-6">
                 <span className="text-xs uppercase tracking-widest text-[#FFD54F] font-semibold">
                   Event Details
                 </span>
                 <h2 className="text-2xl font-serif font-bold text-white">
                   Địa Điểm Tổ Chức
                 </h2>
-              </div>
+              </ScrollReveal>
 
               <EventsAndMapSection
                 groomEvent={wedding.groom_event}
@@ -291,34 +297,42 @@ export function PhongDoILoveYouTemplate({
                 theme={theme}
                 styleCategory={template.style_category}
                 preferredSide={resolvedSide}
+                revealOnScroll
+                revealReady={isIntroReady}
               />
             </section>
 
             {/* 6. SECTION ALBUM ẢNH CƯỚI ĐỎ RỰC RỠ */}
             <section id="album" className="py-10 px-4 max-w-xl mx-auto">
-              <div className="text-center mb-6">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-6">
                 <span className="text-xs uppercase tracking-widest text-[#FFD54F] font-semibold">
                   Sweet Gallery
                 </span>
                 <h2 className="text-2xl font-serif font-bold text-white">
                   Khoảnh Khắc Hạnh Phúc
                 </h2>
-              </div>
+              </ScrollReveal>
 
               <div className="grid grid-cols-2 gap-3">
                 {albumImages.map((src, idx) => (
-                  <div
+                  <ScrollReveal
                     key={idx}
-                    onClick={() => setSelectedPhotoIndex(idx)}
-                    className="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-lg cursor-pointer border-2 border-[#FFD54F]/40 hover:opacity-95 transition-transform active:scale-95 bg-black/40"
+                    ready={isIntroReady}
+                    delayMs={(idx % 2) * 90}
+                    variant="scale-pop"
                   >
-                    <Image
-                      src={src}
-                      alt={`Ảnh cưới ${idx + 1}`}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
+                    <div
+                      onClick={() => setSelectedPhotoIndex(idx)}
+                      className="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-lg cursor-pointer border-2 border-[#FFD54F]/40 hover:opacity-95 transition-transform active:scale-95 bg-black/40"
+                    >
+                      <Image
+                        src={src}
+                        alt={`Ảnh cưới ${idx + 1}`}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                  </ScrollReveal>
                 ))}
               </div>
 
@@ -341,12 +355,12 @@ export function PhongDoILoveYouTemplate({
             </section>
 
             {/* 7. SECTION VIDEO KỶ NIỆM (NẾU CÓ) */}
-            <WeddingVideoShowcase theme={theme} />
+            <WeddingVideoShowcase theme={theme} revealOnScroll revealReady={isIntroReady} />
 
             {/* 8. SECTION HỘP MỪNG CƯỚI (GIFT BOX MODAL TRIGGER) */}
             {sections.bank_qr && (
               <section id="gift" className="py-10 px-4 max-w-xl mx-auto text-center">
-                <div className="p-8 rounded-3xl bg-white text-[#4A2810] shadow-xl">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="p-8 rounded-3xl bg-white text-[#4A2810] shadow-xl">
                   <span className="text-xs uppercase tracking-widest text-[#B71C1C] font-semibold">
                     Wedding Gift
                   </span>
@@ -363,9 +377,11 @@ export function PhongDoILoveYouTemplate({
                       theme={theme}
                       styleCategory={template.style_category}
                       preferredSide={resolvedSide}
+                      revealOnScroll
+                      revealReady={isIntroReady}
                     />
                   </div>
-                </div>
+                </ScrollReveal>
               </section>
             )}
 
@@ -383,26 +399,30 @@ export function PhongDoILoveYouTemplate({
                   styleCategory={template.style_category}
                   sectionTitle="Gửi Lời Chúc & Xác Nhận Tham Dự"
                   singleColumn={true}
+                  revealOnScroll
+                  revealReady={isIntroReady}
                 />
               </div>
             </section>
 
             {/* Lời cảm ơn chân thành cuối thiệp */}
             <footer className="pt-8 pb-16 text-center text-[#FFE082] text-xs space-y-2">
-              <div className="relative w-32 h-44 mx-auto mb-4 rounded-2xl overflow-hidden shadow-lg border-2 border-[#FFD54F]/40">
+              <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative w-32 h-44 mx-auto mb-4 rounded-2xl overflow-hidden shadow-lg border-2 border-[#FFD54F]/40">
                 <Image
                   src={endingPhoto}
                   alt="Lời cảm ơn từ cô dâu chú rể"
                   fill
                   className="object-cover"
                 />
-              </div>
-              <div className="text-3xl font-serif font-bold text-white mb-1 red-glow">
-                Welcome &amp; Thank You!
-              </div>
-              <p className="text-[#FFE082]/80">
-                Cảm ơn bạn đã là một phần tươi đẹp trong ngày trọng đại của {groomShortName} &amp; {brideShortName}
-              </p>
+              </ScrollReveal>
+              <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                <div className="text-3xl font-serif font-bold text-white mb-1 red-glow">
+                  Welcome &amp; Thank You!
+                </div>
+                <p className="text-[#FFE082]/80">
+                  Cảm ơn bạn đã là một phần tươi đẹp trong ngày trọng đại của {groomShortName} &amp; {brideShortName}
+                </p>
+              </ScrollReveal>
             </footer>
           </div>
         );

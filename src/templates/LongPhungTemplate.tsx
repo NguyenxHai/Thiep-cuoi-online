@@ -232,8 +232,10 @@ export function LongPhungTemplate({
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
+      disableDefaultAmbient
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const ceremonyEvent = wedding.groom_event;

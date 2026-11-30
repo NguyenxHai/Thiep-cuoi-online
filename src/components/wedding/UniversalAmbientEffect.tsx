@@ -7,6 +7,7 @@ export type AmbientEffectType =
   | 'auto'
   | 'rose-petals'
   | 'sakura-petals'
+  | 'olive-leaves'
   | 'gold-dust'
   | 'floating-hearts'
   | 'autumn-leaves'
@@ -19,6 +20,7 @@ interface UniversalAmbientEffectProps {
   layoutVariant?: string;
   templateSlug?: string;
   primaryColor?: string;
+  className?: string;
 }
 
 interface ParticleSpec {
@@ -81,6 +83,15 @@ const AUTUMN_LEAVES: ParticleSpec[] = [
   { left: '93%', size: 14, dur: '14.2s', delay: '6.8s', sway: '-18px', opacity: 0.72, rotStart: -15, rotEnd: 170, color: '#DD6B20' },
 ];
 
+const OLIVE_LEAVES: ParticleSpec[] = [
+  { left: '9%', size: 17, dur: '12.5s', delay: '0s', sway: '26px', opacity: 0.78, rotStart: 12, rotEnd: 210, color: '#849B74' },
+  { left: '23%', size: 14, dur: '14.5s', delay: '2.8s', sway: '-20px', opacity: 0.7, rotStart: -22, rotEnd: 175, color: '#B4C79C' },
+  { left: '41%', size: 19, dur: '11.5s', delay: '1.4s', sway: '28px', opacity: 0.8, rotStart: 25, rotEnd: 235, color: '#5E813C' },
+  { left: '58%', size: 15, dur: '13.8s', delay: '4.8s', sway: '-24px', opacity: 0.72, rotStart: -18, rotEnd: 185, color: '#D4AF37' },
+  { left: '76%', size: 18, dur: '12.2s', delay: '2.2s', sway: '22px', opacity: 0.78, rotStart: 16, rotEnd: 210, color: '#849B74' },
+  { left: '91%', size: 14, dur: '14s', delay: '5.8s', sway: '-16px', opacity: 0.68, rotStart: -14, rotEnd: 165, color: '#A9BE86' },
+];
+
 const SOFT_SPARKLES: ParticleSpec[] = [
   { left: '11%', size: 14, dur: '4s', delay: '0s', sway: '0px', opacity: 0.75, rotStart: 0, rotEnd: 90, color: '#E5C07B' },
   { left: '26%', size: 10, dur: '5s', delay: '1.2s', sway: '0px', opacity: 0.65, rotStart: 0, rotEnd: 90, color: '#FFFFFF' },
@@ -105,12 +116,17 @@ function resolveAutoEffect(params: {
     slug.includes('nang-xanh') ||
     slug.includes('hoang-kim') ||
     slug.includes('baroque') ||
-    slug.includes('emerald')
+    slug.includes('emerald') ||
+    slug.includes('long-phung')
   ) {
     return 'gold-dust';
   }
 
-  if (slug.includes('53') || slug.includes('autumn') || slug.includes('hoa-moc') || slug.includes('boho')) {
+  if (slug.includes('xanh-reu') || slug.includes('to-duyen') || slug.includes('ngay-thanh-doi') || slug.includes('green')) {
+    return 'olive-leaves';
+  }
+
+  if (slug.includes('53') || slug.includes('autumn') || slug.includes('hoa-moc') || slug.includes('boho') || slug.includes('hoa-lua')) {
     return 'autumn-leaves';
   }
 
@@ -118,7 +134,7 @@ function resolveAutoEffect(params: {
     return 'floating-hearts';
   }
 
-  if (slug.includes('anh-dao') || slug.includes('hong-lien') || slug.includes('to-duyen')) {
+  if (slug.includes('anh-dao') || slug.includes('hong-lien')) {
     return 'sakura-petals';
   }
 
@@ -154,6 +170,7 @@ export function UniversalAmbientEffect({
   layoutVariant,
   templateSlug,
   primaryColor,
+  className = 'z-[35]',
 }: UniversalAmbientEffectProps) {
   const resolvedEffect = useMemo(() => {
     if (effect !== 'auto') {
@@ -169,7 +186,7 @@ export function UniversalAmbientEffect({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
+      className={`pointer-events-none fixed inset-0 overflow-hidden ${className}`}
     >
       <style>{`
         @keyframes uae-fall {
@@ -330,6 +347,39 @@ export function UniversalAmbientEffect({
             >
               <svg viewBox="0 0 24 22" fill={p.color} className="h-full w-full drop-shadow-xs">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+            </div>
+          ))}
+        </>
+      )}
+
+      {resolvedEffect === 'olive-leaves' && (
+        <>
+          {OLIVE_LEAVES.map((p, idx) => (
+            <div
+              key={idx}
+              className="absolute top-0 will-change-transform"
+              style={
+                {
+                  left: p.left,
+                  width: `${p.size}px`,
+                  height: `${Math.round(p.size * 1.4)}px`,
+                  '--uae-sway': p.sway,
+                  '--uae-max-opacity': p.opacity,
+                  '--uae-rot-start': `${p.rotStart}deg`,
+                  '--uae-rot-end': `${p.rotEnd}deg`,
+                  animation: `uae-fall ${p.dur} ease-in-out infinite`,
+                  animationDelay: p.delay,
+                } as CSSProperties
+              }
+            >
+              <svg viewBox="0 0 24 34" fill="none" className="h-full w-full drop-shadow-xs">
+                <path
+                  d="M12 2C7 9 6 20 12 31C18 20 17 9 12 2Z"
+                  fill={p.color}
+                  opacity={0.85}
+                />
+                <path d="M12 5V28" stroke="#FAF7F2" strokeOpacity="0.45" strokeWidth="1" />
               </svg>
             </div>
           ))}

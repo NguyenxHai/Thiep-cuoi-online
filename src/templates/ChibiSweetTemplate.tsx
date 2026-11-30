@@ -1,5 +1,6 @@
 'use client';
 
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { AlbumLightboxGallery } from '@/components/wedding/AlbumLightboxGallery';
 import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
 import { CountdownTimer } from '@/components/wedding/CountdownTimer';
@@ -32,10 +33,11 @@ export function ChibiSweetTemplate({
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => (
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => (
         <div>
           {/* Phần mở đầu Chibi trẻ trung với khung bo tròn mềm mại */}
           <header className="relative overflow-hidden px-4 pb-16 pt-12 sm:pt-16">
@@ -45,66 +47,82 @@ export function ChibiSweetTemplate({
             >
               <div className="grid items-center gap-8 md:grid-cols-12">
                 <div className="text-center md:col-span-6 md:text-left">
-                  <span
-                    className="inline-block rounded-full px-4 py-1 text-xs font-semibold tracking-wider"
-                    style={{
-                      backgroundColor: theme.secondary_color,
-                      color: theme.primary_color,
-                    }}
-                  >
-                    Lời Mời Chung Đôi
-                  </span>
-
-                  <h1
-                    className="mt-4 text-4xl font-bold leading-tight sm:text-5xl"
-                    style={{
-                      color: theme.primary_color,
-                      fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif',
-                    }}
-                  >
-                    {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
-                  </h1>
-
-                  <p className="mt-3 text-sm font-medium opacity-75">
-                    {formatVietnamSolarDateDisplay(primaryEvent.solar_date)} ({primaryEvent.lunar_date})
-                  </p>
-
-                  <div
-                    className="mt-6 rounded-2xl p-5"
-                    style={{ backgroundColor: theme.secondary_color }}
-                  >
-                    <p className="text-xs uppercase tracking-[0.2em] opacity-70">
-                      Trân trọng kính mời
-                    </p>
-                    <p
-                      className="mt-1.5 break-words text-2xl font-semibold"
-                      style={{ color: theme.primary_color }}
+                  <ScrollReveal variant="text-reveal" ready={isIntroReady} requireScroll={false}>
+                    <span
+                      className="inline-block rounded-full px-4 py-1 text-xs font-semibold tracking-wider"
+                      style={{
+                        backgroundColor: theme.secondary_color,
+                        color: theme.primary_color,
+                      }}
                     >
-                      {resolvedGuestName}
+                      Lời Mời Chung Đôi
+                    </span>
+
+                    <h1
+                      className="mt-4 text-4xl font-bold leading-tight sm:text-5xl"
+                      style={{
+                        color: theme.primary_color,
+                        fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif',
+                      }}
+                    >
+                      {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
+                    </h1>
+
+                    <p className="mt-3 text-sm font-medium opacity-75">
+                      {formatVietnamSolarDateDisplay(primaryEvent.solar_date)} ({primaryEvent.lunar_date})
                     </p>
-                    {wedding.custom_config.invitation_quote && (
-                      <p className="mt-2.5 text-xs leading-relaxed opacity-80">
-                        {wedding.custom_config.invitation_quote}
+                  </ScrollReveal>
+
+                  <ScrollReveal
+                    variant="slide-up"
+                    delayMs={110}
+                    ready={isIntroReady}
+                    requireScroll={false}
+                  >
+                    <div
+                      className="mt-6 rounded-2xl p-5"
+                      style={{ backgroundColor: theme.secondary_color }}
+                    >
+                      <p className="text-xs uppercase tracking-[0.2em] opacity-70">
+                        Trân trọng kính mời
                       </p>
-                    )}
-                  </div>
+                      <p
+                        className="mt-1.5 break-words text-2xl font-semibold"
+                        style={{ color: theme.primary_color }}
+                      >
+                        {resolvedGuestName}
+                      </p>
+                      {wedding.custom_config.invitation_quote && (
+                        <p className="mt-2.5 text-xs leading-relaxed opacity-80">
+                          {wedding.custom_config.invitation_quote}
+                        </p>
+                      )}
+                    </div>
+                  </ScrollReveal>
                 </div>
 
                 <div className="md:col-span-6">
-                  <div
-                    className="overflow-hidden rounded-[2rem] border-4 p-2 shadow-md"
-                    style={{
-                      borderColor: theme.secondary_color,
-                      backgroundColor: '#FFFDF9',
-                    }}
+                  <ScrollReveal
+                    variant="scale-pop"
+                    delayMs={80}
+                    ready={isIntroReady}
+                    requireScroll={false}
                   >
-                    <img
-                      src={template.thumbnail_url || wedding.cover_image_url || ''}
-                      alt={`${wedding.groom_info.short_name} và ${wedding.bride_info.short_name}`}
-                      decoding="async"
-                      className="aspect-[4/5] w-full rounded-[1.5rem] object-cover"
-                    />
-                  </div>
+                    <div
+                      className="overflow-hidden rounded-[2rem] border-4 p-2 shadow-md"
+                      style={{
+                        borderColor: theme.secondary_color,
+                        backgroundColor: '#FFFDF9',
+                      }}
+                    >
+                      <img
+                        src={template.thumbnail_url || wedding.cover_image_url || ''}
+                        alt={`${wedding.groom_info.short_name} và ${wedding.bride_info.short_name}`}
+                        decoding="async"
+                        className="aspect-[4/5] w-full rounded-[1.5rem] object-cover"
+                      />
+                    </div>
+                  </ScrollReveal>
                 </div>
               </div>
             </div>
@@ -116,40 +134,46 @@ export function ChibiSweetTemplate({
               {[
                 { label: 'Gia đình Nhà Trai', person: wedding.groom_info },
                 { label: 'Gia đình Nhà Gái', person: wedding.bride_info },
-              ].map(({ label, person }) => (
-                <div
+              ].map(({ label, person }, idx) => (
+                <ScrollReveal
                   key={label}
-                  className="rounded-3xl border bg-white p-7 text-center shadow-sm"
-                  style={{ borderColor: `${theme.primary_color}26` }}
+                  variant={idx === 0 ? 'slide-left' : 'slide-right'}
+                  delayMs={idx * 100}
+                  ready={isIntroReady}
                 >
-                  {person.avatar_url && (
-                    <img
-                      src={person.avatar_url}
-                      alt={person.full_name}
-                      loading="lazy"
-                      decoding="async"
-                      className="mx-auto h-28 w-28 rounded-full border-4 object-cover"
-                      style={{ borderColor: theme.secondary_color }}
-                    />
-                  )}
-                  <p
-                    className="mt-4 text-xs font-semibold uppercase tracking-[0.2em]"
-                    style={{ color: theme.primary_color }}
+                  <div
+                    className="h-full rounded-3xl border bg-white p-7 text-center shadow-sm"
+                    style={{ borderColor: `${theme.primary_color}26` }}
                   >
-                    {label}
-                  </p>
-                  <h3
-                    className="mt-1.5 text-2xl font-semibold"
-                    style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
-                  >
-                    {person.full_name}
-                  </h3>
-                  <div className="mt-3 space-y-1 text-xs opacity-75">
-                    {person.father_name && <p>Ông {person.father_name.replace(/^Ông\s+/i, '')}</p>}
-                    {person.mother_name && <p>Bà {person.mother_name.replace(/^Bà\s+/i, '')}</p>}
-                    {person.family_address && <p className="pt-1">{person.family_address}</p>}
+                    {person.avatar_url && (
+                      <img
+                        src={person.avatar_url}
+                        alt={person.full_name}
+                        loading="lazy"
+                        decoding="async"
+                        className="mx-auto h-28 w-28 rounded-full border-4 object-cover"
+                        style={{ borderColor: theme.secondary_color }}
+                      />
+                    )}
+                    <p
+                      className="mt-4 text-xs font-semibold uppercase tracking-[0.2em]"
+                      style={{ color: theme.primary_color }}
+                    >
+                      {label}
+                    </p>
+                    <h3
+                      className="mt-1.5 text-2xl font-semibold"
+                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
+                    >
+                      {person.full_name}
+                    </h3>
+                    <div className="mt-3 space-y-1 text-xs opacity-75">
+                      {person.father_name && <p>Ông {person.father_name.replace(/^Ông\s+/i, '')}</p>}
+                      {person.mother_name && <p>Bà {person.mother_name.replace(/^Bà\s+/i, '')}</p>}
+                      {person.family_address && <p className="pt-1">{person.family_address}</p>}
+                    </div>
                   </div>
-                </div>
+                </ScrollReveal>
               ))}
             </div>
           </section>
@@ -163,6 +187,8 @@ export function ChibiSweetTemplate({
                 ceremonyLabel={`${primaryEvent.ceremony_name} - ${formatVietnamSolarDateDisplay(primaryEvent.solar_date)}`}
                 theme={theme}
                 styleCategory={template.style_category}
+                revealOnScroll
+                revealReady={isIntroReady}
               />
               <CalendarHighlight
                 solarDate={primaryEvent.solar_date}
@@ -170,6 +196,8 @@ export function ChibiSweetTemplate({
                 ceremonyTitle={primaryEvent.ceremony_name}
                 theme={theme}
                 styleCategory={template.style_category}
+                revealOnScroll
+                revealReady={isIntroReady}
               />
             </div>
           )}
@@ -182,6 +210,8 @@ export function ChibiSweetTemplate({
             theme={theme}
             styleCategory={template.style_category}
             preferredSide={resolvedSide}
+            revealOnScroll
+            revealReady={isIntroReady}
           />
 
           {/* Lịch trình & Trang phục gợi ý */}
@@ -193,6 +223,8 @@ export function ChibiSweetTemplate({
                 theme={theme}
                 styleCategory={template.style_category}
                 preferredSide={resolvedSide}
+                revealOnScroll
+                revealReady={isIntroReady}
               />
             </div>
           )}
@@ -203,6 +235,8 @@ export function ChibiSweetTemplate({
               photos={sorted_album}
               theme={theme}
               styleCategory={template.style_category}
+              revealOnScroll
+              revealReady={isIntroReady}
             />
           )}
 
@@ -214,6 +248,8 @@ export function ChibiSweetTemplate({
                 theme={theme}
                 styleCategory={template.style_category}
                 preferredSide={resolvedSide}
+                revealOnScroll
+                revealReady={isIntroReady}
               />
             </div>
           )}
@@ -229,13 +265,17 @@ export function ChibiSweetTemplate({
               canSubmit={sections.can_submit_rsvp}
               theme={theme}
               styleCategory={template.style_category}
+              revealOnScroll
+              revealReady={isIntroReady}
             />
           )}
 
           <footer className="border-t border-black/10 py-10 text-center text-xs opacity-65">
-            <p>
-              {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
-            </p>
+            <ScrollReveal variant="text-reveal" ready={isIntroReady}>
+              <p>
+                {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
+              </p>
+            </ScrollReveal>
           </footer>
         </div>
       )}

@@ -24,6 +24,7 @@ import {
 import { computeRsvpAnalytics } from '@/services/rsvp-analytics.service';
 import { revalidateWeddingCache } from '@/services/cache-revalidation';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
+import { authorizeAndResolvePortalMusicState } from '@/services/wedding-music.service';
 import {
   cleanupRemovedWeddingMedia,
   collectWeddingMediaUrls,
@@ -326,10 +327,26 @@ export async function PUT(
         }
 
         const nextCoverUrl = toSafeSupabaseUrl(coverPhoto?.full_url || coverPhoto?.url);
+        const musicAuth = await authorizeAndResolvePortalMusicState({
+          existingMusicUrl: currentWedding.music_url,
+          existingMusicTitle: currentWedding.music_title,
+          existingCustomConfig: currentWedding.custom_config,
+          incomingMusicUrl: input.music_url,
+          incomingMusicTitle: input.music_title,
+          incomingCustomConfig: input.custom_config,
+          client,
+        });
+        if (!musicAuth.allowed) {
+          return NextResponse.json({ error: musicAuth.error }, { status: musicAuth.status });
+        }
+
         // Video <30s và hạng gói chỉ do quản trị viên cập nhật; chủ thiệp không thể tự thêm hoặc xóa video
         const sanitizedPortalCustomConfig = {
           ...currentWedding.custom_config,
           ...(input.custom_config ?? {}),
+          music_config: musicAuth.nextMusicConfig,
+          show_music: musicAuth.showMusic,
+          autoplay_music: musicAuth.autoplayMusic,
           video_url: currentWedding.custom_config?.video_url,
           video_title: currentWedding.custom_config?.video_title,
           video_duration_seconds: currentWedding.custom_config?.video_duration_seconds,
@@ -345,10 +362,8 @@ export async function PUT(
             bride_info: input.bride_info,
             groom_event: input.groom_event,
             bride_event: input.bride_event,
-            music_title: input.music_title ?? currentWedding.music_title,
-            ...(input.music_url !== undefined
-              ? { music_url: sanitizeMediaPathOrUrl(input.music_url) }
-              : {}),
+            music_title: musicAuth.musicTitle,
+            music_url: musicAuth.musicUrl,
             bank_info: input.bank_info ?? currentWedding.bank_info,
             album_urls: reindexedAlbum,
             ...(nextCoverUrl ? { cover_image_url: nextCoverUrl } : {}),
@@ -406,16 +421,26 @@ export async function PUT(
   const nextCoverLocal =
     coverPhoto?.full_url || coverPhoto?.url || localCurrent.cover_image_url;
 
+  const localMusicAuth = await authorizeAndResolvePortalMusicState({
+    existingMusicUrl: localCurrent.music_url,
+    existingMusicTitle: localCurrent.music_title,
+    existingCustomConfig: localCurrent.custom_config,
+    incomingMusicUrl: input.music_url,
+    incomingMusicTitle: input.music_title,
+    incomingCustomConfig: input.custom_config,
+  });
+  if (!localMusicAuth.allowed) {
+    return NextResponse.json({ error: localMusicAuth.error }, { status: localMusicAuth.status });
+  }
+
   const updatedLocal = updateMockWeddingForOwner(slug, input.passcode, {
     ...(input.is_active !== undefined ? { is_active: input.is_active } : {}),
     groom_info: input.groom_info,
     bride_info: input.bride_info,
     groom_event: input.groom_event,
     bride_event: input.bride_event,
-    music_title: input.music_title ?? localCurrent.music_title,
-    ...(input.music_url !== undefined
-      ? { music_url: sanitizeMediaPathOrUrl(input.music_url) }
-      : {}),
+    music_title: localMusicAuth.musicTitle,
+    music_url: localMusicAuth.musicUrl,
     bank_info: input.bank_info ?? localCurrent.bank_info,
     album_urls: reindexedAlbum,
     cover_image_url: nextCoverLocal,
@@ -425,6 +450,9 @@ export async function PUT(
     custom_config: {
       ...localCurrent.custom_config,
       ...(input.custom_config ?? {}),
+      music_config: localMusicAuth.nextMusicConfig,
+      show_music: localMusicAuth.showMusic,
+      autoplay_music: localMusicAuth.autoplayMusic,
       video_url: localCurrent.custom_config?.video_url,
       video_title: localCurrent.custom_config?.video_title,
       video_duration_seconds: localCurrent.custom_config?.video_duration_seconds,
@@ -450,6 +478,7 @@ export async function PUT(
     updatedLocal.data.custom_config?.video_url,
   );
   await cleanupRemovedWeddingMedia(previousLocalMedia, currentLocalMedia);
+  revalidateWeddingCache({ slug, weddingId: updatedLocal.data.id });
 
   return NextResponse.json({
     source: 'local',

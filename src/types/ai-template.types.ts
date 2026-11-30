@@ -1,3 +1,6 @@
+import type { MusicTrackMoodTag } from './database.types';
+import type { MusicConfig } from './music.types';
+
 /**
  * Khóa chặt tập giá trị cho phép (Allowlist) & kiểu dữ liệu cấu hình cho mẫu thiệp AI Dynamic.
  * Không dùng kiểu string tự do cho thông số giao diện; tách biệt hoàn toàn văn bản phong cách
@@ -264,5 +267,7 @@ export interface AiDynamicTemplateConfig {
   sectionOrder: readonly SectionBlockId[];
   backgroundLayers?: TemplateBackgroundLayers;
   decorativeSvg?: string | null;
+  suggestedMoodTag?: MusicTrackMoodTag | null;
+  musicConfig?: MusicConfig | null;
   styleCopy: TemplateStyleCopy;
 }

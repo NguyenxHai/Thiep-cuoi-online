@@ -22,8 +22,48 @@ import type {
   AnimationProfile,
   FontPairId,
 } from '@/types/ai-template.types';
+import type { AdminMusicTrackItem } from '@/services/wedding-music.service';
+import type { MusicTrackMoodTag } from '@/types/database.types';
+import type { MusicConfig } from '@/types/music.types';
 import type { TemplateRecord, TemplateStyleCategory } from '@/types/template.types';
 import type { evaluateStudioLiveContrast } from '@/utils/color-contrast';
+
+async function resolveAiSuggestedMusicConfig(
+  moodTag: MusicTrackMoodTag,
+): Promise<MusicConfig | null> {
+  try {
+    const res = await fetch(`/api/music?mood=${encodeURIComponent(moodTag)}`, {
+      cache: 'no-store',
+    });
+    const body = (await res.json()) as { tracks?: AdminMusicTrackItem[] };
+    let candidate = res.ok ? body.tracks?.[0] : undefined;
+
+    if (!candidate) {
+      const fallbackRes = await fetch('/api/music', { cache: 'no-store' });
+      const fallbackBody = (await fallbackRes.json()) as { tracks?: AdminMusicTrackItem[] };
+      candidate = fallbackRes.ok ? fallbackBody.tracks?.[0] : undefined;
+    }
+
+    if (!candidate || !candidate.public_url) {
+      return null;
+    }
+
+    return {
+      mode: 'library',
+      trackId: candidate.id,
+      storagePath: candidate.storage_path || null,
+      url: candidate.public_url,
+      title: candidate.title,
+      artist: candidate.artist || '',
+      startTime: candidate.default_start_time ?? 0,
+      endTime: null,
+      autoplayOnOpen: true,
+      loop: true,
+    };
+  } catch {
+    return null;
+  }
+}
 
 interface UseStudioActionsParams {
   initialTemplate: TemplateRecord | null;
@@ -54,6 +94,7 @@ interface UseStudioActionsParams {
   setActiveTemplateStatus: Dispatch<SetStateAction<TemplateRecord['status'] | null>>;
   slugCheckState: SlugCheckState;
   hasCustomOrExistingConfig: boolean;
+  hasUserPickedMusicManually: boolean;
   hasLowContrast: boolean;
   liveContrastItems: ReturnType<typeof evaluateStudioLiveContrast>;
   currentSnapshotKey: string;
@@ -146,10 +187,31 @@ export function useStudioActions(p: UseStudioActionsParams) {
         p.setErrorMsg(body.error || 'Chưa thể tạo cấu hình mẫu tự động lúc này.');
         return;
       }
-      p.setAiConfig(body.config);
-      p.setSvgEnabled(Boolean(body.config.decorativeSvg));
+
+      let resolvedConfig: AiDynamicTemplateConfig = body.config;
+      if (!p.hasUserPickedMusicManually && resolvedConfig.suggestedMoodTag) {
+        const autoMusic = await resolveAiSuggestedMusicConfig(resolvedConfig.suggestedMoodTag);
+        if (autoMusic) {
+          const nextOptional = resolvedConfig.optionalSections.includes('music')
+            ? resolvedConfig.optionalSections
+            : [...resolvedConfig.optionalSections, 'music' as const];
+          resolvedConfig = {
+            ...resolvedConfig,
+            musicConfig: autoMusic,
+            optionalSections: nextOptional,
+          };
+        }
+      } else if (p.hasUserPickedMusicManually && p.aiConfig.musicConfig) {
+        resolvedConfig = {
+          ...resolvedConfig,
+          musicConfig: p.aiConfig.musicConfig,
+        };
+      }
+
+      p.setAiConfig(resolvedConfig);
+      p.setSvgEnabled(Boolean(resolvedConfig.decorativeSvg));
       p.setHasActiveStudioConfig(true);
-      p.setLastAiGeneratedConfigKey(JSON.stringify(body.config));
+      p.setLastAiGeneratedConfigKey(JSON.stringify(resolvedConfig));
       p.setFullSyncNonce((n) => n + 1);
       p.setContrastWarnings((body.warnings ?? []).map((w) => w.message));
       p.setNotice(

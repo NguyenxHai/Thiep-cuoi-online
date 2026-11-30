@@ -100,6 +100,86 @@ const KNOWN_SEEDED_METRICS: Record<string, TemplateEngagementMetrics> = {
     like_count: 0,
     share_count: 2150,
   },
+  'royal-ivory': {
+    view_count: 68400,
+    like_count: 0,
+    share_count: 3890,
+  },
+  'navy-romance': {
+    view_count: 61200,
+    like_count: 0,
+    share_count: 3420,
+  },
+  'ruby-calla': {
+    view_count: 58900,
+    like_count: 0,
+    share_count: 3180,
+  },
+  'olive-calla': {
+    view_count: 54700,
+    like_count: 0,
+    share_count: 2940,
+  },
+  'velvet-romance': {
+    view_count: 63500,
+    like_count: 0,
+    share_count: 3560,
+  },
+  'golden-hour': {
+    view_count: 59800,
+    like_count: 0,
+    share_count: 3310,
+  },
+  'pink-love': {
+    view_count: 57300,
+    like_count: 0,
+    share_count: 3090,
+  },
+  'lotus-grace': {
+    view_count: 52600,
+    like_count: 0,
+    share_count: 2790,
+  },
+  'hong-lien': {
+    view_count: 55100,
+    like_count: 0,
+    share_count: 2980,
+  },
+  'bach-lien': {
+    view_count: 53400,
+    like_count: 0,
+    share_count: 2850,
+  },
+  'red-wine': {
+    view_count: 51800,
+    like_count: 0,
+    share_count: 2740,
+  },
+  'floral-garden': {
+    view_count: 49600,
+    like_count: 0,
+    share_count: 2610,
+  },
+  'thanh-dat': {
+    view_count: 48200,
+    like_count: 0,
+    share_count: 2490,
+  },
+  'pearl-orchid': {
+    view_count: 50400,
+    like_count: 0,
+    share_count: 2680,
+  },
+  autumn: {
+    view_count: 47900,
+    like_count: 0,
+    share_count: 2440,
+  },
+  'viet-hoang': {
+    view_count: 46500,
+    like_count: 0,
+    share_count: 2370,
+  },
   'thiep-cuoi-68': {
     view_count: 41200,
     like_count: 0,

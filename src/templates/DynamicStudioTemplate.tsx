@@ -69,6 +69,8 @@ interface DynamicStudioTemplateProps {
   preferredSide?: PreferredGuestSide;
   /** Cờ điều khiển cho Xưởng thiết kế xem nhanh các khối bên dưới mà không bị kẹt màn hình chờ phong bì */
   bypassSplash?: boolean;
+  /** Bật chế độ lắng nghe sự kiện STUDIO_PAUSE_AUDIO trong khung xem trước Xưởng thiết kế */
+  isStudioPreview?: boolean;
 }
 
 const SECTION_TOC_LABELS: Partial<Record<SectionBlockId, string>> = {
@@ -139,6 +141,7 @@ export function DynamicStudioTemplate({
   guestName,
   preferredSide = null,
   bypassSplash = false,
+  isStudioPreview = false,
 }: DynamicStudioTemplateProps) {
   const {
     wedding,
@@ -164,10 +167,12 @@ export function DynamicStudioTemplate({
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
       aiConfig={aiConfig}
       showEnvelope={showEnvelope}
+      isStudioPreview={isStudioPreview}
       ambientOverlay={<AmbientParticleBackdrop effect={aiConfig.ambientEffect} />}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isOpened, isIntroReady }) => {

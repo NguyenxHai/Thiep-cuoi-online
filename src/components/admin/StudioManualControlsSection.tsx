@@ -8,9 +8,12 @@ import {
   EVENT_VARIANT_LABELS,
   FAMILY_VARIANT_LABELS,
   HERO_VARIANT_LABELS,
+  toTemplateSlug,
 } from '@/components/admin/studio-constants';
 import { StudioSortableBlocksPanel } from '@/components/admin/StudioSortableBlocksPanel';
+import { MusicLibrarySelector } from '@/components/shared/MusicLibrarySelector';
 import { Badge, Button, Card, Field, Label, Select } from '@/components/ui';
+import { DEFAULT_NONE_MUSIC_CONFIG, type MusicConfig } from '@/types/music.types';
 import {
   ALBUM_VARIANTS,
   AMBIENT_EFFECTS,
@@ -62,6 +65,9 @@ interface StudioManualControlsSectionProps {
   isPublishedWithWeddings: boolean;
   onOpenMobileQrPreview: () => void;
   onSaveTemplate: (targetStatus: 'draft' | 'published', saveAsNewClone: boolean) => void;
+  studioSlugHint: string;
+  onChangeMusicConfig: (nextMusic: MusicConfig) => void;
+  onMusicPreviewPlay: () => void;
 }
 
 /**
@@ -93,6 +99,9 @@ export function StudioManualControlsSection({
   isPublishedWithWeddings,
   onOpenMobileQrPreview,
   onSaveTemplate,
+  studioSlugHint,
+  onChangeMusicConfig,
+  onMusicPreviewPlay,
 }: StudioManualControlsSectionProps) {
   return (
     <Card as="section" className="space-y-5">
@@ -407,6 +416,20 @@ export function StudioManualControlsSection({
           />
         </>
       )}
+
+      {/* Nhóm chọn và cắt đoạn nhạc nền mặc định cho mẫu thiệp */}
+      <div className="border-t border-site-line pt-4">
+        <MusicLibrarySelector
+          label="Nhạc nền mặc định của mẫu thiệp"
+          value={aiConfig.musicConfig ?? DEFAULT_NONE_MUSIC_CONFIG}
+          onChange={onChangeMusicConfig}
+          allowCustomUpload={true}
+          weddingSlug={toTemplateSlug(studioSlugHint) || 'studio-template'}
+          suggestedMoodTag={aiConfig.suggestedMoodTag ?? null}
+          onPreviewPlay={onMusicPreviewPlay}
+          disabled={isSaving || isGenerating}
+        />
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-site-line pt-4">
         <div className="flex flex-wrap items-center gap-2">

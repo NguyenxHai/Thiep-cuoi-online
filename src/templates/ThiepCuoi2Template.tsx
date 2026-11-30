@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import {
   GrasslandFallingLeaves,
   GrasslandVeilEnvelope,
@@ -18,6 +19,7 @@ import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service
 import type { WeddingEventDetail } from '@/types/wedding.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { resolveCuratedAlbumPhotos } from '@/utils/storage-url';
 
 interface ThiepCuoi2TemplateProps {
   payload: RenderedWeddingPayload;
@@ -102,7 +104,6 @@ export function ThiepCuoi2Template({
 }: ThiepCuoi2TemplateProps) {
   const { wedding, template, theme, wishes, wishes_pagination, sections, sorted_album } = payload;
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
-  const [isVeilOpen, setIsVeilOpen] = useState(false);
 
   const groomShortName = wedding.groom_info.short_name || 'Hồng Đăng';
   const brideShortName = wedding.bride_info.short_name || 'Thu Nhi';
@@ -110,18 +111,14 @@ export function ThiepCuoi2Template({
   const brideFullName = wedding.bride_info.full_name || brideShortName;
   const coupleTitle = `${groomShortName} & ${brideShortName}`;
 
-  const defaultPhotoCover =
-    (sorted_album[0] as any)?.photo_url ||
-    (sorted_album[0] as any)?.url ||
-    '/templates/thiep-cuoi-2/images/photo_cover.webp';
-  const defaultPhotoStory1 =
-    (sorted_album[1] as any)?.photo_url ||
-    (sorted_album[1] as any)?.url ||
-    '/templates/thiep-cuoi-2/images/photo_1.jpeg';
-  const defaultPhotoStory2 =
-    (sorted_album[2] as any)?.photo_url ||
-    (sorted_album[2] as any)?.url ||
-    '/templates/thiep-cuoi-2/images/photo_2.jpeg';
+  const curatedPhotos = resolveCuratedAlbumPhotos(wedding.cover_image_url, sorted_album, [
+    '/templates/thiep-cuoi-2/images/photo_cover.webp',
+    '/templates/thiep-cuoi-2/images/photo_1.jpeg',
+    '/templates/thiep-cuoi-2/images/photo_2.jpeg',
+  ]);
+  const defaultPhotoCover = curatedPhotos[0] || '/templates/thiep-cuoi-2/images/photo_cover.webp';
+  const defaultPhotoStory1 = curatedPhotos[1] || '/templates/thiep-cuoi-2/images/photo_1.jpeg';
+  const defaultPhotoStory2 = curatedPhotos[2] || '/templates/thiep-cuoi-2/images/photo_2.jpeg';
 
   const quickTocItems: QuickTocSectionItem[] = [
     { id: 'mo-dau', label: 'Lời ngỏ' },
@@ -143,10 +140,25 @@ export function ThiepCuoi2Template({
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
+      disableDefaultAmbient
+      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => {
+        const receptionParts = parseVietnamDateParts(primaryEvent.solar_date);
+        const receptionWeekday = getWeekdayLabel(primaryEvent.solar_date);
+        return (
+          <GrasslandVeilEnvelope
+            isOpen={isOpened}
+            onOpen={onOpen}
+            guestName={resolvedGuestName || guestName || 'Quý Khách'}
+            coupleTitle={coupleTitle}
+            weddingDate={`${receptionWeekday}, ${String(receptionParts.day).padStart(2, '0')}/${String(receptionParts.month).padStart(2, '0')}/${receptionParts.year}`}
+          />
+        );
+      }}
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide, isOpened }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuestName = resolvedGuestName || guestName || 'Quý Khách';
         const receptionEvent = primaryEvent;
         const targetDate = receptionEvent?.solar_date ?? '2026-12-20';
@@ -168,15 +180,6 @@ export function ThiepCuoi2Template({
           >
             {/* Lớp lá cỏ xanh bay bổng nhẹ nhàng trong gió */}
             <GrasslandFallingLeaves />
-
-            {/* Màn phong bì đồng cỏ mở đầu */}
-            <GrasslandVeilEnvelope
-              isOpen={isOpened || isVeilOpen}
-              onOpen={() => setIsVeilOpen(true)}
-              guestName={displayGuestName}
-              coupleTitle={coupleTitle}
-              weddingDate={`${receptionWeekday}, ${String(receptionParts.day).padStart(2, '0')}/${String(receptionParts.month).padStart(2, '0')}/${receptionParts.year}`}
-            />
 
             {/* Khung thiệp chính phong cách Đồng cỏ Fall in love */}
             <div
@@ -203,26 +206,28 @@ export function ThiepCuoi2Template({
                   />
                 </div>
 
-                <p className="text-[11px] uppercase tracking-[0.3em] text-[#556B5B] font-semibold">
-                  Welcome to our wedding • Fall In Love
-                </p>
+                <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal">
+                  <p className="text-[11px] uppercase tracking-[0.3em] text-[#556B5B] font-semibold">
+                    Welcome to our wedding • Fall In Love
+                  </p>
 
-                <p className="mt-2 text-xs italic text-[#6B7D70]">
-                  &ldquo;Sun for morning, moon for night, and you forever.&rdquo;
-                </p>
+                  <p className="mt-2 text-xs italic text-[#6B7D70]">
+                    &ldquo;Sun for morning, moon for night, and you forever.&rdquo;
+                  </p>
 
-                {/* Tên cô dâu chú rể */}
-                <h1
-                  className="mt-3 text-3xl sm:text-4xl md:text-5xl font-serif tracking-tight text-[#26322A]"
-                  style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-                >
-                  {groomShortName}
-                  <span className="mx-2 text-2xl sm:text-3xl font-light text-[#4E6E56]">&amp;</span>
-                  {brideShortName}
-                </h1>
+                  {/* Tên cô dâu chú rể */}
+                  <h1
+                    className="mt-3 text-3xl sm:text-4xl md:text-5xl font-serif tracking-tight text-[#26322A]"
+                    style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                  >
+                    {groomShortName}
+                    <span className="mx-2 text-2xl sm:text-3xl font-light text-[#4E6E56]">&amp;</span>
+                    {brideShortName}
+                  </h1>
+                </ScrollReveal>
 
                 {/* Khung ảnh cưới chính đồng cỏ */}
-                <div className="relative mt-7 w-full max-w-sm mx-auto aspect-[3/4] rounded-3xl overflow-hidden p-2 bg-white shadow-[0_16px_40px_rgba(60,80,65,0.14)] border border-[#D5DDD6]">
+                <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={110} variant="scale-pop" className="relative mt-7 w-full max-w-sm mx-auto aspect-[3/4] rounded-3xl overflow-hidden p-2 bg-white shadow-[0_16px_40px_rgba(60,80,65,0.14)] border border-[#D5DDD6]">
                   <div className="relative w-full h-full rounded-2xl overflow-hidden">
                     <Image
                       src={defaultPhotoCover}
@@ -233,10 +238,10 @@ export function ThiepCuoi2Template({
                       sizes="(max-width: 640px) 90vw, 380px"
                     />
                   </div>
-                </div>
+                </ScrollReveal>
 
                 {/* Con dấu Hỷ đỏ may mắn */}
-                <div className="relative -mt-6 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-md border border-[#D5DDD6]">
+                <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={180} variant="scale-pop" className="relative -mt-6 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-md border border-[#D5DDD6]">
                   <div className="relative h-8 w-8">
                     <Image
                       src="/templates/thiep-cuoi-2/images/red_happiness_seal.png"
@@ -245,35 +250,37 @@ export function ThiepCuoi2Template({
                       className="object-contain"
                     />
                   </div>
-                </div>
+                </ScrollReveal>
 
                 {/* Ngày tháng cưới đồng cỏ */}
-                <div className="mt-5 flex items-center justify-center gap-3 text-center">
-                  <span className="text-xs uppercase tracking-widest text-[#556B5B] font-semibold">
-                    {receptionWeekday}
-                  </span>
-                  <span className="h-4 w-[1px] bg-[#4E6E56]/40" />
-                  <span className="text-3xl font-serif font-bold text-[#26322A]">
-                    {String(receptionParts.day).padStart(2, '0')}
-                  </span>
-                  <span className="h-4 w-[1px] bg-[#4E6E56]/40" />
-                  <span className="text-xs uppercase tracking-widest text-[#556B5B] font-semibold">
-                    {receptionMonthEn} {receptionParts.year}
-                  </span>
-                </div>
+                <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={230} variant="slide-up" className="flex flex-col items-center">
+                  <div className="mt-5 flex items-center justify-center gap-3 text-center">
+                    <span className="text-xs uppercase tracking-widest text-[#556B5B] font-semibold">
+                      {receptionWeekday}
+                    </span>
+                    <span className="h-4 w-[1px] bg-[#4E6E56]/40" />
+                    <span className="text-3xl font-serif font-bold text-[#26322A]">
+                      {String(receptionParts.day).padStart(2, '0')}
+                    </span>
+                    <span className="h-4 w-[1px] bg-[#4E6E56]/40" />
+                    <span className="text-xs uppercase tracking-widest text-[#556B5B] font-semibold">
+                      {receptionMonthEn} {receptionParts.year}
+                    </span>
+                  </div>
 
-                {/* Lời gửi trao khách mời */}
-                <div className="mt-6 rounded-2xl border border-[#D5DDD6] bg-white/90 backdrop-blur-sm px-6 py-3.5 shadow-sm">
-                  <p className="text-xs text-[#6B7D70]">Trân trọng kính mời</p>
-                  <p className="mt-0.5 text-base sm:text-lg font-serif font-bold text-[#26322A]">
-                    {displayGuestName}
-                  </p>
-                </div>
+                  {/* Lời gửi trao khách mời */}
+                  <div className="mt-6 rounded-2xl border border-[#D5DDD6] bg-white/90 backdrop-blur-sm px-6 py-3.5 shadow-sm">
+                    <p className="text-xs text-[#6B7D70]">Trân trọng kính mời</p>
+                    <p className="mt-0.5 text-base sm:text-lg font-serif font-bold text-[#26322A]">
+                      {displayGuestName}
+                    </p>
+                  </div>
+                </ScrollReveal>
               </header>
 
               {/* ==================== 2. LỜI TỰ TÌNH & HỌP MẶT GIA ĐÌNH ==================== */}
               <section id="mo-dau" className="px-5 py-8 max-w-lg mx-auto relative z-10">
-                <div className="rounded-3xl border border-[#D5DDD6] bg-white/90 p-6 sm:p-8 backdrop-blur-sm shadow-sm text-center">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-3xl border border-[#D5DDD6] bg-white/90 p-6 sm:p-8 backdrop-blur-sm shadow-sm text-center">
                   <span className="text-xs uppercase tracking-[0.25em] text-[#556B5B] font-semibold">
                     Our Story • Right For You
                   </span>
@@ -290,24 +297,26 @@ export function ThiepCuoi2Template({
                   <p className="mt-3 text-xs italic text-[#556B5B]">
                     Cảm ơn gia đình, bạn bè đã luôn đồng hành. Chúng mình, hẹn gặp nhau trong ngày cưới nhé!
                   </p>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* ==================== 3. CHUYỆN TÌNH YÊU (OUR LOVE STORY) ==================== */}
               {sections.love_story && (
                 <section id="chuyen-tinh-yeu" className="px-5 py-8 max-w-lg mx-auto relative z-10">
                   <div className="rounded-3xl border border-[#D5DDD6] bg-white/90 p-6 sm:p-8 backdrop-blur-sm shadow-sm text-center">
-                    <span className="text-xs uppercase tracking-[0.25em] text-[#556B5B] font-semibold">
-                      Love Story
-                    </span>
-                    <h2
-                      className="mt-1 text-2xl font-serif text-[#26322A]"
-                      style={{ fontFamily: 'var(--font-playfair), serif' }}
-                    >
-                      Khoảnh khắc bình yên
-                    </h2>
+                    <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                      <span className="text-xs uppercase tracking-[0.25em] text-[#556B5B] font-semibold">
+                        Love Story
+                      </span>
+                      <h2
+                        className="mt-1 text-2xl font-serif text-[#26322A]"
+                        style={{ fontFamily: 'var(--font-playfair), serif' }}
+                      >
+                        Khoảnh khắc bình yên
+                      </h2>
+                    </ScrollReveal>
 
-                    <div className="mt-6 aspect-[4/3] rounded-2xl overflow-hidden border border-[#D5DDD6] shadow-sm">
+                    <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mt-6 aspect-[4/3] rounded-2xl overflow-hidden border border-[#D5DDD6] shadow-sm">
                       <Image
                         src={defaultPhotoStory1}
                         alt="Khoảnh khắc tình yêu"
@@ -315,18 +324,20 @@ export function ThiepCuoi2Template({
                         className="object-cover"
                         sizes="(max-width: 640px) 90vw, 420px"
                       />
-                    </div>
+                    </ScrollReveal>
 
-                    <p className="mt-5 text-sm text-[#4A574E] leading-relaxed italic">
-                      &ldquo;Núi biếc rừng xanh vang vọng tiếng lòng, giữa thế gian rộng lớn, người chung nhịp vẫn tìm thấy nhau. Tình yêu đến như một lẽ tự nhiên, và chúng ta nắm tay nhau đi đến trọn đời.&rdquo;
-                    </p>
+                    <ScrollReveal ready={isIntroReady} variant="slide-up">
+                      <p className="mt-5 text-sm text-[#4A574E] leading-relaxed italic">
+                        &ldquo;Núi biếc rừng xanh vang vọng tiếng lòng, giữa thế gian rộng lớn, người chung nhịp vẫn tìm thấy nhau. Tình yêu đến như một lẽ tự nhiên, và chúng ta nắm tay nhau đi đến trọn đời.&rdquo;
+                      </p>
+                    </ScrollReveal>
                   </div>
                 </section>
               )}
 
               {/* ==================== 4. ĐỒNG HỒ ĐẾM NGƯỢC (COUNTDOWN) ==================== */}
               <section className="px-5 py-6 max-w-lg mx-auto relative z-10">
-                <div className="rounded-3xl border border-[#D5DDD6] bg-white/85 p-6 backdrop-blur-sm shadow-sm text-center">
+                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="rounded-3xl border border-[#D5DDD6] bg-white/85 p-6 backdrop-blur-sm shadow-sm text-center">
                   <span className="text-xs uppercase tracking-[0.2em] text-[#556B5B] font-semibold">
                     Save The Date
                   </span>
@@ -352,12 +363,12 @@ export function ThiepCuoi2Template({
                       <p className="text-[10px] text-[#6B7D70] uppercase font-semibold">Giây</p>
                     </div>
                   </div>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* ==================== 5. THỜI GIAN & ĐỊA ĐIỂM TỔ CHỨC ==================== */}
               <section id="thoi-gian-dia-diem" className="px-5 py-8 max-w-lg mx-auto relative z-10">
-                <div className="rounded-3xl border border-[#D5DDD6] bg-white/95 p-6 sm:p-8 backdrop-blur-sm shadow-sm text-center">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-3xl border border-[#D5DDD6] bg-white/95 p-6 sm:p-8 backdrop-blur-sm shadow-sm text-center">
                   <span className="text-xs uppercase tracking-[0.25em] text-[#556B5B] font-semibold">
                     Wedding Information
                   </span>
@@ -415,28 +426,33 @@ export function ThiepCuoi2Template({
                       </a>
                     </div>
                   </div>
-                </div>
+                </ScrollReveal>
               </section>
 
               {/* ==================== 6. LỊCH TRÌNH NGÀY CƯỚI ==================== */}
               {sections.timeline && (
                 <section id="lich-trinh" className="px-5 py-8 max-w-lg mx-auto relative z-10">
                   <div className="rounded-3xl border border-[#D5DDD6] bg-white/95 p-6 sm:p-8 backdrop-blur-sm shadow-sm text-center">
-                    <span className="text-xs uppercase tracking-[0.25em] text-[#556B5B] font-semibold">
-                      Wedding Program
-                    </span>
-                    <h2
-                      className="mt-1 text-2xl font-serif text-[#26322A]"
-                      style={{ fontFamily: 'var(--font-playfair), serif' }}
-                    >
-                      Lịch trình hôn lễ
-                    </h2>
+                    <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                      <span className="text-xs uppercase tracking-[0.25em] text-[#556B5B] font-semibold">
+                        Wedding Program
+                      </span>
+                      <h2
+                        className="mt-1 text-2xl font-serif text-[#26322A]"
+                        style={{ fontFamily: 'var(--font-playfair), serif' }}
+                      >
+                        Lịch trình hôn lễ
+                      </h2>
+                    </ScrollReveal>
 
                     <div className="mt-6 flex flex-col gap-3">
                       {(wedding.timeline && wedding.timeline.length > 0 ? wedding.timeline : defaultTimelineItems).map(
                         (item: any, idx: number) => (
-                          <div
+                          <ScrollReveal
                             key={idx}
+                            ready={isIntroReady}
+                            delayMs={idx * 70}
+                            variant="slide-up"
                             className="flex items-center gap-3.5 rounded-2xl border border-[#D5DDD6] bg-[#FAFBF9] p-3.5 text-left transition hover:border-[#4E6E56]"
                           >
                             <div className="shrink-0 rounded-xl bg-white border border-[#4E6E56]/40 px-3 py-1.5 text-center min-w-[64px] shadow-sm">
@@ -454,7 +470,7 @@ export function ThiepCuoi2Template({
                                 </p>
                               )}
                             </div>
-                          </div>
+                          </ScrollReveal>
                         ),
                       )}
                     </div>
@@ -463,41 +479,44 @@ export function ThiepCuoi2Template({
               )}
 
               {/* ==================== 7. ALBUM ẢNH CƯỚI ==================== */}
-              {sections.album && sorted_album.length > 0 && (
+              {sections.album && curatedPhotos.length > 0 && (
                 <section id="album-anh-cuoi" className="px-5 py-8 max-w-lg mx-auto text-center relative z-10">
-                  <span className="text-xs uppercase tracking-[0.25em] text-[#556B5B] font-semibold">
-                    Sweet Gallery
-                  </span>
-                  <h2
-                    className="mt-1 text-2xl font-serif text-[#26322A]"
-                    style={{ fontFamily: 'var(--font-playfair), serif' }}
-                  >
-                    Khoảnh khắc đồng cỏ
-                  </h2>
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                    <span className="text-xs uppercase tracking-[0.25em] text-[#556B5B] font-semibold">
+                      Sweet Gallery
+                    </span>
+                    <h2
+                      className="mt-1 text-2xl font-serif text-[#26322A]"
+                      style={{ fontFamily: 'var(--font-playfair), serif' }}
+                    >
+                      Khoảnh khắc đồng cỏ
+                    </h2>
+                  </ScrollReveal>
 
                   <div className="mt-6 grid grid-cols-2 gap-3">
-                    {sorted_album.slice(0, 12).map((photo, idx) => {
-                      const photoUrl =
-                        (photo as any).photo_url ||
-                        (photo as any).url ||
-                        (photo as any).thumb_url ||
-                        '';
+                    {curatedPhotos.slice(0, 12).map((photoUrl, idx) => {
                       if (!photoUrl) return null;
                       return (
-                        <button
+                        <ScrollReveal
                           key={photoUrl + idx}
-                          type="button"
-                          onClick={() => setSelectedPhoto(photoUrl)}
-                          className="group relative aspect-[3/4] overflow-hidden rounded-2xl border border-[#D5DDD6] bg-white shadow-sm transition hover:shadow-md"
+                          ready={isIntroReady}
+                          delayMs={(idx % 2) * 90}
+                          variant="scale-pop"
                         >
-                          <Image
-                            src={photoUrl}
-                            alt={photo.caption || `Ảnh cưới ${idx + 1}`}
-                            fill
-                            className="object-cover transition duration-300 group-hover:scale-105"
-                            sizes="(max-width: 640px) 45vw, 240px"
-                          />
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPhoto(photoUrl)}
+                            className="group relative w-full aspect-[3/4] overflow-hidden rounded-2xl border border-[#D5DDD6] bg-white shadow-sm transition hover:shadow-md"
+                          >
+                            <Image
+                              src={photoUrl}
+                              alt={`Ảnh cưới ${idx + 1}`}
+                              fill
+                              className="object-cover transition duration-300 group-hover:scale-105"
+                              sizes="(max-width: 640px) 45vw, 240px"
+                            />
+                          </button>
+                        </ScrollReveal>
                       );
                     })}
                   </div>
@@ -527,7 +546,7 @@ export function ThiepCuoi2Template({
               {/* ==================== 8. HỘP MỪNG CƯỚI (WISHING WELL) ==================== */}
               {sections.bank_qr && (
                 <section id="hop-mung-cuoi" className="px-5 py-8 max-w-lg mx-auto text-center relative z-10">
-                  <div className="rounded-3xl border border-[#D5DDD6] bg-white/95 p-6 sm:p-8 backdrop-blur-sm shadow-sm">
+                  <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-3xl border border-[#D5DDD6] bg-white/95 p-6 sm:p-8 backdrop-blur-sm shadow-sm">
                     <span className="text-xs uppercase tracking-[0.25em] text-[#556B5B] font-semibold">
                       Wishing Well
                     </span>
@@ -547,9 +566,11 @@ export function ThiepCuoi2Template({
                         theme={theme}
                         styleCategory={template.style_category}
                         preferredSide={resolvedSide}
+                        revealOnScroll
+                        revealReady={isIntroReady}
                       />
                     </div>
-                  </div>
+                  </ScrollReveal>
                 </section>
               )}
 
@@ -557,15 +578,17 @@ export function ThiepCuoi2Template({
               {sections.rsvp && (
                 <section id="so-luu-but" className="px-5 py-8 max-w-lg mx-auto relative z-10">
                   <div className="rounded-3xl border border-[#D5DDD6] bg-white/95 p-6 sm:p-8 backdrop-blur-sm shadow-sm text-center">
-                    <span className="text-xs uppercase tracking-[0.25em] text-[#556B5B] font-semibold">
-                      Guestbook &amp; RSVP
-                    </span>
-                    <h2
-                      className="mt-1 text-2xl font-serif text-[#26322A]"
-                      style={{ fontFamily: 'var(--font-playfair), serif' }}
-                    >
-                      Sổ lưu bút &amp; Xác nhận tham dự
-                    </h2>
+                    <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                      <span className="text-xs uppercase tracking-[0.25em] text-[#556B5B] font-semibold">
+                        Guestbook &amp; RSVP
+                      </span>
+                      <h2
+                        className="mt-1 text-2xl font-serif text-[#26322A]"
+                        style={{ fontFamily: 'var(--font-playfair), serif' }}
+                      >
+                        Sổ lưu bút &amp; Xác nhận tham dự
+                      </h2>
+                    </ScrollReveal>
 
                     <div className="mt-6 text-left">
                       <RsvpWishSection
@@ -576,6 +599,8 @@ export function ThiepCuoi2Template({
                         defaultEventSide={resolvedSide ?? 'both'}
                         canSubmit={sections.can_submit_rsvp}
                         theme={theme}
+                        revealOnScroll
+                        revealReady={isIntroReady}
                       />
                     </div>
                   </div>
@@ -584,23 +609,25 @@ export function ThiepCuoi2Template({
 
               {/* ==================== 10. CHÂN TRANG ĐỒNG CỎ ==================== */}
               <footer className="px-5 pt-8 pb-16 text-center relative z-10 border-t border-[#D5DDD6]">
-                <div className="mx-auto mb-2 relative h-8 w-8 opacity-75">
+                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="mx-auto mb-2 relative h-8 w-8 opacity-75">
                   <Image
                     src="/templates/thiep-cuoi-2/images/grass_decor.png"
                     alt=""
                     fill
                     className="object-contain"
                   />
-                </div>
-                <h3
-                  className="text-xl font-serif text-[#26322A]"
-                  style={{ fontFamily: 'var(--font-playfair), serif' }}
-                >
-                  {coupleTitle}
-                </h3>
-                <p className="mt-1 text-xs text-[#556B5B]">
-                  Hẹn gặp lại quý khách trong ngày hạnh phúc nhất của chúng tôi!
-                </p>
+                </ScrollReveal>
+                <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                  <h3
+                    className="text-xl font-serif text-[#26322A]"
+                    style={{ fontFamily: 'var(--font-playfair), serif' }}
+                  >
+                    {coupleTitle}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#556B5B]">
+                    Hẹn gặp lại quý khách trong ngày hạnh phúc nhất của chúng tôi!
+                  </p>
+                </ScrollReveal>
               </footer>
             </div>
           </DesktopSplitInvitationLayout>

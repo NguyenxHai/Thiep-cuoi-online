@@ -230,6 +230,21 @@ export function normalizeMusicConfig(raw: unknown): MusicConfig {
 
     if (hasNewFormat) {
       const mode = rawMode as MusicMode;
+      if (mode === 'none') {
+        return {
+          mode: 'none',
+          trackId: null,
+          storagePath: null,
+          url: null,
+          title: '',
+          artist: '',
+          startTime: 0,
+          endTime: null,
+          autoplayOnOpen: false,
+          loop: typeof obj.loop === 'boolean' ? obj.loop : true,
+        };
+      }
+
       const startTime = Math.max(0, typeof obj.startTime === 'number' ? Math.floor(obj.startTime) : 0);
       let endTime: number | null = null;
       if (typeof obj.endTime === 'number' && obj.endTime >= startTime + MIN_LOOP_DURATION_SECONDS) {

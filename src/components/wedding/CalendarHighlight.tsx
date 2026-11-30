@@ -37,6 +37,7 @@ export function CalendarHighlight({
         className="mx-auto max-w-md p-6 sm:p-8"
         style={{
           backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
+          color: 'var(--t-text-primary, inherit)',
           borderColor: 'var(--t-border-color)',
           borderStyle: 'solid',
           borderWidth: 'var(--t-border-width, 1px)',

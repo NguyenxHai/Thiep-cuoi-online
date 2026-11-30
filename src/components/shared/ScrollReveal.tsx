@@ -46,30 +46,30 @@ interface ProfilePhysicsSpec {
 
 const PROFILE_PHYSICS: Record<AnimationProfile, ProfilePhysicsSpec> = {
   'gentle-fade': {
-    durationScale: 1.15,
-    distancePx: 14,
-    scaleFrom: 0.97,
+    durationScale: 1.05,
+    distancePx: 18,
+    scaleFrom: 0.9,
     ease: [0.25, 0.9, 0.35, 1],
-    defaultStaggerSec: 0.14,
+    defaultStaggerSec: 0.12,
   },
   'editorial-slide': {
-    durationScale: 1,
-    distancePx: 24,
-    scaleFrom: 0.95,
+    durationScale: 0.96,
+    distancePx: 26,
+    scaleFrom: 0.88,
     ease: [0.22, 1, 0.36, 1],
-    defaultStaggerSec: 0.12,
+    defaultStaggerSec: 0.1,
   },
   'romantic-scale': {
-    durationScale: 1.08,
-    distancePx: 18,
-    scaleFrom: 0.92,
+    durationScale: 1.02,
+    distancePx: 22,
+    scaleFrom: 0.86,
     ease: [0.19, 1, 0.22, 1],
-    defaultStaggerSec: 0.12,
+    defaultStaggerSec: 0.1,
   },
   'festive-stagger': {
     durationScale: 0.86,
     distancePx: 28,
-    scaleFrom: 0.91,
+    scaleFrom: 0.86,
     ease: [0.34, 1.38, 0.64, 1],
     defaultStaggerSec: 0.08,
   },
@@ -160,22 +160,19 @@ function useScrollGate(disabled: boolean, ready: boolean, requireScroll: boolean
   const [hasScrolled, setHasScrolled] = useState(!requireScroll || disabled);
 
   useEffect(() => {
-    if (disabled || !ready || !requireScroll || hasScrolled) {
+    if (disabled || !ready) {
+      return;
+    }
+    if (!requireScroll || hasScrolled) {
+      setHasScrolled(true);
       return;
     }
 
-    const checkScrolled = () => {
-      if (window.scrollY > 8) {
-        setHasScrolled(true);
-      }
-    };
-
-    checkScrolled();
-    window.addEventListener('scroll', checkScrolled, { passive: true });
-    return () => window.removeEventListener('scroll', checkScrolled);
+    // Cho phép kích hoạt hiệu ứng ngay sau khi sẵn sàng cho phần tử trong khung nhìn, không khóa ở trang dài trên desktop
+    setHasScrolled(true);
   }, [disabled, ready, requireScroll, hasScrolled]);
 
-  return !disabled && ready && hasScrolled;
+  return !disabled && ready;
 }
 
 interface ScrollRevealProps {
@@ -236,7 +233,7 @@ export function ScrollReveal({
         initial="hidden"
         whileInView={canAnimateInView ? 'visible' : undefined}
         animate={!canAnimateInView ? 'hidden' : undefined}
-        viewport={{ once: true, amount: 0.1 }}
+        viewport={{ once: true, amount: 0.05 }}
       >
         {children}
       </motion.div>
@@ -294,7 +291,7 @@ export function StaggerRevealGroup({
         initial="hidden"
         whileInView={canAnimateInView ? 'visible' : undefined}
         animate={!canAnimateInView ? 'hidden' : undefined}
-        viewport={{ once: true, amount: 0.1 }}
+        viewport={{ once: true, amount: 0.05 }}
       >
         {children}
       </motion.div>

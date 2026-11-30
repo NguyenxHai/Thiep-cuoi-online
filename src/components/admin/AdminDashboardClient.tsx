@@ -123,6 +123,9 @@ export function AdminDashboardClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <ButtonLink href="/admin/music" variant="secondary" size="md">
+            Kho nhạc dùng chung
+          </ButtonLink>
           <ButtonLink href="/admin/studio" variant="primary" size="md">
             Mở xưởng tạo mẫu mới
           </ButtonLink>

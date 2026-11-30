@@ -1192,7 +1192,7 @@ export async function createMusicSignedUploadUrl(
     throw new Error('Chỉ chấp nhận tệp âm thanh định dạng .mp3 (audio/mpeg).');
   }
 
-  if (fileSize > MAX_AUDIO_BYTES && fileSize > 5 * 1024 * 1024) {
+  if (fileSize > 5 * 1024 * 1024) {
     throw new Error('Dung lượng tệp nhạc vượt quá giới hạn tối đa 5MB.');
   }
 
@@ -1240,12 +1240,15 @@ export async function cleanupReplacedWeddingCustomMusic(
   oldStoragePath: string | null | undefined,
   newStoragePath: string | null | undefined,
 ): Promise<{ deleted: boolean; reason?: string }> {
-  if (!oldStoragePath || oldStoragePath === newStoragePath) {
+  const cleanOldPath = oldStoragePath?.trim() || null;
+  const cleanNewPath = newStoragePath?.trim() || null;
+
+  if (!cleanOldPath || cleanOldPath === cleanNewPath) {
     return { deleted: false, reason: 'Đường dẫn không thay đổi' };
   }
 
   // Quy tắc ranh giới cốt tử: Chỉ xóa tệp thuộc nhánh music/weddings/
-  if (!oldStoragePath.startsWith(MUSIC_WEDDING_STORAGE_PREFIX)) {
+  if (!cleanOldPath.startsWith(MUSIC_WEDDING_STORAGE_PREFIX)) {
     return {
       deleted: false,
       reason: 'Bỏ qua vì tệp không thuộc nhánh nhạc riêng của khách, bảo vệ kho dùng chung.',
@@ -1259,15 +1262,18 @@ export async function cleanupReplacedWeddingCustomMusic(
   try {
     const client = createSupabaseAdminClient();
     const bucketName = getSupabaseStorageBucket();
-    const { error } = await client.storage.from(bucketName).remove([oldStoragePath]);
+    const { error } = await client.storage.from(bucketName).remove([cleanOldPath]);
     if (error) {
+      console.error(`[cleanupReplacedWeddingCustomMusic] Xóa tệp ${cleanOldPath} thất bại:`, error.message);
       return { deleted: false, reason: error.message };
     }
     return { deleted: true };
   } catch (err) {
+    const message = err instanceof Error ? err.message : 'Lỗi xóa tệp từ xa';
+    console.error(`[cleanupReplacedWeddingCustomMusic] Lỗi ngoại lệ khi xóa tệp ${cleanOldPath}:`, err);
     return {
       deleted: false,
-      reason: err instanceof Error ? err.message : 'Lỗi xóa tệp từ xa',
+      reason: message,
     };
   }
 }

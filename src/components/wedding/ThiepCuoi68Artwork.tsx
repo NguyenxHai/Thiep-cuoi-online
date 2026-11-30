@@ -72,22 +72,25 @@ export function SunCyanGoldEnvelopeVeil({
   guestName,
   weddingDate,
 }: SunCyanGoldEnvelopeVeilProps) {
-  const [opening, setOpening] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(false);
 
-  if (isOpen) return null;
+  if (isDismissed) return null;
 
   const handleOpen = () => {
-    setOpening(true);
-    setTimeout(() => {
-      onOpen();
-    }, 600);
+    onOpen();
   };
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mở thiệp cưới Nắng Xanh Chữ Vàng"
       onClick={handleOpen}
+      onTransitionEnd={() => {
+        if (isOpen) setIsDismissed(true);
+      }}
       className={`fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-[#0D242B]/90 p-4 transition-all duration-700 backdrop-blur-sm ${
-        opening ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
+        isOpen ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
       }`}
     >
       <div className="relative w-full max-w-[340px] rounded-3xl border-2 border-[#D4AF37]/60 bg-gradient-to-b from-[#1E4D56] to-[#14373E] p-7 text-center text-white shadow-2xl">

@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { CalendarHighlight } from '@/components/wedding/CalendarHighlight';
 import { CountdownTimer } from '@/components/wedding/CountdownTimer';
 import {
@@ -116,11 +117,12 @@ export function KhungDemDiuEmTemplate({
   return (
     <WeddingInvitationShell
       payload={payload}
+      musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
+      disableDefaultAmbient
     >
-      {({ primaryEvent, resolvedGuestName, resolvedSide }) => {
+      {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const weddingContent = (
           <div className="relative mx-auto max-w-[500px] overflow-hidden bg-[#FAF9F6] text-[#2C3E35] shadow-2xl selection:bg-[#4A6B5D]/20">
             {/* 1. KHỐI BÌA CHÍNH (HERO COVER OVAL) VỚI HIỆU ỨNG HẠT BỤI ĐÊM */}
@@ -128,15 +130,15 @@ export function KhungDemDiuEmTemplate({
               <NightSkyParticleCanvas />
 
               {/* Tiêu đề thanh lịch đầu trang */}
-              <div className="relative z-20 text-center">
+              <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal" className="relative z-20 text-center">
                 <p className="font-serifEditorial text-2xl tracking-[0.25em] text-[#E2ECE7] sm:text-3xl">
                   TWO OF US
                 </p>
                 <div className="mx-auto my-3 h-[1px] w-12 bg-[#8CA499]/40" />
-              </div>
+              </ScrollReveal>
 
               {/* Khung ảnh Oval đặc trưng */}
-              <div className="relative z-20 mx-auto mt-6 aspect-[9/14] w-[88%] max-w-[340px] overflow-hidden rounded-[160px] border-[2px] border-[#8CA499]/50 shadow-2xl">
+              <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={90} variant="scale-pop" className="relative z-20 mx-auto mt-6 aspect-[9/14] w-[88%] max-w-[340px] overflow-hidden rounded-[160px] border-[2px] border-[#8CA499]/50 shadow-2xl">
                 <Image
                   src="/templates/khung-dem-diu-em/images/Zmpub2NqZERIel8xNzg5MjQ0MDY0XzF1eA.png"
                   alt={`Ảnh cưới ${groomShortName} & ${brideShortName}`}
@@ -154,10 +156,10 @@ export function KhungDemDiuEmTemplate({
                     We invite you to be part of our story
                   </p>
                 </div>
-              </div>
+              </ScrollReveal>
 
               {/* Tên cô dâu chú rể dưới khung ảnh */}
-              <div className="relative z-20 mt-8 text-center">
+              <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={180} variant="text-reveal" className="relative z-20 mt-8 text-center">
                 <p className="text-xs font-light tracking-[0.28em] text-[#A6BCB2] uppercase">
                   Lễ Thành Hôn
                 </p>
@@ -167,40 +169,42 @@ export function KhungDemDiuEmTemplate({
                 <p className="mt-2 text-sm text-[#C8D6D0]">
                   {primaryEvent.solar_date}
                 </p>
-              </div>
+              </ScrollReveal>
             </section>
 
             {/* 2. LỜI MỜI TRÂN TRỌNG */}
             <section id="invitation" className="px-6 py-14 text-center">
-              <p className="text-xs font-medium tracking-[0.22em] text-[#5A7A6D] uppercase">
-                Trân trọng kính mời những người thân yêu
-              </p>
-              <h2 className="font-serifEditorial mt-3 text-2xl font-semibold text-[#1E2E27] sm:text-3xl">
-                {resolvedGuestName || 'Quý Khách'}
-              </h2>
-              <div className="mx-auto my-4 h-[1px] w-12 bg-[#5A7A6D]/30" />
-              <div className="mx-auto max-w-sm space-y-3 text-sm leading-relaxed text-[#4A5D54]">
-                <p>Chúng tôi đã gặp được người khiến mỗi ngày trở nên dịu dàng hơn.</p>
-                <p>Từ những điều bình dị, yêu thương lớn lên và trở thành lời hẹn ước trăm năm.</p>
-                <p className="pt-2">Nay chúng tôi cùng nhau bước vào một hành trình mới.</p>
-                <p>Rất mong được đón tiếp quý vị đến chung vui, chứng kiến và gửi lời chúc phúc cho ngày trọng đại của chúng tôi.</p>
-              </div>
+              <ScrollReveal ready={isIntroReady} variant="slide-up">
+                <p className="text-xs font-medium tracking-[0.22em] text-[#5A7A6D] uppercase">
+                  Trân trọng kính mời những người thân yêu
+                </p>
+                <h2 className="font-serifEditorial mt-3 text-2xl font-semibold text-[#1E2E27] sm:text-3xl">
+                  {resolvedGuestName || 'Quý Khách'}
+                </h2>
+                <div className="mx-auto my-4 h-[1px] w-12 bg-[#5A7A6D]/30" />
+                <div className="mx-auto max-w-sm space-y-3 text-sm leading-relaxed text-[#4A5D54]">
+                  <p>Chúng tôi đã gặp được người khiến mỗi ngày trở nên dịu dàng hơn.</p>
+                  <p>Từ những điều bình dị, yêu thương lớn lên và trở thành lời hẹn ước trăm năm.</p>
+                  <p className="pt-2">Nay chúng tôi cùng nhau bước vào một hành trình mới.</p>
+                  <p>Rất mong được đón tiếp quý vị đến chung vui, chứng kiến và gửi lời chúc phúc cho ngày trọng đại của chúng tôi.</p>
+                </div>
+              </ScrollReveal>
             </section>
 
             {/* 3. THÔNG TIN NGHI LỄ HAI NHÀ */}
             <section id="ceremonies" className="border-t border-[#E8EDE9] bg-[#F4F6F4] px-6 py-12">
-              <div className="text-center">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                 <p className="text-xs font-semibold tracking-[0.24em] text-[#5A7A6D] uppercase">
                   Thông tin lễ cưới
                 </p>
                 <h3 className="font-serifEditorial mt-1 text-2xl text-[#1E2E27]">
                   Thời Gian & Địa Điểm
                 </h3>
-              </div>
+              </ScrollReveal>
 
               <div className="mt-8 space-y-6">
                 {/* Lễ Vu Quy */}
-                <div className="rounded-2xl border border-[#D5E0DA] bg-white p-6 text-center shadow-sm">
+                <ScrollReveal ready={isIntroReady} variant="slide-left" className="rounded-2xl border border-[#D5E0DA] bg-white p-6 text-center shadow-sm">
                   <span className="inline-block rounded-full bg-[#E8EDE9] px-3 py-1 text-xs font-medium text-[#4A6B5D]">
                     {wedding.bride_event.ceremony_name || 'Lễ Vu Quy (Nhà Gái)'}
                   </span>
@@ -219,10 +223,10 @@ export function KhungDemDiuEmTemplate({
                   <p className="mt-3 text-xs leading-relaxed text-[#4A5D54]">
                     {wedding.bride_event.address || wedding.bride_info.family_address || '105 Phan Đình Phùng, TP. Nha Trang, Khánh Hòa'}
                   </p>
-                </div>
+                </ScrollReveal>
 
                 {/* Lễ Thành Hôn */}
-                <div className="rounded-2xl border border-[#D5E0DA] bg-white p-6 text-center shadow-sm">
+                <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="rounded-2xl border border-[#D5E0DA] bg-white p-6 text-center shadow-sm">
                   <span className="inline-block rounded-full bg-[#E8EDE9] px-3 py-1 text-xs font-medium text-[#4A6B5D]">
                     {wedding.groom_event.ceremony_name || 'Lễ Thành Hôn (Nhà Trai)'}
                   </span>
@@ -241,21 +245,23 @@ export function KhungDemDiuEmTemplate({
                   <p className="mt-3 text-xs leading-relaxed text-[#4A5D54]">
                     {wedding.groom_event.address || wedding.groom_info.family_address || '104 Võ Thị Sáu, TP. Thủ Đức, TP. Hồ Chí Minh'}
                   </p>
-                </div>
+                </ScrollReveal>
               </div>
             </section>
 
             {/* 4. TRÂN TRỌNG BÁO TIN & THÔNG TIN HAI BÊN GIA ĐÌNH */}
             <section id="families" className="px-6 py-12 text-center">
-              <p className="text-xs font-semibold tracking-[0.24em] text-[#5A7A6D] uppercase">
-                Trân trọng báo tin
-              </p>
-              <h3 className="font-serifEditorial mt-1 text-2xl text-[#1E2E27]">
-                Hai Bên Gia Đình
-              </h3>
+              <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                <p className="text-xs font-semibold tracking-[0.24em] text-[#5A7A6D] uppercase">
+                  Trân trọng báo tin
+                </p>
+                <h3 className="font-serifEditorial mt-1 text-2xl text-[#1E2E27]">
+                  Hai Bên Gia Đình
+                </h3>
+              </ScrollReveal>
 
               <div className="mt-8 grid grid-cols-2 gap-4 text-left">
-                <div className="rounded-xl border border-[#E8EDE9] bg-white p-4">
+                <ScrollReveal ready={isIntroReady} variant="slide-left" className="rounded-xl border border-[#E8EDE9] bg-white p-4">
                   <p className="text-xs font-semibold text-[#5A7A6D] uppercase">Nhà Trai</p>
                   <p className="mt-2 text-sm font-medium text-[#1E2E27]">
                     {wedding.groom_info.father_name || 'Ông: Vũ Văn Hùng'}
@@ -266,9 +272,9 @@ export function KhungDemDiuEmTemplate({
                   <p className="mt-2 text-xs text-[#7A8E84]">
                     {wedding.groom_info.family_address || '104 Võ Thị Sáu, TP. Thủ Đức, TP. HCM'}
                   </p>
-                </div>
+                </ScrollReveal>
 
-                <div className="rounded-xl border border-[#E8EDE9] bg-white p-4">
+                <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="rounded-xl border border-[#E8EDE9] bg-white p-4">
                   <p className="text-xs font-semibold text-[#5A7A6D] uppercase">Nhà Gái</p>
                   <p className="mt-2 text-sm font-medium text-[#1E2E27]">
                     {wedding.bride_info.father_name || 'Ông: Phạm Tuấn Bình'}
@@ -279,10 +285,10 @@ export function KhungDemDiuEmTemplate({
                   <p className="mt-2 text-xs text-[#7A8E84]">
                     {wedding.bride_info.family_address || '105 Phan Đình Phùng, TP. Nha Trang'}
                   </p>
-                </div>
+                </ScrollReveal>
               </div>
 
-              <div className="mt-8">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="mt-8">
                 <p className="text-xs tracking-widest text-[#7A8E84] uppercase">Hôn Lễ Của</p>
                 <p className="font-serifEditorial mt-2 text-3xl font-medium text-[#1E2E27]">
                   {groomFullName || 'Vũ Hữu Quân'}
@@ -291,11 +297,11 @@ export function KhungDemDiuEmTemplate({
                 <p className="font-serifEditorial text-3xl font-medium text-[#1E2E27]">
                   {brideFullName || 'Phạm Thị Anh'}
                 </p>
-              </div>
+              </ScrollReveal>
             </section>
 
             {/* 5. ẢNH LƯU NIỆM DẠNG LƯỢN SÓNG (MIDDLE PHOTO WAVE) */}
-            <section className="relative my-4 aspect-[4/5] w-full overflow-hidden bg-[#1E2E27]">
+            <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative my-4 aspect-[4/5] w-full overflow-hidden bg-[#1E2E27]">
               <Image
                 src="/templates/khung-dem-diu-em/images/a3pRNUxjdkdDVl8xNzg5MjQwOTE5X2g4cQ.png"
                 alt="Ảnh cưới lưu niệm"
@@ -304,22 +310,22 @@ export function KhungDemDiuEmTemplate({
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1E2E27]/60 via-transparent to-transparent" />
-            </section>
+            </ScrollReveal>
 
             {/* 6. PHỎNG VẤN ĐÔI BẠN (CÂU CHUYỆN CỦA HAI CHÚNG TÔI) */}
             <section id="interview" className="border-t border-[#E8EDE9] bg-[#F7F9F8] px-6 py-14">
-              <div className="text-center">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                 <p className="text-xs font-semibold tracking-[0.24em] text-[#5A7A6D] uppercase">
                   Câu chuyện của hai chúng tôi
                 </p>
                 <h3 className="font-serifEditorial mt-1 text-2xl text-[#1E2E27]">
                   Tâm Sự Trước Thềm Hôn Lễ
                 </h3>
-              </div>
+              </ScrollReveal>
 
               {/* Hai ảnh chân dung đôi bạn */}
               <div className="mt-8 grid grid-cols-2 gap-3">
-                <div className="relative aspect-[3/4] overflow-hidden rounded-xl border border-[#D5E0DA]">
+                <ScrollReveal ready={isIntroReady} variant="slide-left" className="relative aspect-[3/4] overflow-hidden rounded-xl border border-[#D5E0DA]">
                   <Image
                     src="/templates/khung-dem-diu-em/images/S0l4Y1NPaDFDd18xNzg5MjQ0MDQ5X2x6Yg.png"
                     alt={brideFullName || 'Cô dâu'}
@@ -332,9 +338,9 @@ export function KhungDemDiuEmTemplate({
                       Cô dâu {brideShortName}
                     </span>
                   </div>
-                </div>
+                </ScrollReveal>
 
-                <div className="relative aspect-[3/4] overflow-hidden rounded-xl border border-[#D5E0DA]">
+                <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-right" className="relative aspect-[3/4] overflow-hidden rounded-xl border border-[#D5E0DA]">
                   <Image
                     src="/templates/khung-dem-diu-em/images/WkNWTUNyeWxBWV8xNzg5MjQ0MDYxX2E4ZA.png"
                     alt={groomFullName || 'Chú rể'}
@@ -347,14 +353,17 @@ export function KhungDemDiuEmTemplate({
                       Chú rể {groomShortName}
                     </span>
                   </div>
-                </div>
+                </ScrollReveal>
               </div>
 
               {/* Các câu hỏi phỏng vấn */}
               <div className="mt-8 space-y-4">
-                {INTERVIEW_QUESTIONS.map((item) => (
-                  <div
+                {INTERVIEW_QUESTIONS.map((item, idx) => (
+                  <ScrollReveal
                     key={item.q}
+                    ready={isIntroReady}
+                    delayMs={idx * 70}
+                    variant="slide-up"
                     className="rounded-2xl border border-[#E2EBE5] bg-white p-5 shadow-sm"
                   >
                     <p className="font-serifEditorial text-base font-semibold text-[#1E2E27]">
@@ -368,7 +377,7 @@ export function KhungDemDiuEmTemplate({
                         {item.brideText}
                       </p>
                     )}
-                  </div>
+                  </ScrollReveal>
                 ))}
               </div>
             </section>
@@ -381,6 +390,8 @@ export function KhungDemDiuEmTemplate({
                 ceremonyTitle={primaryEvent.ceremony_name}
                 theme={theme}
                 styleCategory={template.style_category}
+                revealOnScroll
+                revealReady={isIntroReady}
               />
 
               <div className="mt-4">
@@ -390,22 +401,24 @@ export function KhungDemDiuEmTemplate({
                   ceremonyLabel={primaryEvent.ceremony_name}
                   theme={theme}
                   styleCategory={template.style_category}
+                  revealOnScroll
+                  revealReady={isIntroReady}
                 />
               </div>
             </section>
 
             {/* 8. DÒNG THỜI GIAN TÌNH YÊU (TỪ GẶP GỠ ĐẾN YÊU THƯƠNG) */}
             <section id="story" className="border-t border-[#E8EDE9] bg-[#F7F9F8] px-6 py-14">
-              <div className="text-center">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                 <p className="text-xs font-semibold tracking-[0.24em] text-[#5A7A6D] uppercase">
                   Từ gặp gỡ đến yêu thương
                 </p>
                 <h3 className="font-serifEditorial mt-1 text-2xl text-[#1E2E27]">
                   Những Khoảnh Khắc Đẹp Nhất
                 </h3>
-              </div>
+              </ScrollReveal>
 
-              <div className="relative mx-auto mt-6 aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#D5E0DA]">
+              <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mx-auto mt-6 aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#D5E0DA]">
                 <Image
                   src="/templates/khung-dem-diu-em/images/ODc2QVJyVjBPMV8xNzg5MjQ0MDQ5X2NleQ.png"
                   alt="Khoảnh khắc làm nên chúng ta"
@@ -413,12 +426,15 @@ export function KhungDemDiuEmTemplate({
                   sizes="500px"
                   className="object-cover"
                 />
-              </div>
+              </ScrollReveal>
 
               <div className="mt-8 space-y-6">
-                {STORY_TIMELINE.map((item) => (
-                  <div
+                {STORY_TIMELINE.map((item, idx) => (
+                  <ScrollReveal
                     key={item.title}
+                    ready={isIntroReady}
+                    delayMs={idx * 70}
+                    variant="slide-up"
                     className="flex flex-col gap-4 rounded-2xl border border-[#E2EBE5] bg-white p-5 shadow-sm sm:flex-row sm:items-center"
                   >
                     <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-xl border border-[#D5E0DA] sm:w-28">
@@ -441,25 +457,25 @@ export function KhungDemDiuEmTemplate({
                         {item.desc}
                       </p>
                     </div>
-                  </div>
+                  </ScrollReveal>
                 ))}
               </div>
             </section>
 
             {/* 9. LỊCH TRÌNH NGÀY CƯỚI */}
             <section id="schedule" className="px-6 py-12">
-              <div className="text-center">
+              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center">
                 <p className="text-xs font-semibold tracking-[0.24em] text-[#5A7A6D] uppercase">
                   Lịch trình ngày cưới
                 </p>
                 <h3 className="font-serifEditorial mt-1 text-2xl text-[#1E2E27]">
                   Trọn Vẹn Từng Khoảnh Khắc
                 </h3>
-              </div>
+              </ScrollReveal>
 
               <div className="relative mt-8 pl-6 before:absolute before:bottom-2 before:left-[11px] before:top-2 before:w-[2px] before:bg-[#8CA499]/40">
-                {SCHEDULE_STEPS.map((step) => (
-                  <div key={step.time} className="relative mb-6 last:mb-0">
+                {SCHEDULE_STEPS.map((step, idx) => (
+                  <ScrollReveal key={step.time} ready={isIntroReady} delayMs={idx * 65} variant="slide-up" className="relative mb-6 last:mb-0">
                     <div className="absolute -left-6 top-1.5 h-3 w-3 rounded-full border-2 border-[#1E2E27] bg-[#FAF9F6]" />
                     <span className="font-mono text-xs font-bold text-[#4A6B5D]">
                       {step.time}
@@ -468,7 +484,7 @@ export function KhungDemDiuEmTemplate({
                       {step.title}
                     </p>
                     <p className="text-xs text-[#5A6F65]">{step.desc}</p>
-                  </div>
+                  </ScrollReveal>
                 ))}
               </div>
             </section>
@@ -483,12 +499,14 @@ export function KhungDemDiuEmTemplate({
                   theme={theme}
                   styleCategory={template.style_category}
                   preferredSide={resolvedSide}
+                  revealOnScroll
+                  revealReady={isIntroReady}
                 />
               </section>
             )}
 
             {/* 11. VIDEO KỶ NIỆM (CHO GÓI PREMIUM) */}
-            <WeddingVideoShowcase theme={theme} />
+            <WeddingVideoShowcase theme={theme} revealOnScroll revealReady={isIntroReady} />
 
             {/* 12. XÁC NHẬN THAM DỰ & SỔ LƯU BÚT */}
             <section id="rsvp" className="border-t border-[#E8EDE9] px-6 py-12">
@@ -502,36 +520,42 @@ export function KhungDemDiuEmTemplate({
                 theme={theme}
                 styleCategory={template.style_category}
                 sectionTitle="Sổ Lưu Bút & Xác Nhận Tham Dự"
+                revealOnScroll
+                revealReady={isIntroReady}
               />
             </section>
 
             {/* 13. HỘP MỪNG CƯỚI / TÀI KHOẢN NGÂN HÀNG */}
             {sections.bank_qr && (
               <section id="gift" className="border-t border-[#E8EDE9] bg-[#1E2E27] px-6 py-14 text-center text-[#FAF9F6]">
-                <p className="text-xs font-semibold tracking-[0.24em] text-[#8CA499] uppercase">
-                  Thông tin mừng cưới
-                </p>
-                <h3 className="font-serifEditorial mt-2 text-2xl text-[#FAF9F6]">
-                  Hộp Mừng Cưới Hai Họ
-                </h3>
-                <p className="mx-auto mt-3 max-w-sm text-xs leading-relaxed text-[#C8D6D0]">
-                  Sự hiện diện và lời chúc phúc của quý vị là món quà quý giá nhất đối với chúng tôi.
-                  Nếu không thể đến dự, quý vị có thể gửi quà mừng qua mã chuyển khoản.
-                </p>
+                <ScrollReveal ready={isIntroReady} variant="slide-up">
+                  <p className="text-xs font-semibold tracking-[0.24em] text-[#8CA499] uppercase">
+                    Thông tin mừng cưới
+                  </p>
+                  <h3 className="font-serifEditorial mt-2 text-2xl text-[#FAF9F6]">
+                    Hộp Mừng Cưới Hai Họ
+                  </h3>
+                  <p className="mx-auto mt-3 max-w-sm text-xs leading-relaxed text-[#C8D6D0]">
+                    Sự hiện diện và lời chúc phúc của quý vị là món quà quý giá nhất đối với chúng tôi.
+                    Nếu không thể đến dự, quý vị có thể gửi quà mừng qua mã chuyển khoản.
+                  </p>
 
-                <div className="mt-6 flex justify-center">
-                  <GiftBoxModal
-                    bankInfo={wedding.bank_info}
-                    theme={theme}
-                    styleCategory={template.style_category}
-                    preferredSide={resolvedSide}
-                  />
-                </div>
+                  <div className="mt-6 flex justify-center">
+                    <GiftBoxModal
+                      bankInfo={wedding.bank_info}
+                      theme={theme}
+                      styleCategory={template.style_category}
+                      preferredSide={resolvedSide}
+                      revealOnScroll
+                      revealReady={isIntroReady}
+                    />
+                  </div>
+                </ScrollReveal>
               </section>
             )}
 
             {/* 14. BỨC ẢNH KẾT THÚC & LỜI CẢM ƠN (ENDING PHOTO) */}
-            <section className="relative aspect-[3/4] w-full overflow-hidden bg-[#1E2E27] text-center text-[#FAF9F6]">
+            <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative aspect-[3/4] w-full overflow-hidden bg-[#1E2E27] text-center text-[#FAF9F6]">
               <Image
                 src="/templates/khung-dem-diu-em/images/RGdPcFF0dFpVUF8xNzg5MjQ0MDUyXzJhNA.png"
                 alt="Lời cảm ơn từ cô dâu chú rể"
@@ -551,7 +575,7 @@ export function KhungDemDiuEmTemplate({
                   Mỗi lời chúc và nụ cười của quý vị sẽ là kỷ niệm thật đẹp trên hành trình mới.
                 </p>
               </div>
-            </section>
+            </ScrollReveal>
           </div>
         );
 

@@ -1,8 +1,10 @@
+import { DEFAULT_NONE_MUSIC_CONFIG, type MusicConfig } from '@/types/music.types';
 import type {
   AlbumPhoto,
   BankAccountDetail,
   PublicWeddingRecord,
 } from '@/types/wedding.types';
+import { normalizeMusicConfig } from '@/validators/music.validator';
 import type {
   BankSideFormState,
   EventSideFormState,
@@ -19,8 +21,7 @@ export interface PortalWeddingFormValues {
   brideBank: BankSideFormState;
   groomQrUrl: string;
   brideQrUrl: string;
-  musicUrl: string;
-  musicTitle: string;
+  musicConfig: MusicConfig;
   invitationQuote: string;
   ogImageUrl: string;
   albumPhotos: AlbumPhoto[];
@@ -70,8 +71,7 @@ export const EMPTY_PORTAL_FORM_VALUES: PortalWeddingFormValues = {
   },
   groomQrUrl: '',
   brideQrUrl: '',
-  musicUrl: '',
-  musicTitle: '',
+  musicConfig: DEFAULT_NONE_MUSIC_CONFIG,
   invitationQuote: '',
   ogImageUrl: '',
   albumPhotos: [],
@@ -145,8 +145,14 @@ export function mapWeddingToPortalFormValues(
     },
     groomQrUrl: foundGroomBank.qr_image_url || '',
     brideQrUrl: foundBrideBank.qr_image_url || '',
-    musicUrl: record.music_url || '',
-    musicTitle: record.music_title || '',
+    musicConfig: normalizeMusicConfig(
+      record.custom_config?.music_config ?? {
+        music_url: record.music_url,
+        music_title: record.music_title,
+        show_music: record.custom_config?.show_music,
+        autoplay_music: record.custom_config?.autoplay_music,
+      },
+    ),
     invitationQuote: record.custom_config?.invitation_quote || '',
     ogImageUrl: record.og_image_url || '',
     albumPhotos: [...(record.album_urls ?? [])].sort((a, b) => a.order - b.order),
@@ -228,14 +234,17 @@ export function buildPortalSavePayload(
       address_text: form.brideEvent.address,
       map_url: form.brideEvent.mapUrl.trim() || null,
     },
-    music_url: form.musicUrl.trim() || null,
-    music_title: form.musicTitle || null,
+    music_url: form.musicConfig.url,
+    music_title: form.musicConfig.title || null,
     bank_info: bankInfo,
     og_image_url: form.ogImageUrl.trim() || null,
     album_urls: form.albumPhotos,
     custom_config: {
       ...wedding.custom_config,
       invitation_quote: form.invitationQuote || null,
+      music_config: form.musicConfig,
+      show_music: form.musicConfig.mode !== 'none' && Boolean(form.musicConfig.url),
+      autoplay_music: form.musicConfig.autoplayOnOpen,
     },
   };
 }

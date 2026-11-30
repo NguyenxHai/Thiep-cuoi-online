@@ -1,12 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { MusicConfig } from '@/types/music.types';
-import { normalizeMusicConfig } from '@/validators/music.validator';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { DEFAULT_NONE_MUSIC_CONFIG, type MusicConfig } from '@/types/music.types';
 
 export interface UseInvitationAudioOptions {
-  musicUrl?: string | null;
-  musicConfig?: MusicConfig | null;
+  musicConfig: MusicConfig;
   enabled: boolean;
   splashDurationMs?: number;
 }
@@ -19,7 +17,6 @@ export interface UseInvitationAudioOptions {
  * - Bắt lỗi mạng im lặng để không gây gián đoạn trải nghiệm xem thiệp
  */
 export function useInvitationAudio({
-  musicUrl,
   musicConfig,
   enabled,
   splashDurationMs = 650,
@@ -32,14 +29,7 @@ export function useInvitationAudio({
   // Cờ đánh dấu đã tua tới mốc startTime lần đầu sau khi tệp tải thông tin
   const hasInitialSeekedRef = useRef(false);
 
-  // Chuẩn hóa cấu hình âm thanh đồng bộ
-  const effectiveConfig = useMemo(() => {
-    if (musicConfig) {
-      return musicConfig;
-    }
-    return normalizeMusicConfig(musicUrl);
-  }, [musicConfig, musicUrl]);
-
+  const effectiveConfig = musicConfig ?? DEFAULT_NONE_MUSIC_CONFIG;
   const startTime = Math.max(0, effectiveConfig.startTime || 0);
   const endTime = effectiveConfig.endTime ?? null;
   const loop = effectiveConfig.loop ?? true;
@@ -97,26 +87,30 @@ export function useInvitationAudio({
     }
   }, [startTime]);
 
-  // 3. Vòng lặp mượt mà tại mốc endTime (điệp khúc)
+  // 3. Vòng lặp mượt mà hoặc tự dừng tại mốc endTime (điệp khúc)
   const handleTimeUpdate = useCallback(() => {
     const audioEl = audioRef.current;
     if (!audioEl) {
       return;
     }
 
-    if (endTime !== null && endTime > startTime) {
-      if (audioEl.currentTime >= endTime) {
-        try {
+    if (endTime !== null && endTime > startTime && audioEl.currentTime >= endTime) {
+      try {
+        if (loop) {
           audioEl.currentTime = startTime;
           if (audioEl.paused && isPlaying) {
             void audioEl.play().catch(() => setIsPlaying(false));
           }
-        } catch {
-          // Bỏ qua lỗi điều hướng thời gian
+        } else {
+          audioEl.pause();
+          audioEl.currentTime = startTime;
+          setIsPlaying(false);
         }
+      } catch {
+        // Bỏ qua lỗi điều hướng thời gian
       }
     }
-  }, [endTime, startTime, isPlaying]);
+  }, [endTime, startTime, loop, isPlaying]);
 
   // 4. Xử lý khi bài hát kết thúc tự nhiên
   const handleEnded = useCallback(() => {

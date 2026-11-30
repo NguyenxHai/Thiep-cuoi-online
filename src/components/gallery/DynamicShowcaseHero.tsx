@@ -235,7 +235,7 @@ export function DynamicShowcaseHero({
             </div>
             <h1 className="font-serifClassic text-balance mt-3 max-w-4xl text-4xl font-light leading-[1.15] tracking-tight text-site-ink drop-shadow-sm sm:text-5xl lg:text-6xl xl:text-[4.25rem]">
               Trao lời mời{' '}
-              <span className="font-highSpirited inline-block px-1 font-normal italic text-brand-300 text-[1.18em] tracking-normal">
+              <span className="font-highSpirited inline-block px-1.5 font-normal italic leading-none text-brand-300 text-[1.42em] tracking-normal">
                 trọn vẹn
               </span>{' '}
               <span className="md:mt-1 md:block">trên từng điểm chạm</span>

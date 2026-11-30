@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import { MusicTrackRepository } from '@/repositories/music-track.repository';
 import { requireAdminApiAccess } from '@/security/admin-session';
-import { handleDeleteMusicTrack } from '@/services/wedding-music.service';
+import { revalidateMusicLibraryCache } from '@/services/cache-revalidation';
+import { attachPublicUrlToTrack, handleDeleteMusicTrack } from '@/services/wedding-music.service';
 
 const updateMusicTrackSchema = z.object({
   title: z.string().trim().min(1).max(120).optional(),
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: error || 'Không tìm thấy bài hát' }, { status: 404 });
     }
 
-    return NextResponse.json({ track: data });
+    return NextResponse.json({ track: attachPublicUrlToTrack(client, data) });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Lỗi truy xuất bài hát' },
@@ -91,7 +92,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: error || 'Chưa thể cập nhật bài hát' }, { status: 400 });
     }
 
-    return NextResponse.json({ track: data });
+    revalidateMusicLibraryCache();
+    return NextResponse.json({ track: attachPublicUrlToTrack(client, data) });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Lỗi hệ thống khi cập nhật bài hát.' },
@@ -125,6 +127,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: result.message }, { status: 400 });
     }
 
+    revalidateMusicLibraryCache();
     return NextResponse.json({
       success: true,
       action: result.action,

@@ -1,8 +1,208 @@
 @font-face {
   font-family: 'HighSpirited';
   src: url('/fonts/high-spirited.otf') format('opentype');
-  font-weight: 300 400 600;
-  font-style: normal italic;
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'HighSpirited';
+  src: url('/fonts/high-spirited.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Lumios Marker';
+  src: url('/fonts/lumios-marker.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii British Green';
+  src: url('/fonts/jmii/1ftv-vip-british-green.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii NewYork';
+  src: url('/fonts/jmii/newyork-personal-use.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Braven';
+  src: url('/fonts/jmii/1ftvvipbraven-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Hastegi';
+  src: url('/fonts/jmii/1ftv-vip-hastegi.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Oranienbaum';
+  src: url('/fonts/jmii/oranienbaum-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Desirable';
+  src: url('/fonts/jmii/dfvn-desirable-calligraphy.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Ecatherina';
+  src: url('/fonts/jmii/bhn-bp-ecatherina-medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Hoa Tay';
+  src: url('/fonts/jmii/uvnhoatay1.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Thei';
+  src: url('/fonts/jmii/1ftv-vip-thei.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Exmouth';
+  src: url('/fonts/jmii/exmouth.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Beyond';
+  src: url('/fonts/jmii/beyondperfection-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Arcittya';
+  src: url('/fonts/jmii/1ftv-vip-arcittya-begatri.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Boheme Floral';
+  src: url('/fonts/jmii/boheme-floral.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Bengoda';
+  src: url('/fonts/jmii/1ftv-vip-bengoda.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Melinda';
+  src: url('/fonts/jmii/melinda-script.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii EB Garamond';
+  src: url('/fonts/jmii/ebgaramond-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Silenter';
+  src: url('/fonts/jmii/silenter.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Ergisa';
+  src: url('/fonts/jmii/1ftv-vip-ergisa-regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Flavinda';
+  src: url('/fonts/jmii/flavinda.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii High Spirited';
+  src: url('/fonts/jmii/1ftv-vip-high-spirited.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Rift';
+  src: url('/fonts/jmii/9slide03-rift-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Anisa';
+  src: url('/fonts/jmii/1ftv-vip-anisa-signature.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jmii Monsieur';
+  src: url('/fonts/jmii/1ftv-vip-monsieur-la-doulaise.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
   font-display: swap;
 }
 
@@ -632,4 +832,147 @@ img[data-qr-image='true'] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none'%3E%3Cg stroke='%23FFFFFF' stroke-opacity='0.48' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='110' cy='38' r='22'/%3E%3Ccircle cx='110' cy='38' r='16' stroke-opacity='0.34'/%3E%3Cpath d='M100 28 H120 M100 48 H120 M110 18 V58 M92 38 H128'/%3E%3Cpath d='M10 108 C42 74, 88 86, 122 118 C148 142, 180 138, 210 102' stroke-width='2.2'/%3E%3Cpath d='M24 146 C60 116, 108 156, 152 128 C176 114, 198 118, 212 134' stroke-width='1.8'/%3E%3Cpath d='M48 96 Q60 82 72 96 Q84 82 96 96' stroke-opacity='0.35'/%3E%3Cpath d='M140 166 Q152 152 164 166 Q176 152 188 166' stroke-opacity='0.35'/%3E%3Cpath d='M24 44 C32 32, 48 34, 54 46 C62 38, 76 42, 74 52'/%3E%3Cpath d='M144 190 C154 176, 174 178, 180 192 C190 184, 204 188, 202 200'/%3E%3C/g%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 220px 220px;
+}
+
+/* Bộ hiệu ứng chuyển động cho nhóm mẫu thiệp nghệ thuật cổ điển & lãng mạn */
+@keyframes jmii-pulse-soft {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes jmii-tap-bounce {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-6px) scale(1.08);
+  }
+  65% {
+    transform: translateY(2px) scale(0.96);
+  }
+}
+
+@keyframes jmii-butterfly-swing {
+  0%, 100% {
+    transform: rotate(-5deg) translateY(0px);
+  }
+  25% {
+    transform: rotate(6deg) translateY(-4px);
+  }
+  50% {
+    transform: rotate(-3deg) translateY(-2px);
+  }
+  75% {
+    transform: rotate(5deg) translateY(-5px);
+  }
+}
+
+@keyframes jmii-vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes jmii-touch-pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(0.94);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes jmii-sparkle-fade {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0;
+  }
+  25% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, -14px))) scale(0.25);
+    opacity: 0;
+  }
+}
+
+@keyframes jmii-flash-reveal {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-jmii-pulse {
+  animation: jmii-pulse-soft 1.4s ease-in-out infinite;
+}
+
+.animate-jmii-tap {
+  animation: jmii-tap-bounce 1.6s ease-in-out infinite;
+}
+
+.animate-jmii-swing {
+  transform-origin: top center;
+  animation: jmii-butterfly-swing 2.4s ease-in-out infinite;
+}
+
+.animate-jmii-vinyl {
+  animation: jmii-vinyl-spin 11s linear infinite;
+}
+
+@keyframes jmii-rise-up-big {
+  0% {
+    opacity: 0;
+    transform: translateY(64px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes jmii-silk-drift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes jmii-photostrip-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(48px) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(-6deg);
+  }
+}
+
+.animate-jmii-rise {
+  animation: jmii-rise-up-big 1.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-jmii-photostrip {
+  animation: jmii-photostrip-rise 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.jmii-wavy-silk-bg {
+  background: linear-gradient(125deg, #FBF9F6 0%, #EFEBE4 30%, #FDFCFA 52%, #EAE3DA 76%, #FAF7F4 100%);
+  background-size: 260% 260%;
+  animation: jmii-silk-drift 14s ease-in-out infinite;
 }

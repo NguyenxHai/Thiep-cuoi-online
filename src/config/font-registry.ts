@@ -5,6 +5,7 @@ import {
   Dancing_Script,
   Fraunces,
   Lora,
+  Mulish,
   Playfair_Display,
   Plus_Jakarta_Sans,
   Quicksand,
@@ -55,7 +56,7 @@ export const loraFont = Lora({
 
 export const quicksandFont = Quicksand({
   subsets: ['vietnamese', 'latin'],
-  weight: ['500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-quicksand',
   display: 'swap',
   preload: false,
@@ -71,8 +72,16 @@ export const plusJakartaSansFont = Plus_Jakarta_Sans({
 
 export const dancingScriptFont = Dancing_Script({
   subsets: ['vietnamese', 'latin'],
-  weight: ['500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-dancing-script',
+  display: 'swap',
+  preload: false,
+});
+
+export const mulishFont = Mulish({
+  subsets: ['vietnamese', 'latin'],
+  weight: ['200', '300', '400', '700'],
+  variable: '--font-mulish',
   display: 'swap',
   preload: false,
 });
@@ -122,6 +131,10 @@ export function getStaticTemplateFontVariableClasses(
   styleCategory: TemplateStyleCategory,
   layoutVariant?: string,
 ): string {
+  if (layoutVariant === 'ngay-thanh-doi') {
+    return `${quicksandFont.variable} ${dancingScriptFont.variable} ${mulishFont.variable} ${beVietnamProFont.variable}`;
+  }
+
   if (layoutVariant === 'thiep-cuoi-110-pre') {
     return `${quicksandFont.variable} ${plusJakartaSansFont.variable} ${dancingScriptFont.variable} ${beVietnamProFont.variable}`;
   }
@@ -162,7 +175,23 @@ export function getStaticTemplateFontVariableClasses(
     layoutVariant === 'thiep-cuoi-14' ||
     layoutVariant === 'be-kem-khung-vom' ||
     layoutVariant === 'thiep-cuoi-68' ||
-    layoutVariant === 'nang-xanh-chu-vang'
+    layoutVariant === 'nang-xanh-chu-vang' ||
+    layoutVariant === 'royal-ivory' ||
+    layoutVariant === 'navy-romance' ||
+    layoutVariant === 'ruby-calla' ||
+    layoutVariant === 'olive-calla' ||
+    layoutVariant === 'velvet-romance' ||
+    layoutVariant === 'golden-hour' ||
+    layoutVariant === 'pink-love' ||
+    layoutVariant === 'lotus-grace' ||
+    layoutVariant === 'hong-lien' ||
+    layoutVariant === 'bach-lien' ||
+    layoutVariant === 'red-wine' ||
+    layoutVariant === 'floral-garden' ||
+    layoutVariant === 'thanh-dat' ||
+    layoutVariant === 'pearl-orchid' ||
+    layoutVariant === 'autumn' ||
+    layoutVariant === 'viet-hoang'
   ) {
     return `${playfairDisplayFont.variable} ${cormorantGaramondFont.variable} ${loraFont.variable} ${dancingScriptFont.variable} ${beVietnamProFont.variable}`;
   }

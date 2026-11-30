@@ -10,6 +10,8 @@ import {
   type ContrastCheckResult,
   type ContrastWarning,
 } from '../utils/color-contrast.js';
+import { MUSIC_TRACK_MOOD_TAGS } from '../types/music.types.js';
+import { musicConfigSchema } from './music.validator.js';
 import {
   AI_TEMPLATE_SCHEMA_VERSION,
   ALBUM_VARIANTS,
@@ -190,6 +192,13 @@ export const aiDynamicTemplateConfigSchema = z.object({
     })
     .optional(),
   decorativeSvg: svgStringFieldSchema,
+  suggestedMoodTag: z
+    .enum(MUSIC_TRACK_MOOD_TAGS, {
+      errorMap: () => ({ message: 'Phong cách âm nhạc gợi ý không hợp lệ.' }),
+    })
+    .nullable()
+    .optional(),
+  musicConfig: musicConfigSchema.nullable().optional(),
   styleCopy: z.object({
     openingEyebrow: z.string().trim().min(1, 'Nhãn mở đầu không được để trống').max(120),
     openingSubtitle: z.string().trim().min(1, 'Lời dẫn mở đầu không được để trống').max(240),
@@ -399,6 +408,12 @@ export function parseSafeTemplateConfig(rawInput: unknown): {
   };
 
   const safeSvg = typeof raw.decorativeSvg === 'string' ? sanitizeTemplateSvgSafe(raw.decorativeSvg) : null;
+  const parsedMoodTag =
+    typeof raw.suggestedMoodTag === 'string' &&
+    (MUSIC_TRACK_MOOD_TAGS as readonly string[]).includes(raw.suggestedMoodTag)
+      ? (raw.suggestedMoodTag as (typeof MUSIC_TRACK_MOOD_TAGS)[number])
+      : null;
+  const parsedMusicConfig = raw.musicConfig ? musicConfigSchema.safeParse(raw.musicConfig) : null;
 
   const safeConfig: AiDynamicTemplateConfig = {
     schemaVersion: AI_TEMPLATE_SCHEMA_VERSION,
@@ -430,6 +445,8 @@ export function parseSafeTemplateConfig(rawInput: unknown): {
       patternRepeat: pickEnum(['repeat', 'no-repeat', 'cover'] as const, rawBgLayers.patternRepeat, 'no-repeat'),
     },
     decorativeSvg: safeSvg,
+    ...(parsedMoodTag ? { suggestedMoodTag: parsedMoodTag } : {}),
+    ...(parsedMusicConfig?.success ? { musicConfig: parsedMusicConfig.data } : {}),
     styleCopy: {
       openingEyebrow: safeText(rawCopy.openingEyebrow, defaults.styleCopy.openingEyebrow, 120),
       openingSubtitle: safeText(rawCopy.openingSubtitle, defaults.styleCopy.openingSubtitle, 240),

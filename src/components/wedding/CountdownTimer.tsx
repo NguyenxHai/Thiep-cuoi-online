@@ -76,6 +76,7 @@ export function CountdownTimer({
                 className="flex flex-col items-center justify-center py-4 sm:py-6"
                 style={{
                   backgroundColor: 'var(--t-bg-surface, #FFFFFF)',
+                  color: 'var(--t-text-primary, inherit)',
                   borderColor: 'var(--t-border-color)',
                   borderStyle: 'solid',
                   borderWidth: '1px',

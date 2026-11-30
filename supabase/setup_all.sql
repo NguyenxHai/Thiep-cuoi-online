@@ -270,16 +270,16 @@ VALUES
     10,
     NULL,
     'Phù hợp cho lễ cưới gọn gàng với đầy đủ mọi tính năng tương tác.',
-    '["Áp dụng cho mọi mẫu giao diện trong kho","Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược","Tối đa 10 ảnh cưới trong thư viện ảnh","Giữ liên kết hoạt động vĩnh viễn"]'::jsonb
+    '["Áp dụng cho mọi mẫu giao diện trong kho","Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược, Animation effect","Tối đa 10 ảnh cưới trong thư viện ảnh","Chỉ có 1 link cho Nhà trai hoặc Nhà gái","Hoàn thành thiệp từ 2-3 ngày","Hỗ trợ chỉnh sửa thiệp sau khi hoàn thành 2 lần","Giữ liên kết hoạt động vĩnh viễn"]'::jsonb
   ),
   (
     'premium',
     'Gói Nâng cao',
-    399000,
+    299000,
     30,
     NULL,
     'Lưu giữ trọn vẹn bộ ảnh cưới chất lượng cao lên tới 30 tấm và bảo toàn kỷ niệm vĩnh viễn.',
-    '["Áp dụng cho mọi mẫu giao diện trong kho","Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược","Tối đa 30 ảnh cưới trong thư viện ảnh","Giữ liên kết hoạt động vĩnh viễn làm kỷ niệm"]'::jsonb
+    '["Áp dụng cho mọi mẫu giao diện trong kho","Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược, Animation effect","Tối đa 30 ảnh cưới trong thư viện ảnh","Xuất 2 link cho Nhà trai và Nhà gái","Hoàn thành thiệp từ 2-3 ngày","Hỗ trợ chỉnh sửa thiệp sau khi hoàn thành 3 lần","Giữ liên kết hoạt động vĩnh viễn làm kỷ niệm"]'::jsonb
   ),
   (
     'vip',
@@ -287,8 +287,8 @@ VALUES
     799000,
     NULL,
     NULL,
-    'Tùy biến thiết kế & số lượng ảnh theo ý tưởng riêng, tặng kèm 1 video kỷ niệm dưới 30 giây.',
-    '["Thiết kế & tùy chỉnh bố cục theo ý tưởng riêng của hai bạn","Số lượng ảnh cưới trong album tùy chọn không giới hạn","Thêm 1 video kỷ niệm dưới 30 giây ngay trên phần lời chúc","Đội ngũ hỗ trợ dựng và gắn video trực tiếp khi nhận video từ bạn","Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược","Giữ liên kết hoạt động vĩnh viễn làm kỷ niệm"]'::jsonb
+    'Gói thiết kế theo ý tưởng riêng của hai bạn: tùy chọn số lượng ảnh cưới và đính kèm thêm 1 video kỷ niệm dưới 30 giây.',
+    '["Đưa ra ý tưởng làm thiệp riêng theo phong cách mong muốn của bạn","Số lượng ảnh cưới tùy chọn theo yêu cầu, không giới hạn cứng","Thêm 1 video kỷ niệm dưới 30s","Đầy đủ tính năng: Nhạc nền, Mã chuyển khoản mừng cưới, Sổ lưu bút, Lịch tháng, Đếm ngược, Animation effect","Xuất link cho cả Nhà trai và Nhà gái","Hoàn thành thiệp từ 7-10 ngày","Hỗ trợ chỉnh sửa thiệp sau khi hoàn thành 3 lần","Giữ liên kết hoạt động vĩnh viễn làm kỷ niệm"]'::jsonb
   )
 ON CONFLICT (package_type) DO NOTHING;
 

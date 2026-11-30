@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { MusicLibrarySelector } from '@/components/shared/MusicLibrarySelector';
 import { VideoManagerField, type VideoManagerValue } from '@/components/shared/VideoManagerField';
 import {
   Badge,
@@ -19,8 +20,10 @@ import {
   type PricingPackageSpec,
   type PricingPackageType,
 } from '@/config/pricing-packages';
+import { DEFAULT_NONE_MUSIC_CONFIG, type MusicConfig } from '@/types/music.types';
 import type { WeddingRecord } from '@/types/wedding.types';
 import { copyTextToClipboard } from '@/utils/clipboard';
+import { MIN_LOOP_DURATION_SECONDS, normalizeMusicConfig } from '@/validators/music.validator';
 
 interface AdminWeddingsListTabProps {
   weddings: WeddingRecord[];
@@ -44,6 +47,7 @@ export function AdminWeddingsListTab({
   const [editingVideoWedding, setEditingVideoWedding] = useState<WeddingRecord | null>(null);
   const [modalPackageType, setModalPackageType] = useState<PricingPackageType>('vip');
   const [modalCustomIdea, setModalCustomIdea] = useState('');
+  const [modalMusicConfig, setModalMusicConfig] = useState<MusicConfig>(DEFAULT_NONE_MUSIC_CONFIG);
   const [modalVideoValue, setModalVideoValue] = useState<VideoManagerValue>({
     video_url: null,
     video_title: 'Khoảnh khắc đáng nhớ',
@@ -61,6 +65,16 @@ export function AdminWeddingsListTab({
     setEditingVideoWedding(wedding);
     setModalPackageType(effectivePkg);
     setModalCustomIdea(wedding.custom_config?.custom_design_idea || '');
+    setModalMusicConfig(
+      normalizeMusicConfig(
+        wedding.custom_config?.music_config ?? {
+          music_url: wedding.music_url,
+          music_title: wedding.music_title,
+          show_music: wedding.custom_config?.show_music,
+          autoplay_music: wedding.custom_config?.autoplay_music,
+        },
+      ),
+    );
     setModalVideoValue({
       video_url: wedding.custom_config?.video_url || null,
       video_title: wedding.custom_config?.video_title || 'Khoảnh khắc đáng nhớ',
@@ -74,6 +88,18 @@ export function AdminWeddingsListTab({
     }
     onError(null);
     onNotice(null);
+
+    if (
+      modalMusicConfig.mode !== 'none' &&
+      modalMusicConfig.endTime !== null &&
+      modalMusicConfig.endTime < modalMusicConfig.startTime + MIN_LOOP_DURATION_SECONDS
+    ) {
+      onError(
+        `Giây kết thúc nhạc nền phải lớn hơn giây bắt đầu ít nhất ${MIN_LOOP_DURATION_SECONDS} giây (hoặc để trống).`,
+      );
+      return;
+    }
+
     setIsSavingModalVideo(true);
 
     try {
@@ -84,6 +110,9 @@ export function AdminWeddingsListTab({
           id: editingVideoWedding.id,
           package_type: modalPackageType,
           custom_design_idea: modalCustomIdea.trim() || null,
+          music_config: modalMusicConfig,
+          music_url: modalMusicConfig.url,
+          music_title: modalMusicConfig.title || null,
           video_url: modalPackageType === 'vip' ? modalVideoValue.video_url : null,
           video_title:
             modalPackageType === 'vip' ? modalVideoValue.video_title.trim() || null : null,
@@ -94,17 +123,17 @@ export function AdminWeddingsListTab({
 
       const body = (await res.json()) as { wedding?: WeddingRecord; error?: string };
       if (!res.ok || !body.wedding) {
-        onError(body.error || 'Chưa thể cập nhật gói dịch vụ và video cho thiệp.');
+        onError(body.error || 'Chưa thể cập nhật gói dịch vụ, nhạc nền và video cho thiệp.');
         return;
       }
 
       onWeddingsChange((prev) =>
         prev.map((item) => (item.id === body.wedding!.id ? body.wedding! : item)),
       );
-      onNotice('Đã cập nhật cấu hình gói và video cho thiệp.');
+      onNotice('Đã cập nhật cấu hình gói, nhạc nền và video cho thiệp.');
       setEditingVideoWedding(null);
     } catch {
-      onError('Lỗi kết nối khi lưu video cho thiệp.');
+      onError('Lỗi kết nối khi lưu thay đổi thiệp.');
     } finally {
       setIsSavingModalVideo(false);
     }
@@ -266,7 +295,7 @@ export function AdminWeddingsListTab({
                           size="sm"
                           onClick={() => handleOpenWeddingVideoModal(w)}
                         >
-                          Gắn video &amp; gói
+                          Sửa nhạc, video &amp; gói
                         </Button>
                         <Button
                           variant="secondary"
@@ -301,13 +330,13 @@ export function AdminWeddingsListTab({
           }
         }}
         closeOnBackdropClick={!isSavingModalVideo}
-        maxWidthClassName="sm:max-w-xl"
+        maxWidthClassName="sm:max-w-2xl"
         title={
           editingVideoWedding
             ? `${editingVideoWedding.groom_info.short_name} & ${editingVideoWedding.bride_info.short_name}`
             : ''
         }
-        description="Quản trị gói dịch vụ & Video kỷ niệm"
+        description="Quản trị gói dịch vụ, nhạc nền & Video kỷ niệm"
         footer={
           <div className="flex justify-end gap-2.5">
             <Button
@@ -358,6 +387,15 @@ export function AdminWeddingsListTab({
                 placeholder="Ghi chú riêng của khách hàng về số lượng ảnh hoặc bố cục thiệp..."
               />
             </Field>
+
+            <MusicLibrarySelector
+              label="Nhạc nền của thiệp cưới"
+              value={modalMusicConfig}
+              onChange={setModalMusicConfig}
+              allowCustomUpload={true}
+              weddingSlug={editingVideoWedding.slug}
+              disabled={isSavingModalVideo}
+            />
 
             {modalPackageType === 'vip' ? (
               <VideoManagerField
