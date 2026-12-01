@@ -103,13 +103,15 @@ export function CustomerTestimonialsSection() {
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-site-line/70 pt-3.5 text-xs">
-              <Link
-                href={`/templates/${item.templateSlug}`}
-                className="font-medium text-site-accent-text transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus"
-              >
-                Mẫu {item.templateName}
-              </Link>
-              <span className="rounded-md border border-site-line bg-site-surface-soft px-2 py-0.5 text-[11px] font-medium text-site-muted">
+              {item.packageName !== 'Gói Premium' && item.templateName && item.templateSlug && (
+                <Link
+                  href={`/templates/${item.templateSlug}`}
+                  className="font-medium text-site-accent-text transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus"
+                >
+                  Mẫu {item.templateName}
+                </Link>
+              )}
+              <span className="ml-auto rounded-md border border-site-line bg-site-surface-soft px-2 py-0.5 text-[11px] font-medium text-site-muted">
                 {item.packageName}
               </span>
             </div>

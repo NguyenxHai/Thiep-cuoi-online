@@ -33,6 +33,11 @@ export interface TemplateDefaultConfig {
   body_font?: string;
   layout_variant?: string;
   musicConfig?: MusicConfig | null;
+  engagement_metrics?: {
+    view_count: number;
+    like_count: number;
+    share_count: number;
+  } | null;
 }
 
 export interface TemplateRecord {

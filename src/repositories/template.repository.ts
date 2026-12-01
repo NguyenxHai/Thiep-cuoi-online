@@ -1,5 +1,6 @@
 import type { TypedSupabaseClient } from '../config/supabase-client.js';
 import {
+  applyMetricAction,
   applyRuntimeTemplateMetricDelta,
   cachePersistedTemplateMetrics,
   getInitialTemplateMetrics,
@@ -18,6 +19,7 @@ import type {
   TemplateStyleCategory,
   TemplateSummary,
 } from '../types/template.types.js';
+import { runWithKeyLock } from '../utils/async-key-lock.js';
 
 /**
  * Danh sách cột tóm tắt của bảng templates: loại bỏ config (JSON cấu hình động & SVG) và background_path
@@ -348,6 +350,51 @@ export class TemplateRepository {
     return { data, error: null };
   }
 
+  private getLegacyTemplatesClient() {
+    return this.client as unknown as {
+      from: (table: string) => {
+        select: (cols: string) => {
+          eq: (col: string, val: unknown) => {
+            eq: (col2: string, val2: unknown) => {
+              maybeSingle: () => Promise<{
+                data: { id: string; slug: string; default_config?: Record<string, unknown> | null } | null;
+                error: { message?: string } | null;
+              }>;
+            };
+          };
+        };
+        update: (values: Record<string, unknown>) => {
+          eq: (col: string, val: unknown) => Promise<{ error: { message?: string } | null }>;
+        };
+      };
+    };
+  }
+
+  /**
+   * Đọc số liệu tương tác lưu dự phòng trong default_config trên các bảng chưa có cột view_count/status riêng.
+   */
+  async getLegacyMetricsOverlayBySlug(slug: string): Promise<TemplateEngagementMetrics | null> {
+    const cleanSlug = slug.trim().toLowerCase();
+    try {
+      const res = await this.getLegacyTemplatesClient()
+        .from('templates')
+        .select('id, slug, default_config')
+        .eq('slug', cleanSlug)
+        .eq('is_active', true)
+        .maybeSingle();
+
+      if (!res.error && res.data?.default_config?.engagement_metrics) {
+        return resolveTemplateEngagementMetrics({
+          slug: cleanSlug,
+          default_config: res.data.default_config,
+        });
+      }
+    } catch {
+      // Bỏ qua khi bảng không khớp cấu trúc cũ
+    }
+    return null;
+  }
+
   /**
    * Ghi nhận tăng giảm lượt xem, lượt thích hoặc lượt chia sẻ thật cho một mẫu đang mở bán.
    */
@@ -356,73 +403,125 @@ export class TemplateRepository {
     action: 'view' | 'like' | 'unlike' | 'share',
   ): Promise<ServiceResult<TemplateEngagementMetrics>> {
     const cleanSlug = slug.trim().toLowerCase();
+    return runWithKeyLock(`tpl-config:${cleanSlug}`, async () =>
+      this.performIncrementPublishedTemplateMetric(cleanSlug, action),
+    );
+  }
+
+  private async performIncrementPublishedTemplateMetric(
+    cleanSlug: string,
+    action: 'view' | 'like' | 'unlike' | 'share',
+  ): Promise<ServiceResult<TemplateEngagementMetrics>> {
     const existingRes = await this.getPublishedTemplateSummaryBySlug(cleanSlug);
-    if (existingRes.error || !existingRes.data) {
-      return { data: null, error: existingRes.error ?? 'Không tìm thấy mẫu thiệp hợp lệ.' };
+
+    if (existingRes.data) {
+      const templateRow = existingRes.data;
+      const rpcMetric = action === 'unlike' ? 'like' : action;
+      const delta = action === 'unlike' ? -1 : 1;
+
+      try {
+        const untypedClient = this.client as unknown as {
+          rpc: (
+            fn: string,
+            args: { p_template_id: string; p_metric: string; p_delta: number },
+          ) => Promise<{
+            data: TemplateEngagementMetrics | TemplateEngagementMetrics[] | null;
+            error: { message: string } | null;
+          }>;
+        };
+        const rpcRes = await untypedClient.rpc('increment_template_metric', {
+          p_template_id: templateRow.id,
+          p_metric: rpcMetric,
+          p_delta: delta,
+        });
+
+        if (!rpcRes.error && rpcRes.data) {
+          const firstRow = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
+          if (firstRow && typeof firstRow.view_count === 'number') {
+            const normalized: TemplateEngagementMetrics = {
+              view_count: Math.max(0, Number(firstRow.view_count)),
+              like_count: Math.max(0, Number(firstRow.like_count)),
+              share_count: Math.max(0, Number(firstRow.share_count)),
+            };
+            cachePersistedTemplateMetrics(cleanSlug, normalized);
+            return { data: normalized, error: null };
+          }
+        }
+      } catch {
+        // Bỏ qua nếu hàm RPC chưa được tạo trên Supabase, chuyển sang cập nhật trực tiếp hoặc default_config
+      }
+
+      const currentMetrics = resolveTemplateEngagementMetrics(templateRow);
+      const nextMetrics = applyMetricAction(currentMetrics, action);
+
+      const { error: updateError } = await this.client
+        .from('templates')
+        .update(nextMetrics)
+        .eq('id', templateRow.id);
+
+      if (!updateError) {
+        cachePersistedTemplateMetrics(cleanSlug, nextMetrics);
+        return { data: nextMetrics, error: null };
+      }
+
+      if (isMissingMetricColumnError(updateError.message)) {
+        const mergedConfig = {
+          ...(templateRow.default_config ?? {}),
+          engagement_metrics: nextMetrics,
+        };
+        const { error: configErr } = await this.client
+          .from('templates')
+          .update({ default_config: mergedConfig })
+          .eq('id', templateRow.id);
+        if (!configErr) {
+          cachePersistedTemplateMetrics(cleanSlug, nextMetrics);
+          return { data: nextMetrics, error: null };
+        }
+      }
+
+      const fallbackMetrics = applyRuntimeTemplateMetricDelta(cleanSlug, action);
+      return { data: fallbackMetrics, error: null };
     }
 
-    const templateRow = existingRes.data;
-    const rpcMetric = action === 'unlike' ? 'like' : action;
-    const delta = action === 'unlike' ? -1 : 1;
-
+    // Hỗ trợ bảng Supabase cũ dùng cột is_active và lưu số liệu vào default_config.engagement_metrics
     try {
-      const untypedClient = this.client as unknown as {
-        rpc: (
-          fn: string,
-          args: { p_template_id: string; p_metric: string; p_delta: number },
-        ) => Promise<{
-          data: TemplateEngagementMetrics | TemplateEngagementMetrics[] | null;
-          error: { message: string } | null;
-        }>;
-      };
-      const rpcRes = await untypedClient.rpc('increment_template_metric', {
-        p_template_id: templateRow.id,
-        p_metric: rpcMetric,
-        p_delta: delta,
-      });
+      const legacyClient = this.getLegacyTemplatesClient();
+      const legacyRes = await legacyClient
+        .from('templates')
+        .select('id, slug, default_config')
+        .eq('slug', cleanSlug)
+        .eq('is_active', true)
+        .maybeSingle();
 
-      if (!rpcRes.error && rpcRes.data) {
-        const firstRow = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
-        if (firstRow && typeof firstRow.view_count === 'number') {
-          const normalized: TemplateEngagementMetrics = {
-            view_count: Math.max(0, Number(firstRow.view_count)),
-            like_count: Math.max(0, Number(firstRow.like_count)),
-            share_count: Math.max(0, Number(firstRow.share_count)),
-          };
-          cachePersistedTemplateMetrics(cleanSlug, normalized);
-          return { data: normalized, error: null };
+      if (!legacyRes.error && legacyRes.data) {
+        const currentMetrics = resolveTemplateEngagementMetrics({
+          slug: cleanSlug,
+          default_config: legacyRes.data.default_config ?? undefined,
+        });
+        const nextMetrics = applyMetricAction(currentMetrics, action);
+        const mergedDefaultConfig = {
+          ...(legacyRes.data.default_config ?? {}),
+          engagement_metrics: nextMetrics,
+        };
+        const saveRes = await legacyClient
+          .from('templates')
+          .update({ default_config: mergedDefaultConfig })
+          .eq('id', legacyRes.data.id);
+
+        if (!saveRes.error) {
+          cachePersistedTemplateMetrics(cleanSlug, nextMetrics);
+          return { data: nextMetrics, error: null };
         }
       }
     } catch {
-      // Bỏ qua nếu hàm RPC chưa được tạo trên Supabase, chuyển sang cập nhật trực tiếp hoặc bộ đếm tạm
+      // Chuyển về bộ lưu tạm cục bộ khi kết nối gián đoạn
     }
 
-    const currentMetrics = resolveTemplateEngagementMetrics(templateRow);
-    const nextMetrics: TemplateEngagementMetrics = {
-      view_count:
-        action === 'view' ? currentMetrics.view_count + 1 : currentMetrics.view_count,
-      like_count:
-        action === 'like'
-          ? currentMetrics.like_count + 1
-          : action === 'unlike'
-            ? Math.max(0, currentMetrics.like_count - 1)
-            : currentMetrics.like_count,
-      share_count:
-        action === 'share' ? currentMetrics.share_count + 1 : currentMetrics.share_count,
-    };
-
-    const { error: updateError } = await this.client
-      .from('templates')
-      .update(nextMetrics)
-      .eq('id', templateRow.id);
-
-    if (!updateError) {
-      cachePersistedTemplateMetrics(cleanSlug, nextMetrics);
-      return { data: nextMetrics, error: null };
+    if (existingRes.error && !existingRes.error.toLowerCase().includes('status')) {
+      return { data: null, error: existingRes.error };
     }
 
-    const fallbackMetrics = applyRuntimeTemplateMetricDelta(cleanSlug, action);
-    return { data: fallbackMetrics, error: null };
+    return { data: null, error: 'Không tìm thấy mẫu thiệp hợp lệ.' };
   }
 
   /**

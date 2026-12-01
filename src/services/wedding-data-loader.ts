@@ -374,6 +374,21 @@ const loadTemplateSummaryBySlugPerRequest = cache(
           if (result.data) {
             return result.data;
           }
+          const legacyOverlay = await repo.getLegacyMetricsOverlayBySlug(normalizedSlug);
+          const local = getMockTemplateBySlug(normalizedSlug);
+          if (local && local.status === 'published') {
+            return toTemplateSummary(
+              legacyOverlay
+                ? {
+                    ...local,
+                    default_config: {
+                      ...local.default_config,
+                      engagement_metrics: legacyOverlay,
+                    },
+                  }
+                : local,
+            );
+          }
         } catch {
           // Rút về nguồn mẫu cục bộ khi chưa kết nối được máy chủ
         }
@@ -389,13 +404,32 @@ const loadTemplateSummaryBySlugPerRequest = cache(
 );
 
 export async function loadTemplateSummaryBySlug(slug: string): Promise<TemplateSummary | null> {
-  const summary = await loadTemplateSummaryBySlugPerRequest(slug.trim().toLowerCase());
+  const cleanSlug = slug.trim().toLowerCase();
+  const summary = await loadTemplateSummaryBySlugPerRequest(cleanSlug);
   if (!summary) {
     return null;
   }
+
+  // Luôn đọc số liệu tương tác mới nhất từ Supabase nếu đang kết nối trực tuyến để phản ánh tức thì khi tải lại trang
+  let freshMetrics: ReturnType<typeof resolveTemplateEngagementMetrics> | null = null;
+  if (isSupabaseConfigured()) {
+    try {
+      const client = createSupabaseAdminClient();
+      const repo = new TemplateRepository(client);
+      const publishedRes = await repo.getPublishedTemplateSummaryBySlug(cleanSlug);
+      if (publishedRes.data) {
+        freshMetrics = resolveTemplateEngagementMetrics(publishedRes.data);
+      } else {
+        freshMetrics = await repo.getLegacyMetricsOverlayBySlug(cleanSlug);
+      }
+    } catch {
+      freshMetrics = null;
+    }
+  }
+
   return {
     ...summary,
-    ...resolveTemplateEngagementMetrics(summary),
+    ...(freshMetrics ?? resolveTemplateEngagementMetrics(summary)),
   };
 }
 

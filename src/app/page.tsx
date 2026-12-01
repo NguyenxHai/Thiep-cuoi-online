@@ -2,11 +2,13 @@ import { CustomerTestimonialsSection } from '@/components/gallery/CustomerTestim
 import { DynamicShowcaseHero } from '@/components/gallery/DynamicShowcaseHero';
 import { SelectablePricingGrid } from '@/components/gallery/SelectablePricingGrid';
 import { SiteFooter } from '@/components/gallery/SiteFooter';
+import { SiteStatsCards } from '@/components/gallery/SiteStatsCards';
 import { TemplateCatalogSection } from '@/components/gallery/TemplateCatalogSection';
 import { TemplateShowcaseActions } from '@/components/gallery/TemplateShowcaseActions';
-import { Card, SectionHeading } from '@/components/ui';
+import { SectionHeading } from '@/components/ui';
 import { getZaloConsultUrl } from '@/config/env';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
+import { loadSitePublicStats } from '@/services/site-stats.service';
 import {
   loadEffectivePricingPackageList,
   loadTemplateCatalog,
@@ -15,25 +17,11 @@ import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 
 export const dynamic = 'force-dynamic';
 
-const TOUCHPOINTS = [
-  {
-    title: 'Có nhạc',
-    detail: 'Nhạc nền lãng mạn phát ngay khi chạm mở phong bì kèm nút bật tắt tiện lợi.',
-  },
-  {
-    title: 'Có QR Code',
-    detail: 'Hộp mừng cưới hai họ kèm nút sao chép số tài khoản và tải ảnh chuyển khoản.',
-  },
-  {
-    title: 'Nhận thiệp sau 2-3 ngày',
-    detail: 'Hoàn thiện chỉn chu nội dung, ảnh cưới và đường dẫn riêng sau 2-3 ngày.',
-  },
-];
-
 export default async function HomePage() {
-  const [templates, pricingPackages] = await Promise.all([
+  const [templates, pricingPackages, siteStats] = await Promise.all([
     loadTemplateCatalog(),
     loadEffectivePricingPackageList(),
+    loadSitePublicStats(),
   ]);
   const sampleSlug = MOCK_WEDDING_PHUONG_HUAN.slug;
   const coupleDisplay = `${MOCK_WEDDING_PHUONG_HUAN.groom_info.short_name} & ${MOCK_WEDDING_PHUONG_HUAN.bride_info.short_name}`;
@@ -52,23 +40,8 @@ export default async function HomePage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:px-6 sm:pt-10 lg:px-8">
-        {/* Tóm tắt 3 điểm nổi bật */}
-        <section aria-label="Ưu điểm nổi bật" className="grid gap-4 sm:grid-cols-3 md:gap-6">
-          {TOUCHPOINTS.map((item, idx) => (
-            <Card key={item.title} variant="surface">
-              <span
-                aria-hidden="true"
-                className="font-siteSans block text-3xl font-semibold leading-none text-site-accent-text/85 tabular-nums"
-              >
-                0{idx + 1}
-              </span>
-              <h2 className="font-siteSans mt-3 text-lg font-semibold text-site-ink md:text-xl">
-                {item.title}
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-site-muted">{item.detail}</p>
-            </Card>
-          ))}
-        </section>
+        {/* Thống kê lượt truy cập, khách đã đặt hàng & số lượng mẫu trong kho */}
+        <SiteStatsCards initialStats={siteStats} />
 
         {/* Khu vực Danh sách mẫu thiệp cưới */}
         <div id="danh-sach-mau" className="mt-16 scroll-mt-6">

@@ -340,7 +340,7 @@ export function TemplateLivePreview({
             {template.name}
           </h2>
 
-          {/* Hàng chỉ số tương tác: Thích (khởi tạo 0), Lượt xem & Chia sẻ tăng dần thật */}
+          {/* Hàng chỉ số tương tác: Thích, Lượt xem & Chia sẻ tăng dần thật */}
           <div className="mt-4 flex flex-wrap items-center gap-2.5 text-xs">
             <button
               type="button"

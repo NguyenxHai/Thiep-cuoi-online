@@ -100,20 +100,15 @@ export function TemplateCatalogSection({
   const hasMoreTemplates = templates.length > visibleCount;
 
   return (
-    <section className="mt-4 sm:mt-5">
-      {/* Dòng ghi chú tinh tế phía trên lưới mẫu */}
-      <p className="text-center text-xs text-site-muted sm:text-sm">
-        Bạn có thể đổi mẫu bất cứ lúc nào khi chỉnh sửa
-      </p>
-
+    <section className="mt-8 sm:mt-10">
       {templates.length === 0 ? (
-        <Notice variant="info" className="mt-8 text-center">
+        <Notice variant="info" className="text-center">
           Hiện chưa có mẫu thiệp nào đang hiển thị.
         </Notice>
       ) : (
         <>
           {/* Lưới thẻ mẫu thiệp phong cách nền thiệp trọn vẹn: Chạm vào sẽ hiện thông tin thiệp */}
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
             {displayedTemplates.map((template, index) => {
               const thumbSrc =
                 resolveTemplateAssetPublicUrl(template.thumbnail_url) || template.thumbnail_url;

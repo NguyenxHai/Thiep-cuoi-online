@@ -6,8 +6,8 @@ export interface CustomerTestimonialItem {
   weddingMonth: string;
   ratingDisplay: string;
   quote: string;
-  templateName: string;
-  templateSlug: string;
+  templateName?: string;
+  templateSlug?: string;
   packageName: 'Gói Cơ bản' | 'Gói Nâng cao' | 'Gói Premium';
 }
 
@@ -34,8 +34,6 @@ export const CUSTOMER_TESTIMONIALS: CustomerTestimonialItem[] = [
     ratingDisplay: '5.0 / 5',
     quote:
       'Vợ chồng mình chọn gói Premium để gắn thêm đoạn phim pre-wedding 25 giây ở Đà Lạt vào thiệp. Lúc khách mở phong bì ra là nhạc nổi lên đúng đoạn điệp khúc rồi xem luôn thước phim nhỏ, nhiều người lớn trong nhà cũng khen ấm áp và sang trọng không kém gì thiệp in.',
-    templateName: 'Royal Ivory',
-    templateSlug: 'royal-ivory',
     packageName: 'Gói Premium',
   },
   {
@@ -151,8 +149,6 @@ export const CUSTOMER_TESTIMONIALS: CustomerTestimonialItem[] = [
     ratingDisplay: '5.0 / 5',
     quote:
       'Thiệp cưới có phần sổ lưu bút giữ lại toàn bộ lời chúc của bạn bè và người thân đọc lại sau ngày cưới thấy xúc động thật sự. Vợ chồng mình giữ đường dẫn này như một cuốn nhật ký riêng để sau này mở ra xem lại kỷ niệm.',
-    templateName: 'Bạch Liên',
-    templateSlug: 'bach-lien',
     packageName: 'Gói Premium',
   },
   {
@@ -242,8 +238,6 @@ export const CUSTOMER_TESTIMONIALS: CustomerTestimonialItem[] = [
     ratingDisplay: '5.0 / 5',
     quote:
       'Vợ chồng mình muốn phối riêng màu xanh rêu theo chủ đề rừng thông của bộ ảnh cưới và thêm video hậu trường ngắn, kết quả nhận được đúng tinh thần hai đứa mong đợi. Đội ngũ phản hồi tin nhắn rất kiên nhẫn cho đến lúc tụi mình ưng ý hoàn toàn mới thôi.',
-    templateName: 'Việt Hoàng',
-    templateSlug: 'viet-hoang',
     packageName: 'Gói Premium',
   },
 ];

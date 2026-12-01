@@ -34,6 +34,28 @@ export async function GET(
 ) {
   const { slug } = await context.params;
   const cleanSlug = slug.trim().toLowerCase();
+
+  if (hasAdminSupabase()) {
+    try {
+      const client = createSupabaseAdminClient();
+      const repo = new TemplateRepository(client);
+      const publishedRes = await repo.getPublishedTemplateSummaryBySlug(cleanSlug);
+      if (publishedRes.data) {
+        return NextResponse.json(resolveTemplateEngagementMetrics(publishedRes.data), {
+          headers: { 'Cache-Control': 'private, no-store, max-age=0' },
+        });
+      }
+      const legacyOverlay = await repo.getLegacyMetricsOverlayBySlug(cleanSlug);
+      if (legacyOverlay) {
+        return NextResponse.json(legacyOverlay, {
+          headers: { 'Cache-Control': 'private, no-store, max-age=0' },
+        });
+      }
+    } catch {
+      // Dự phòng sang bộ tải tóm tắt mẫu
+    }
+  }
+
   const summary = await loadTemplateSummaryBySlug(cleanSlug);
 
   if (!summary) {

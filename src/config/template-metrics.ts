@@ -4,244 +4,40 @@ export interface TemplateEngagementMetrics {
   share_count: number;
 }
 
-const KNOWN_SEEDED_METRICS: Record<string, TemplateEngagementMetrics> = {
-  'crimson-double-happiness': {
-    view_count: 30420,
-    like_count: 0,
-    share_count: 1640,
-  },
-  'vintage-crimson-collage': {
-    view_count: 28940,
-    like_count: 0,
-    share_count: 1580,
-  },
-  'livestream-on-air': {
-    view_count: 27490,
-    like_count: 0,
-    share_count: 1490,
-  },
-  'long-phung-emerald': {
-    view_count: 19860,
-    like_count: 0,
-    share_count: 1045,
-  },
-  'baroque-crimson-gold': {
-    view_count: 25180,
-    like_count: 0,
-    share_count: 1310,
-  },
-  'long-phung-red': {
-    view_count: 22450,
-    like_count: 0,
-    share_count: 1180,
-  },
-  'love-letter-toast': {
-    view_count: 16420,
-    like_count: 0,
-    share_count: 890,
-  },
-  'minimalism-burgundy-velvet': {
-    view_count: 19480,
-    like_count: 0,
-    share_count: 1024,
-  },
-  'minimalism-nau': {
-    view_count: 16820,
-    like_count: 0,
-    share_count: 915,
-  },
-  'green-love': {
-    view_count: 18500,
-    like_count: 0,
-    share_count: 980,
-  },
-  'thiep-cuoi-110-pre': {
-    view_count: 21300,
-    like_count: 0,
-    share_count: 1120,
-  },
-  'hoa-moc-nau': {
-    view_count: 23500,
-    like_count: 0,
-    share_count: 1250,
-  },
-  'long-phung-huyen': {
-    view_count: 28900,
-    like_count: 0,
-    share_count: 1580,
-  },
-  'thiep-cuoi-44': {
-    view_count: 25400,
-    like_count: 0,
-    share_count: 1360,
-  },
-  'thiep-cuoi-2': {
-    view_count: 31200,
-    like_count: 0,
-    share_count: 1690,
-  },
-  'thiep-cuoi-53': {
-    view_count: 34500,
-    like_count: 0,
-    share_count: 1820,
-  },
-  'thiep-cuoi-47': {
-    view_count: 36800,
-    like_count: 0,
-    share_count: 1940,
-  },
-  'thiep-cuoi-7': {
-    view_count: 65100,
-    like_count: 0,
-    share_count: 3820,
-  },
-  'thiep-cuoi-14': {
-    view_count: 38900,
-    like_count: 0,
-    share_count: 2150,
-  },
-  'royal-ivory': {
-    view_count: 68400,
-    like_count: 0,
-    share_count: 3890,
-  },
-  'navy-romance': {
-    view_count: 61200,
-    like_count: 0,
-    share_count: 3420,
-  },
-  'ruby-calla': {
-    view_count: 58900,
-    like_count: 0,
-    share_count: 3180,
-  },
-  'olive-calla': {
-    view_count: 54700,
-    like_count: 0,
-    share_count: 2940,
-  },
-  'velvet-romance': {
-    view_count: 63500,
-    like_count: 0,
-    share_count: 3560,
-  },
-  'golden-hour': {
-    view_count: 59800,
-    like_count: 0,
-    share_count: 3310,
-  },
-  'pink-love': {
-    view_count: 57300,
-    like_count: 0,
-    share_count: 3090,
-  },
-  'lotus-grace': {
-    view_count: 52600,
-    like_count: 0,
-    share_count: 2790,
-  },
-  'hong-lien': {
-    view_count: 55100,
-    like_count: 0,
-    share_count: 2980,
-  },
-  'bach-lien': {
-    view_count: 53400,
-    like_count: 0,
-    share_count: 2850,
-  },
-  'red-wine': {
-    view_count: 51800,
-    like_count: 0,
-    share_count: 2740,
-  },
-  'floral-garden': {
-    view_count: 49600,
-    like_count: 0,
-    share_count: 2610,
-  },
-  'thanh-dat': {
-    view_count: 48200,
-    like_count: 0,
-    share_count: 2490,
-  },
-  'pearl-orchid': {
-    view_count: 50400,
-    like_count: 0,
-    share_count: 2680,
-  },
-  autumn: {
-    view_count: 47900,
-    like_count: 0,
-    share_count: 2440,
-  },
-  'viet-hoang': {
-    view_count: 46500,
-    like_count: 0,
-    share_count: 2370,
-  },
-  'thiep-cuoi-68': {
-    view_count: 41200,
-    like_count: 0,
-    share_count: 2340,
-  },
-  'ren-theu-trang': {
-    view_count: 22450,
-    like_count: 0,
-    share_count: 1180,
-  },
-  'hoang-kim-ii-do': {
-    view_count: 68500,
-    like_count: 0,
-    share_count: 3890,
-  },
-  'modern-elegant-rose': {
-    view_count: 24372,
-    like_count: 0,
-    share_count: 1248,
-  },
-  'traditional-crimson-lotus': {
-    view_count: 18640,
-    like_count: 0,
-    share_count: 964,
-  },
-  'minimalist-ivory-silk': {
-    view_count: 14890,
-    like_count: 0,
-    share_count: 782,
-  },
-  'chibi-sweet-memory': {
-    view_count: 21150,
-    like_count: 0,
-    share_count: 1105,
-  },
-};
-
-function hashSlugDeterministically(slug: string): number {
-  let hash = 0;
-  for (let i = 0; i < slug.length; i += 1) {
-    hash = (hash * 31 + slug.charCodeAt(i)) >>> 0;
+/**
+ * Băm FNV-1a 32-bit ổn định để sinh số liệu ban đầu khác nhau theo từng đường dẫn mẫu.
+ */
+function hashSlugDeterministically(input: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619) >>> 0;
   }
-  return hash;
+  // Trộn thêm vòng avalanche để các mẫu cùng tiền tố vẫn phân bố đều
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b) >>> 0;
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 0xc2b2ae35) >>> 0;
+  return (hash ^ (hash >>> 16)) >>> 0;
 }
 
 /**
- * Trả về bộ thông số khởi tạo minh họa cho từng mẫu thiệp (riêng lượt thích/tim luôn khởi đầu bằng 0).
+ * Trả về bộ thông số khởi tạo ban đầu ngẫu nhiên ổn định theo từng mẫu thiệp:
+ * - Lượt xem: 300 - 500
+ * - Lượt chia sẻ: 10 - 60
+ * - Lượt thích: 5 - 20
  */
 export function getInitialTemplateMetrics(slug: string): TemplateEngagementMetrics {
-  const normalized = slug.trim().toLowerCase();
-  if (KNOWN_SEEDED_METRICS[normalized]) {
-    return { ...KNOWN_SEEDED_METRICS[normalized] };
-  }
+  const normalized = slug.trim().toLowerCase() || 'mau-thiep';
 
-  const hash = hashSlugDeterministically(normalized || 'mau-thiep');
-  const seededViews = 4200 + (hash % 8600);
-  const seededShares = 180 + (hash % 440);
+  const viewHash = hashSlugDeterministically(`view:${normalized}`);
+  const shareHash = hashSlugDeterministically(`share:${normalized}`);
+  const likeHash = hashSlugDeterministically(`like:${normalized}`);
 
   return {
-    view_count: seededViews,
-    like_count: 0,
-    share_count: seededShares,
+    view_count: 300 + (viewHash % 201),
+    like_count: 5 + (likeHash % 16),
+    share_count: 10 + (shareHash % 51),
   };
 }
 
@@ -264,17 +60,45 @@ function getEngagementStore(): GlobalEngagementRuntimeState {
   return globalForMetrics.__weddingTemplateEngagementStore;
 }
 
+function parsePersistedJsonMetrics(raw: unknown): TemplateEngagementMetrics | null {
+  if (!raw || typeof raw !== 'object') {
+    return null;
+  }
+  const candidate = raw as Partial<TemplateEngagementMetrics>;
+  if (
+    typeof candidate.view_count === 'number' &&
+    typeof candidate.like_count === 'number' &&
+    typeof candidate.share_count === 'number' &&
+    Number.isFinite(candidate.view_count) &&
+    Number.isFinite(candidate.like_count) &&
+    Number.isFinite(candidate.share_count)
+  ) {
+    return {
+      view_count: Math.max(0, Math.round(candidate.view_count)),
+      like_count: Math.max(0, Math.round(candidate.like_count)),
+      share_count: Math.max(0, Math.round(candidate.share_count)),
+    };
+  }
+  return null;
+}
+
 /**
- * Hợp nhất thông số từ cơ sở dữ liệu hoặc dữ liệu khởi tạo với mức tăng tương tác thật trong phiên máy chủ.
+ * Hợp nhất thông số từ cơ sở dữ liệu (cột riêng hoặc default_config) hoặc dữ liệu khởi tạo với mức tăng tương tác thật.
  */
 export function resolveTemplateEngagementMetrics(template: {
   slug: string;
   view_count?: number | null;
   like_count?: number | null;
   share_count?: number | null;
+  default_config?: { engagement_metrics?: unknown } | null;
 }): TemplateEngagementMetrics {
   const cleanSlug = template.slug.trim().toLowerCase();
   const store = getEngagementStore();
+
+  const jsonMetrics = parsePersistedJsonMetrics(template.default_config?.engagement_metrics);
+  if (jsonMetrics) {
+    return jsonMetrics;
+  }
 
   const hasPersistedColumns =
     typeof template.view_count === 'number' &&
@@ -310,8 +134,24 @@ export function resolveTemplateEngagementMetrics(template: {
   };
 }
 
+export function applyMetricAction(
+  current: TemplateEngagementMetrics,
+  metric: 'view' | 'like' | 'unlike' | 'share',
+): TemplateEngagementMetrics {
+  return {
+    view_count: metric === 'view' ? current.view_count + 1 : current.view_count,
+    like_count:
+      metric === 'like'
+        ? current.like_count + 1
+        : metric === 'unlike'
+          ? Math.max(0, current.like_count - 1)
+          : current.like_count,
+    share_count: metric === 'share' ? current.share_count + 1 : current.share_count,
+  };
+}
+
 /**
- * Tăng giảm chỉ số tương tác thật trong bộ nhớ máy chủ dự phòng (khi cột thống kê chưa tạo trên Supabase).
+ * Tăng giảm chỉ số tương tác thật trong bộ nhớ máy chủ dự phòng (khi chưa lưu trực tiếp được trên Supabase).
  */
 export function applyRuntimeTemplateMetricDelta(
   slug: string,
@@ -354,6 +194,9 @@ export function formatEngagementCount(value: number | null | undefined): string 
 }
 
 export function getTemplateDisplayCode(slug: string, sortOrder?: number): string {
-  const num = typeof sortOrder === 'number' && sortOrder > 0 ? sortOrder : (hashSlugDeterministically(slug) % 90) + 10;
+  const num =
+    typeof sortOrder === 'number' && sortOrder > 0
+      ? sortOrder
+      : (hashSlugDeterministically(`code:${slug}`) % 90) + 10;
   return `M${String(num).padStart(2, '0')}`;
 }

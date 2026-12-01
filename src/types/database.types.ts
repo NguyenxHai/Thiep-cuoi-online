@@ -422,6 +422,24 @@ export interface Database {
         };
         Relationships: [];
       };
+      site_stats: {
+        Row: {
+          id: string;
+          visit_count: number;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          visit_count?: number;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          visit_count?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;
