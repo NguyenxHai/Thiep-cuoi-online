@@ -1,6 +1,15 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getAdminAccessConfig } from '@/config/env';
 import {
+  ADMIN_FAIL_STATE_COOKIE_NAME,
+  ADMIN_OTP_COOKIE_NAME,
+  ADMIN_OTP_TTL_MS,
+  clearAdminFailAndChallengeState,
+  inspectActiveAdminOtpChallenge,
+  recordAdminPasswordFailureOrIssueOtp,
+  verifyAndConsumeAdminOtpChallenge,
+} from '@/security/admin-otp-challenge';
+import {
   ADMIN_SESSION_COOKIE_NAME,
   ADMIN_SESSION_MAX_AGE_SECONDS,
   createAdminSessionToken,
@@ -9,13 +18,7 @@ import {
   isSameOriginAdminRequest,
   verifyAdminAccessCredential,
 } from '@/security/admin-session';
-import {
-  checkFailedAttemptLock,
-  clearFailedAttempts,
-  extractClientIp,
-  recordFailedAttempt,
-} from '@/security/rate-limiter';
-import { sendTelegramSystemAlert } from '@/services/telegram-notifier.service';
+import { extractClientIp } from '@/security/rate-limiter';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'private, no-store, max-age=0',
@@ -26,17 +29,44 @@ function pauseJitterMs(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, delayMs));
 }
 
+function buildCookieAttrs(request: NextRequest, maxAgeSeconds: number) {
+  return {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: isHttpsAdminRequest(request),
+    path: '/',
+    maxAge: maxAgeSeconds,
+  };
+}
+
+function formatRemainingDurationText(seconds: number): string {
+  const safe = Math.max(1, Math.floor(seconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  if (mins <= 0) {
+    return `${secs} giây`;
+  }
+  return secs > 0 ? `${mins} phút ${secs} giây` : `${mins} phút`;
+}
+
 /**
  * GET /api/admin/auth
- * Trả về trạng thái đăng nhập quản trị hiện tại mà không làm lộ thông tin cấu hình bí mật.
+ * Trả về trạng thái đăng nhập quản trị và trạng thái mã PIN dùng 1 lần (nếu thiết bị đang có phiên thử thách).
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   const config = getAdminAccessConfig();
   const authenticated = await isAdminAuthenticated();
+  const otpCookie = request.cookies.get(ADMIN_OTP_COOKIE_NAME)?.value;
+  const userAgent = request.headers.get('user-agent');
+  const activeOtp = authenticated
+    ? null
+    : await inspectActiveAdminOtpChallenge({ otpCookie, userAgent });
+
   return NextResponse.json(
     {
       authenticated,
       configured: config.isAdminLoginReady,
+      otpChallenge: activeOtp,
     },
     { status: 200, headers: NO_STORE_HEADERS },
   );
@@ -44,8 +74,7 @@ export async function GET() {
 
 /**
  * POST /api/admin/auth
- * Xác thực mật khẩu hoặc mã PIN Trang Admin (chống giả mạo nguồn gốc, khóa IP 15 phút khi nhập sai quá 5 lần,
- * giới hạn tần suất toàn cục, làm chậm phản hồi sai và cảnh báo Telegram) rồi cấp HttpOnly Cookie gắn thiết bị.
+ * Xác thực mật khẩu quản trị hoặc mã PIN dùng 1 lần (hiệu lực 5 phút cho đúng thiết bị vừa thử sai 5 lần).
  */
 export async function POST(request: NextRequest) {
   if (!isSameOriginAdminRequest(request)) {
@@ -60,42 +89,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { error: 'Hệ thống chưa cấu hình mật khẩu hoặc mã PIN quản trị trên máy chủ.' },
       { status: 503, headers: NO_STORE_HEADERS },
-    );
-  }
-
-  const clientIp = extractClientIp(request.headers);
-  const ipLockKey = `admin-login:ip:${clientIp}`;
-  const globalLockKey = 'admin-login:global';
-
-  const ipLock = checkFailedAttemptLock(ipLockKey, { limit: 5, windowMs: 15 * 60 * 1000 });
-  if (!ipLock.allowed) {
-    return NextResponse.json(
-      {
-        error: `Bạn đã nhập sai quá 5 lần. Vui lòng thử lại sau ${Math.ceil(ipLock.retryAfterSeconds / 60)} phút.`,
-      },
-      {
-        status: 429,
-        headers: {
-          ...NO_STORE_HEADERS,
-          'Retry-After': String(ipLock.retryAfterSeconds),
-        },
-      },
-    );
-  }
-
-  const globalLock = checkFailedAttemptLock(globalLockKey, { limit: 20, windowMs: 15 * 60 * 1000 });
-  if (!globalLock.allowed) {
-    return NextResponse.json(
-      {
-        error: 'Cổng đăng nhập quản trị đang tạm khóa bảo vệ do có quá nhiều lần thử sai.',
-      },
-      {
-        status: 429,
-        headers: {
-          ...NO_STORE_HEADERS,
-          'Retry-After': String(globalLock.retryAfterSeconds),
-        },
-      },
     );
   }
 
@@ -123,55 +116,174 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (!verifyAdminAccessCredential(trimmedCredential)) {
+  const clientIp = extractClientIp(request.headers);
+  const userAgent = request.headers.get('user-agent');
+  const otpCookie = request.cookies.get(ADMIN_OTP_COOKIE_NAME)?.value;
+  const failStateCookie = request.cookies.get(ADMIN_FAIL_STATE_COOKIE_NAME)?.value;
+
+  // Cho phép đăng nhập thẳng nếu đúng mật khẩu hoặc mã PIN quản trị chính
+  if (verifyAdminAccessCredential(trimmedCredential)) {
+    await clearAdminFailAndChallengeState({ clientIp, otpCookie, userAgent });
+
+    const token = createAdminSessionToken({ userAgent });
+    const response = NextResponse.json(
+      { authenticated: true },
+      { status: 200, headers: NO_STORE_HEADERS },
+    );
+    response.cookies.set(
+      ADMIN_SESSION_COOKIE_NAME,
+      token,
+      buildCookieAttrs(request, ADMIN_SESSION_MAX_AGE_SECONDS),
+    );
+    response.cookies.set(ADMIN_FAIL_STATE_COOKIE_NAME, '', buildCookieAttrs(request, 0));
+    response.cookies.set(ADMIN_OTP_COOKIE_NAME, '', buildCookieAttrs(request, 0));
+    return response;
+  }
+
+  // Nếu thiết bị đang giữ mã PIN 1 lần đã gửi qua Gmail, kiểm tra xác thực bằng mã này trước
+  if (otpCookie) {
+    const otpOutcome = await verifyAndConsumeAdminOtpChallenge({
+      inputPin: trimmedCredential,
+      otpCookie,
+      userAgent,
+    });
+
+    if (otpOutcome.status === 'valid') {
+      await clearAdminFailAndChallengeState({ clientIp });
+      const token = createAdminSessionToken({ userAgent });
+      const response = NextResponse.json(
+        { authenticated: true, viaOtp: true },
+        { status: 200, headers: NO_STORE_HEADERS },
+      );
+      response.cookies.set(
+        ADMIN_SESSION_COOKIE_NAME,
+        token,
+        buildCookieAttrs(request, ADMIN_SESSION_MAX_AGE_SECONDS),
+      );
+      response.cookies.set(ADMIN_FAIL_STATE_COOKIE_NAME, '', buildCookieAttrs(request, 0));
+      response.cookies.set(ADMIN_OTP_COOKIE_NAME, '', buildCookieAttrs(request, 0));
+      return response;
+    }
+
     await pauseJitterMs();
 
-    const failIpRes = recordFailedAttempt(ipLockKey, { limit: 5, windowMs: 15 * 60 * 1000 });
-    recordFailedAttempt(globalLockKey, { limit: 20, windowMs: 15 * 60 * 1000 });
-
-    if (!failIpRes.allowed) {
-      void sendTelegramSystemAlert(
-        `admin-bruteforce:${clientIp}`,
-        'Cảnh báo khóa đăng nhập Quản trị viên',
-        `Phát hiện 5 lần nhập sai mật khẩu hoặc mã PIN liên tiếp từ địa chỉ ${clientIp}. Hệ thống đã tự động tạm khóa 15 phút.`,
-      );
+    if (otpOutcome.status === 'wrong_pin') {
+      const durationText = formatRemainingDurationText(otpOutcome.expiresInSeconds);
       return NextResponse.json(
-        { error: 'Bạn đã nhập sai 5 lần liên tiếp. Hệ thống tạm khóa 15 phút để bảo vệ.' },
         {
-          status: 429,
-          headers: {
-            ...NO_STORE_HEADERS,
-            'Retry-After': String(failIpRes.retryAfterSeconds),
-          },
+          authenticated: false,
+          challengeActive: true,
+          otpExpiresInSeconds: otpOutcome.expiresInSeconds,
+          otpRemainingAttempts: otpOutcome.remainingAttempts,
+          error: `Mã PIN dùng 1 lần hoặc mật khẩu chưa chính xác. Mã đã gửi qua Gmail còn hiệu lực ${durationText} (còn ${otpOutcome.remainingAttempts} lần thử cho mã này).`,
         },
+        { status: 401, headers: NO_STORE_HEADERS },
       );
     }
 
-    return NextResponse.json(
+    if (otpOutcome.status === 'invalidated_max_attempts') {
+      const response = NextResponse.json(
+        {
+          authenticated: false,
+          challengeActive: false,
+          error:
+            'Mã PIN dùng 1 lần đã bị hủy do nhập sai quá 5 lần liên tiếp. Vui lòng thử đăng nhập lại để hệ thống cấp mã mới nếu cần.',
+        },
+        { status: 401, headers: NO_STORE_HEADERS },
+      );
+      response.cookies.set(ADMIN_OTP_COOKIE_NAME, '', buildCookieAttrs(request, 0));
+      response.cookies.set(ADMIN_FAIL_STATE_COOKIE_NAME, '', buildCookieAttrs(request, 0));
+      return response;
+    }
+
+    if (
+      otpOutcome.status === 'expired' ||
+      otpOutcome.status === 'consumed' ||
+      otpOutcome.status === 'wrong_device'
+    ) {
+      const reasonText =
+        otpOutcome.status === 'expired'
+          ? 'Mã PIN dùng 1 lần đã hết hạn sau 5 phút.'
+          : otpOutcome.status === 'consumed'
+            ? 'Mã PIN này đã được sử dụng trước đó và không thể dùng lại.'
+            : 'Mã PIN dùng 1 lần chỉ có hiệu lực trên đúng thiết bị đã gửi yêu cầu.';
+      const response = NextResponse.json(
+        {
+          authenticated: false,
+          challengeActive: false,
+          error: `${reasonText} Vui lòng nhập mật khẩu hoặc thử lại để nhận mã PIN mới qua Gmail.`,
+        },
+        { status: 401, headers: NO_STORE_HEADERS },
+      );
+      response.cookies.set(ADMIN_OTP_COOKIE_NAME, '', buildCookieAttrs(request, 0));
+      response.cookies.set(ADMIN_FAIL_STATE_COOKIE_NAME, '', buildCookieAttrs(request, 0));
+      return response;
+    }
+  }
+
+  await pauseJitterMs();
+
+  const failOutcome = await recordAdminPasswordFailureOrIssueOtp({
+    failStateCookie,
+    clientIp,
+    userAgent,
+  });
+
+  if (!failOutcome.triggeredOtp) {
+    const response = NextResponse.json(
       {
-        error: `Mật khẩu hoặc mã PIN quản trị không chính xác (còn ${failIpRes.remaining} lần thử trước khi tạm khóa 15 phút).`,
+        authenticated: false,
+        challengeActive: false,
+        error: `Mật khẩu hoặc mã PIN quản trị không chính xác (còn ${failOutcome.remainingBeforeAlert} lần thử trước khi gửi cảnh báo kèm mã PIN dùng 1 lần về Gmail).`,
       },
       { status: 401, headers: NO_STORE_HEADERS },
     );
+    response.cookies.set(
+      ADMIN_FAIL_STATE_COOKIE_NAME,
+      failOutcome.nextFailStateCookie,
+      buildCookieAttrs(request, 15 * 60),
+    );
+    return response;
   }
 
-  clearFailedAttempts(ipLockKey);
+  if (!failOutcome.emailSent) {
+    const status = failOutcome.throttled ? 429 : 503;
+    const response = NextResponse.json(
+      {
+        authenticated: false,
+        challengeActive: false,
+        error: failOutcome.throttled
+          ? failOutcome.emailError
+          : `Phát hiện 5 lần nhập sai liên tiếp nhưng chưa gửi được cảnh báo kèm mã PIN về Gmail (${failOutcome.emailError}).`,
+      },
+      { status, headers: NO_STORE_HEADERS },
+    );
+    response.cookies.set(
+      ADMIN_FAIL_STATE_COOKIE_NAME,
+      failOutcome.nextFailStateCookie,
+      buildCookieAttrs(request, 15 * 60),
+    );
+    return response;
+  }
 
-  const userAgent = request.headers.get('user-agent');
-  const token = createAdminSessionToken({ userAgent });
   const response = NextResponse.json(
-    { authenticated: true },
-    { status: 200, headers: NO_STORE_HEADERS },
+    {
+      authenticated: false,
+      challengeActive: true,
+      emailSent: true,
+      otpExpiresInSeconds: failOutcome.otpExpiresInSeconds,
+      otpRemainingAttempts: 5,
+      error:
+        'Phát hiện 5 lần nhập sai liên tiếp. Hệ thống đã gửi thông báo cảnh báo kèm mã PIN dùng 1 lần (hiệu lực 5 phút) về Gmail của bạn. Hãy nhập mã PIN đó vào ô trên tại thiết bị này để đăng nhập.',
+    },
+    { status: 401, headers: NO_STORE_HEADERS },
   );
-
-  response.cookies.set(ADMIN_SESSION_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: isHttpsAdminRequest(request),
-    path: '/',
-    maxAge: ADMIN_SESSION_MAX_AGE_SECONDS,
-  });
-
+  response.cookies.set(
+    ADMIN_OTP_COOKIE_NAME,
+    failOutcome.otpCookie,
+    buildCookieAttrs(request, Math.floor(ADMIN_OTP_TTL_MS / 1000)),
+  );
+  response.cookies.set(ADMIN_FAIL_STATE_COOKIE_NAME, '', buildCookieAttrs(request, 0));
   return response;
 }
 

@@ -1,3 +1,4 @@
+import { CustomerTestimonialsSection } from '@/components/gallery/CustomerTestimonialsSection';
 import { DynamicShowcaseHero } from '@/components/gallery/DynamicShowcaseHero';
 import { SelectablePricingGrid } from '@/components/gallery/SelectablePricingGrid';
 import { SiteFooter } from '@/components/gallery/SiteFooter';
@@ -69,18 +70,18 @@ export default async function HomePage() {
           ))}
         </section>
 
-        {/* Khu vực Danh sách mẫu & Bộ lọc phong cách */}
+        {/* Khu vực Danh sách mẫu thiệp cưới */}
         <div id="danh-sach-mau" className="mt-16 scroll-mt-6">
           <SectionHeading
             eyebrow="Bộ sưu tập thiết kế"
             title="Danh sách mẫu thiệp cưới"
             accentText="tuyển chọn"
-            description="Chọn phong cách phù hợp bên dưới để xem thử giao diện thực tế trên điện thoại và gửi yêu cầu thiết kế."
+            description="Chọn mẫu thiệp ưng ý bên dưới để xem thử giao diện thực tế trên điện thoại và gửi yêu cầu thiết kế."
             align="center"
           />
         </div>
 
-        {/* Bộ lọc 1 hàng theo Phong cách & Lưới Card Mockup khung điện thoại */}
+        {/* Lưới Card mẫu thiệp */}
         <TemplateCatalogSection
           templates={templates}
           coupleDisplay={coupleDisplay}
@@ -88,6 +89,9 @@ export default async function HomePage() {
         />
 
         <TemplateShowcaseActions templates={templates} sampleWeddingSlug={sampleSlug} />
+
+        {/* Cảm nhận thực tế từ các cặp cô dâu chú rể */}
+        <CustomerTestimonialsSection />
 
         <section
           id="bang-gia"

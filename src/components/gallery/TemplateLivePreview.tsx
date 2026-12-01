@@ -31,12 +31,6 @@ const STYLE_LABELS: Record<TemplateStyleCategory, string> = {
   minimalist: 'Hiện đại - Tối giản',
 };
 
-const QUICK_HIGHLIGHTS = [
-  'Chỉnh sửa thông tin trực quan, không cần kinh nghiệm thiết kế',
-  'Gửi đường dẫn riêng cho khách qua Zalo, Messenger hoặc mạng xã hội',
-  'Hiển thị sắc nét trên cả điện thoại lẫn máy tính',
-];
-
 const FEATURE_ITEMS = [
   'Phong bì mở thiệp kèm nhạc nền',
   'Cá nhân hóa tên từng khách mời qua đường dẫn',
@@ -423,18 +417,8 @@ export function TemplateLivePreview({
             </p>
           )}
 
-          {/* Khối Dùng mẫu này để */}
-          <div className="mt-5 rounded-2xl border border-site-line bg-site-surface-soft p-4">
-            <p className="text-sm font-semibold text-site-ink">Dùng mẫu này để</p>
-            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-site-muted">
-              {QUICK_HIGHLIGHTS.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-
           {/* Ô thử cá nhân hóa tên khách mời ngay trong khung xem thử */}
-          <div className="mt-4 rounded-2xl border border-site-line bg-site-surface-soft p-4">
+          <div className="mt-5 rounded-2xl border border-site-line bg-site-surface-soft p-4">
             <Field>
               <Label>Thử đổi tên khách mời hiển thị trên thiệp</Label>
               <Input

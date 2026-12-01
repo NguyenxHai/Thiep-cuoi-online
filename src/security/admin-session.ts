@@ -11,7 +11,7 @@ function sha256Hex(value: string): string {
   return crypto.createHash('sha256').update(value, 'utf8').digest('hex');
 }
 
-function timingSafeCompareStrings(a: string, b: string): boolean {
+export function timingSafeCompareStrings(a: string, b: string): boolean {
   const hashA = crypto.createHash('sha256').update(a, 'utf8').digest();
   const hashB = crypto.createHash('sha256').update(b, 'utf8').digest();
   return crypto.timingSafeEqual(hashA, hashB);
@@ -29,11 +29,14 @@ function timingSafeCompareDigests(inputDigestHex: string, targetDigestHex: strin
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-function signPayload(payload: string, secret: string): string {
+export function signAdminPayload(payload: string, secret: string): string {
   return crypto.createHmac('sha256', secret).update(payload).digest('hex');
 }
 
-function computeUserAgentBinding(userAgent: string | null | undefined, secret: string): string {
+export function computeAdminDeviceBinding(
+  userAgent: string | null | undefined,
+  secret: string,
+): string {
   const normalized = (userAgent || 'unknown').trim().toLowerCase().slice(0, 200);
   return crypto.createHmac('sha256', secret).update(`ua:${normalized}`).digest('hex').slice(0, 16);
 }
@@ -79,10 +82,10 @@ export function createAdminSessionToken(
   const nowMs = options.nowMs ?? Date.now();
   const { sessionSecret } = getAdminAccessConfig();
   const expiresAt = nowMs + ADMIN_SESSION_TTL_MS;
-  const uaBinding = computeUserAgentBinding(options.userAgent, sessionSecret);
+  const uaBinding = computeAdminDeviceBinding(options.userAgent, sessionSecret);
   const nonce = crypto.randomBytes(8).toString('hex');
   const payload = `v2.${nowMs}.${expiresAt}.${uaBinding}.${nonce}`;
-  const signature = signPayload(payload, sessionSecret);
+  const signature = signAdminPayload(payload, sessionSecret);
   return `${payload}.${signature}`;
 }
 
@@ -127,13 +130,13 @@ export function verifyAdminSessionToken(
     return false;
   }
 
-  const expectedUaBinding = computeUserAgentBinding(options.userAgent, sessionSecret);
+  const expectedUaBinding = computeAdminDeviceBinding(options.userAgent, sessionSecret);
   if (!timingSafeCompareStrings(uaBinding, expectedUaBinding)) {
     return false;
   }
 
   const payload = `v2.${issuedAt}.${expiresAt}.${uaBinding}.${nonce}`;
-  const expectedSig = signPayload(payload, sessionSecret);
+  const expectedSig = signAdminPayload(payload, sessionSecret);
   return timingSafeCompareStrings(providedSig, expectedSig);
 }
 

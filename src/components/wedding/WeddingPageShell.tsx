@@ -6,7 +6,6 @@ import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import { resolveAllowedBasicSide } from '@/config/pricing-packages';
 import { SITE_CONTACT_INFO } from '@/config/site-contact';
 import { isAdminAuthenticated } from '@/security/admin-session';
-import { verifyTemplatePreviewToken } from '@/security/preview-token';
 import {
   loadRenderedWedding,
   resolveWeddingUnavailableReason,
@@ -24,7 +23,6 @@ export interface WeddingRouteSearchParams {
   name?: string | string[];
   template?: string;
   preview?: string;
-  preview_token?: string;
   embed?: string;
   side?: string | string[];
 }
@@ -104,20 +102,13 @@ export async function buildWeddingPageMetadata(options: {
   const { slug, query, basePath } = options;
   const templateOverride = typeof query.template === 'string' ? query.template : undefined;
   const isPreviewMode = query.preview === '1';
-  const previewToken = typeof query.preview_token === 'string' ? query.preview_token.trim() : '';
   const hasAdminSession = await isAdminAuthenticated();
-  const previewTokenResult =
-    isPreviewMode && templateOverride && previewToken
-      ? verifyTemplatePreviewToken(previewToken, { templateSlug: templateOverride })
-      : null;
 
   const allowDraftTemplatePreview = Boolean(
-    isPreviewMode && templateOverride && (hasAdminSession || previewTokenResult?.valid),
+    isPreviewMode && templateOverride && hasAdminSession,
   );
   const result = await loadRenderedWedding(slug, templateOverride, {
     allowDraftTemplatePreview,
-    expectedDraftTemplateId:
-      !hasAdminSession && previewTokenResult?.valid ? previewTokenResult.templateId : undefined,
   });
 
   if (!result.payload) {
@@ -253,41 +244,14 @@ export async function WeddingPageShell(options: {
   const { slug, query, basePath } = options;
   const templateOverride = typeof query.template === 'string' ? query.template : undefined;
   const isPreviewMode = query.preview === '1';
-  const previewToken = typeof query.preview_token === 'string' ? query.preview_token.trim() : '';
   const hasAdminSession = await isAdminAuthenticated();
-  const previewTokenResult =
-    isPreviewMode && templateOverride && previewToken
-      ? verifyTemplatePreviewToken(previewToken, { templateSlug: templateOverride })
-      : null;
-
-  if (previewToken && !hasAdminSession && (!previewTokenResult || !previewTokenResult.valid)) {
-    return (
-      <main className="flex min-h-[100dvh] items-center justify-center bg-[#FAF8F5] px-4 py-16 text-[#2D2426]">
-        <div className="w-full max-w-md rounded-3xl border border-black/10 bg-white p-8 text-center shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#8C3B4A]">
-            {SITE_CONTACT_INFO.brandName}
-          </p>
-          <h1 className="font-siteSans mt-4 text-2xl font-semibold sm:text-3xl">
-            Liên kết xem thử đã hết hạn
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#2D2426]/75">
-            {previewTokenResult?.reason ||
-              'Mã xem thử bản nháp trên điện thoại chỉ có hiệu lực trong 30 phút cho đúng mẫu được chỉ định.'}{' '}
-            Vui lòng tạo lại mã QR mới trong Xưởng thiết kế.
-          </p>
-        </div>
-      </main>
-    );
-  }
 
   const allowDraftTemplatePreview = Boolean(
-    isPreviewMode && templateOverride && (hasAdminSession || previewTokenResult?.valid),
+    isPreviewMode && templateOverride && hasAdminSession,
   );
 
   const result = await loadRenderedWedding(slug, templateOverride, {
     allowDraftTemplatePreview,
-    expectedDraftTemplateId:
-      !hasAdminSession && previewTokenResult?.valid ? previewTokenResult.templateId : undefined,
   });
 
   if (!result.payload) {

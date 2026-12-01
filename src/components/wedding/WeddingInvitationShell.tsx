@@ -36,7 +36,6 @@ interface WeddingInvitationShellProps {
   preferredSide?: PreferredGuestSide;
   aiConfig?: AiDynamicTemplateConfig | null;
   showEnvelope?: boolean;
-  isStudioPreview?: boolean;
   customEnvelope?: (helpers: {
     primaryEvent: WeddingEventDetail;
     resolvedGuestName: string;
@@ -71,7 +70,6 @@ export function WeddingInvitationShell({
   preferredSide = null,
   aiConfig = null,
   showEnvelope = true,
-  isStudioPreview = false,
   customEnvelope,
   ambientOverlay = null,
   disableDefaultAmbient = false,
@@ -167,26 +165,6 @@ export function WeddingInvitationShell({
           ? 750
           : 650,
   });
-
-  // Lắng nghe sự kiện STUDIO_PAUSE_AUDIO chỉ khi chạy trong chế độ xem trước của Xưởng thiết kế
-  useEffect(() => {
-    if (!isStudioPreview || typeof window === 'undefined') {
-      return undefined;
-    }
-
-    function handleStudioAudioMessage(event: MessageEvent<unknown>) {
-      if (event.origin !== window.location.origin) {
-        return;
-      }
-      const data = event.data as { type?: string } | null;
-      if (data?.type === 'STUDIO_PAUSE_AUDIO') {
-        pauseMusic();
-      }
-    }
-
-    window.addEventListener('message', handleStudioAudioMessage);
-    return () => window.removeEventListener('message', handleStudioAudioMessage);
-  }, [isStudioPreview, pauseMusic]);
 
   // Chỉ cho phép hiệu ứng phần mở đầu bắt đầu chạy sau khi phong bì đã mở (tránh chạy ngầm phía sau lớp phủ)
   const [isIntroReady, setIsIntroReady] = useState(false);

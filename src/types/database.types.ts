@@ -386,6 +386,42 @@ export interface Database {
         };
         Relationships: [];
       };
+      admin_login_challenges: {
+        Row: {
+          id: string;
+          pin_hash: string;
+          ua_binding: string;
+          client_ip: string;
+          failed_attempts: number;
+          max_attempts: number;
+          expires_at: string;
+          consumed_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          pin_hash: string;
+          ua_binding: string;
+          client_ip?: string;
+          failed_attempts?: number;
+          max_attempts?: number;
+          expires_at: string;
+          consumed_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          pin_hash?: string;
+          ua_binding?: string;
+          client_ip?: string;
+          failed_attempts?: number;
+          max_attempts?: number;
+          expires_at?: string;
+          consumed_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

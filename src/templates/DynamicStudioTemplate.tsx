@@ -67,10 +67,6 @@ interface DynamicStudioTemplateProps {
   payload: RenderedWeddingPayload;
   guestName: string;
   preferredSide?: PreferredGuestSide;
-  /** Cờ điều khiển cho Xưởng thiết kế xem nhanh các khối bên dưới mà không bị kẹt màn hình chờ phong bì */
-  bypassSplash?: boolean;
-  /** Bật chế độ lắng nghe sự kiện STUDIO_PAUSE_AUDIO trong khung xem trước Xưởng thiết kế */
-  isStudioPreview?: boolean;
 }
 
 const SECTION_TOC_LABELS: Partial<Record<SectionBlockId, string>> = {
@@ -140,8 +136,6 @@ export function DynamicStudioTemplate({
   payload,
   guestName,
   preferredSide = null,
-  bypassSplash = false,
-  isStudioPreview = false,
 }: DynamicStudioTemplateProps) {
   const {
     wedding,
@@ -156,7 +150,7 @@ export function DynamicStudioTemplate({
 
   const aiConfig = payload.ai_config ?? CLIENT_FALLBACK_AI_CONFIG;
   const sanitizedSvg = payload.ai_sanitized_svg ?? null;
-  const showEnvelope = !bypassSplash && aiConfig.optionalSections.includes('envelope');
+  const showEnvelope = aiConfig.optionalSections.includes('envelope');
 
   const mainBgUrl = resolved_background_assets?.mainBackgroundUrl ?? null;
   const coverLayerUrl = resolved_background_assets?.coverLayerUrl ?? null;
@@ -172,7 +166,6 @@ export function DynamicStudioTemplate({
       preferredSide={preferredSide}
       aiConfig={aiConfig}
       showEnvelope={showEnvelope}
-      isStudioPreview={isStudioPreview}
       ambientOverlay={<AmbientParticleBackdrop effect={aiConfig.ambientEffect} />}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isOpened, isIntroReady }) => {

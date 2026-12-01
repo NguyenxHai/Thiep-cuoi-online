@@ -20,16 +20,6 @@ export interface ContrastCheckResult {
   warnings: ContrastWarning[];
 }
 
-export interface StudioContrastItem {
-  id: 'textPrimary/bgSurface' | 'textPrimary/bgPrimary' | 'accentText/accent' | 'textMuted/bgSurface';
-  label: string;
-  foreground: string;
-  background: string;
-  ratio: number;
-  requiredRatio: number;
-  passed: boolean;
-}
-
 function linearizeSrgbChannel(channel255: number): number {
   const srgb = channel255 / 255;
   return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
@@ -114,56 +104,4 @@ export function evaluateTemplateColorContrast(tokens: SemanticColorTokens): Cont
     },
     warnings,
   };
-}
-
-/**
- * Đánh giá trực tiếp toàn bộ các cặp màu chữ/nền ngay trên trình duyệt cho Xưởng thiết kế,
- * cảnh báo ngay khi bất kỳ cặp màu đọc nào xuống dưới ngưỡng 4.5:1.
- */
-export function evaluateStudioLiveContrast(tokens: SemanticColorTokens): StudioContrastItem[] {
-  const pairs: Array<{
-    id: StudioContrastItem['id'];
-    label: string;
-    foreground: string;
-    background: string;
-    requiredRatio: number;
-  }> = [
-    {
-      id: 'textPrimary/bgSurface',
-      label: 'Chữ chính trên nền thẻ nội dung',
-      foreground: tokens.textPrimary,
-      background: tokens.bgSurface,
-      requiredRatio: 4.5,
-    },
-    {
-      id: 'textPrimary/bgPrimary',
-      label: 'Chữ chính trên nền tổng thể',
-      foreground: tokens.textPrimary,
-      background: tokens.bgPrimary,
-      requiredRatio: 4.5,
-    },
-    {
-      id: 'accentText/accent',
-      label: 'Chữ trên nút bấm màu nhấn',
-      foreground: tokens.accentText,
-      background: tokens.accent,
-      requiredRatio: 4.5,
-    },
-    {
-      id: 'textMuted/bgSurface',
-      label: 'Chữ phụ trên nền thẻ nội dung',
-      foreground: tokens.textMuted,
-      background: tokens.bgSurface,
-      requiredRatio: 4.5,
-    },
-  ];
-
-  return pairs.map((item) => {
-    const ratio = calculateHexContrastRatio(item.foreground, item.background);
-    return {
-      ...item,
-      ratio,
-      passed: ratio >= item.requiredRatio,
-    };
-  });
 }

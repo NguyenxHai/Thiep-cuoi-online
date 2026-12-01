@@ -199,19 +199,6 @@ export {
   validateTemplateMutationGuard,
 } from './services/template-lifecycle.service.js';
 export {
-  autoRemediateTemplateContrast,
-  buildGeminiTemplateResponseSchema,
-  DEFAULT_GEMINI_TIMEOUT_MS,
-  GEMINI_MAX_OUTPUT_TOKENS,
-  GEMINI_TEMPERATURE,
-  generateAiTemplateConfigWithGemini,
-  type GeminiGenerateErrorCode,
-  type GenerateAiTemplateInput,
-  type GenerateAiTemplateOutcome,
-  type GenerateAiTemplateResult,
-  type TemplateBlockDensityPreference,
-} from './services/gemini-template.service.js';
-export {
   fetchWeddingWishesPipeline,
   resolveWeddingIdentifier,
   submitWishPipeline,

@@ -33,17 +33,17 @@ export function MobileNavMenu({ sampleSlug }: MobileNavMenuProps) {
       }
     }
 
-    function handlePointerDown(event: MouseEvent) {
+    function handlePointerDown(event: PointerEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     }
 
     document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('pointerdown', handlePointerDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
     };
   }, [isOpen]);
 
@@ -91,7 +91,7 @@ export function MobileNavMenu({ sampleSlug }: MobileNavMenuProps) {
         <nav
           id={menuId}
           aria-label="Điều hướng điện thoại"
-          className="absolute right-0 top-12 z-40 w-60 rounded-2xl border border-site-line bg-site-surface p-2 text-site-ink shadow-lg"
+          className="absolute right-0 top-14 z-50 w-60 rounded-2xl border border-site-line-strong bg-site-surface/95 p-2 text-site-ink shadow-2xl backdrop-blur-md"
         >
           <ul className="space-y-1">
             <li>

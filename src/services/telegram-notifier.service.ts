@@ -22,7 +22,11 @@ function escapeHtmlText(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function buildHtmlNotificationBody(subject: string, lines: string[]): string {
+function buildHtmlNotificationBody(
+  subject: string,
+  lines: string[],
+  highlightBox?: { label: string; code: string; note?: string },
+): string {
   const rowsHtml = lines
     .map(
       (line) =>
@@ -30,10 +34,23 @@ function buildHtmlNotificationBody(subject: string, lines: string[]): string {
     )
     .join('');
 
+  const highlightHtml = highlightBox
+    ? [
+        '<div style="margin: 16px 0; padding: 14px 16px; border: 1px solid #d9b6bd; border-radius: 10px; background: #fdf6f7; text-align: center;">',
+        `<p style="margin: 0 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #8C3B4A;">${escapeHtmlText(highlightBox.label)}</p>`,
+        `<p style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #2D2426;">${escapeHtmlText(highlightBox.code)}</p>`,
+        highlightBox.note
+          ? `<p style="margin: 8px 0 0; font-size: 12px; color: #6b5a5d;">${escapeHtmlText(highlightBox.note)}</p>`
+          : '',
+        '</div>',
+      ].join('')
+    : '';
+
   return [
     '<div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 20px; border: 1px solid #eadfe1; border-radius: 14px; background: #fffdfd;">',
     `<h2 style="margin: 0 0 14px; font-size: 18px; color: #8C3B4A;">${escapeHtmlText(subject)}</h2>`,
     rowsHtml,
+    highlightHtml,
     '<hr style="margin: 16px 0; border: none; border-top: 1px solid #eee;" />',
     '<p style="margin: 0; font-size: 12px; color: #7a6b6e;">Thông báo tự động từ hệ thống Thiệp Cưới Trực Tuyến.</p>',
     '</div>',
@@ -43,6 +60,7 @@ function buildHtmlNotificationBody(subject: string, lines: string[]): string {
 async function sendGmailNotification(
   subject: string,
   lines: string[],
+  highlightBox?: { label: string; code: string; note?: string },
 ): Promise<TelegramNotifyResult> {
   const gmailEnv = getGmailNotifierEnv();
   if (!gmailEnv) {
@@ -69,7 +87,7 @@ async function sendGmailNotification(
       to: gmailEnv.receiverEmail,
       subject,
       text: lines.join('\n'),
-      html: buildHtmlNotificationBody(subject, lines),
+      html: buildHtmlNotificationBody(subject, lines, highlightBox),
     });
 
     return { sent: true };
@@ -190,4 +208,44 @@ export async function sendTelegramSystemAlert(
     `Chi tiết: ${details}`,
     `Thời điểm: ${timestamp}`,
   ]);
+}
+
+export interface SendAdminOtpAlertInput {
+  otpPin: string;
+  expiresMinutes: number;
+  clientIp: string;
+  userAgent: string;
+  attemptCount: number;
+  nowMs?: number;
+}
+
+/**
+ * Gửi thư cảnh báo khẩn về Gmail khi phát hiện nhập sai mật khẩu quản trị nhiều lần liên tiếp,
+ * kèm mã PIN dùng 1 lần (chỉ có hiệu lực trên đúng thiết bị đang thử đăng nhập trong 5 phút).
+ */
+export async function sendAdminUnauthorizedAccessOtpEmail(
+  input: SendAdminOtpAlertInput,
+): Promise<TelegramNotifyResult> {
+  const timestampMs = input.nowMs ?? Date.now();
+  const timestamp = new Date(timestampMs).toLocaleString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+  });
+  const shortDevice = input.userAgent.trim().slice(0, 140) || 'Không rõ trình duyệt';
+
+  const subject = '[CẢNH BÁO] Phát hiện cố tình truy cập quản trị - Mã PIN dùng 1 lần';
+  const lines = [
+    `Cảnh báo bảo mật: Có người vừa nhập sai mật khẩu đăng nhập hệ thống quản trị ${input.attemptCount} lần liên tiếp.`,
+    `Thời điểm phát hiện: ${timestamp} (Giờ Việt Nam)`,
+    `Địa chỉ mạng: ${input.clientIp}`,
+    `Thiết bị đang thử đăng nhập: ${shortDevice}`,
+    `Mã PIN dùng 1 lần (hiệu lực ${input.expiresMinutes} phút cho đúng thiết bị này): ${input.otpPin}`,
+    'Nếu chính bạn đang đăng nhập tại thiết bị đó, hãy nhập mã PIN gồm 6 chữ số ở trên để truy cập ngay.',
+    'Nếu không phải bạn, hãy bỏ qua thư này, không chia sẻ mã PIN cho bất kỳ ai và kiểm tra lại mật khẩu quản trị.',
+  ];
+
+  return sendGmailNotification(subject, lines, {
+    label: `Mã PIN đăng nhập dùng 1 lần (hiệu lực ${input.expiresMinutes} phút)`,
+    code: input.otpPin,
+    note: 'Chỉ áp dụng 1 lần duy nhất tại chính thiết bị vừa thực hiện đăng nhập.',
+  });
 }

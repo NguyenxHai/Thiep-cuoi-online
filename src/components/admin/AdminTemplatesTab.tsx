@@ -4,7 +4,6 @@ import { useState, type FormEvent } from 'react';
 import {
   Badge,
   Button,
-  ButtonLink,
   Card,
   Field,
   Input,
@@ -322,14 +321,6 @@ export function AdminTemplatesTab({
                         ? 'Bản nháp'
                         : 'Đã lưu trữ'}
                   </Badge>
-
-                  <ButtonLink
-                    href={`/admin/studio?id=${encodeURIComponent(tpl.id)}`}
-                    variant="secondary"
-                    size="sm"
-                  >
-                    {tpl.status === 'draft' ? 'Sửa trong xưởng' : 'Nhân bản ở xưởng'}
-                  </ButtonLink>
 
                   <Button
                     variant="secondary"

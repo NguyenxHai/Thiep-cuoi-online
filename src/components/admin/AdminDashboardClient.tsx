@@ -152,9 +152,6 @@ export function AdminDashboardClient({
           <ButtonLink href="/admin/music" variant="secondary" size="md">
             Kho nhạc dùng chung
           </ButtonLink>
-          <ButtonLink href="/admin/studio" variant="primary" size="md">
-            Mở xưởng tạo mẫu mới
-          </ButtonLink>
         </div>
       </Card>
 

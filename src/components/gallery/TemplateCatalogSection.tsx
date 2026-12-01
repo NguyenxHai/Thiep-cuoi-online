@@ -6,21 +6,6 @@ import { Notice } from '@/components/ui';
 import type { TemplateStyleCategory, TemplateSummary } from '@/types/template.types';
 import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
 
-type StyleFilterKey = 'all' | 'modern' | 'traditional' | 'chibi' | 'minimalist';
-
-interface StyleFilterTab {
-  key: StyleFilterKey;
-  label: string;
-}
-
-const STYLE_FILTER_TABS: StyleFilterTab[] = [
-  { key: 'all', label: 'Tất cả' },
-  { key: 'modern', label: 'Hiện đại' },
-  { key: 'minimalist', label: 'Tối giản' },
-  { key: 'traditional', label: 'Truyền thống' },
-  { key: 'chibi', label: 'Chibi' },
-];
-
 const STYLE_CATEGORY_LABELS: Record<TemplateStyleCategory, string> = {
   modern: 'Hiện đại',
   traditional: 'Truyền thống',
@@ -78,14 +63,13 @@ const INITIAL_DISPLAY_LIMIT = 10;
 const BATCH_LOAD_COUNT = 10;
 
 /**
- * Bộ lọc một hàng theo phong cách và lưới thẻ hiển thị trọn vẹn nền thiệp cưới.
- * Mặc định hiển thị 10-15 mẫu kèm nút "Xem thêm" để mở rộng thêm mẫu.
+ * Lưới thẻ hiển thị trọn vẹn nền thiệp cưới.
+ * Mặc định hiển thị 10 mẫu kèm nút "Xem thêm" để mở rộng thêm mẫu.
  * Khi chạm vào (touch) hoặc rê chuột (hover), thẻ sẽ mở lớp hiển thị thông tin thiệp chi tiết.
  */
 export function TemplateCatalogSection({
   templates,
 }: TemplateCatalogSectionProps) {
-  const [activeFilter, setActiveFilter] = useState<StyleFilterKey>('all');
   const [visibleCount, setVisibleCount] = useState<number>(INITIAL_DISPLAY_LIMIT);
   const [touchedId, setTouchedId] = useState<string | null>(null);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
@@ -108,65 +92,23 @@ export function TemplateCatalogSection({
     return () => document.removeEventListener('pointerdown', handleGlobalPointerDown);
   }, [touchedId]);
 
-  function handleFilterSelect(key: StyleFilterKey) {
-    setActiveFilter(key);
-    setVisibleCount(INITIAL_DISPLAY_LIMIT);
-  }
-
   function handleLoadMore() {
     setVisibleCount((prev) => prev + BATCH_LOAD_COUNT);
   }
 
-  const filteredTemplates = templates.filter((tpl) => {
-    if (activeFilter === 'all') {
-      return true;
-    }
-    if (activeFilter === 'modern') {
-      // Nhóm Hiện đại hiển thị các mẫu Hiện đại và Tối giản để kho mẫu luôn phong phú
-      return tpl.style_category === 'modern' || tpl.style_category === 'minimalist';
-    }
-    return tpl.style_category === activeFilter;
-  });
-
-  const displayedTemplates = filteredTemplates.slice(0, visibleCount);
-  const hasMoreTemplates = filteredTemplates.length > visibleCount;
+  const displayedTemplates = templates.slice(0, visibleCount);
+  const hasMoreTemplates = templates.length > visibleCount;
 
   return (
-    <section className="mt-8 sm:mt-10">
-      {/* Bộ lọc rút gọn chỉ gồm 1 hàng nút bấm theo Phong cách */}
-      <div
-        role="group"
-        aria-label="Lọc mẫu theo phong cách"
-        className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center sm:gap-2.5"
-      >
-        {STYLE_FILTER_TABS.map((tab) => {
-          const isSelected = activeFilter === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => handleFilterSelect(tab.key)}
-              aria-pressed={isSelected}
-              className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg ${
-                isSelected
-                  ? 'bg-site-accent text-site-on-accent'
-                  : 'border border-site-line-strong bg-site-surface text-site-ink hover:bg-site-surface-soft'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
-
+    <section className="mt-4 sm:mt-5">
       {/* Dòng ghi chú tinh tế phía trên lưới mẫu */}
-      <p className="mt-3.5 text-center text-xs text-site-muted sm:text-sm">
+      <p className="text-center text-xs text-site-muted sm:text-sm">
         Bạn có thể đổi mẫu bất cứ lúc nào khi chỉnh sửa
       </p>
 
-      {filteredTemplates.length === 0 ? (
+      {templates.length === 0 ? (
         <Notice variant="info" className="mt-8 text-center">
-          Hiện chưa có mẫu thiệp thuộc phong cách này. Bạn vui lòng chọn nhóm khác để xem thêm.
+          Hiện chưa có mẫu thiệp nào đang hiển thị.
         </Notice>
       ) : (
         <>

@@ -16,14 +16,12 @@ const FOCUS_RING =
 /**
  * Khung giao diện quản trị chung (Sidebar + Header) chỉ áp dụng cho nhóm tuyến (panel):
  * - /admin: Bảng điều khiển tổng quan
- * - /admin/studio: Xưởng tạo mẫu thiệp
- * Tuyệt đối tách biệt khỏi tuyến xem trước /admin/studio/preview.
+ * - /admin/music: Kho nhạc dùng chung
  */
 export function AdminPanelShell({ children }: AdminPanelShellProps) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const isStudioRoute = pathname?.startsWith('/admin/studio');
   const isMusicRoute = pathname?.startsWith('/admin/music');
   const isDashboardRoute = pathname === '/admin';
 
@@ -79,16 +77,6 @@ export function AdminPanelShell({ children }: AdminPanelShellProps) {
               Bảng điều khiển chính
             </Link>
             <Link
-              href="/admin/studio"
-              className={`inline-flex min-h-[44px] items-center rounded-xl px-4 text-sm font-semibold transition ${FOCUS_RING} ${
-                isStudioRoute
-                  ? 'bg-site-accent text-site-on-accent'
-                  : 'text-site-ink hover:bg-site-surface-soft hover:text-site-accent-text'
-              }`}
-            >
-              Xưởng tạo mẫu thiệp
-            </Link>
-            <Link
               href="/admin/music"
               className={`inline-flex min-h-[44px] items-center rounded-xl px-4 text-sm font-semibold transition ${FOCUS_RING} ${
                 isMusicRoute
@@ -122,11 +110,9 @@ export function AdminPanelShell({ children }: AdminPanelShellProps) {
         <div className="min-w-0 flex-1">
           <header className="hidden items-center justify-between border-b border-site-line bg-site-surface px-6 py-3.5 lg:flex">
             <p className="text-sm font-medium text-site-muted">
-              {isStudioRoute
-                ? 'Xưởng thiết kế mẫu thiệp và xem trước trực tiếp'
-                : isMusicRoute
-                  ? 'Quản lý kho nhạc cưới dùng chung, nghe thử và chọn đoạn bắt đầu'
-                  : 'Quản lý thiệp cưới, kho mẫu, bảng giá và yêu cầu khách hàng'}
+              {isMusicRoute
+                ? 'Quản lý kho nhạc cưới dùng chung, nghe thử và chọn đoạn bắt đầu'
+                : 'Quản lý thiệp cưới, kho mẫu, bảng giá và yêu cầu khách hàng'}
             </p>
             <div className="flex items-center gap-3">
               {isMusicRoute ? (
@@ -138,13 +124,6 @@ export function AdminPanelShell({ children }: AdminPanelShellProps) {
                   Kho nhạc dùng chung
                 </ButtonLink>
               )}
-              <ButtonLink
-                href={isStudioRoute ? '/admin' : '/admin/studio'}
-                variant="secondary"
-                size="sm"
-              >
-                {isStudioRoute ? 'Về bảng điều khiển' : 'Mở xưởng tạo mẫu'}
-              </ButtonLink>
             </div>
           </header>
 

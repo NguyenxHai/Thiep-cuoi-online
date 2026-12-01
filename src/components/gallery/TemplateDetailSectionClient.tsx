@@ -102,7 +102,6 @@ export function TemplateDetailSectionClient({
           <SectionHeading
             id="preview-section-heading"
             title="Xem thử thiệp"
-            description="Thử nhập tên khách mời và trải nghiệm trực tiếp giao diện mẫu thiệp."
           />
         </div>
 
