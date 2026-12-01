@@ -94,6 +94,7 @@ export function TemplateLivePreview({
   }
 
   const liveDemoUrl = `/${sampleWeddingSlug}?${queryParams.toString()}`;
+  const iframeDemoUrl = `${liveDemoUrl}&embed=1`;
   const primaryColor = template.default_config.primary_color ?? '#8C3B4A';
   const templateCode = getTemplateDisplayCode(template.slug, template.sort_order);
   const previewThumbUrl =
@@ -341,7 +342,7 @@ export function TemplateLivePreview({
             <Badge variant="neutral">Mã mẫu {templateCode}</Badge>
           </div>
 
-          <h2 className="font-serifEditorial text-balance mt-2 text-2xl font-semibold text-site-ink md:text-3xl">
+          <h2 className="font-siteSans text-balance mt-2 text-2xl font-semibold text-site-ink md:text-3xl">
             {template.name}
           </h2>
 
@@ -522,7 +523,7 @@ export function TemplateLivePreview({
 
         {/* Danh sách tính năng tích hợp đầy đủ trên mẫu */}
         <Card variant="surface" className="rounded-3xl p-5 sm:p-7">
-          <h3 className="font-serifEditorial text-lg font-semibold text-site-ink md:text-xl">
+          <h3 className="font-siteSans text-lg font-semibold text-site-ink md:text-xl">
             Trọn bộ tính năng có sẵn trong mẫu
           </h3>
           <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-site-muted">
@@ -541,7 +542,7 @@ export function TemplateLivePreview({
           loadingLabel="Đang tải thiệp..."
         >
           <iframe
-            src={liveDemoUrl}
+            src={iframeDemoUrl}
             title={`Xem thử mẫu thiệp ${template.name}`}
             onLoad={() => setIsIframeLoaded(true)}
             className="h-full w-full border-0 bg-white"

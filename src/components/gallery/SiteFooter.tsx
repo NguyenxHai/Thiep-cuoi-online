@@ -44,7 +44,7 @@ export function SiteFooter({
                   className="h-11 w-11 shrink-0 rounded-full object-cover shadow-sm ring-1 ring-gold-400/40"
                 />
                 <div>
-                  <h2 className="font-serifEditorial text-xl font-semibold text-site-ink">
+                  <h2 className="font-siteSans text-xl font-semibold text-site-ink">
                     {SITE_CONTACT_INFO.brandName}
                   </h2>
                   <p className="text-xs text-site-muted">Thiệp cưới trực tuyến</p>

@@ -153,6 +153,7 @@ export function AdminCreateWeddingTab({
           bride_venue_name: draft.brideVenueName,
           bride_address: draft.brideAddress,
           bride_map_url: draft.brideMapUrl,
+          basic_invite_side: selectedPackageType === 'basic' ? draft.basicInviteSide : null,
           music_title: draft.musicConfig.title,
           music_url: draft.musicConfig.url ?? '',
           music_config: draft.musicConfig,
@@ -160,9 +161,11 @@ export function AdminCreateWeddingTab({
           groom_bank_name: draft.groomBankName,
           groom_account_number: draft.groomAccountNumber,
           groom_account_holder: draft.groomAccountHolder,
+          groom_qr_url: draft.groomQrUrl.trim() || undefined,
           bride_bank_name: draft.brideBankName,
           bride_account_number: draft.brideAccountNumber,
           bride_account_holder: draft.brideAccountHolder,
+          bride_qr_url: draft.brideQrUrl.trim() || undefined,
           og_image_url: draft.ogImageUrl.trim() || null,
           album_urls: draft.albumPhotos,
           custom_design_idea: draft.customDesignIdea.trim() || null,
@@ -210,7 +213,7 @@ export function AdminCreateWeddingTab({
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const fullUrl = `${origin}${outcome.wedding_url}`;
     const portalUrl = `${origin}/quan-ly/${outcome.slug}`;
-    const text = `Link thiệp cưới của bạn: ${fullUrl}\nLink tự chỉnh sửa & xem khách tham dự: ${portalUrl}\nMã PIN bảo mật quản lý (6 số): ${outcome.passcode}`;
+    const text = `Liên kết thiệp cưới của bạn: ${fullUrl}\nCổng tạo lời mời cá nhân hóa & theo dõi khách tham dự: ${portalUrl}\nMã PIN bảo mật (6 số): ${outcome.passcode}`;
     const ok = await copyTextToClipboard(text);
     if (ok) {
       setCopiedHandover(true);
@@ -224,7 +227,7 @@ export function AdminCreateWeddingTab({
       className="space-y-8 rounded-3xl border border-site-line bg-site-surface p-5 shadow-sm sm:p-8"
     >
       <div className="border-b border-site-line pb-4">
-        <h2 className="font-serifEditorial text-xl font-semibold text-site-ink sm:text-2xl">
+        <h2 className="font-siteSans text-xl font-semibold text-site-ink sm:text-2xl">
           Khởi tạo &amp; xuất bản thiệp cưới mới
         </h2>
         <p className="mt-1 text-sm text-site-muted">
@@ -314,14 +317,58 @@ export function AdminCreateWeddingTab({
         </Field>
       </div>
 
-      {/* Thông tin khách hàng (bắt buộc tối thiểu để xuất bản nhanh) */}
+      {/* Nhánh xuất liên kết mời theo gói dịch vụ */}
+      {selectedPackageType === 'basic' ? (
+        <Card variant="soft" className="space-y-3 border border-site-line">
+          <div>
+            <h3 className="text-sm font-semibold text-site-accent-text">
+              Nhánh xuất liên kết mời (Gói Cơ bản chỉ chọn 1 bên)
+            </h3>
+            <p className="mt-0.5 text-sm text-site-muted">
+              Khách hàng dùng Gói Cơ bản chỉ được tạo liên kết mời cá nhân hóa cho duy nhất một bên gia đình đã chọn. Thiệp công khai vẫn hiển thị đầy đủ thông tin hai họ.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {([
+              { value: 'groom' as const, label: 'Khách Nhà Trai' },
+              { value: 'bride' as const, label: 'Khách Nhà Gái' },
+            ]).map((option) => {
+              const active = draft.basicInviteSide === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => patchDraft({ basicInviteSide: option.value })}
+                  aria-pressed={active}
+                  className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
+                    active
+                      ? 'bg-site-accent text-white shadow-sm'
+                      : 'border border-site-line bg-site-surface text-site-ink hover:border-site-accent/50'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+      ) : (
+        <div className="rounded-2xl border border-site-line bg-site-surface-soft/70 px-4 py-3 text-sm text-site-muted">
+          <strong className="text-site-ink">{selectedPackageSpec?.name ?? 'Gói đã chọn'}:</strong>{' '}
+          Mở khóa xuất liên kết mời cá nhân hóa cho cả{' '}
+          <strong className="text-site-ink">Khách Nhà Trai</strong> và{' '}
+          <strong className="text-site-ink">Khách Nhà Gái</strong> trong trang quản lý khách hàng.
+        </div>
+      )}
+
+      {/* Thông tin khách hàng (bắt buộc) */}
       <Card variant="soft" className="border border-site-line">
         <div className="mb-3">
           <h3 className="text-sm font-semibold text-site-accent-text">
-            Thông tin khách hàng (Chỉ cần mục này để xuất bản ngay)
+            Thông tin khách hàng (Bắt buộc)
           </h3>
           <p className="mt-0.5 text-sm text-site-muted">
-            Sau khi xuất bản, bạn gửi liên kết quản lý và mã PIN 6 số để khách tự điền đầy đủ thông tin cưới.
+            Sau khi xuất bản thiệp hoàn chỉnh, bạn gửi liên kết thiệp, cổng tạo lời mời cá nhân hóa và mã PIN 6 số cho khách.
           </p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">

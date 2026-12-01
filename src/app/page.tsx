@@ -1,16 +1,9 @@
 import { DynamicShowcaseHero } from '@/components/gallery/DynamicShowcaseHero';
+import { SelectablePricingGrid } from '@/components/gallery/SelectablePricingGrid';
 import { SiteFooter } from '@/components/gallery/SiteFooter';
 import { TemplateCatalogSection } from '@/components/gallery/TemplateCatalogSection';
 import { TemplateShowcaseActions } from '@/components/gallery/TemplateShowcaseActions';
-import { SmoothScrollLink } from '@/components/shared/SmoothScrollLink';
-import {
-  Badge,
-  ButtonLink,
-  Card,
-  PriceTag,
-  SectionHeading,
-  buildButtonClasses,
-} from '@/components/ui';
+import { Card, SectionHeading } from '@/components/ui';
 import { getZaloConsultUrl } from '@/config/env';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
 import {
@@ -64,11 +57,11 @@ export default async function HomePage() {
             <Card key={item.title} variant="surface">
               <span
                 aria-hidden="true"
-                className="font-serifClassic block text-3xl font-light italic leading-none text-site-accent-text/85"
+                className="font-siteSans block text-3xl font-semibold leading-none text-site-accent-text/85 tabular-nums"
               >
                 0{idx + 1}
               </span>
-              <h2 className="font-serifClassic mt-3 text-lg font-normal text-site-ink md:text-xl">
+              <h2 className="font-siteSans mt-3 text-lg font-semibold text-site-ink md:text-xl">
                 {item.title}
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-site-muted">{item.detail}</p>
@@ -112,81 +105,12 @@ export default async function HomePage() {
             align="center"
           />
 
-          <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-6">
-            {pricingPackages.map((pkg) => {
-              const isVip = pkg.code === 'vip' || pkg.name.toLowerCase().includes('premium');
-              const isPremium = pkg.code === 'premium';
-              return (
-                <Card
-                  key={pkg.code}
-                  variant={isVip ? 'highlight' : 'surface'}
-                  className={`flex flex-col justify-between ${
-                    isVip ? 'bg-gradient-to-b from-site-accent-soft/45 to-site-surface md:-translate-y-1' : ''
-                  }`.trim()}
-                >
-                  <div>
-                    {isVip && (
-                      <Badge variant="accent" className="mb-3">
-                        Theo ý tưởng riêng + Video
-                      </Badge>
-                    )}
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="font-serifEditorial text-lg font-semibold text-site-ink md:text-xl">
-                        {pkg.name}
-                      </h3>
-                      <PriceTag
-                        priceText={pkg.price_display}
-                        size="md"
-                        className="text-site-accent-text"
-                      />
-                    </div>
-                    <p className="mt-2 text-sm leading-relaxed text-site-muted">{pkg.summary}</p>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <Badge variant="neutral">{pkg.photo_limit_label}</Badge>
-                      <Badge variant="accent">{pkg.retention_label}</Badge>
-                      {pkg.allow_video && <Badge variant="accent">Kèm 1 video dưới 30s</Badge>}
-                    </div>
-
-                    <ul className="mt-5 list-disc space-y-2 pl-5 text-sm leading-relaxed text-site-muted">
-                      {pkg.highlights.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mt-6 space-y-2 border-t border-site-line pt-4">
-                    {isVip ? (
-                      <ButtonLink
-                        href={getZaloConsultUrl()}
-                        variant="primary"
-                        size="md"
-                        fullWidth
-                      >
-                        Liên hệ
-                      </ButtonLink>
-                    ) : (
-                      <>
-                        <SmoothScrollLink
-                          href="#danh-sach-mau"
-                          className={buildButtonClasses({
-                            variant: isPremium ? 'primary' : 'secondary',
-                            size: 'md',
-                            fullWidth: true,
-                          })}
-                        >
-                          Chọn mẫu thiệp
-                        </SmoothScrollLink>
-                        <ButtonLink href={`/${sampleSlug}`} variant="ghost" size="md" fullWidth>
-                          Xem thiệp mẫu
-                        </ButtonLink>
-                      </>
-                    )}
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
+          <SelectablePricingGrid
+            pricingPackages={pricingPackages}
+            zaloUrl={getZaloConsultUrl()}
+            mode="home"
+            sampleSlug={sampleSlug}
+          />
         </section>
       </div>
 

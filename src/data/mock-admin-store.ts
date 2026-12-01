@@ -311,23 +311,92 @@ export function toggleMockWeddingActive(id: string, isActive: boolean): WeddingR
   return target;
 }
 
+export function deleteMockWedding(id: string): WeddingRecord | null {
+  const state = getAdminRuntimeState();
+  const idx = state.weddings.findIndex((w) => w.id === id);
+  if (idx === -1) {
+    return null;
+  }
+  const [removed] = state.weddings.splice(idx, 1);
+  return removed ?? null;
+}
+
 export function updateMockWeddingForAdmin(
   id: string,
-  patch: Partial<Pick<WeddingRecord, 'is_active' | 'package_type' | 'custom_config' | 'expires_at'>>,
+  patch: Partial<
+    Pick<
+      WeddingRecord,
+      | 'template_id'
+      | 'template_config_snapshot'
+      | 'is_active'
+      | 'package_type'
+      | 'expires_at'
+      | 'groom_info'
+      | 'bride_info'
+      | 'groom_event'
+      | 'bride_event'
+      | 'cover_image_url'
+      | 'og_image_url'
+      | 'album_urls'
+      | 'music_url'
+      | 'music_title'
+      | 'bank_info'
+      | 'custom_config'
+    >
+  >,
 ): WeddingRecord | null {
   const target = getAdminRuntimeState().weddings.find((w) => w.id === id);
   if (!target) {
     return null;
   }
+  if (patch.template_id !== undefined) {
+    target.template_id = patch.template_id;
+  }
+  if (patch.template_config_snapshot !== undefined) {
+    target.template_config_snapshot = patch.template_config_snapshot;
+  }
   if (patch.is_active !== undefined) {
     target.is_active = patch.is_active;
   }
   if (patch.package_type !== undefined) {
+    const packageChanged = patch.package_type !== target.package_type;
     target.package_type = patch.package_type;
-    target.expires_at = calculatePackageExpiresAt(patch.package_type);
+    if (packageChanged) {
+      target.expires_at = calculatePackageExpiresAt(patch.package_type);
+    }
   }
   if (patch.expires_at !== undefined) {
     target.expires_at = patch.expires_at;
+  }
+  if (patch.groom_info !== undefined) {
+    target.groom_info = patch.groom_info;
+  }
+  if (patch.bride_info !== undefined) {
+    target.bride_info = patch.bride_info;
+  }
+  if (patch.groom_event !== undefined) {
+    target.groom_event = patch.groom_event;
+  }
+  if (patch.bride_event !== undefined) {
+    target.bride_event = patch.bride_event;
+  }
+  if (patch.cover_image_url !== undefined) {
+    target.cover_image_url = patch.cover_image_url;
+  }
+  if (patch.og_image_url !== undefined) {
+    target.og_image_url = patch.og_image_url;
+  }
+  if (patch.album_urls !== undefined) {
+    target.album_urls = patch.album_urls;
+  }
+  if (patch.music_url !== undefined) {
+    target.music_url = patch.music_url;
+  }
+  if (patch.music_title !== undefined) {
+    target.music_title = patch.music_title;
+  }
+  if (patch.bank_info !== undefined) {
+    target.bank_info = patch.bank_info;
   }
   if (patch.custom_config !== undefined) {
     target.custom_config = patch.custom_config;

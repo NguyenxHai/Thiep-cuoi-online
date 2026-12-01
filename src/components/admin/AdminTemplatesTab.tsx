@@ -159,7 +159,7 @@ export function AdminTemplatesTab({
         className="space-y-5 rounded-3xl border border-site-line bg-site-surface p-5 shadow-sm sm:p-8"
       >
         <div>
-          <h2 className="font-serifEditorial text-xl font-semibold text-site-ink">
+          <h2 className="font-siteSans text-xl font-semibold text-site-ink">
             Khai báo thông tin mẫu đã thiết kế
           </h2>
           <p className="mt-1 text-sm text-site-muted">

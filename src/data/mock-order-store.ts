@@ -44,3 +44,16 @@ export function markMockOrderTelegramNotified(orderId: string): void {
 export function listMockOrders(): OrderRecord[] {
   return [...getOrderRuntimeState().orders];
 }
+
+/**
+ * Xóa một yêu cầu đặt thiệp khỏi kho tạm cục bộ.
+ */
+export function deleteMockOrder(orderId: string): boolean {
+  const state = getOrderRuntimeState();
+  const index = state.orders.findIndex((item) => item.id === orderId);
+  if (index === -1) {
+    return false;
+  }
+  state.orders.splice(index, 1);
+  return true;
+}

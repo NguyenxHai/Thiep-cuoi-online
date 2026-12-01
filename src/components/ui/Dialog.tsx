@@ -116,7 +116,7 @@ export function Dialog({
           <div className="min-w-0">
             <h2
               id={titleId}
-              className="font-serifEditorial text-balance text-xl font-bold leading-snug text-site-ink"
+              className="font-siteSans text-balance text-xl font-semibold leading-snug text-site-ink"
             >
               {title}
             </h2>

@@ -64,7 +64,7 @@ export function StudioDeclarationSection({
 }: StudioDeclarationSectionProps) {
   return (
     <Card as="section" className="space-y-4">
-      <h2 className="font-serifEditorial text-lg font-semibold text-site-ink">
+      <h2 className="font-siteSans text-lg font-semibold text-site-ink">
         1. Thông Tin Khai Báo Cửa Hàng
       </h2>
       <div className="grid gap-4 sm:grid-cols-2">

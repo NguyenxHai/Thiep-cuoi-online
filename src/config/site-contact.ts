@@ -3,7 +3,7 @@
  */
 export const SITE_CONTACT_INFO = {
   brandName: 'Chạm Studio - Thiệp Cưới Online',
-  tagline: 'Thiết kế thiệp cưới trực tuyến có nhạc nền và mã QR mừng cưới.',
+  tagline: 'Kết nối yêu thương, trao đi lời mời trọn vẹn.',
   phoneDisplay: '0823 826 388',
   phoneHref: 'tel:0823826388',
   zaloDisplay: '0823 826 388 (Zalo tư vấn 24/7)',

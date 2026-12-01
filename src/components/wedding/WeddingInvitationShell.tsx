@@ -2,7 +2,10 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AnimationProfileProvider } from '@/components/shared/ScrollReveal';
-import { resolveEffectiveWeddingPackageType } from '@/config/pricing-packages';
+import {
+  resolveAllowedBasicSide,
+  resolveEffectiveWeddingPackageType,
+} from '@/config/pricing-packages';
 import {
   getFontPairVariableClasses,
   getStaticTemplateFontVariableClasses,
@@ -76,18 +79,25 @@ export function WeddingInvitationShell({
   children,
 }: WeddingInvitationShellProps) {
   const { wedding, template, theme, sections } = payload;
+  const lockedBasicSide = resolveAllowedBasicSide(wedding.package_type, wedding.custom_config);
   const resolvedGuestName = useGuestPersonalization(guestName);
-  const [resolvedSide, setResolvedSide] = useState<PreferredGuestSide>(preferredSide);
+  const [resolvedSide, setResolvedSide] = useState<PreferredGuestSide>(
+    lockedBasicSide ?? preferredSide,
+  );
   const [isTypingOrKeyboardOpen, setIsTypingOrKeyboardOpen] = useState(false);
 
   useEffect(() => {
+    if (lockedBasicSide) {
+      setResolvedSide(lockedBasicSide);
+      return;
+    }
     if (typeof window !== 'undefined' && window.location.search) {
       const sideFromUrl = parseGuestSideFromSearchString(window.location.search);
       if (sideFromUrl) {
         setResolvedSide(sideFromUrl);
       }
     }
-  }, []);
+  }, [lockedBasicSide]);
 
   // Ẩn nút nổi điều khiển nhạc khi bàn phím ảo trên Android / iOS mở ra để tránh che ô nhập liệu RSVP
   useEffect(() => {

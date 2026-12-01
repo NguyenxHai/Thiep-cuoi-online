@@ -83,13 +83,35 @@ export function MusicLibrarySelector({
   }, []);
 
   const includeTrackId = value.mode === 'library' && value.trackId ? value.trackId : '';
+  const hasLoadedCatalogRef = useRef(false);
+  const lastFetchedIncludeIdRef = useRef<string | null>(null);
+  const tracksRef = useRef<AdminMusicTrackItem[]>([]);
+  const archivedTrackRef = useRef<AdminMusicTrackItem | null>(null);
+  tracksRef.current = tracks;
+  archivedTrackRef.current = archivedSelectedTrack;
 
   useEffect(() => {
+    const alreadyLoaded = hasLoadedCatalogRef.current;
+    const existsInLoadedList =
+      Boolean(includeTrackId) &&
+      (tracksRef.current.some((item) => item.id === includeTrackId) ||
+        archivedTrackRef.current?.id === includeTrackId);
+
+    if (
+      alreadyLoaded &&
+      (!includeTrackId || existsInLoadedList || lastFetchedIncludeIdRef.current === includeTrackId)
+    ) {
+      return undefined;
+    }
+
+    lastFetchedIncludeIdRef.current = includeTrackId;
     const controller = new AbortController();
     let ignore = false;
 
     async function loadMusicCatalog() {
-      setIsLoadingLibrary(true);
+      if (!alreadyLoaded) {
+        setIsLoadingLibrary(true);
+      }
       setLibraryError(null);
       try {
         const params = new URLSearchParams();
@@ -107,6 +129,7 @@ export function MusicLibrarySelector({
           setLibraryError(body.error || 'Không tải được danh sách kho nhạc.');
           return;
         }
+        hasLoadedCatalogRef.current = true;
         setTracks(body.tracks ?? []);
         setArchivedSelectedTrack(body.archived_selected ?? null);
       } catch {

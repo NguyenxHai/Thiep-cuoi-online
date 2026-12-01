@@ -12,11 +12,14 @@ import {
   Textarea,
 } from '@/components/ui';
 import { copyTextToClipboard } from '@/utils/clipboard';
+import type { PricingPackageType } from '@/config/pricing-packages';
 
 type InviteSideOption = 'trai' | 'gai';
 
 interface PersonalizedInviteGeneratorProps {
   slug: string;
+  packageType?: PricingPackageType;
+  lockedBasicSide?: 'groom' | 'bride' | null;
 }
 
 interface StoredBuilderState {
@@ -51,8 +54,20 @@ function parseGuestNamesList(rawText: string): string[] {
  * - Dán danh sách tên từ Excel và tự động lưu tạm vào bộ nhớ trình duyệt tránh mất danh sách khi tải lại trang.
  * - Hai chế độ sao chép ("Sao chép liên kết" và "Sao chép kèm lời mời") kèm đánh dấu "Đã sao chép" trực quan trên từng dòng.
  */
-export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGeneratorProps) {
-  const [selectedSide, setSelectedSide] = useState<InviteSideOption>('trai');
+export function PersonalizedInviteGenerator({
+  slug,
+  packageType = 'premium',
+  lockedBasicSide = null,
+}: PersonalizedInviteGeneratorProps) {
+  const isBasicSingleSide = packageType === 'basic';
+  const forcedSideOption: InviteSideOption | null = isBasicSingleSide
+    ? lockedBasicSide === 'bride'
+      ? 'gai'
+      : 'trai'
+    : null;
+
+  const [selectedSide, setSelectedSide] = useState<InviteSideOption>(forcedSideOption ?? 'trai');
+  const effectiveSide: InviteSideOption = forcedSideOption ?? selectedSide;
   const [rawNamesText, setRawNamesText] = useState<string>(DEFAULT_SAMPLE_NAMES);
   const [copiedKeys, setCopiedKeys] = useState<string[]>([]);
   const [origin, setOrigin] = useState<string>('');
@@ -73,7 +88,7 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
       const saved = window.localStorage.getItem(getStorageKey(slug));
       if (saved) {
         const parsed = JSON.parse(saved) as Partial<StoredBuilderState>;
-        if (parsed.side === 'trai' || parsed.side === 'gai') {
+        if (!forcedSideOption && (parsed.side === 'trai' || parsed.side === 'gai')) {
           setSelectedSide(parsed.side);
         }
         if (typeof parsed.rawNamesText === 'string') {
@@ -88,7 +103,7 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
     } finally {
       setHasHydrated(true);
     }
-  }, [slug]);
+  }, [slug, forcedSideOption]);
 
   useEffect(() => {
     if (!hasHydrated || typeof window === 'undefined') {
@@ -96,7 +111,7 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
     }
 
     const payload: StoredBuilderState = {
-      side: selectedSide,
+      side: effectiveSide,
       rawNamesText,
       copiedKeys,
     };
@@ -106,20 +121,20 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
     } catch {
       // Bỏ qua nếu bộ nhớ tạm trình duyệt bị đầy hoặc bị chặn
     }
-  }, [hasHydrated, slug, selectedSide, rawNamesText, copiedKeys]);
+  }, [hasHydrated, slug, effectiveSide, rawNamesText, copiedKeys]);
 
   const guestNames = parseGuestNamesList(rawNamesText);
 
   function buildPersonalizedLink(guestName: string): string {
     const query = new URLSearchParams();
     query.set('name', guestName);
-    query.set('side', selectedSide);
+    query.set('side', effectiveSide);
     const relativePath = `/thiep/${slug}?${query.toString()}`;
     return origin ? `${origin}${relativePath}` : relativePath;
   }
 
   function getRowKey(index: number, guestName: string): string {
-    return `${selectedSide}_row_${index + 1}_${guestName}`;
+    return `${effectiveSide}_row_${index + 1}_${guestName}`;
   }
 
   async function handleCopyRow(
@@ -185,7 +200,7 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
   return (
     <Card variant="surface" className="space-y-6 rounded-3xl p-5 sm:p-8">
       <div className="border-b border-site-line pb-4">
-        <h2 className="font-serifEditorial text-xl font-semibold text-site-ink sm:text-2xl">
+        <h2 className="font-siteSans text-xl font-semibold text-site-ink sm:text-2xl">
           Tạo liên kết mời cá nhân hóa theo danh sách
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-site-muted">
@@ -193,27 +208,45 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
         </p>
       </div>
 
-      {/* Bước 1: Chọn nhánh Khách Nhà Trai / Khách Nhà Gái */}
+      {/* Bước 1: Chọn nhánh Khách Nhà Trai / Khách Nhà Gái (hoặc cố định 1 bên với Gói Cơ bản) */}
       <Card variant="soft" className="p-4 sm:p-5">
-        <p className="text-sm font-semibold text-site-ink">
-          Bước 1: Chọn nhánh khách mời ưu tiên lịch trình &amp; mã chuyển khoản
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-semibold text-site-ink">
+            Bước 1:{' '}
+            {forcedSideOption
+              ? 'Nhánh khách mời ưu tiên lịch trình & mã chuyển khoản'
+              : 'Chọn nhánh khách mời ưu tiên lịch trình & mã chuyển khoản'}
+          </p>
+          {forcedSideOption && (
+            <Badge variant="accent">Gói Cơ bản: cố định 1 bên</Badge>
+          )}
+        </div>
         <div className="mt-3 flex flex-wrap gap-3">
           <Button
             type="button"
-            variant={selectedSide === 'trai' ? 'primary' : 'secondary'}
+            variant={effectiveSide === 'trai' ? 'primary' : 'secondary'}
             size="md"
-            aria-pressed={selectedSide === 'trai'}
-            onClick={() => setSelectedSide('trai')}
+            disabled={Boolean(forcedSideOption && forcedSideOption !== 'trai')}
+            aria-pressed={effectiveSide === 'trai'}
+            onClick={() => {
+              if (!forcedSideOption) {
+                setSelectedSide('trai');
+              }
+            }}
           >
             Khách Nhà Trai
           </Button>
           <Button
             type="button"
-            variant={selectedSide === 'gai' ? 'primary' : 'secondary'}
+            variant={effectiveSide === 'gai' ? 'primary' : 'secondary'}
             size="md"
-            aria-pressed={selectedSide === 'gai'}
-            onClick={() => setSelectedSide('gai')}
+            disabled={Boolean(forcedSideOption && forcedSideOption !== 'gai')}
+            aria-pressed={effectiveSide === 'gai'}
+            onClick={() => {
+              if (!forcedSideOption) {
+                setSelectedSide('gai');
+              }
+            }}
           >
             Khách Nhà Gái
           </Button>
@@ -221,9 +254,12 @@ export function PersonalizedInviteGenerator({ slug }: PersonalizedInviteGenerato
         <p className="mt-2.5 text-sm text-site-muted">
           Liên kết tạo ra sẽ tự động ưu tiên{' '}
           <span className="font-semibold text-site-accent-text">
-            {selectedSide === 'trai' ? 'Khách Nhà Trai' : 'Khách Nhà Gái'}
+            {effectiveSide === 'trai' ? 'Khách Nhà Trai' : 'Khách Nhà Gái'}
           </span>{' '}
           để khi khách mở thiệp sẽ thấy ngay giờ tiệc và hộp mừng cưới của gia đình tương ứng.
+          {forcedSideOption
+            ? ' Thiệp Gói Cơ bản chỉ xuất liên kết cho một bên đã chọn; nếu cần mở cả hai bên, vui lòng nhắn qua Zalo để nâng cấp lên Gói Nâng cao.'
+            : ''}
         </p>
       </Card>
 

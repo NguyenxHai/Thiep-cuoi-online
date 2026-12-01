@@ -74,6 +74,7 @@ const config: Config = {
         },
       },
       fontFamily: {
+        siteSans: ['var(--font-manrope)', 'var(--font-be-vietnam)', 'system-ui', 'sans-serif'],
         serif: ['var(--font-lora)', 'var(--font-playfair)', '"Times New Roman"', 'Times', 'serif'],
         sans: ['var(--font-be-vietnam)', 'system-ui', 'sans-serif'],
         headingTheme: ['var(--t-font-heading)', '"Times New Roman"', 'Times', 'serif'],
@@ -87,7 +88,7 @@ const config: Config = {
         sansClean: ['var(--font-plus-jakarta)', 'var(--font-be-vietnam)', 'sans-serif'],
         scriptRomantic: ['var(--font-dancing-script)', 'var(--font-playfair)', 'serif'],
         scriptAccent: ['var(--font-charm)', 'var(--font-dancing-script)', 'cursive'],
-        highSpirited: ['HighSpirited', 'var(--font-charm)', 'var(--font-dancing-script)', 'cursive'],
+        highSpirited: ['HighSpirited', 'cursive'],
       },
       keyframes: {
         'fade-in-up': {

@@ -5,21 +5,7 @@ import {
   type PricingPackageType,
   validateAlbumCountForPackage,
 } from '@/config/pricing-packages';
-import { createSupabaseAdminClient } from '@/config/supabase-client';
-import { findMockWeddingBySlugForOwner } from '@/data/mock-admin-store';
-import { WeddingRepository } from '@/repositories/wedding.repository';
-import {
-  isAdminAuthenticated,
-  isSameOriginAdminRequest,
-  requireAdminApiAccess,
-} from '@/security/admin-session';
-import {
-  checkFailedAttemptLock,
-  clearFailedAttempts,
-  extractClientIp,
-  recordFailedAttempt,
-} from '@/security/rate-limiter';
-import { isSupabaseConfigured } from '@/services/wedding-data-loader';
+import { requireAdminApiAccess } from '@/security/admin-session';
 import {
   deleteTemplateBackgroundAssetSafely,
   MAX_AUDIO_BYTES,
@@ -33,46 +19,6 @@ import {
 } from '@/storage/supabase-storage.service';
 
 export const runtime = 'nodejs';
-
-function hasAdminSupabase(): boolean {
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  return Boolean(
-    isSupabaseConfigured() && serviceKey && !serviceKey.includes('your-supabase'),
-  );
-}
-
-const PORTAL_UPLOAD_PIN_LOCK = {
-  limit: 10,
-  windowMs: 15 * 60 * 1000,
-};
-
-async function verifyWeddingPortalPasscode(slug: string, passcode: string): Promise<boolean> {
-  const cleanSlug = slug.trim();
-  const cleanPasscode = passcode.trim();
-  if (!cleanSlug || !cleanPasscode) {
-    return false;
-  }
-
-  if (hasAdminSupabase()) {
-    try {
-      const client = createSupabaseAdminClient();
-      const repo = new WeddingRepository(client);
-      const weddingRes = await repo.getWeddingBySlug(cleanSlug, {
-        allowedStatuses: ['draft', 'published', 'archived'],
-        onlyActive: false,
-      });
-      if (weddingRes.data) {
-        const verifyRes = await repo.verifyPasscode(weddingRes.data.id, cleanPasscode);
-        return Boolean(verifyRes.data);
-      }
-    } catch {
-      // Rút về nguồn cục bộ khi không có kết nối Supabase
-    }
-  }
-
-  const localWedding = findMockWeddingBySlugForOwner(cleanSlug);
-  return Boolean(localWedding && localWedding.passcode === cleanPasscode);
-}
 
 /**
  * Kiểm tra trạng thái dịch vụ lưu trữ (chỉ dành cho phiên Admin hợp lệ).
@@ -101,23 +47,13 @@ export async function GET(request: NextRequest) {
 }
 
 /**
- * Cổng tải tệp lên Supabase Storage (dùng service_role nên bắt buộc khóa phân quyền nghiêm ngặt ở đầu route):
- * - Admin đã đăng nhập (session cookie hợp lệ + cùng nguồn gốc): được tải toàn bộ loại tệp,
- *   bao gồm ảnh phông nền mẫu Studio vào templates/drafts/...
- * - Chủ thiệp (không có phiên Admin): tuyệt đối không được tải vào templates/, chỉ được tải ảnh/nhạc
- *   vào đúng weddings/<slug>/... khi xuất trình mã PIN 6 số hợp lệ khớp với thiệp của mình.
+ * Cổng tải tệp lên Supabase Storage (chỉ dành cho phiên Quản trị viên đã xác thực).
  */
 export async function POST(request: NextRequest) {
-  // 1. Chặn truy cập khác nguồn gốc (CSRF)
-  if (!isSameOriginAdminRequest(request)) {
-    return NextResponse.json(
-      { error: 'Yêu cầu tải tệp không hợp lệ do khác nguồn truy cập.' },
-      { status: 403, headers: { 'Cache-Control': 'private, no-store' } },
-    );
+  const deniedResponse = await requireAdminApiAccess(request);
+  if (deniedResponse) {
+    return deniedResponse;
   }
-
-  // 2. Kiểm tra phiên đăng nhập Admin nghiêm ngặt ngay đầu route (dùng chung cơ chế @/security/admin-session)
-  const isAdmin = await isAdminAuthenticated();
 
   let formData: FormData;
   try {
@@ -143,54 +79,6 @@ export async function POST(request: NextRequest) {
 
   const rawSlug = formData.get('wedding_slug');
   const weddingSlug = typeof rawSlug === 'string' ? rawSlug.trim() : undefined;
-
-  // 3. Chỉ Admin mới được tải ảnh phông nền mẫu Studio hoặc video kỷ niệm dưới 30s
-  if ((mediaKind === 'template_background' || mediaKind === 'video') && !isAdmin) {
-    return NextResponse.json(
-      {
-        error:
-          mediaKind === 'video'
-            ? 'Chỉ Quản trị viên mới được phép tải video kỷ niệm lên thiệp cưới.'
-            : 'Vui lòng đăng nhập Quản trị viên để tải ảnh phông nền mẫu.',
-      },
-      { status: 401, headers: { 'Cache-Control': 'private, no-store' } },
-    );
-  }
-
-  // 4. Nếu không phải phiên Admin -> bắt buộc xác thực mã PIN chủ thiệp khớp với wedding_slug
-  if (!isAdmin) {
-    const rawPortalPasscode = formData.get('portal_passcode');
-    const portalPasscode = typeof rawPortalPasscode === 'string' ? rawPortalPasscode.trim() : '';
-
-    if (!weddingSlug || !portalPasscode) {
-      return NextResponse.json(
-        { error: 'Vui lòng đăng nhập Quản trị viên hoặc mở khóa thiệp bằng mã PIN trước khi tải tệp.' },
-        { status: 401, headers: { 'Cache-Control': 'private, no-store' } },
-      );
-    }
-
-    const clientIp = extractClientIp(request.headers);
-    const lockKey = `media-upload-pin:${clientIp}:${weddingSlug}`;
-    const lockCheck = checkFailedAttemptLock(lockKey, PORTAL_UPLOAD_PIN_LOCK);
-    if (!lockCheck.allowed) {
-      return NextResponse.json(
-        {
-          error: `Bạn đã nhập sai mã xác thực quá nhiều lần. Vui lòng thử lại sau ${Math.ceil(lockCheck.retryAfterSeconds / 60)} phút.`,
-        },
-        { status: 429 },
-      );
-    }
-
-    const passcodeValid = await verifyWeddingPortalPasscode(weddingSlug, portalPasscode);
-    if (!passcodeValid) {
-      recordFailedAttempt(lockKey, PORTAL_UPLOAD_PIN_LOCK);
-      return NextResponse.json(
-        { error: 'Không có quyền tải tệp lên thiệp cưới này.' },
-        { status: 401, headers: { 'Cache-Control': 'private, no-store' } },
-      );
-    }
-    clearFailedAttempts(lockKey);
-  }
 
   const fileEntry = formData.get('file');
   if (!(fileEntry instanceof File)) {

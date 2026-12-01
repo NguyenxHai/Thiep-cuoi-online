@@ -124,7 +124,7 @@ export function AdminPricingTab({
     <div className="grid gap-6 md:grid-cols-3">
       {/* Gói Cơ bản */}
       <Card variant="surface" className="space-y-4 rounded-3xl">
-        <h2 className="font-serifEditorial text-xl font-semibold text-site-ink">
+        <h2 className="font-siteSans text-xl font-semibold text-site-ink">
           Cấu hình {basicName}
         </h2>
         <Field>
@@ -189,7 +189,7 @@ export function AdminPricingTab({
 
       {/* Gói Nâng cao */}
       <Card variant="soft" className="space-y-4 rounded-3xl border border-site-line">
-        <h2 className="font-serifEditorial text-xl font-semibold text-site-accent-text">
+        <h2 className="font-siteSans text-xl font-semibold text-site-accent-text">
           Cấu hình {premiumName}
         </h2>
         <Field>
@@ -255,7 +255,7 @@ export function AdminPricingTab({
 
       {/* Gói Premium (799k) */}
       <Card variant="highlight" className="space-y-4 rounded-3xl">
-        <h2 className="font-serifEditorial text-xl font-semibold text-site-accent-text">
+        <h2 className="font-siteSans text-xl font-semibold text-site-accent-text">
           Cấu hình {vipName}
         </h2>
         <Field>

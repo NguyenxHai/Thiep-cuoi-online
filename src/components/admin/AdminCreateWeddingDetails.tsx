@@ -1,23 +1,24 @@
 'use client';
 
+import {
+  PortalWeddingFormSections,
+  type BankSideFormState,
+  type EventSideFormState,
+  type FamilySideFormState,
+} from '@/components/portal/PortalWeddingFormSections';
 import { AlbumManagerField } from '@/components/shared/AlbumManagerField';
 import { MusicLibrarySelector } from '@/components/shared/MusicLibrarySelector';
 import { OgImageUploaderField } from '@/components/shared/OgImageUploaderField';
 import type { VideoManagerValue } from '@/components/shared/VideoManagerField';
-import { Card, Field, Input, Label, Textarea } from '@/components/ui';
+import { Card, Field, Label, Textarea } from '@/components/ui';
 import type { PricingPackageSpec, PricingPackageType } from '@/config/pricing-packages';
 import { DEFAULT_WEDDING_MUSIC_TRACK } from '@/config/wedding-music-library';
 import type { MusicConfig } from '@/types/music.types';
 import type { AlbumPhoto } from '@/types/wedding.types';
 import { normalizeMusicConfig } from '@/validators/music.validator';
-import {
-  extractEndTimeValue,
-  formatCeremonyTimeRange,
-  splitDateTimeLocalValue,
-  toDateTimeLocalValue,
-} from '@/utils/date-calendar';
 
 export interface CreateWeddingDraftState {
+  basicInviteSide: 'groom' | 'bride';
   customerName: string;
   customerPhone: string;
   groomFullName: string;
@@ -47,9 +48,11 @@ export interface CreateWeddingDraftState {
   groomBankName: string;
   groomAccountNumber: string;
   groomAccountHolder: string;
+  groomQrUrl: string;
   brideBankName: string;
   brideAccountNumber: string;
   brideAccountHolder: string;
+  brideQrUrl: string;
   ogImageUrl: string;
   albumPhotos: AlbumPhoto[];
   customDesignIdea: string;
@@ -58,6 +61,7 @@ export interface CreateWeddingDraftState {
 
 export function createInitialWeddingDraftState(): CreateWeddingDraftState {
   return {
+    basicInviteSide: 'groom',
     customerName: '',
     customerPhone: '',
     groomFullName: '',
@@ -71,13 +75,13 @@ export function createInitialWeddingDraftState(): CreateWeddingDraftState {
     brideMotherName: '',
     brideFamilyAddress: '',
     groomSolarDate: '2026-12-20',
-    groomLunarDate: 'Ngày 12 tháng 11 năm Bính Ngọ',
+    groomLunarDate: '',
     groomTimeRange: '11:00 - 13:30',
     groomVenueName: '',
     groomAddress: '',
     groomMapUrl: '',
     brideSolarDate: '2026-12-20',
-    brideLunarDate: 'Ngày 12 tháng 11 năm Bính Ngọ',
+    brideLunarDate: '',
     brideTimeRange: '09:00 - 11:00',
     brideVenueName: '',
     brideAddress: '',
@@ -92,9 +96,11 @@ export function createInitialWeddingDraftState(): CreateWeddingDraftState {
     groomBankName: '',
     groomAccountNumber: '',
     groomAccountHolder: '',
+    groomQrUrl: '',
     brideBankName: '',
     brideAccountNumber: '',
     brideAccountHolder: '',
+    brideQrUrl: '',
     ogImageUrl: '',
     albumPhotos: [],
     customDesignIdea: '',
@@ -114,7 +120,8 @@ interface AdminCreateWeddingDetailsProps {
 }
 
 /**
- * Khối nhập thông tin chi tiết tùy chọn khi khởi tạo thiệp mới (gia đình hai họ, sự kiện, nhạc nền, hộp mừng cưới, ảnh bìa và album).
+ * Khối nhập toàn bộ thông tin chi tiết thiệp cưới dành cho Quản trị viên (gia đình hai họ,
+ * thời gian - địa điểm, nhạc nền, lời ngỏ, hộp mừng cưới, mã QR, ảnh bìa chia sẻ và album).
  */
 export function AdminCreateWeddingDetails({
   draft,
@@ -122,375 +129,171 @@ export function AdminCreateWeddingDetails({
   selectedPackageType,
   selectedPackageSpec,
 }: AdminCreateWeddingDetailsProps) {
+  const uploadSlugHint = `${draft.groomShortName || draft.customerName || 'wedding'}-${draft.brideShortName || 'new'}`;
+
+  function patchFamily(side: 'groom' | 'bride', patch: Partial<FamilySideFormState>) {
+    if (side === 'groom') {
+      onPatch({
+        ...(patch.shortName !== undefined ? { groomShortName: patch.shortName } : {}),
+        ...(patch.fullName !== undefined ? { groomFullName: patch.fullName } : {}),
+        ...(patch.fatherName !== undefined ? { groomFatherName: patch.fatherName } : {}),
+        ...(patch.motherName !== undefined ? { groomMotherName: patch.motherName } : {}),
+        ...(patch.familyAddress !== undefined ? { groomFamilyAddress: patch.familyAddress } : {}),
+      });
+      return;
+    }
+
+    onPatch({
+      ...(patch.shortName !== undefined ? { brideShortName: patch.shortName } : {}),
+      ...(patch.fullName !== undefined ? { brideFullName: patch.fullName } : {}),
+      ...(patch.fatherName !== undefined ? { brideFatherName: patch.fatherName } : {}),
+      ...(patch.motherName !== undefined ? { brideMotherName: patch.motherName } : {}),
+      ...(patch.familyAddress !== undefined ? { brideFamilyAddress: patch.familyAddress } : {}),
+    });
+  }
+
+  function patchEvent(side: 'groom' | 'bride', patch: Partial<EventSideFormState>) {
+    if (side === 'groom') {
+      onPatch({
+        ...(patch.solarDate !== undefined ? { groomSolarDate: patch.solarDate } : {}),
+        ...(patch.lunarDate !== undefined ? { groomLunarDate: patch.lunarDate } : {}),
+        ...(patch.timeRange !== undefined ? { groomTimeRange: patch.timeRange } : {}),
+        ...(patch.venueName !== undefined ? { groomVenueName: patch.venueName } : {}),
+        ...(patch.address !== undefined ? { groomAddress: patch.address } : {}),
+        ...(patch.mapUrl !== undefined ? { groomMapUrl: patch.mapUrl } : {}),
+      });
+      return;
+    }
+
+    onPatch({
+      ...(patch.solarDate !== undefined ? { brideSolarDate: patch.solarDate } : {}),
+      ...(patch.lunarDate !== undefined ? { brideLunarDate: patch.lunarDate } : {}),
+      ...(patch.timeRange !== undefined ? { brideTimeRange: patch.timeRange } : {}),
+      ...(patch.venueName !== undefined ? { brideVenueName: patch.venueName } : {}),
+      ...(patch.address !== undefined ? { brideAddress: patch.address } : {}),
+      ...(patch.mapUrl !== undefined ? { brideMapUrl: patch.mapUrl } : {}),
+    });
+  }
+
+  function patchBank(side: 'groom' | 'bride', patch: Partial<BankSideFormState>) {
+    if (side === 'groom') {
+      onPatch({
+        ...(patch.bankName !== undefined ? { groomBankName: patch.bankName } : {}),
+        ...(patch.accountNumber !== undefined ? { groomAccountNumber: patch.accountNumber } : {}),
+        ...(patch.accountHolder !== undefined ? { groomAccountHolder: patch.accountHolder } : {}),
+      });
+      return;
+    }
+
+    onPatch({
+      ...(patch.bankName !== undefined ? { brideBankName: patch.bankName } : {}),
+      ...(patch.accountNumber !== undefined ? { brideAccountNumber: patch.accountNumber } : {}),
+      ...(patch.accountHolder !== undefined ? { brideAccountHolder: patch.accountHolder } : {}),
+    });
+  }
+
   return (
-    <details className="rounded-2xl border border-site-line bg-site-surface-soft/50 p-4 sm:p-5">
-      <summary className="cursor-pointer select-none text-sm font-semibold text-site-ink">
-        Thông tin chi tiết thiệp (Tùy chọn — bỏ qua nếu để khách tự điền)
-      </summary>
-      <div className="mt-5 space-y-6">
-        {/* Thông tin Chú rể & Cô dâu */}
-        <div className="grid gap-6 md:grid-cols-2">
-          <Card variant="soft" className="space-y-3 border border-site-line p-4">
-            <h3 className="text-sm font-semibold text-site-accent-text">
-              Thông tin Chú rể &amp; Nhà Trai
-            </h3>
-            <Field>
-              <Label>Họ tên đầy đủ chú rể</Label>
-              <Input
-                type="text"
-                value={draft.groomFullName}
-                onChange={(e) => onPatch({ groomFullName: e.target.value })}
-                placeholder="Ví dụ: Nguyễn Văn Huấn"
-              />
-            </Field>
-            <Field>
-              <Label>Tên gọi ngắn chú rể</Label>
-              <Input
-                type="text"
-                value={draft.groomShortName}
-                onChange={(e) => onPatch({ groomShortName: e.target.value })}
-                placeholder="Ví dụ: Văn Huấn"
-              />
-            </Field>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field>
-                <Label>Tên thân phụ</Label>
-                <Input
-                  type="text"
-                  value={draft.groomFatherName}
-                  onChange={(e) => onPatch({ groomFatherName: e.target.value })}
-                  placeholder="Ông..."
-                />
-              </Field>
-              <Field>
-                <Label>Tên thân mẫu</Label>
-                <Input
-                  type="text"
-                  value={draft.groomMotherName}
-                  onChange={(e) => onPatch({ groomMotherName: e.target.value })}
-                  placeholder="Bà..."
-                />
-              </Field>
-            </div>
-            <Field>
-              <Label>Địa chỉ gia đình Nhà Trai</Label>
-              <Input
-                type="text"
-                value={draft.groomFamilyAddress}
-                onChange={(e) => onPatch({ groomFamilyAddress: e.target.value })}
-                placeholder="Địa chỉ gia đình Nhà Trai"
-              />
-            </Field>
-          </Card>
-
-          <Card variant="soft" className="space-y-3 border border-site-line p-4">
-            <h3 className="text-sm font-semibold text-site-accent-text">
-              Thông tin Cô dâu &amp; Nhà Gái
-            </h3>
-            <Field>
-              <Label>Họ tên đầy đủ cô dâu</Label>
-              <Input
-                type="text"
-                value={draft.brideFullName}
-                onChange={(e) => onPatch({ brideFullName: e.target.value })}
-                placeholder="Ví dụ: Lê Thu Phương"
-              />
-            </Field>
-            <Field>
-              <Label>Tên gọi ngắn cô dâu</Label>
-              <Input
-                type="text"
-                value={draft.brideShortName}
-                onChange={(e) => onPatch({ brideShortName: e.target.value })}
-                placeholder="Ví dụ: Thu Phương"
-              />
-            </Field>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field>
-                <Label>Tên thân phụ</Label>
-                <Input
-                  type="text"
-                  value={draft.brideFatherName}
-                  onChange={(e) => onPatch({ brideFatherName: e.target.value })}
-                  placeholder="Ông..."
-                />
-              </Field>
-              <Field>
-                <Label>Tên thân mẫu</Label>
-                <Input
-                  type="text"
-                  value={draft.brideMotherName}
-                  onChange={(e) => onPatch({ brideMotherName: e.target.value })}
-                  placeholder="Bà..."
-                />
-              </Field>
-            </div>
-            <Field>
-              <Label>Địa chỉ gia đình Nhà Gái</Label>
-              <Input
-                type="text"
-                value={draft.brideFamilyAddress}
-                onChange={(e) => onPatch({ brideFamilyAddress: e.target.value })}
-                placeholder="Địa chỉ gia đình Nhà Gái"
-              />
-            </Field>
-          </Card>
-        </div>
-
-        {/* Sự kiện Lễ Thành Hôn & Lễ Vu Quy */}
-        <div className="grid gap-6 md:grid-cols-2">
-          <Card variant="surface" className="space-y-3 p-4">
-            <h3 className="text-sm font-semibold text-site-ink">Lễ Thành Hôn (Nhà Trai)</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field>
-                <Label>Ngày giờ khai tiệc Nhà Trai</Label>
-                <Input
-                  type="datetime-local"
-                  value={toDateTimeLocalValue(draft.groomSolarDate, draft.groomTimeRange)}
-                  onChange={(e) => {
-                    const { solarDate, startTime } = splitDateTimeLocalValue(e.target.value);
-                    onPatch({
-                      groomSolarDate: solarDate,
-                      groomTimeRange: formatCeremonyTimeRange(
-                        startTime,
-                        extractEndTimeValue(draft.groomTimeRange),
-                      ),
-                    });
-                  }}
-                />
-              </Field>
-              <Field>
-                <Label>Giờ kết thúc (tùy chọn)</Label>
-                <Input
-                  type="time"
-                  value={extractEndTimeValue(draft.groomTimeRange)}
-                  onChange={(e) => {
-                    const { startTime } = splitDateTimeLocalValue(
-                      toDateTimeLocalValue(draft.groomSolarDate, draft.groomTimeRange),
-                    );
-                    onPatch({
-                      groomTimeRange: formatCeremonyTimeRange(startTime, e.target.value),
-                    });
-                  }}
-                />
-              </Field>
-            </div>
-            <Field>
-              <Label>Ngày âm lịch</Label>
-              <Input
-                type="text"
-                value={draft.groomLunarDate}
-                onChange={(e) => onPatch({ groomLunarDate: e.target.value })}
-                placeholder="Ngày âm lịch"
-              />
-            </Field>
-            <Field>
-              <Label>Tên địa điểm Nhà Trai</Label>
-              <Input
-                type="text"
-                value={draft.groomVenueName}
-                onChange={(e) => onPatch({ groomVenueName: e.target.value })}
-                placeholder="Tên nhà hàng hoặc tư gia Nhà Trai"
-              />
-            </Field>
-            <Field>
-              <Label>Địa chỉ Nhà Trai</Label>
-              <Input
-                type="text"
-                value={draft.groomAddress}
-                onChange={(e) => onPatch({ groomAddress: e.target.value })}
-                placeholder="Địa chỉ ghi bằng chữ (Nhà Trai)"
-              />
-            </Field>
-            <Field>
-              <Label>Liên kết bản đồ Nhà Trai</Label>
-              <Input
-                type="url"
-                value={draft.groomMapUrl}
-                onChange={(e) => onPatch({ groomMapUrl: e.target.value })}
-                placeholder="https://maps.app.goo.gl/..."
-              />
-            </Field>
-          </Card>
-
-          <Card variant="surface" className="space-y-3 p-4">
-            <h3 className="text-sm font-semibold text-site-ink">Lễ Vu Quy (Nhà Gái)</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field>
-                <Label>Ngày giờ khai tiệc Nhà Gái</Label>
-                <Input
-                  type="datetime-local"
-                  value={toDateTimeLocalValue(draft.brideSolarDate, draft.brideTimeRange)}
-                  onChange={(e) => {
-                    const { solarDate, startTime } = splitDateTimeLocalValue(e.target.value);
-                    onPatch({
-                      brideSolarDate: solarDate,
-                      brideTimeRange: formatCeremonyTimeRange(
-                        startTime,
-                        extractEndTimeValue(draft.brideTimeRange),
-                      ),
-                    });
-                  }}
-                />
-              </Field>
-              <Field>
-                <Label>Giờ kết thúc (tùy chọn)</Label>
-                <Input
-                  type="time"
-                  value={extractEndTimeValue(draft.brideTimeRange)}
-                  onChange={(e) => {
-                    const { startTime } = splitDateTimeLocalValue(
-                      toDateTimeLocalValue(draft.brideSolarDate, draft.brideTimeRange),
-                    );
-                    onPatch({
-                      brideTimeRange: formatCeremonyTimeRange(startTime, e.target.value),
-                    });
-                  }}
-                />
-              </Field>
-            </div>
-            <Field>
-              <Label>Ngày âm lịch</Label>
-              <Input
-                type="text"
-                value={draft.brideLunarDate}
-                onChange={(e) => onPatch({ brideLunarDate: e.target.value })}
-                placeholder="Ngày âm lịch"
-              />
-            </Field>
-            <Field>
-              <Label>Tên địa điểm Nhà Gái</Label>
-              <Input
-                type="text"
-                value={draft.brideVenueName}
-                onChange={(e) => onPatch({ brideVenueName: e.target.value })}
-                placeholder="Tên nhà hàng hoặc tư gia Nhà Gái"
-              />
-            </Field>
-            <Field>
-              <Label>Địa chỉ Nhà Gái</Label>
-              <Input
-                type="text"
-                value={draft.brideAddress}
-                onChange={(e) => onPatch({ brideAddress: e.target.value })}
-                placeholder="Địa chỉ ghi bằng chữ (Nhà Gái)"
-              />
-            </Field>
-            <Field>
-              <Label>Liên kết bản đồ Nhà Gái</Label>
-              <Input
-                type="url"
-                value={draft.brideMapUrl}
-                onChange={(e) => onPatch({ brideMapUrl: e.target.value })}
-                placeholder="https://maps.app.goo.gl/..."
-              />
-            </Field>
-          </Card>
-        </div>
-
-        {/* Nhạc nền, lời mời & ngân hàng mừng cưới */}
-        <div className="grid gap-6 md:grid-cols-2">
-          <Card variant="surface" className="space-y-3 p-4">
-            <h3 className="text-sm font-semibold text-site-ink">Nhạc nền &amp; Lời ngỏ</h3>
-            <MusicLibrarySelector
-              value={draft.musicConfig}
-              onChange={(nextMusicConfig) => onPatch({ musicConfig: nextMusicConfig })}
-              allowCustomUpload={true}
-              weddingSlug={`${draft.groomShortName || draft.customerName || 'wedding'}-${draft.brideShortName || 'new'}`}
-            />
-            <Field>
-              <Label>Lời mời trang trọng đầu thiệp</Label>
-              <Textarea
-                rows={2}
-                value={draft.invitationQuote}
-                onChange={(e) => onPatch({ invitationQuote: e.target.value })}
-                placeholder="Câu trích dẫn hoặc lời mời trân trọng hiển thị đầu thiệp"
-              />
-            </Field>
-          </Card>
-
-          <Card variant="surface" className="space-y-3 p-4">
-            <h3 className="text-sm font-semibold text-site-ink">
-              Hộp mừng cưới hai họ (Tùy chọn)
-            </h3>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <Field>
-                <Label>Ngân hàng Chú rể</Label>
-                <Input
-                  type="text"
-                  value={draft.groomBankName}
-                  onChange={(e) => onPatch({ groomBankName: e.target.value })}
-                  placeholder="Vietcombank"
-                />
-              </Field>
-              <Field>
-                <Label>Số tài khoản</Label>
-                <Input
-                  type="text"
-                  value={draft.groomAccountNumber}
-                  onChange={(e) => onPatch({ groomAccountNumber: e.target.value })}
-                  placeholder="Số tài khoản"
-                />
-              </Field>
-              <Field>
-                <Label>Chủ tài khoản</Label>
-                <Input
-                  type="text"
-                  value={draft.groomAccountHolder}
-                  onChange={(e) => onPatch({ groomAccountHolder: e.target.value })}
-                  placeholder="Họ và tên"
-                />
-              </Field>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <Field>
-                <Label>Ngân hàng Cô dâu</Label>
-                <Input
-                  type="text"
-                  value={draft.brideBankName}
-                  onChange={(e) => onPatch({ brideBankName: e.target.value })}
-                  placeholder="Techcombank"
-                />
-              </Field>
-              <Field>
-                <Label>Số tài khoản</Label>
-                <Input
-                  type="text"
-                  value={draft.brideAccountNumber}
-                  onChange={(e) => onPatch({ brideAccountNumber: e.target.value })}
-                  placeholder="Số tài khoản"
-                />
-              </Field>
-              <Field>
-                <Label>Chủ tài khoản</Label>
-                <Input
-                  type="text"
-                  value={draft.brideAccountHolder}
-                  onChange={(e) => onPatch({ brideAccountHolder: e.target.value })}
-                  placeholder="Họ và tên"
-                />
-              </Field>
-            </div>
-          </Card>
-        </div>
-
-        {/* Ảnh bìa chia sẻ liên kết 1200x630 khi gửi qua Zalo / Messenger */}
-        <OgImageUploaderField
-          ogImageUrl={draft.ogImageUrl}
-          onChange={(nextUrl) => onPatch({ ogImageUrl: nextUrl })}
-          weddingSlugHint={`${draft.groomShortName || 'wedding'}-${draft.brideShortName || 'new'}`}
-          coupleLabelHint={`${draft.groomShortName} ${draft.brideShortName}`.trim()}
-        />
-
-        {/* Khung quản lý Album ảnh (tải lên kho lưu trữ ảnh, xóa lẻ, kéo thả, chọn ảnh bìa / ảnh giữa) */}
-        <AlbumManagerField
-          photos={draft.albumPhotos}
-          onChange={(nextPhotos) => onPatch({ albumPhotos: nextPhotos })}
-          packageType={selectedPackageType}
-          maxAlbumPhotos={selectedPackageSpec?.max_album_photos ?? null}
-          weddingSlugHint={`${draft.groomShortName || draft.customerName || 'wedding'}-${draft.brideShortName || 'new'}`}
-        />
+    <div className="space-y-6 rounded-2xl border border-site-line bg-site-surface-soft/50 p-4 sm:p-6">
+      <div className="border-b border-site-line pb-3">
+        <h3 className="text-base font-semibold text-site-ink">
+          Nội dung thiệp cưới chi tiết (Quản trị viên nhập &amp; quản lý trọn gói)
+        </h3>
+        <p className="mt-1 text-sm text-site-muted">
+          Điền đầy đủ thông tin hai họ, lịch tổ chức, tài khoản mừng cưới và bộ ảnh để xuất bản thiệp hoàn chỉnh ngay.
+        </p>
       </div>
-    </details>
+
+      <PortalWeddingFormSections
+        groomFamily={{
+          shortName: draft.groomShortName,
+          fullName: draft.groomFullName,
+          fatherName: draft.groomFatherName,
+          motherName: draft.groomMotherName,
+          familyAddress: draft.groomFamilyAddress,
+        }}
+        brideFamily={{
+          shortName: draft.brideShortName,
+          fullName: draft.brideFullName,
+          fatherName: draft.brideFatherName,
+          motherName: draft.brideMotherName,
+          familyAddress: draft.brideFamilyAddress,
+        }}
+        groomEvent={{
+          solarDate: draft.groomSolarDate,
+          lunarDate: draft.groomLunarDate,
+          timeRange: draft.groomTimeRange,
+          venueName: draft.groomVenueName,
+          address: draft.groomAddress,
+          mapUrl: draft.groomMapUrl,
+        }}
+        brideEvent={{
+          solarDate: draft.brideSolarDate,
+          lunarDate: draft.brideLunarDate,
+          timeRange: draft.brideTimeRange,
+          venueName: draft.brideVenueName,
+          address: draft.brideAddress,
+          mapUrl: draft.brideMapUrl,
+        }}
+        groomBank={{
+          bankName: draft.groomBankName,
+          accountNumber: draft.groomAccountNumber,
+          accountHolder: draft.groomAccountHolder,
+        }}
+        brideBank={{
+          bankName: draft.brideBankName,
+          accountNumber: draft.brideAccountNumber,
+          accountHolder: draft.brideAccountHolder,
+        }}
+        groomQrUrl={draft.groomQrUrl}
+        brideQrUrl={draft.brideQrUrl}
+        qrUploadSlug={uploadSlugHint}
+        requiredFields={false}
+        onChangeGroomFamily={(patch) => patchFamily('groom', patch)}
+        onChangeBrideFamily={(patch) => patchFamily('bride', patch)}
+        onChangeGroomEvent={(patch) => patchEvent('groom', patch)}
+        onChangeBrideEvent={(patch) => patchEvent('bride', patch)}
+        onChangeGroomBank={(patch) => patchBank('groom', patch)}
+        onChangeBrideBank={(patch) => patchBank('bride', patch)}
+        onChangeGroomQrUrl={(url) => onPatch({ groomQrUrl: url })}
+        onChangeBrideQrUrl={(url) => onPatch({ brideQrUrl: url })}
+      />
+
+      {/* Nhạc nền & lời mời trang trọng */}
+      <Card variant="surface" className="space-y-4 p-4 sm:p-5">
+        <h3 className="text-sm font-semibold text-site-ink">Nhạc nền &amp; Lời ngỏ</h3>
+        <MusicLibrarySelector
+          value={draft.musicConfig}
+          onChange={(nextMusicConfig) => onPatch({ musicConfig: nextMusicConfig })}
+          allowCustomUpload={true}
+          weddingSlug={uploadSlugHint}
+        />
+        <Field>
+          <Label>Lời mời trang trọng đầu thiệp</Label>
+          <Textarea
+            rows={2}
+            value={draft.invitationQuote}
+            onChange={(e) => onPatch({ invitationQuote: e.target.value })}
+            placeholder="Câu trích dẫn hoặc lời mời trân trọng hiển thị đầu thiệp"
+          />
+        </Field>
+      </Card>
+
+      {/* Ảnh bìa chia sẻ liên kết 1200x630 khi gửi qua Zalo / Messenger */}
+      <OgImageUploaderField
+        ogImageUrl={draft.ogImageUrl}
+        onChange={(nextUrl) => onPatch({ ogImageUrl: nextUrl })}
+        weddingSlugHint={uploadSlugHint}
+        coupleLabelHint={`${draft.groomShortName} ${draft.brideShortName}`.trim()}
+      />
+
+      {/* Khung quản lý Album ảnh (tải lên kho lưu trữ ảnh, xóa lẻ, kéo thả, chọn ảnh bìa / ảnh giữa) */}
+      <AlbumManagerField
+        photos={draft.albumPhotos}
+        onChange={(nextPhotos) => onPatch({ albumPhotos: nextPhotos })}
+        packageType={selectedPackageType}
+        maxAlbumPhotos={selectedPackageSpec?.max_album_photos ?? null}
+        weddingSlugHint={uploadSlugHint}
+      />
+    </div>
   );
 }

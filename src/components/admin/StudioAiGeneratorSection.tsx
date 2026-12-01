@@ -55,7 +55,7 @@ export function StudioAiGeneratorSection({
 }: StudioAiGeneratorSectionProps) {
   return (
     <Card as="section" className="space-y-4">
-      <h2 className="font-serifEditorial text-lg font-semibold text-site-ink">
+      <h2 className="font-siteSans text-lg font-semibold text-site-ink">
         2. Tạo Cấu Hình Tự Động Từ Ảnh Nền
       </h2>
       <Field>

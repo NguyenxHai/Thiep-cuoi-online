@@ -337,17 +337,17 @@ img[data-qr-image='true'] {
 
 .marquee-hero-stage {
   position: relative;
-  border-radius: 1.5rem;
-  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
-  -webkit-mask-image: radial-gradient(104% 8% at 50% 102%, transparent 49%, #ffffff 51%);
-  mask-image: radial-gradient(104% 8% at 50% 102%, transparent 49%, #ffffff 51%);
+  border-radius: 12px 12px 8px 8px;
+  background-color: rgba(255, 255, 255, 0.16);
+  -webkit-mask-image: radial-gradient(101% 10% at 50% 102%, transparent 50%, #ffffff 52%);
+  mask-image: radial-gradient(101% 10% at 50% 102%, transparent 50%, #ffffff 52%);
 }
 
 @media (min-width: 768px) {
   .marquee-hero-stage {
-    border-radius: 1.75rem;
-    -webkit-mask-image: radial-gradient(103% 9% at 50% 102%, transparent 49%, #ffffff 51%);
-    mask-image: radial-gradient(103% 9% at 50% 102%, transparent 49%, #ffffff 51%);
+    border-radius: 20px 20px 16px 16px;
+    -webkit-mask-image: radial-gradient(103% 12% at 50% 102%, transparent 50%, #ffffff 51%);
+    mask-image: radial-gradient(103% 12% at 50% 102%, transparent 50%, #ffffff 51%);
   }
 }
 
@@ -355,15 +355,39 @@ img[data-qr-image='true'] {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 20;
+  z-index: 25;
   border-radius: inherit;
-  padding: 1.5px;
-  background: radial-gradient(at top left, rgba(255, 255, 255, 0.22) 15%, rgba(255, 255, 255, 0.06) 55%, transparent 80%);
+  padding: 2px;
+  background: radial-gradient(at left top, rgba(255, 255, 255, 0.18) 25%, transparent 70%);
   -webkit-mask: linear-gradient(#ffffff 0 0) content-box, linear-gradient(#ffffff 0 0);
   mask: linear-gradient(#ffffff 0 0) content-box, linear-gradient(#ffffff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
+}
+
+.marquee-hero-arch-shadow {
+  filter: drop-shadow(12px 16px 12px rgba(0, 0, 0, 0.6));
+}
+
+@media (min-width: 960px) {
+  .marquee-hero-arch-shadow {
+    filter: drop-shadow(24px 32px 24px rgba(0, 0, 0, 0.6));
+  }
+}
+
+.marquee-hero-bottom-fade {
+  -webkit-mask-image: linear-gradient(rgb(255, 255, 255) 71.48%, rgba(255, 255, 255, 0.4));
+  mask-image: linear-gradient(rgb(255, 255, 255) 71.48%, rgba(255, 255, 255, 0.4));
+}
+
+.marquee-track-cinema {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  animation: marquee-scroll-left 260s linear infinite;
+  animation-play-state: running;
+  will-change: transform;
 }
 
 .marquee-track-left {
@@ -394,10 +418,13 @@ img[data-qr-image='true'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .marquee-track-cinema {
+    animation-duration: 360s;
+  }
   .marquee-track-left,
   .marquee-track-left-slow,
   .marquee-track-right {
-    animation-duration: 45s;
+    animation-duration: 180s;
   }
 }
 

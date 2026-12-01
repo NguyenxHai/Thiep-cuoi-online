@@ -217,6 +217,31 @@ export function resolveEffectiveWeddingPackageType(
 }
 
 /**
+ * Với Gói Cơ bản (chỉ xuất 1 liên kết), xác định bên gia đình cố định ('groom' | 'bride');
+ * Gói Nâng cao và Gói Premium cho phép xuất cả hai bên nên trả về null.
+ */
+export function resolveAllowedBasicSide(
+  packageType: PricingPackageType = 'basic',
+  customConfig?: {
+    package_tier_override?: PricingPackageType | null;
+    basic_invite_side?: 'groom' | 'bride' | null;
+    countdown_target_side?: 'groom' | 'bride';
+  } | null,
+): 'groom' | 'bride' | null {
+  const effective = resolveEffectiveWeddingPackageType(packageType, customConfig);
+  if (effective !== 'basic') {
+    return null;
+  }
+  if (customConfig?.basic_invite_side === 'bride') {
+    return 'bride';
+  }
+  if (customConfig?.basic_invite_side === 'groom') {
+    return 'groom';
+  }
+  return customConfig?.countdown_target_side === 'bride' ? 'bride' : 'groom';
+}
+
+/**
  * Lấy thông tin cấu hình của một gói dịch vụ theo mã gói.
  */
 export function getPricingPackageSpec(packageType: PricingPackageType = 'basic'): PricingPackageSpec {

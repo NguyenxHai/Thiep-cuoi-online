@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Badge, Button, ButtonLink, Card, PriceTag, SectionHeading } from '@/components/ui';
+import { Card, PriceTag, SectionHeading } from '@/components/ui';
 import {
   PRICING_PACKAGE_LIST,
   PRICING_PACKAGES,
@@ -9,6 +9,7 @@ import {
   type PricingPackageType,
 } from '@/config/pricing-packages';
 import type { TemplateSummary } from '@/types/template.types';
+import { SelectablePricingGrid } from './SelectablePricingGrid';
 import { TemplateLivePreview } from './TemplateLivePreview';
 import { TemplateOrderModal } from './TemplateOrderModal';
 
@@ -30,6 +31,7 @@ export function TemplateDetailSectionClient({
   zaloUrl,
 }: TemplateDetailSectionClientProps) {
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+  const [selectedPackage, setSelectedPackage] = useState<PricingPackageType>('vip');
   const [initialPackageType, setInitialPackageType] = useState<PricingPackageType>('basic');
 
   const basicPkg = pricingPackages.find((p) => p.code === 'basic') ?? PRICING_PACKAGES.basic;
@@ -126,85 +128,26 @@ export function TemplateDetailSectionClient({
         </div>
 
         {/* Ba thẻ gói tổng quan */}
-        <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-6">
-          {pricingPackages.map((pkg) => {
-            const isVip = pkg.code === 'vip' || pkg.name.toLowerCase().includes('premium');
-            const isPremium = pkg.code === 'premium';
-            return (
-              <Card
-                key={pkg.code}
-                variant={isVip ? 'highlight' : isPremium ? 'soft' : 'surface'}
-                className={`flex flex-col justify-between ${
-                  isVip ? 'bg-gradient-to-b from-site-accent-soft/45 to-site-surface md:-translate-y-1' : ''
-                }`.trim()}
-              >
-                <div>
-                  {isVip && (
-                    <Badge variant="accent" className="mb-3">
-                      Thiết kế riêng + Video
-                    </Badge>
-                  )}
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-serifEditorial text-lg font-semibold text-site-ink md:text-xl">
-                      {pkg.name}
-                    </h3>
-                    <PriceTag
-                      priceText={pkg.price_display}
-                      size="md"
-                      className="text-site-accent-text"
-                    />
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-site-muted">{pkg.summary}</p>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Badge variant="neutral">{pkg.photo_limit_label}</Badge>
-                    <Badge variant="accent">{pkg.retention_label}</Badge>
-                    {pkg.allow_video && <Badge variant="accent">Kèm 1 video dưới 30s</Badge>}
-                  </div>
-
-                  <ul className="mt-5 list-disc space-y-2 pl-5 text-sm leading-relaxed text-site-muted">
-                    {pkg.highlights.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-6 border-t border-site-line pt-4">
-                  {isVip ? (
-                    <ButtonLink
-                      href={zaloUrl}
-                      variant="primary"
-                      size="md"
-                      fullWidth
-                    >
-                      Liên hệ tư vấn
-                    </ButtonLink>
-                  ) : (
-                    <Button
-                      variant={isPremium ? 'primary' : 'secondary'}
-                      size="md"
-                      fullWidth
-                      onClick={() => handleOpenOrderModal(pkg.code)}
-                    >
-                      Đặt làm mẫu này - {pkg.name}
-                    </Button>
-                  )}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+        <SelectablePricingGrid
+          pricingPackages={pricingPackages}
+          zaloUrl={zaloUrl}
+          mode="detail"
+          selectedPackage={selectedPackage}
+          onSelectPackage={setSelectedPackage}
+          onOrderPackage={(pkgCode) => handleOpenOrderModal(pkgCode)}
+        />
 
         {/* Bảng đối chiếu quyền lợi chi tiết: dưới 768 px hiển thị dạng thẻ, từ 768 px hiển thị dạng bảng từ cùng nguồn dữ liệu */}
         <div className="mt-8 space-y-4 md:hidden">
           {pricingPackages.map((pkg) => (
             <Card
               key={`compare-card-${pkg.code}`}
-              variant={pkg.code === 'vip' ? 'highlight' : 'soft'}
-              className="p-4"
+              variant={selectedPackage === pkg.code ? 'highlight' : 'soft'}
+              onClick={() => setSelectedPackage(pkg.code)}
+              className="cursor-pointer p-4 transition"
             >
               <div className="mb-3 flex items-baseline justify-between gap-2 border-b border-site-line pb-2.5">
-                <h3 className="font-serifEditorial text-lg font-semibold text-site-ink">
+                <h3 className="font-siteSans text-lg font-semibold text-site-ink">
                   {pkg.name}
                 </h3>
                 <PriceTag
@@ -230,18 +173,38 @@ export function TemplateDetailSectionClient({
             <thead>
               <tr className="border-b border-site-line bg-site-surface-soft">
                 <th className="px-4 py-3.5 font-semibold text-site-ink">Tiêu chí quyền lợi</th>
-                <th className="px-4 py-3.5 font-semibold text-site-ink">{basicPkg.name}</th>
-                <th className="px-4 py-3.5 font-semibold text-site-accent-text">{premiumPkg.name}</th>
-                <th className="px-4 py-3.5 font-semibold text-site-accent-text">{vipPkg.name}</th>
+                {[basicPkg, premiumPkg, vipPkg].map((pkg) => (
+                  <th
+                    key={`th-${pkg.code}`}
+                    onClick={() => setSelectedPackage(pkg.code)}
+                    className={`cursor-pointer px-4 py-3.5 transition ${
+                      selectedPackage === pkg.code
+                        ? 'bg-site-accent-soft/45 font-semibold text-site-accent-text'
+                        : 'font-semibold text-site-ink'
+                    }`}
+                  >
+                    {pkg.name}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-site-line bg-site-surface">
               {comparisonRows.map((row) => (
                 <tr key={row.label}>
                   <td className="px-4 py-3.5 font-medium text-site-ink">{row.label}</td>
-                  <td className="px-4 py-3.5 text-site-muted">{row.basic}</td>
-                  <td className="px-4 py-3.5 font-medium text-site-accent-text">{row.premium}</td>
-                  <td className="px-4 py-3.5 font-semibold text-site-ink">{row.vip}</td>
+                  {[basicPkg, premiumPkg, vipPkg].map((pkg) => (
+                    <td
+                      key={`td-${row.label}-${pkg.code}`}
+                      onClick={() => setSelectedPackage(pkg.code)}
+                      className={`cursor-pointer px-4 py-3.5 transition ${
+                        selectedPackage === pkg.code
+                          ? 'bg-site-accent-soft/25 font-medium text-site-ink'
+                          : 'text-site-muted'
+                      }`}
+                    >
+                      {row[pkg.code]}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>

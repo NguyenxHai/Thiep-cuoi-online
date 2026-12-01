@@ -3,12 +3,12 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
+import { resolveAllowedBasicSide } from '@/config/pricing-packages';
 import { SITE_CONTACT_INFO } from '@/config/site-contact';
 import { isAdminAuthenticated } from '@/security/admin-session';
 import { verifyTemplatePreviewToken } from '@/security/preview-token';
 import {
   loadRenderedWedding,
-  loadTemplateCatalog,
   resolveWeddingUnavailableReason,
 } from '@/services/wedding-data-loader';
 import { WeddingTemplateRenderer } from '@/templates/WeddingTemplateRenderer';
@@ -25,6 +25,7 @@ export interface WeddingRouteSearchParams {
   template?: string;
   preview?: string;
   preview_token?: string;
+  embed?: string;
   side?: string | string[];
 }
 
@@ -129,7 +130,8 @@ export async function buildWeddingPageMetadata(options: {
   const origin = await resolvePublicSiteOrigin();
   const guestName = resolveGuestNameFromQuery(query.name, DEFAULT_GUEST_DISPLAY_NAME);
   const safeGuestName = sanitizeMetaAttributeText(guestName, 40) || DEFAULT_GUEST_DISPLAY_NAME;
-  const preferredSide = resolveGuestSideFromQuery(query.side);
+  const lockedBasicSide = resolveAllowedBasicSide(wedding.package_type, wedding.custom_config);
+  const preferredSide = lockedBasicSide ?? resolveGuestSideFromQuery(query.side);
   const primaryEvent =
     (preferredSide ?? wedding.custom_config?.countdown_target_side) === 'bride'
       ? wedding.bride_event
@@ -265,10 +267,7 @@ export async function WeddingPageShell(options: {
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#8C3B4A]">
             {SITE_CONTACT_INFO.brandName}
           </p>
-          <h1
-            className="mt-4 text-2xl font-semibold sm:text-3xl"
-            style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
-          >
+          <h1 className="font-siteSans mt-4 text-2xl font-semibold sm:text-3xl">
             Liên kết xem thử đã hết hạn
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#2D2426]/75">
@@ -300,10 +299,7 @@ export async function WeddingPageShell(options: {
             <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#8C3B4A]">
               {SITE_CONTACT_INFO.brandName}
             </p>
-            <h1
-              className="mt-4 text-3xl font-semibold sm:text-4xl"
-              style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
-            >
+            <h1 className="font-siteSans mt-4 text-3xl font-semibold sm:text-4xl">
               {unavailable.coupleLabel
                 ? `Thiệp cưới ${unavailable.coupleLabel} tạm ngừng hiển thị`
                 : 'Thiệp cưới hiện đang tạm ngừng hiển thị'}
@@ -329,48 +325,24 @@ export async function WeddingPageShell(options: {
   }
 
   const guestName = resolveGuestNameFromQuery(query.name, DEFAULT_GUEST_DISPLAY_NAME);
-  const preferredSide = resolveGuestSideFromQuery(query.side);
-  const catalog = isPreviewMode && hasAdminSession ? await loadTemplateCatalog() : [];
+  const lockedBasicSide = resolveAllowedBasicSide(
+    result.payload.wedding.package_type,
+    result.payload.wedding.custom_config,
+  );
+  const preferredSide = lockedBasicSide ?? resolveGuestSideFromQuery(query.side);
+  const isEmbeddedPreview = query.embed === '1';
+  const showBackToCatalogBar = isPreviewMode && !isEmbeddedPreview;
 
   return (
     <>
-      {isPreviewMode && catalog.length > 0 && (
+      {showBackToCatalogBar && (
         <nav
-          className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-3 border-b border-black/10 bg-white px-4 py-2.5 text-xs"
-          aria-label="Thanh chuyển nhanh mẫu thiệp xem thử"
+          className="sticky top-0 z-40 flex items-center border-b border-black/10 bg-white/95 px-4 py-2.5 text-xs backdrop-blur-sm"
+          aria-label="Điều hướng xem thử mẫu thiệp"
         >
-          <Link href="/" className="font-semibold text-[#8C3B4A] hover:underline">
+          <Link href="/#danh-sach-mau" className="font-semibold text-[#8C3B4A] hover:underline">
             Quay lại kho mẫu
           </Link>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="opacity-70">Đổi mẫu tức thời:</span>
-            {catalog.map((tpl) => {
-              const active = tpl.slug === result.payload?.template.slug;
-              const nextQuery = new URLSearchParams();
-              nextQuery.set('template', tpl.slug);
-              nextQuery.set('preview', '1');
-              if (guestName !== DEFAULT_GUEST_DISPLAY_NAME) {
-                nextQuery.set('name', guestName);
-              }
-
-              return (
-                <Link
-                  key={tpl.id}
-                  href={`${basePath}?${nextQuery.toString()}`}
-                  className={`rounded-full px-3 py-1 font-medium transition ${active ? 'text-white' : 'border border-black/15 hover:bg-black/5'
-                    }`}
-                  style={
-                    active
-                      ? { backgroundColor: tpl.default_config.primary_color ?? '#8C3B4A' }
-                      : undefined
-                  }
-                >
-                  {tpl.name.split(' - ')[0]}
-                </Link>
-              );
-            })}
-          </div>
         </nav>
       )}
 

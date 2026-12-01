@@ -106,7 +106,7 @@ export function StudioManualControlsSection({
   return (
     <Card as="section" className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-serifEditorial text-lg font-semibold text-site-ink">
+        <h2 className="font-siteSans text-lg font-semibold text-site-ink">
           3. Khu Vực Chỉnh Tay Nhanh &amp; Lưu Mẫu
         </h2>
         {hasActiveStudioConfig && hasLowContrast && (

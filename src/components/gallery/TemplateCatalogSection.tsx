@@ -230,7 +230,7 @@ export function TemplateCatalogSection({
 
                     {/* Thông tin chính: Tên mẫu và các thẻ tag phân loại */}
                     <div className="my-auto pt-2 text-left">
-                      <h3 className="font-serifEditorial text-base font-bold leading-snug text-white sm:text-lg drop-shadow-sm">
+                      <h3 className="font-siteSans text-base font-semibold leading-snug text-white sm:text-lg drop-shadow-sm">
                         {template.name}
                       </h3>
                       <div className="mt-2.5 flex flex-wrap gap-1.5">

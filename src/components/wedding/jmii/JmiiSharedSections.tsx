@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
@@ -539,36 +539,134 @@ export function JmiiGallerySlider({
 }) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
 
-  if (photos.length === 0) {
+  const total = photos.length;
+  if (total === 0) {
     return null;
   }
 
-  const activePhoto = photos[currentIdx] ?? photos[0];
+  const goPrev = () => setCurrentIdx((prev) => (prev - 1 + total) % total);
+  const goNext = () => setCurrentIdx((prev) => (prev + 1) % total);
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    const startX = touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (startX === null || total <= 1) {
+      return;
+    }
+    const endX = e.changedTouches[0]?.clientX ?? startX;
+    const deltaX = endX - startX;
+    if (deltaX < -36) {
+      goNext();
+    } else if (deltaX > 36) {
+      goPrev();
+    }
+  };
+
+  const getRelativeOffset = (index: number): number => {
+    let diff = index - currentIdx;
+    if (diff > total / 2) {
+      diff -= total;
+    }
+    if (diff < -total / 2) {
+      diff += total;
+    }
+    return diff;
+  };
+
+  // Trường hợp có đúng 2 ảnh: hiển thị ảnh còn lại ở hai bên để khung cân đối hai phía
+  const slideItems =
+    total === 2
+      ? [
+          { src: photos[(currentIdx + 1) % 2]!, index: (currentIdx + 1) % 2, offset: -1, key: 'side-prev' },
+          { src: photos[currentIdx]!, index: currentIdx, offset: 0, key: `center-${currentIdx}` },
+          { src: photos[(currentIdx + 1) % 2]!, index: (currentIdx + 1) % 2, offset: 1, key: 'side-next' },
+        ]
+      : photos.map((src, index) => ({
+          src,
+          index,
+          offset: total === 1 ? 0 : getRelativeOffset(index),
+          key: `${src}-${index}`,
+        }));
 
   return (
-    <ScrollReveal variant="scale-pop" ready={ready} className="mx-auto w-full max-w-[390px]">
-      <div className="relative overflow-hidden rounded-2xl border bg-black/5 shadow-md" style={{ borderColor }}>
-        <button
-          type="button"
-          onClick={() => setLightboxIdx(currentIdx)}
-          aria-label="Phóng to ảnh cưới"
-          className="block w-full focus:outline-none"
-        >
-          <img
-            src={activePhoto}
-            alt={`Album ảnh cưới ${currentIdx + 1}`}
-            className="aspect-[3/4] w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
-          />
-        </button>
+    <ScrollReveal variant="scale-pop" ready={ready} className="mx-auto w-full max-w-[420px]">
+      <div
+        className="relative mx-auto w-full touch-pan-y select-none overflow-hidden py-2"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        {/* Khung giữ tỷ lệ 3:4 chuẩn theo chiều rộng thẻ chính ở giữa */}
+        <div className="mx-auto w-[72%] aspect-[3/4]" aria-hidden="true" />
 
-        {photos.length > 1 && (
-          <>
+        {slideItems.map((item) => {
+          const isCenter = item.offset === 0;
+          const isLeft = item.offset === -1;
+          const isRight = item.offset === 1;
+          const isVisible = isCenter || isLeft || isRight;
+
+          const translateX = isCenter ? '0%' : isLeft ? '-25%' : isRight ? '25%' : item.offset < 0 ? '-32%' : '32%';
+          const scale = isCenter ? 1 : 0.85;
+          const zIndex = isCenter ? 30 : isVisible ? 20 : 10;
+
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => {
+                if (isCenter) {
+                  setLightboxIdx(item.index);
+                } else if (isLeft) {
+                  goPrev();
+                } else if (isRight) {
+                  goNext();
+                }
+              }}
+              aria-label={
+                isCenter
+                  ? `Phóng to ảnh cưới ${item.index + 1}`
+                  : isLeft
+                    ? 'Xem ảnh trước'
+                    : 'Xem ảnh tiếp theo'
+              }
+              tabIndex={isVisible ? 0 : -1}
+              className="absolute left-[14%] top-2 w-[72%] aspect-[3/4] overflow-hidden rounded-2xl border bg-black/5 transition-all duration-500 ease-out focus-visible:outline-none focus-visible:ring-2"
+              style={{
+                borderColor: isCenter ? borderColor : 'rgba(255,255,255,0.28)',
+                boxShadow: isCenter ? '0 14px 30px rgba(0,0,0,0.18)' : '0 6px 16px rgba(0,0,0,0.10)',
+                transform: `translateX(${translateX}) scale(${scale})`,
+                opacity: isCenter ? 1 : isVisible ? 0.72 : 0,
+                pointerEvents: isVisible ? 'auto' : 'none',
+                zIndex,
+                outlineColor: accentColor,
+              }}
+            >
+              <img
+                src={item.src}
+                alt={isCenter ? `Album ảnh cưới ${item.index + 1}` : ''}
+                loading={isCenter ? 'eager' : 'lazy'}
+                className={`h-full w-full object-cover transition-all duration-500 ${
+                  isCenter
+                    ? 'opacity-100 blur-0 hover:scale-[1.02]'
+                    : 'opacity-70 blur-[2px] brightness-95'
+                }`}
+              />
+            </button>
+          );
+        })}
+
+        {total > 1 && (
+          <div className="pointer-events-none absolute inset-y-2 left-[14%] z-40 flex w-[72%] items-center justify-between px-2.5">
             <button
               type="button"
-              onClick={() => setCurrentIdx((prev) => (prev - 1 + photos.length) % photos.length)}
+              onClick={goPrev}
               aria-label="Ảnh trước"
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 rounded-full bg-black/45 p-2 text-white backdrop-blur-sm transition hover:bg-black/65"
+              className="pointer-events-auto rounded-full bg-black/45 p-2 text-white backdrop-blur-sm transition hover:bg-black/65"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth={2}>
                 <path d="M15 18l-6-6 6-6" />
@@ -576,41 +674,17 @@ export function JmiiGallerySlider({
             </button>
             <button
               type="button"
-              onClick={() => setCurrentIdx((prev) => (prev + 1) % photos.length)}
+              onClick={goNext}
               aria-label="Ảnh tiếp theo"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-black/45 p-2 text-white backdrop-blur-sm transition hover:bg-black/65"
+              className="pointer-events-auto rounded-full bg-black/45 p-2 text-white backdrop-blur-sm transition hover:bg-black/65"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth={2}>
                 <path d="M9 18l6-6-6-6" />
               </svg>
             </button>
-          </>
+          </div>
         )}
       </div>
-
-      {/* Dải thumbnail điều khiển bên dưới giống LadiPage gallery */}
-      {photos.length > 1 && (
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-          {photos.map((src, idx) => {
-            const isSelected = idx === currentIdx;
-            return (
-              <button
-                key={`${src}-${idx}`}
-                type="button"
-                onClick={() => setCurrentIdx(idx)}
-                aria-label={`Chọn ảnh ${idx + 1}`}
-                className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition"
-                style={{
-                  borderColor: isSelected ? accentColor : 'transparent',
-                  opacity: isSelected ? 1 : 0.62,
-                }}
-              >
-                <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
-              </button>
-            );
-          })}
-        </div>
-      )}
 
       <JmiiLightbox
         photos={photos}

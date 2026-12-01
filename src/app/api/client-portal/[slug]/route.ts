@@ -4,16 +4,10 @@ import {
   getPricingPackageSpec,
   isWeddingLinkExpired,
   resolveEffectiveWeddingPackageType,
-  validateAlbumCountForPackage,
 } from '@/config/pricing-packages';
-import { sanitizeMediaPathOrUrl } from '@/config/wedding-music-library';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
-import {
-  findMockWeddingBySlugForOwner,
-  updateMockWeddingForOwner,
-} from '@/data/mock-admin-store';
+import { findMockWeddingBySlugForOwner } from '@/data/mock-admin-store';
 import { listMockWishesForOwner, toggleMockWishApproval } from '@/data/mock-wish-store';
-import { WeddingRepository } from '@/repositories/wedding.repository';
 import { WishRepository } from '@/repositories/wish.repository';
 import {
   checkFailedAttemptLock,
@@ -24,20 +18,8 @@ import {
 import { computeRsvpAnalytics } from '@/services/rsvp-analytics.service';
 import { revalidateWeddingCache } from '@/services/cache-revalidation';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
-import { authorizeAndResolvePortalMusicState } from '@/services/wedding-music.service';
-import {
-  cleanupRemovedWeddingMedia,
-  collectWeddingMediaUrls,
-} from '@/storage/supabase-storage.service';
 import type { PublicWeddingRecord, WeddingRecord } from '@/types/wedding.types';
 import type { WishRecord } from '@/types/wish.types';
-import {
-  albumPhotoSchema,
-  personProfileSchema,
-  weddingBankInfoSchema,
-  weddingCustomConfigSchema,
-  weddingEventDetailSchema,
-} from '@/validators/wedding.validator';
 
 function hasAdminSupabase(): boolean {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -50,21 +32,6 @@ const portalAuthSchema = z.object({
   passcode: z.string().trim().min(4, 'Vui lòng nhập mã PIN quản lý thiệp').max(50),
 });
 
-const portalUpdateSchema = z.object({
-  passcode: z.string().trim().min(4, 'Thiếu mã PIN xác thực').max(50),
-  is_active: z.boolean().optional(),
-  groom_info: personProfileSchema,
-  bride_info: personProfileSchema,
-  groom_event: weddingEventDetailSchema,
-  bride_event: weddingEventDetailSchema,
-  music_title: z.string().trim().max(120).nullable().optional(),
-  music_url: z.string().trim().max(500).nullable().optional(),
-  bank_info: weddingBankInfoSchema.optional(),
-  og_image_url: z.string().trim().max(500).nullable().optional(),
-  album_urls: z.array(albumPhotoSchema),
-  custom_config: weddingCustomConfigSchema.optional(),
-});
-
 const portalToggleWishSchema = z.object({
   passcode: z.string().trim().min(4).max(50),
   wish_id: z.string().min(1),
@@ -74,14 +41,6 @@ const portalToggleWishSchema = z.object({
 function stripPasscode(record: WeddingRecord): PublicWeddingRecord {
   const { passcode: _passcode, ...publicRecord } = record;
   return publicRecord;
-}
-
-function toSafeSupabaseUrl(raw?: string | null): string | null {
-  const val = raw?.trim();
-  if (!val) {
-    return null;
-  }
-  return /^https?:\/\/.+/i.test(val) ? val : null;
 }
 
 const PIN_LOCK_OPTIONS = {
@@ -248,242 +207,16 @@ export async function POST(
 
 /**
  * PUT /api/client-portal/[slug]
- * Cho phép chủ thiệp lưu thông tin tự chỉnh sửa (tên bố mẹ, giờ đón khách, địa chỉ, số tài khoản, album)
- * sau khi xác thực mã PIN và luôn khóa cứng giới hạn số lượng ảnh theo gói 199k / 399k.
+ * Khóa tính năng tự chỉnh sửa thiệp từ phía khách hàng; mọi thay đổi nội dung và ảnh do Quản trị viên thực hiện.
  */
-export async function PUT(
-  request: NextRequest,
-  context: { params: Promise<{ slug: string }> },
-) {
-  const { slug } = await context.params;
-  const clientIp = extractClientIp(request.headers);
-  const lockKey = createPinLockKey(clientIp, slug);
-  const lockCheck = checkFailedAttemptLock(lockKey, PIN_LOCK_OPTIONS);
-  if (!lockCheck.allowed) {
-    return NextResponse.json(
-      { error: 'Địa chỉ của bạn đang tạm khóa 15 phút do nhập sai mã PIN quá nhiều lần.' },
-      { status: 429 },
-    );
-  }
-
-  let rawBody: unknown;
-  try {
-    rawBody = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Dữ liệu gửi lên không đúng định dạng.' }, { status: 400 });
-  }
-
-  const parsed = portalUpdateSchema.safeParse(rawBody);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || 'Thông tin chỉnh sửa chưa hợp lệ.' },
-      { status: 400 },
-    );
-  }
-
-  const input = parsed.data;
-  const reindexedAlbum = [...input.album_urls]
-    .sort((a, b) => a.order - b.order)
-    .map((photo, index) => ({
-      ...photo,
-      order: index,
-    }));
-
-  const coverPhoto = reindexedAlbum.find((p) => p.type === 'cover') ?? reindexedAlbum[0] ?? null;
-
-  if (hasAdminSupabase()) {
-    try {
-      const client = createSupabaseAdminClient();
-      const { data: currentWedding, error: lookupError } = await client
-        .from('weddings')
-        .select('*')
-        .eq('slug', slug)
-        .maybeSingle();
-
-      if (!lookupError && currentWedding) {
-        if (currentWedding.passcode !== input.passcode) {
-          recordFailedAttempt(lockKey, PIN_LOCK_OPTIONS);
-          return NextResponse.json(
-            { error: 'Mã PIN quản lý thiệp không chính xác.' },
-            { status: 401 },
-          );
-        }
-        clearFailedAttempts(lockKey);
-
-        if (isWeddingLinkExpired(currentWedding.expires_at)) {
-          return NextResponse.json(
-            { error: 'Thiệp cưới đã hết thời hạn lưu trữ theo gói dịch vụ.' },
-            { status: 403 },
-          );
-        }
-
-        const albumCheck = validateAlbumCountForPackage(
-          currentWedding.package_type,
-          reindexedAlbum.length,
-          currentWedding.custom_config,
-        );
-        if (!albumCheck.valid) {
-          return NextResponse.json({ error: albumCheck.error }, { status: 400 });
-        }
-
-        const nextCoverUrl = toSafeSupabaseUrl(coverPhoto?.full_url || coverPhoto?.url);
-        const musicAuth = await authorizeAndResolvePortalMusicState({
-          existingMusicUrl: currentWedding.music_url,
-          existingMusicTitle: currentWedding.music_title,
-          existingCustomConfig: currentWedding.custom_config,
-          incomingMusicUrl: input.music_url,
-          incomingMusicTitle: input.music_title,
-          incomingCustomConfig: input.custom_config,
-          client,
-        });
-        if (!musicAuth.allowed) {
-          return NextResponse.json({ error: musicAuth.error }, { status: musicAuth.status });
-        }
-
-        // Video <30s và hạng gói chỉ do quản trị viên cập nhật; chủ thiệp không thể tự thêm hoặc xóa video
-        const sanitizedPortalCustomConfig = {
-          ...currentWedding.custom_config,
-          ...(input.custom_config ?? {}),
-          music_config: musicAuth.nextMusicConfig,
-          show_music: musicAuth.showMusic,
-          autoplay_music: musicAuth.autoplayMusic,
-          video_url: currentWedding.custom_config?.video_url,
-          video_title: currentWedding.custom_config?.video_title,
-          video_duration_seconds: currentWedding.custom_config?.video_duration_seconds,
-          package_tier_override: currentWedding.custom_config?.package_tier_override,
-        };
-        const repo = new WeddingRepository(client);
-        const updatedRes = await repo.updateWeddingWithPasscode(
-          currentWedding.id,
-          input.passcode,
-          {
-            ...(input.is_active !== undefined ? { is_active: input.is_active } : {}),
-            groom_info: input.groom_info,
-            bride_info: input.bride_info,
-            groom_event: input.groom_event,
-            bride_event: input.bride_event,
-            music_title: musicAuth.musicTitle,
-            music_url: musicAuth.musicUrl,
-            bank_info: input.bank_info ?? currentWedding.bank_info,
-            album_urls: reindexedAlbum,
-            ...(nextCoverUrl ? { cover_image_url: nextCoverUrl } : {}),
-            ...(input.og_image_url !== undefined
-              ? { og_image_url: sanitizeMediaPathOrUrl(input.og_image_url) }
-              : {}),
-            custom_config: sanitizedPortalCustomConfig,
-          },
-        );
-
-        if (updatedRes.error || !updatedRes.data) {
-          return NextResponse.json(
-            { error: updatedRes.error || 'Chưa thể lưu thay đổi lúc này.' },
-            { status: 400 },
-          );
-        }
-
-        const previousMediaUrls = collectWeddingMediaUrls(
-          currentWedding.cover_image_url,
-          Array.isArray(currentWedding.album_urls) ? currentWedding.album_urls : [],
-          currentWedding.og_image_url,
-          currentWedding.custom_config?.video_url,
-        );
-        const currentMediaUrls = collectWeddingMediaUrls(
-          updatedRes.data.cover_image_url,
-          updatedRes.data.album_urls,
-          updatedRes.data.og_image_url,
-          updatedRes.data.custom_config?.video_url,
-        );
-        await cleanupRemovedWeddingMedia(previousMediaUrls, currentMediaUrls);
-        revalidateWeddingCache({ slug, weddingId: updatedRes.data.id });
-
-        return NextResponse.json({
-          source: 'supabase',
-          wedding: updatedRes.data,
-        });
-      }
-    } catch {
-      // Rút về nguồn cục bộ
-    }
-  }
-
-  const localCurrent = findMockWeddingBySlugForOwner(slug);
-  if (!localCurrent) {
-    return NextResponse.json({ error: 'Không tìm thấy thiệp cưới.' }, { status: 404 });
-  }
-
-  const previousLocalMedia = collectWeddingMediaUrls(
-    localCurrent.cover_image_url,
-    localCurrent.album_urls,
-    localCurrent.og_image_url,
-    localCurrent.custom_config?.video_url,
-  );
-
-  const nextCoverLocal =
-    coverPhoto?.full_url || coverPhoto?.url || localCurrent.cover_image_url;
-
-  const localMusicAuth = await authorizeAndResolvePortalMusicState({
-    existingMusicUrl: localCurrent.music_url,
-    existingMusicTitle: localCurrent.music_title,
-    existingCustomConfig: localCurrent.custom_config,
-    incomingMusicUrl: input.music_url,
-    incomingMusicTitle: input.music_title,
-    incomingCustomConfig: input.custom_config,
-  });
-  if (!localMusicAuth.allowed) {
-    return NextResponse.json({ error: localMusicAuth.error }, { status: localMusicAuth.status });
-  }
-
-  const updatedLocal = updateMockWeddingForOwner(slug, input.passcode, {
-    ...(input.is_active !== undefined ? { is_active: input.is_active } : {}),
-    groom_info: input.groom_info,
-    bride_info: input.bride_info,
-    groom_event: input.groom_event,
-    bride_event: input.bride_event,
-    music_title: localMusicAuth.musicTitle,
-    music_url: localMusicAuth.musicUrl,
-    bank_info: input.bank_info ?? localCurrent.bank_info,
-    album_urls: reindexedAlbum,
-    cover_image_url: nextCoverLocal,
-    ...(input.og_image_url !== undefined
-      ? { og_image_url: sanitizeMediaPathOrUrl(input.og_image_url) }
-      : {}),
-    custom_config: {
-      ...localCurrent.custom_config,
-      ...(input.custom_config ?? {}),
-      music_config: localMusicAuth.nextMusicConfig,
-      show_music: localMusicAuth.showMusic,
-      autoplay_music: localMusicAuth.autoplayMusic,
-      video_url: localCurrent.custom_config?.video_url,
-      video_title: localCurrent.custom_config?.video_title,
-      video_duration_seconds: localCurrent.custom_config?.video_duration_seconds,
-      package_tier_override: localCurrent.custom_config?.package_tier_override,
+export async function PUT() {
+  return NextResponse.json(
+    {
+      error:
+        'Quyền chỉnh sửa thông tin và hình ảnh thiệp hiện do Quản trị viên thực hiện. Vui lòng nhắn qua Zalo để được hỗ trợ cập nhật.',
     },
-  });
-
-  if (updatedLocal.error || !updatedLocal.data) {
-    const isPinError = Boolean(updatedLocal.error?.includes('Mã PIN'));
-    if (isPinError) {
-      recordFailedAttempt(lockKey, PIN_LOCK_OPTIONS);
-    }
-    const status = isPinError ? 401 : 400;
-    return NextResponse.json({ error: updatedLocal.error }, { status });
-  }
-
-  clearFailedAttempts(lockKey);
-
-  const currentLocalMedia = collectWeddingMediaUrls(
-    updatedLocal.data.cover_image_url,
-    updatedLocal.data.album_urls,
-    updatedLocal.data.og_image_url,
-    updatedLocal.data.custom_config?.video_url,
+    { status: 403 },
   );
-  await cleanupRemovedWeddingMedia(previousLocalMedia, currentLocalMedia);
-  revalidateWeddingCache({ slug, weddingId: updatedLocal.data.id });
-
-  return NextResponse.json({
-    source: 'local',
-    wedding: updatedLocal.data,
-  });
 }
 
 /**

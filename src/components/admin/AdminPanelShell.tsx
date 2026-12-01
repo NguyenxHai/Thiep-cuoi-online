@@ -48,7 +48,7 @@ export function AdminPanelShell({ children }: AdminPanelShellProps) {
               />
               <div>
                 <Eyebrow>Hệ thống quản trị</Eyebrow>
-                <p className="font-serifEditorial mt-0.5 text-base font-semibold text-site-ink">
+                <p className="font-siteSans mt-0.5 text-base font-semibold text-site-ink">
                   Chạm Studio
                 </p>
               </div>

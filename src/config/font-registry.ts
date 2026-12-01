@@ -5,6 +5,7 @@ import {
   Dancing_Script,
   Fraunces,
   Lora,
+  Manrope,
   Mulish,
   Playfair_Display,
   Plus_Jakarta_Sans,
@@ -18,6 +19,14 @@ import type { TemplateStyleCategory } from '@/types/template.types';
  * Chỉ cặp font mặc định của hệ thống được preload: true; các font chuyên biệt đặt preload: false
  * và chỉ được gắn class .variable vào khung thiệp khi mẫu thực sự sử dụng cặp font đó.
  */
+export const manropeFont = Manrope({
+  subsets: ['vietnamese', 'latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-manrope',
+  display: 'swap',
+  preload: true,
+});
+
 export const playfairDisplayFont = Playfair_Display({
   subsets: ['vietnamese', 'latin'],
   weight: ['400', '500', '600', '700', '800', '900'],
@@ -64,10 +73,11 @@ export const quicksandFont = Quicksand({
 
 export const plusJakartaSansFont = Plus_Jakarta_Sans({
   subsets: ['vietnamese', 'latin'],
-  weight: ['500', '600', '700'],
+  weight: ['300', '400', '500', '600', '700'],
+  style: ['normal', 'italic'],
   variable: '--font-plus-jakarta',
   display: 'swap',
-  preload: false,
+  preload: true,
 });
 
 export const dancingScriptFont = Dancing_Script({
@@ -106,7 +116,7 @@ export const charmFont = Charm({
 /**
  * Cặp font mặc định gắn ở layout gốc (cho trang chủ, quản trị và văn bản phổ thông).
  */
-export const DEFAULT_SITE_FONT_CLASSES = `${cormorantGaramondFont.variable} ${frauncesFont.variable} ${playfairDisplayFont.variable} ${beVietnamProFont.variable} ${loraFont.variable}`;
+export const DEFAULT_SITE_FONT_CLASSES = `${manropeFont.variable} ${plusJakartaSansFont.variable} ${cormorantGaramondFont.variable} ${frauncesFont.variable} ${playfairDisplayFont.variable} ${beVietnamProFont.variable} ${loraFont.variable}`;
 
 const FONT_PAIR_CLASS_MAP: Record<FontPairId, string> = {
   'playfair-be-vietnam': `${playfairDisplayFont.variable} ${beVietnamProFont.variable}`,

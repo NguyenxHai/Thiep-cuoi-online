@@ -100,6 +100,32 @@ export function AdminDashboardClient({
     setActiveTab('create-wedding');
   }
 
+  async function handleDeleteOrder(order: OrderRecord): Promise<boolean> {
+    setGlobalError(null);
+    setGlobalNotice(null);
+    try {
+      const res = await fetch('/api/admin/orders', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: order.id }),
+      });
+      const body = (await res.json()) as { deleted?: boolean; error?: string };
+      if (!res.ok || !body.deleted) {
+        setGlobalError(body.error || 'Chưa thể xóa yêu cầu đặt thiệp này.');
+        return false;
+      }
+      setOrders((prev) => prev.filter((item) => item.id !== order.id));
+      if (linkedOrder?.id === order.id) {
+        setLinkedOrder(null);
+      }
+      setGlobalNotice(`Đã xóa yêu cầu đặt thiệp của "${order.customer_name}".`);
+      return true;
+    } catch {
+      setGlobalError('Lỗi kết nối khi xóa yêu cầu đặt thiệp.');
+      return false;
+    }
+  }
+
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Tiêu đề tổng quan bảng điều khiển */}
@@ -193,6 +219,7 @@ export function AdminDashboardClient({
         <TabPanel id="weddings-list">
           <AdminWeddingsListTab
             weddings={weddings}
+            templates={templates}
             pricingPackages={pricingPackages}
             onWeddingsChange={setWeddings}
             onNotice={setGlobalNotice}
@@ -207,6 +234,7 @@ export function AdminDashboardClient({
             pricingPackages={pricingPackages}
             onChangeOrderStatus={handleChangeOrderStatus}
             onStartCreateFromOrder={handleStartCreateFromOrder}
+            onDeleteOrder={handleDeleteOrder}
           />
         </TabPanel>
       </Tabs>

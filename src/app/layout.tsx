@@ -66,8 +66,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="preload" href="/fonts/high-spirited.otf" as="font" type="font/otf" crossOrigin="anonymous" />
       </head>
-      <body className="bg-site-bg font-sansModern text-site-ink">
+      <body className="bg-site-bg font-siteSans text-site-ink">
         <ClientErrorTracker />
         {children}
       </body>

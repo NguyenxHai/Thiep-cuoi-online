@@ -6,22 +6,20 @@ import {
   Button,
   ButtonLink,
   Card,
+  Notice,
   SectionHeading,
   TabPanel,
   Tabs,
 } from '@/components/ui';
-import type { PricingPackageSpec } from '@/config/pricing-packages';
+import {
+  resolveAllowedBasicSide,
+  resolveEffectiveWeddingPackageType,
+  type PricingPackageSpec,
+} from '@/config/pricing-packages';
 import type { PublicWeddingRecord } from '@/types/wedding.types';
 import type { RsvpAnalyticsSummary, WishRecord } from '@/types/wish.types';
-import { MIN_LOOP_DURATION_SECONDS } from '@/validators/music.validator';
-import {
-  buildPortalSavePayload,
-  EMPTY_PORTAL_FORM_VALUES,
-  mapWeddingToPortalFormValues,
-  type PortalWeddingFormValues,
-} from './portal-wedding-mapper';
+import { copyTextToClipboard } from '@/utils/clipboard';
 import { PersonalizedInviteGenerator } from './PersonalizedInviteGenerator';
-import { PortalEditWeddingTab } from './PortalEditWeddingTab';
 import { PortalLockScreen } from './PortalLockScreen';
 import { RsvpWishesManager } from './RsvpWishesManager';
 
@@ -32,11 +30,11 @@ interface ClientPortalViewProps {
   isExpired: boolean;
 }
 
-type PortalTabKey = 'edit-info' | 'invite-links' | 'wishes-rsvp';
+type PortalTabKey = 'invite-links' | 'wishes-rsvp';
 
 /**
- * Cổng tự quản lý và chỉnh sửa thiệp cưới dành riêng cho Cô dâu & Chú rể (/quan-ly/[slug]).
- * Bảo vệ bằng mã PIN 6 số, không yêu cầu tạo tài khoản và tự khóa giới hạn ảnh theo gói 199k / 399k / 799k.
+ * Cổng tạo liên kết mời cá nhân hóa và theo dõi khách tham dự dành cho Cô dâu & Chú rể (/quan-ly/[slug]).
+ * Bảo vệ bằng mã PIN 6 số; toàn bộ nội dung và ảnh thiệp do Quản trị viên cập nhật trọn gói.
  */
 export function ClientPortalView({
   slug,
@@ -53,13 +51,8 @@ export function ClientPortalView({
   const [packageSpec, setPackageSpec] = useState<PricingPackageSpec | null>(null);
   const [wishes, setWishes] = useState<WishRecord[]>([]);
   const [analytics, setAnalytics] = useState<RsvpAnalyticsSummary | null>(null);
-  const [activeTab, setActiveTab] = useState<PortalTabKey>('edit-info');
-
-  // Form states sau khi mở khóa
-  const [formValues, setFormValues] = useState<PortalWeddingFormValues>(EMPTY_PORTAL_FORM_VALUES);
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<PortalTabKey>('invite-links');
+  const [copiedCommonLink, setCopiedCommonLink] = useState(false);
 
   async function handleUnlockPortal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -93,7 +86,6 @@ export function ClientPortalView({
       setVerifiedPasscode(trimmedPin);
       setWedding(body.wedding);
       setPackageSpec(body.package_spec);
-      setFormValues(mapWeddingToPortalFormValues(body.wedding));
 
       // Tải danh sách xác nhận tham dự đầy đủ từ cổng kiểm tra Header passcode
       try {
@@ -119,58 +111,6 @@ export function ClientPortalView({
       setAuthError('Kết nối tạm gián đoạn. Vui lòng thử lại.');
     } finally {
       setIsAuthenticating(false);
-    }
-  }
-
-  async function handleSaveChanges(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!wedding || !verifiedPasscode) {
-      return;
-    }
-
-    setSaveError(null);
-    setSaveSuccess(null);
-
-    if (
-      formValues.musicConfig.mode !== 'none' &&
-      formValues.musicConfig.endTime !== null &&
-      formValues.musicConfig.endTime <
-        formValues.musicConfig.startTime + MIN_LOOP_DURATION_SECONDS
-    ) {
-      setSaveError(
-        `Giây kết thúc nhạc nền phải lớn hơn giây bắt đầu ít nhất ${MIN_LOOP_DURATION_SECONDS} giây (hoặc để trống).`,
-      );
-      return;
-    }
-
-    setIsSaving(true);
-
-    try {
-      const res = await fetch(`/api/weddings/${encodeURIComponent(wedding.id)}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-wedding-passcode': verifiedPasscode,
-        },
-        body: JSON.stringify(buildPortalSavePayload(wedding, formValues)),
-      });
-
-      const body = (await res.json()) as {
-        wedding?: PublicWeddingRecord;
-        error?: string;
-      };
-
-      if (!res.ok || !body.wedding) {
-        setSaveError(body.error || 'Chưa thể lưu thông tin lúc này.');
-        return;
-      }
-
-      setWedding(body.wedding);
-      setSaveSuccess('Đã lưu mọi thay đổi thành công! Thiệp công khai đã tự động cập nhật.');
-    } catch {
-      setSaveError('Lỗi kết nối khi lưu thay đổi.');
-    } finally {
-      setIsSaving(false);
     }
   }
 
@@ -219,6 +159,23 @@ export function ClientPortalView({
     );
   }
 
+  const effectivePackage = resolveEffectiveWeddingPackageType(
+    wedding.package_type,
+    wedding.custom_config,
+  );
+  const lockedBasicSide = resolveAllowedBasicSide(wedding.package_type, wedding.custom_config);
+  const lockedSideQuery = lockedBasicSide ? `?side=${lockedBasicSide === 'bride' ? 'gai' : 'trai'}` : '';
+  const publicWeddingHref = `/${slug}${lockedSideQuery}`;
+
+  async function handleCopyCommonLink() {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const ok = await copyTextToClipboard(`${origin}${publicWeddingHref}`);
+    if (ok) {
+      setCopiedCommonLink(true);
+      setTimeout(() => setCopiedCommonLink(false), 2500);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-site-bg px-4 py-8 text-site-ink sm:px-6 sm:py-10">
       <div className="mx-auto max-w-5xl space-y-6">
@@ -230,20 +187,32 @@ export function ClientPortalView({
           <div>
             <SectionHeading
               as="h1"
-              eyebrow="Trang tự chỉnh sửa thiệp cưới"
+              eyebrow="Cổng gửi thiệp & Theo dõi khách mời"
               title={`${wedding.groom_info.short_name} & ${wedding.bride_info.short_name}`}
             />
             <p className="mt-1 text-sm text-site-muted">
               Đang sử dụng: <span className="font-semibold text-site-ink">{packageSpec.name}</span> (
               {packageSpec.photo_limit_label} - {packageSpec.retention_label})
+              {lockedBasicSide && (
+                <>
+                  {' '}
+                  • Nhánh thiệp:{' '}
+                  <span className="font-semibold text-site-accent-text">
+                    {lockedBasicSide === 'bride' ? 'Khách Nhà Gái' : 'Khách Nhà Trai'}
+                  </span>
+                </>
+              )}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <ZaloConsultButton variant="outline" />
-            <ButtonLink href={`/${slug}`} external variant="primary" size="md">
+            <ZaloConsultButton label="Nhắn Zalo nhờ chỉnh sửa" variant="outline" />
+            <ButtonLink href={publicWeddingHref} external variant="primary" size="md">
               Xem thiệp của bạn
             </ButtonLink>
+            <Button variant="secondary" size="md" onClick={handleCopyCommonLink}>
+              {copiedCommonLink ? 'Đã sao chép link chung' : 'Sao chép liên kết chung'}
+            </Button>
             <Button
               variant="secondary"
               size="md"
@@ -258,102 +227,30 @@ export function ClientPortalView({
           </div>
         </Card>
 
-        {/* Thanh chuyển mục */}
+        <Notice variant="info">
+          Thông tin và hình ảnh trên thiệp đã được cửa hàng hoàn thiện. Nếu cần điều chỉnh nội dung, đổi ảnh hoặc cập nhật chi tiết tiệc, vui lòng bấm nút Nhắn Zalo nhờ chỉnh sửa ở trên.
+        </Notice>
+
+        {/* Thanh chuyển 2 mục dành cho khách hàng */}
         <Tabs
           value={activeTab}
           onChange={(tabId) => setActiveTab(tabId as PortalTabKey)}
-          ariaLabel="Khu vực tự quản lý thiệp cưới"
+          ariaLabel="Khu vực tạo liên kết và xem xác nhận tham dự"
           items={[
-            { id: 'edit-info', label: 'Tự sửa thông tin & Album ảnh' },
             { id: 'invite-links', label: 'Tạo liên kết mời cá nhân hóa' },
             { id: 'wishes-rsvp', label: 'Xác nhận tham dự & Lời chúc', badge: wishes.length },
           ]}
         >
-          {/* TAB 2: TRÌNH TẠO LINK MỜI CÁ NHÂN HÓA */}
+          {/* TAB 1: TRÌNH TẠO LINK MỜI CÁ NHÂN HÓA */}
           <TabPanel id="invite-links">
-            <PersonalizedInviteGenerator slug={slug} />
-          </TabPanel>
-
-          {/* TAB 1: FORM TỰ CHỈNH SỬA THÔNG TIN CƠ BẢN + ALBUM GIỚI HẠN THEO GÓI */}
-          <TabPanel id="edit-info">
-            <PortalEditWeddingTab
+            <PersonalizedInviteGenerator
               slug={slug}
-              wedding={wedding}
-              packageSpec={packageSpec}
-              verifiedPasscode={verifiedPasscode}
-              isActive={formValues.isActive}
-              groomFamily={formValues.groomFamily}
-              brideFamily={formValues.brideFamily}
-              groomEvent={formValues.groomEvent}
-              brideEvent={formValues.brideEvent}
-              groomBank={formValues.groomBank}
-              brideBank={formValues.brideBank}
-              musicConfig={formValues.musicConfig}
-              invitationQuote={formValues.invitationQuote}
-              ogImageUrl={formValues.ogImageUrl}
-              albumPhotos={formValues.albumPhotos}
-              isSaving={isSaving}
-              saveError={saveError}
-              saveSuccess={saveSuccess}
-              onToggleActive={() =>
-                setFormValues((prev) => ({ ...prev, isActive: !prev.isActive }))
-              }
-              onChangeGroomFamily={(patch) =>
-                setFormValues((prev) => ({
-                  ...prev,
-                  groomFamily: { ...prev.groomFamily, ...patch },
-                }))
-              }
-              onChangeBrideFamily={(patch) =>
-                setFormValues((prev) => ({
-                  ...prev,
-                  brideFamily: { ...prev.brideFamily, ...patch },
-                }))
-              }
-              onChangeGroomEvent={(patch) =>
-                setFormValues((prev) => ({
-                  ...prev,
-                  groomEvent: { ...prev.groomEvent, ...patch },
-                }))
-              }
-              onChangeBrideEvent={(patch) =>
-                setFormValues((prev) => ({
-                  ...prev,
-                  brideEvent: { ...prev.brideEvent, ...patch },
-                }))
-              }
-              onChangeGroomBank={(patch) =>
-                setFormValues((prev) => ({
-                  ...prev,
-                  groomBank: { ...prev.groomBank, ...patch },
-                }))
-              }
-              onChangeBrideBank={(patch) =>
-                setFormValues((prev) => ({
-                  ...prev,
-                  brideBank: { ...prev.brideBank, ...patch },
-                }))
-              }
-              onChangeMusicConfig={(nextMusicConfig) =>
-                setFormValues((prev) => ({
-                  ...prev,
-                  musicConfig: nextMusicConfig,
-                }))
-              }
-              onChangeInvitationQuote={(value) =>
-                setFormValues((prev) => ({ ...prev, invitationQuote: value }))
-              }
-              onChangeOgImageUrl={(value) =>
-                setFormValues((prev) => ({ ...prev, ogImageUrl: value }))
-              }
-              onChangeAlbumPhotos={(photos) =>
-                setFormValues((prev) => ({ ...prev, albumPhotos: photos }))
-              }
-              onSubmit={handleSaveChanges}
+              packageType={effectivePackage}
+              lockedBasicSide={lockedBasicSide}
             />
           </TabPanel>
 
-          {/* TAB 3: BẢNG QUẢN LÝ LỜI CHÚC & XÁC NHẬN THAM DỰ */}
+          {/* TAB 2: BẢNG QUẢN LÝ LỜI CHÚC & XÁC NHẬN THAM DỰ */}
           <TabPanel id="wishes-rsvp">
             <RsvpWishesManager
               slug={slug}

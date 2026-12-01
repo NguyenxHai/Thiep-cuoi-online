@@ -93,6 +93,7 @@ export interface WeddingCustomConfig {
   primary_color_override?: string | null;
   secondary_color_override?: string | null;
   countdown_target_side?: 'groom' | 'bride';
+  basic_invite_side?: 'groom' | 'bride' | null;
   dresscode?: DresscodeConfig | null;
   show_love_story?: boolean;
   show_timeline?: boolean;

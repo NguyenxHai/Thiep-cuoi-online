@@ -8,6 +8,7 @@ import type { TypedSupabaseClient } from '../config/supabase-client.js';
 import type { ServiceResult } from '../types/common.types.js';
 import type { TemplateRecord } from '../types/template.types.js';
 import type {
+  AlbumPhoto,
   CreateWeddingInput,
   PublicWeddingRecord,
   PublicWeddingWithTemplate,
@@ -525,5 +526,50 @@ export class WeddingRepository {
     status: WeddingStatus,
   ): Promise<ServiceResult<PublicWeddingRecord>> {
     return this.updateWedding(weddingId, { status });
+  }
+
+  /**
+   * Xóa vĩnh viễn hồ sơ đám cưới khỏi cơ sở dữ liệu và trả về danh sách tệp đính kèm để dọn lưu trữ.
+   */
+  async deleteWedding(id: string): Promise<
+    ServiceResult<{
+      id: string;
+      slug: string;
+      cover_image_url: string | null;
+      album_urls: AlbumPhoto[];
+      og_image_url: string | null;
+      custom_config?: WeddingCustomConfig;
+    }>
+  > {
+    const { data: existing, error: fetchError } = await this.client
+      .from('weddings')
+      .select('id, slug, cover_image_url, album_urls, og_image_url, custom_config')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (fetchError) {
+      return { data: null, error: `Không thể tra cứu thiệp cần xóa: ${fetchError.message}` };
+    }
+
+    if (!existing) {
+      return { data: null, error: 'Không tìm thấy hồ sơ thiệp cưới cần xóa.' };
+    }
+
+    const { error: deleteError } = await this.client.from('weddings').delete().eq('id', id);
+    if (deleteError) {
+      return { data: null, error: `Không thể xóa thiệp cưới: ${deleteError.message}` };
+    }
+
+    return {
+      data: {
+        id: existing.id,
+        slug: existing.slug,
+        cover_image_url: existing.cover_image_url ?? null,
+        album_urls: Array.isArray(existing.album_urls) ? (existing.album_urls as AlbumPhoto[]) : [],
+        og_image_url: existing.og_image_url ?? null,
+        custom_config: (existing.custom_config as WeddingCustomConfig | undefined) ?? undefined,
+      },
+      error: null,
+    };
   }
 }

@@ -166,7 +166,7 @@ export function RsvpWishesManager({
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-site-muted">
             Tổng số lời chúc
           </p>
-          <p className="font-serifEditorial mt-2 text-4xl font-bold text-site-accent-text tabular-nums">
+          <p className="font-siteSans mt-2 text-4xl font-semibold text-site-accent-text tabular-nums">
             {totalWishesWithText.toLocaleString('vi-VN')}
           </p>
           <p className="mt-1 text-xs text-site-muted">
@@ -178,7 +178,7 @@ export function RsvpWishesManager({
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-site-muted">
             Tổng người dự Nhà Trai
           </p>
-          <p className="font-serifEditorial mt-2 text-4xl font-bold text-site-ink tabular-nums">
+          <p className="font-siteSans mt-2 text-4xl font-semibold text-site-ink tabular-nums">
             {groomGuestsCount.toLocaleString('vi-VN')}
           </p>
           <p className="mt-1 text-xs text-site-muted">
@@ -192,7 +192,7 @@ export function RsvpWishesManager({
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-site-muted">
             Tổng người dự Nhà Gái
           </p>
-          <p className="font-serifEditorial mt-2 text-4xl font-bold text-site-ink tabular-nums">
+          <p className="font-siteSans mt-2 text-4xl font-semibold text-site-ink tabular-nums">
             {brideGuestsCount.toLocaleString('vi-VN')}
           </p>
           <p className="mt-1 text-xs text-site-muted">

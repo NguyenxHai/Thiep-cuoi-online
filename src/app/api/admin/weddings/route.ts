@@ -8,6 +8,7 @@ import {
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import {
   createMockWeddingRecord,
+  deleteMockWedding,
   getMockTemplateById,
   listMockWeddingSlugs,
 } from '@/data/mock-admin-store';
@@ -19,11 +20,14 @@ import { revalidateWeddingCache } from '@/services/cache-revalidation';
 import { buildTemplateConfigSnapshot } from '@/services/template-lifecycle.service';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
 import {
+  cleanupRemovedWeddingMedia,
   cleanupWeddingStorageFolder,
+  collectWeddingMediaUrls,
   MAX_VIDEO_DURATION_SECONDS,
 } from '@/storage/supabase-storage.service';
 import type { AlbumPhoto, CreateWeddingInput, WeddingBankInfo } from '@/types/wedding.types';
 import { musicConfigSchema, normalizeMusicConfig } from '@/validators/music.validator';
+import { optionalBankAccountDigitsSchema } from '@/validators/wedding.validator';
 import {
   generateSixDigitPasscode,
   generateUniqueWeddingSlug,
@@ -40,6 +44,7 @@ const adminCreateWeddingPayloadSchema = z
   .object({
     template_id: z.string().min(1, 'Vui lòng chọn mẫu thiệp'),
     package_type: z.enum(['basic', 'premium', 'vip']).default('basic'),
+    basic_invite_side: z.enum(['groom', 'bride']).nullable().optional(),
     customer_name: z.string().trim().max(120).optional(),
     customer_phone: z.string().trim().max(30).optional(),
     groom_full_name: z.string().trim().max(120).optional(),
@@ -69,11 +74,11 @@ const adminCreateWeddingPayloadSchema = z
     music_config: z.unknown().optional(),
     invitation_quote: z.string().trim().max(500).optional(),
     groom_bank_name: z.string().trim().max(100).optional(),
-    groom_account_number: z.string().trim().max(40).optional(),
+    groom_account_number: optionalBankAccountDigitsSchema,
     groom_account_holder: z.string().trim().max(120).optional(),
     groom_qr_url: z.string().trim().optional(),
     bride_bank_name: z.string().trim().max(100).optional(),
-    bride_account_number: z.string().trim().max(40).optional(),
+    bride_account_number: optionalBankAccountDigitsSchema,
     bride_account_holder: z.string().trim().max(120).optional(),
     bride_qr_url: z.string().trim().optional(),
     og_image_url: z.string().trim().max(500).nullable().optional(),
@@ -207,7 +212,7 @@ export async function POST(request: NextRequest) {
       bank_name: data.groom_bank_name,
       account_number: data.groom_account_number,
       account_holder: data.groom_account_holder,
-      qr_image_url: toOptionalUrl(data.groom_qr_url) ?? '/assets/weddings/phuong-huan/qr-groom.svg',
+      qr_image_url: toOptionalUrl(data.groom_qr_url),
     });
   }
   if (data.bride_bank_name && data.bride_account_number && data.bride_account_holder) {
@@ -216,9 +221,12 @@ export async function POST(request: NextRequest) {
       bank_name: data.bride_bank_name,
       account_number: data.bride_account_number,
       account_holder: data.bride_account_holder,
-      qr_image_url: toOptionalUrl(data.bride_qr_url) ?? '/assets/weddings/phuong-huan/qr-bride.svg',
+      qr_image_url: toOptionalUrl(data.bride_qr_url),
     });
   }
+
+  const resolvedBasicSide: 'groom' | 'bride' =
+    data.basic_invite_side === 'bride' ? 'bride' : 'groom';
 
   const generatedPasscode = generateSixDigitPasscode();
 
@@ -346,6 +354,7 @@ export async function POST(request: NextRequest) {
       customer_phone: customerPhone || null,
       custom_design_idea: data.custom_design_idea?.trim() || null,
       ...(data.package_type === 'vip' ? { package_tier_override: 'vip' as const } : {}),
+      ...(data.package_type === 'basic' ? { basic_invite_side: resolvedBasicSide } : {}),
       video_url:
         data.package_type === 'vip' ? sanitizeMediaPathOrUrl(data.video_url) : null,
       video_title: data.package_type === 'vip' ? data.video_title?.trim() || null : null,
@@ -356,7 +365,7 @@ export async function POST(request: NextRequest) {
       invitation_quote:
         data.invitation_quote ||
         'Sự hiện diện của Quý khách là niềm vinh hạnh lớn lao đối với gia đình chúng tôi.',
-      countdown_target_side: 'groom',
+      countdown_target_side: data.package_type === 'basic' ? resolvedBasicSide : 'groom',
       show_love_story: true,
       show_timeline: true,
       show_bank_info: bankInfo.length > 0,
@@ -457,11 +466,18 @@ export async function PATCH(request: NextRequest) {
 }
 
 const cleanupFolderSchema = z.object({
+  action: z.literal('cleanup_storage').optional(),
   slug: z.string().trim().min(1),
 });
 
+const deleteWeddingRecordSchema = z.object({
+  action: z.literal('delete_wedding'),
+  id: z.string().trim().min(1),
+  slug: z.string().trim().optional(),
+});
+
 /**
- * Dọn sạch toàn bộ tệp ảnh/nhạc của một đám cưới trong thư mục weddings/<slug> trên Supabase Storage.
+ * Xử lý xóa vĩnh viễn hồ sơ thiệp cưới hoặc dọn sạch thư mục ảnh/nhạc trên kho lưu trữ (chỉ Admin).
  */
 export async function DELETE(request: NextRequest) {
   const deniedResponse = await requireAdminApiAccess(request);
@@ -476,9 +492,86 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: 'Dữ liệu không hợp lệ.' }, { status: 400 });
   }
 
+  const deleteParsed = deleteWeddingRecordSchema.safeParse(rawBody);
+  if (deleteParsed.success) {
+    const { id, slug: fallbackSlug } = deleteParsed.data;
+    let deletedSlug = fallbackSlug?.trim() || '';
+    let collectedUrls: string[] = [];
+
+    if (hasAdminSupabase()) {
+      try {
+        const client = createSupabaseAdminClient();
+        const repo = new WeddingRepository(client);
+        const delRes = await repo.deleteWedding(id);
+        if (delRes.error || !delRes.data) {
+          const isOfflineFallback =
+            process.env.NODE_ENV !== 'production' &&
+            Boolean(delRes.error && /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(delRes.error));
+          if (!isOfflineFallback) {
+            return NextResponse.json(
+              { error: delRes.error || 'Không thể xóa thiệp cưới.' },
+              { status: delRes.error?.includes('Không tìm thấy') ? 404 : 400 },
+            );
+          }
+        } else {
+          deletedSlug = delRes.data.slug;
+          collectedUrls = collectWeddingMediaUrls(
+            delRes.data.cover_image_url,
+            delRes.data.album_urls,
+            delRes.data.og_image_url,
+            delRes.data.custom_config?.video_url,
+          );
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        if (
+          !(
+            process.env.NODE_ENV !== 'production' &&
+            /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/i.test(msg)
+          )
+        ) {
+          return NextResponse.json({ error: 'Không thể xóa thiệp cưới lúc này.' }, { status: 500 });
+        }
+      }
+    }
+
+    const removedMock = deleteMockWedding(id);
+    if (removedMock) {
+      deletedSlug = deletedSlug || removedMock.slug;
+      if (collectedUrls.length === 0) {
+        collectedUrls = collectWeddingMediaUrls(
+          removedMock.cover_image_url,
+          removedMock.album_urls,
+          removedMock.og_image_url,
+          removedMock.custom_config?.video_url,
+        );
+      }
+    }
+
+    if (!deletedSlug && collectedUrls.length === 0 && !removedMock && !hasAdminSupabase()) {
+      return NextResponse.json({ error: 'Không tìm thấy thiệp cưới cần xóa.' }, { status: 404 });
+    }
+
+    let deletedFiles = 0;
+    if (collectedUrls.length > 0) {
+      deletedFiles += await cleanupRemovedWeddingMedia(collectedUrls, []);
+    }
+    if (deletedSlug) {
+      deletedFiles += await cleanupWeddingStorageFolder(deletedSlug);
+    }
+
+    revalidateWeddingCache({ slug: deletedSlug || null, weddingId: id });
+    return NextResponse.json({
+      deleted: true,
+      id,
+      slug: deletedSlug,
+      deleted_files: deletedFiles,
+    });
+  }
+
   const parsed = cleanupFolderSchema.safeParse(rawBody);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Thiếu đường dẫn thiệp cần dọn lưu trữ.' }, { status: 400 });
+    return NextResponse.json({ error: 'Thiếu thông tin thiệp cần xử lý.' }, { status: 400 });
   }
 
   const deletedFiles = await cleanupWeddingStorageFolder(parsed.data.slug);

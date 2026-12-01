@@ -9,9 +9,9 @@ export interface PriceTagProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const SIZE_CLASSES: Record<PriceTagSize, string> = {
-  sm: 'text-base font-bold',
-  md: 'text-2xl md:text-3xl font-bold',
-  lg: 'text-3xl md:text-4xl font-bold',
+  sm: 'text-base font-semibold',
+  md: 'text-2xl md:text-3xl font-semibold',
+  lg: 'text-3xl md:text-4xl font-semibold',
 };
 
 /**
@@ -27,7 +27,7 @@ export function PriceTag({
 
   return (
     <span
-      className={`font-serifEditorial inline-block whitespace-nowrap tabular-nums text-site-ink ${SIZE_CLASSES[size]} ${className}`.trim()}
+      className={`font-siteSans inline-block whitespace-nowrap tabular-nums text-site-ink ${SIZE_CLASSES[size]} ${className}`.trim()}
       {...rest}
     >
       {normalizedPriceText}

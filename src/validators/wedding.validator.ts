@@ -118,10 +118,34 @@ export const timelineItemSchema = z.object({
   side: z.enum(['groom', 'bride', 'both']).optional(),
 });
 
+export const BANK_ACCOUNT_DIGITS_REGEX = /^\d+$/;
+
+/**
+ * Loại bỏ mọi ký tự không phải chữ số khỏi chuỗi số tài khoản ngân hàng.
+ */
+export function sanitizeBankAccountDigits(raw: string): string {
+  return raw.replace(/\D/g, '');
+}
+
+export const optionalBankAccountDigitsSchema = z
+  .string()
+  .trim()
+  .max(40, 'Số tài khoản tối đa 40 chữ số')
+  .refine(
+    (value) => value === '' || BANK_ACCOUNT_DIGITS_REGEX.test(value),
+    'Số tài khoản chỉ được nhập chữ số',
+  )
+  .optional();
+
 export const bankAccountDetailSchema = z.object({
   side: z.enum(['groom', 'bride']),
   bank_name: z.string().trim().min(2).max(100),
-  account_number: z.string().trim().min(4).max(40),
+  account_number: z
+    .string()
+    .trim()
+    .min(4, 'Số tài khoản cần ít nhất 4 chữ số')
+    .max(40, 'Số tài khoản tối đa 40 chữ số')
+    .regex(BANK_ACCOUNT_DIGITS_REGEX, 'Số tài khoản chỉ được nhập chữ số'),
   account_holder: z.string().trim().min(2).max(120),
   branch: z.string().trim().max(120).nullable().optional(),
   qr_image_url: mediaPathOrUrlSchema.nullable().optional(),
@@ -161,6 +185,7 @@ export const weddingCustomConfigSchema = z.object({
   primary_color_override: z.string().trim().max(30).nullable().optional(),
   secondary_color_override: z.string().trim().max(30).nullable().optional(),
   countdown_target_side: z.enum(['groom', 'bride']).optional(),
+  basic_invite_side: z.enum(['groom', 'bride']).nullable().optional(),
   dresscode: dresscodeConfigSchema.nullable().optional(),
   show_love_story: z.boolean().optional(),
   show_timeline: z.boolean().optional(),

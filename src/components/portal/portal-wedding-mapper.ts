@@ -92,6 +92,47 @@ function findBankBySide(
   );
 }
 
+const SYSTEM_PLACEHOLDER_VALUES = new Set([
+  'Đang cập nhật địa điểm',
+  'Đang cập nhật địa chỉ',
+  'Đang cập nhật ngày âm lịch',
+  'Chú rể (Đang cập nhật)',
+  'Cô dâu (Đang cập nhật)',
+]);
+
+const DEFAULT_SAMPLE_LUNAR_DATE = 'Ngày 12 tháng 11 năm Bính Ngọ';
+
+function clearSystemPlaceholder(raw?: string | null): string {
+  const trimmed = (raw ?? '').trim();
+  if (!trimmed || SYSTEM_PLACEHOLDER_VALUES.has(trimmed)) {
+    return '';
+  }
+  return trimmed;
+}
+
+function mapEventSideToFormState(
+  event: PublicWeddingRecord['groom_event'],
+): EventSideFormState {
+  const rawAddress = event.address_text || event.address || '';
+  const cleanVenue = clearSystemPlaceholder(event.venue_name);
+  const cleanAddress = clearSystemPlaceholder(rawAddress);
+  let cleanLunar = clearSystemPlaceholder(event.lunar_date);
+
+  // Trường hợp thiệp mới khởi tạo nhanh còn giữ ngày âm lịch mẫu mặc định của biểu mẫu Admin
+  if (cleanLunar === DEFAULT_SAMPLE_LUNAR_DATE && !cleanVenue && !cleanAddress) {
+    cleanLunar = '';
+  }
+
+  return {
+    solarDate: event.solar_date || '',
+    lunarDate: cleanLunar,
+    timeRange: event.time_range || '',
+    venueName: cleanVenue,
+    address: cleanAddress,
+    mapUrl: event.map_url || '',
+  };
+}
+
 /**
  * Chuyển đổi hồ sơ đám cưới công khai sang bộ giá trị biểu mẫu chỉnh sửa cho Cổng cặp đôi.
  */
@@ -100,39 +141,33 @@ export function mapWeddingToPortalFormValues(
 ): PortalWeddingFormValues {
   const foundGroomBank = findBankBySide(record.bank_info ?? [], 'groom');
   const foundBrideBank = findBankBySide(record.bank_info ?? [], 'bride');
+  const cleanGroomFull = clearSystemPlaceholder(record.groom_info.full_name);
+  const cleanBrideFull = clearSystemPlaceholder(record.bride_info.full_name);
 
   return {
     isActive: record.is_active,
     groomFamily: {
-      shortName: record.groom_info.short_name || '',
-      fullName: record.groom_info.full_name || '',
+      shortName:
+        !cleanGroomFull && record.groom_info.short_name?.trim() === 'Chú rể'
+          ? ''
+          : record.groom_info.short_name || '',
+      fullName: cleanGroomFull,
       fatherName: record.groom_info.father_name || '',
       motherName: record.groom_info.mother_name || '',
       familyAddress: record.groom_info.family_address || '',
     },
     brideFamily: {
-      shortName: record.bride_info.short_name || '',
-      fullName: record.bride_info.full_name || '',
+      shortName:
+        !cleanBrideFull && record.bride_info.short_name?.trim() === 'Cô dâu'
+          ? ''
+          : record.bride_info.short_name || '',
+      fullName: cleanBrideFull,
       fatherName: record.bride_info.father_name || '',
       motherName: record.bride_info.mother_name || '',
       familyAddress: record.bride_info.family_address || '',
     },
-    groomEvent: {
-      solarDate: record.groom_event.solar_date || '',
-      lunarDate: record.groom_event.lunar_date || '',
-      timeRange: record.groom_event.time_range || '',
-      venueName: record.groom_event.venue_name || '',
-      address: record.groom_event.address_text || record.groom_event.address || '',
-      mapUrl: record.groom_event.map_url || '',
-    },
-    brideEvent: {
-      solarDate: record.bride_event.solar_date || '',
-      lunarDate: record.bride_event.lunar_date || '',
-      timeRange: record.bride_event.time_range || '',
-      venueName: record.bride_event.venue_name || '',
-      address: record.bride_event.address_text || record.bride_event.address || '',
-      mapUrl: record.bride_event.map_url || '',
-    },
+    groomEvent: mapEventSideToFormState(record.groom_event),
+    brideEvent: mapEventSideToFormState(record.bride_event),
     groomBank: {
       bankName: foundGroomBank.bank_name || '',
       accountNumber: foundGroomBank.account_number || '',
@@ -160,12 +195,14 @@ export function mapWeddingToPortalFormValues(
 }
 
 /**
- * Đóng gói dữ liệu biểu mẫu chỉnh sửa thành phần thân gửi lên cổng cập nhật hồ sơ thiệp cưới.
+ * Chuyển đổi thông tin tài khoản & mã QR từ biểu mẫu sang danh sách lưu trữ chuẩn.
  */
-export function buildPortalSavePayload(
-  wedding: PublicWeddingRecord,
-  form: PortalWeddingFormValues,
-) {
+export function buildBankInfoFromForm(
+  form: Pick<
+    PortalWeddingFormValues,
+    'groomBank' | 'brideBank' | 'groomQrUrl' | 'brideQrUrl'
+  >,
+): BankAccountDetail[] {
   const bankInfo: BankAccountDetail[] = [];
 
   if (
@@ -195,6 +232,18 @@ export function buildPortalSavePayload(
       qr_image_url: form.brideQrUrl.trim() || null,
     });
   }
+
+  return bankInfo;
+}
+
+/**
+ * Đóng gói dữ liệu biểu mẫu chỉnh sửa thành phần thân gửi lên cổng cập nhật hồ sơ thiệp cưới.
+ */
+export function buildPortalSavePayload(
+  wedding: PublicWeddingRecord,
+  form: PortalWeddingFormValues,
+) {
+  const bankInfo = buildBankInfoFromForm(form);
 
   return {
     is_active: form.isActive,

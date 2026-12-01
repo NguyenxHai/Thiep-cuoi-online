@@ -1,16 +1,22 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { resolveEffectiveWeddingPackageType } from '@/config/pricing-packages';
+import {
+  resolveEffectiveWeddingPackageType,
+  validateAlbumCountForPackage,
+} from '@/config/pricing-packages';
 import { sanitizeMediaPathOrUrl } from '@/config/wedding-music-library';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import {
+  getMockTemplateById,
   listMockPublishedWeddingsForAdmin,
   toggleMockWeddingActive,
   updateMockWeddingForAdmin,
 } from '@/data/mock-admin-store';
+import { TemplateRepository } from '@/repositories/template.repository';
 import { WeddingRepository } from '@/repositories/wedding.repository';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateWeddingCache } from '@/services/cache-revalidation';
+import { buildTemplateConfigSnapshot } from '@/services/template-lifecycle.service';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
 import { cleanupReplacedWeddingCustomMusic } from '@/services/wedding-music.service';
 import {
@@ -20,8 +26,20 @@ import {
   MUSIC_WEDDING_STORAGE_PREFIX,
 } from '@/storage/supabase-storage.service';
 import type { MusicConfig } from '@/types/music.types';
-import type { PublicWeddingRecord, WeddingCustomConfig } from '@/types/wedding.types';
+import type { TemplateDynamicConfig } from '@/types/template.types';
+import type {
+  AlbumPhoto,
+  PublicWeddingRecord,
+  UpdateWeddingInput,
+  WeddingCustomConfig,
+} from '@/types/wedding.types';
 import { musicConfigSchema, normalizeMusicConfig } from '@/validators/music.validator';
+import {
+  albumPhotoSchema,
+  personProfileSchema,
+  weddingBankInfoSchema,
+  weddingEventDetailSchema,
+} from '@/validators/wedding.validator';
 
 function hasAdminSupabase(): boolean {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -32,8 +50,20 @@ function hasAdminSupabase(): boolean {
 
 const adminPatchWeddingSchema = z.object({
   id: z.string().min(1),
+  template_id: z.string().trim().min(1).optional(),
   is_active: z.boolean().optional(),
   package_type: z.enum(['basic', 'premium', 'vip']).optional(),
+  basic_invite_side: z.enum(['groom', 'bride']).nullable().optional(),
+  customer_name: z.string().trim().max(120).nullable().optional(),
+  customer_phone: z.string().trim().max(30).nullable().optional(),
+  groom_info: personProfileSchema.optional(),
+  bride_info: personProfileSchema.optional(),
+  groom_event: weddingEventDetailSchema.optional(),
+  bride_event: weddingEventDetailSchema.optional(),
+  invitation_quote: z.string().trim().max(500).nullable().optional(),
+  bank_info: weddingBankInfoSchema.optional(),
+  og_image_url: z.string().trim().max(500).nullable().optional(),
+  album_urls: z.array(albumPhotoSchema).optional(),
   custom_design_idea: z.string().trim().max(1000).nullable().optional(),
   video_url: z.string().trim().max(500).nullable().optional(),
   video_title: z.string().trim().max(120).nullable().optional(),
@@ -54,6 +84,7 @@ function buildMergedPatchMusicAndConfig(params: {
   currentMusicUrl: string | null;
   currentMusicTitle: string | null;
   currentCustomConfig?: WeddingCustomConfig;
+  currentBankCount: number;
   patchData: AdminPatchWeddingInput;
   nextPackage: ReturnType<typeof resolveEffectiveWeddingPackageType>;
   nextVideoUrl: string | null;
@@ -63,7 +94,16 @@ function buildMergedPatchMusicAndConfig(params: {
   nextMusicConfig: MusicConfig;
   nextCustomConfig: WeddingCustomConfig;
 } {
-  const { currentMusicUrl, currentMusicTitle, currentCustomConfig, patchData, nextPackage, nextVideoUrl, hasMusicPatch } = params;
+  const {
+    currentMusicUrl,
+    currentMusicTitle,
+    currentCustomConfig,
+    currentBankCount,
+    patchData,
+    nextPackage,
+    nextVideoUrl,
+    hasMusicPatch,
+  } = params;
 
   const oldMusicConfig = normalizeMusicConfig(
     currentCustomConfig?.music_config ?? {
@@ -91,6 +131,20 @@ function buildMergedPatchMusicAndConfig(params: {
           autoplay_music: nextMusicConfig.autoplayOnOpen,
         }
       : {}),
+    ...(patchData.customer_name !== undefined
+      ? { customer_name: patchData.customer_name?.trim() || null }
+      : {}),
+    ...(patchData.customer_phone !== undefined
+      ? { customer_phone: patchData.customer_phone?.trim() || null }
+      : {}),
+    ...(patchData.invitation_quote !== undefined
+      ? { invitation_quote: patchData.invitation_quote?.trim() || null }
+      : {}),
+    ...(patchData.bank_info !== undefined
+      ? { show_bank_info: patchData.bank_info.length > 0 }
+      : currentCustomConfig?.show_bank_info === undefined && currentBankCount > 0
+        ? { show_bank_info: true }
+        : {}),
     ...(patchData.custom_design_idea !== undefined
       ? { custom_design_idea: patchData.custom_design_idea?.trim() || null }
       : {}),
@@ -114,6 +168,17 @@ function buildMergedPatchMusicAndConfig(params: {
     delete nextCustomConfig.package_tier_override;
   }
 
+  if (nextPackage === 'basic') {
+    const resolvedBasicSide =
+      patchData.basic_invite_side ??
+      currentCustomConfig?.basic_invite_side ??
+      (currentCustomConfig?.countdown_target_side === 'bride' ? 'bride' : 'groom');
+    nextCustomConfig.basic_invite_side = resolvedBasicSide;
+    nextCustomConfig.countdown_target_side = resolvedBasicSide;
+  } else {
+    delete nextCustomConfig.basic_invite_side;
+  }
+
   return {
     oldStoragePath: oldMusicConfig.storagePath,
     nextMusicConfig,
@@ -121,9 +186,156 @@ function buildMergedPatchMusicAndConfig(params: {
   };
 }
 
+function collectAllWeddingMediaUrls(
+  wedding: Pick<
+    PublicWeddingRecord,
+    'cover_image_url' | 'album_urls' | 'og_image_url' | 'custom_config' | 'bank_info'
+  >,
+): string[] {
+  const baseUrls = collectWeddingMediaUrls(
+    wedding.cover_image_url,
+    Array.isArray(wedding.album_urls) ? wedding.album_urls : [],
+    wedding.og_image_url,
+    wedding.custom_config?.video_url,
+  );
+  const qrUrls = Array.isArray(wedding.bank_info)
+    ? wedding.bank_info
+        .map((bank) => bank.qr_image_url?.trim())
+        .filter((url): url is string => Boolean(url))
+    : [];
+  return Array.from(new Set([...baseUrls, ...qrUrls]));
+}
+
+function normalizeAlbumPhotosForSave(albumUrls: AdminPatchWeddingInput['album_urls']): {
+  normalizedAlbum: AlbumPhoto[];
+  coverImageUrl: string | null;
+} | null {
+  if (albumUrls === undefined) {
+    return null;
+  }
+
+  const normalizedAlbum: AlbumPhoto[] = [...albumUrls]
+    .sort((a, b) => a.order - b.order)
+    .map((photo, index) => ({
+      url: photo.url || photo.full_url || photo.thumb_url || null,
+      thumb_url: photo.thumb_url || photo.url || photo.full_url || null,
+      full_url: photo.full_url || photo.url || photo.thumb_url || null,
+      caption: photo.caption || null,
+      order: index,
+      type: photo.type ?? (index === 0 ? 'cover' : 'gallery'),
+    }));
+
+  const coverPhoto =
+    normalizedAlbum.find((item) => item.type === 'cover') ?? normalizedAlbum[0] ?? null;
+
+  return {
+    normalizedAlbum,
+    coverImageUrl: sanitizeMediaPathOrUrl(coverPhoto?.full_url || coverPhoto?.url || null),
+  };
+}
+
+function prepareAdminWeddingMutation(params: {
+  currentWedding: PublicWeddingRecord;
+  patchData: AdminPatchWeddingInput;
+  hasMusicPatch: boolean;
+  nextTemplateConfigSnapshot?: TemplateDynamicConfig | null;
+}):
+  | { error: string; status: number }
+  | {
+      updatePayload: UpdateWeddingInput;
+      previousMediaUrls: string[];
+      oldStoragePath: string | null;
+      nextMusicConfig: MusicConfig;
+    } {
+  const { currentWedding, patchData, hasMusicPatch, nextTemplateConfigSnapshot } = params;
+
+  const nextPackage =
+    patchData.package_type ??
+    resolveEffectiveWeddingPackageType(currentWedding.package_type, currentWedding.custom_config);
+
+  const nextVideoUrl =
+    patchData.video_url !== undefined
+      ? sanitizeMediaPathOrUrl(patchData.video_url)
+      : currentWedding.custom_config?.video_url ?? null;
+
+  if (nextVideoUrl && nextPackage !== 'vip') {
+    return {
+      error: 'Chỉ thiệp Gói Premium (799.000 đ) mới được gắn video kỷ niệm.',
+      status: 400,
+    };
+  }
+
+  const normalizedAlbumResult = normalizeAlbumPhotosForSave(patchData.album_urls);
+  const albumForCheck =
+    normalizedAlbumResult?.normalizedAlbum ??
+    (Array.isArray(currentWedding.album_urls) ? currentWedding.album_urls : []);
+
+  const { oldStoragePath, nextMusicConfig, nextCustomConfig } = buildMergedPatchMusicAndConfig({
+    currentMusicUrl: currentWedding.music_url,
+    currentMusicTitle: currentWedding.music_title,
+    currentCustomConfig: currentWedding.custom_config,
+    currentBankCount: Array.isArray(currentWedding.bank_info) ? currentWedding.bank_info.length : 0,
+    patchData,
+    nextPackage,
+    nextVideoUrl,
+    hasMusicPatch,
+  });
+
+  const albumLimitCheck = validateAlbumCountForPackage(
+    nextPackage,
+    albumForCheck.length,
+    nextCustomConfig,
+  );
+  if (!albumLimitCheck.valid) {
+    return {
+      error: albumLimitCheck.error || 'Số lượng ảnh vượt quá hạn mức gói dịch vụ.',
+      status: 400,
+    };
+  }
+
+  const updatePayload: UpdateWeddingInput = {
+    ...(patchData.template_id !== undefined && patchData.template_id !== currentWedding.template_id
+      ? {
+          template_id: patchData.template_id,
+          template_config_snapshot: nextTemplateConfigSnapshot ?? null,
+        }
+      : {}),
+    ...(patchData.is_active !== undefined ? { is_active: patchData.is_active } : {}),
+    ...(patchData.package_type !== undefined ? { package_type: patchData.package_type } : {}),
+    ...(patchData.groom_info !== undefined ? { groom_info: patchData.groom_info } : {}),
+    ...(patchData.bride_info !== undefined ? { bride_info: patchData.bride_info } : {}),
+    ...(patchData.groom_event !== undefined ? { groom_event: patchData.groom_event } : {}),
+    ...(patchData.bride_event !== undefined ? { bride_event: patchData.bride_event } : {}),
+    ...(patchData.bank_info !== undefined ? { bank_info: patchData.bank_info } : {}),
+    ...(patchData.og_image_url !== undefined
+      ? { og_image_url: sanitizeMediaPathOrUrl(patchData.og_image_url) }
+      : {}),
+    ...(normalizedAlbumResult !== null
+      ? {
+          album_urls: normalizedAlbumResult.normalizedAlbum,
+          cover_image_url: normalizedAlbumResult.coverImageUrl,
+        }
+      : {}),
+    ...(hasMusicPatch
+      ? {
+          music_url: nextMusicConfig.url,
+          music_title: nextMusicConfig.title || null,
+        }
+      : {}),
+    custom_config: nextCustomConfig,
+  };
+
+  return {
+    updatePayload,
+    previousMediaUrls: collectAllWeddingMediaUrls(currentWedding),
+    oldStoragePath,
+    nextMusicConfig,
+  };
+}
+
 /**
  * Thực thi chuẩn thứ tự sau khi ghi thành công bản ghi đơn cưới vào DB:
- * 1) Làm mới bộ nhớ đệm (revalidatePath) để đường dẫn thiệp cập nhật bài hát mới ngay lập tức.
+ * 1) Làm mới bộ nhớ đệm (revalidatePath) để đường dẫn thiệp cập nhật nội dung mới ngay lập tức.
  * 2) Cuối cùng mới dọn rác tệp nhạc/ảnh cũ trên Storage (bọc try/catch ghi log, không làm hỏng response).
  */
 async function finalizeSavedWeddingCacheAndCleanup(params: {
@@ -151,12 +363,7 @@ async function finalizeSavedWeddingCacheAndCleanup(params: {
       );
     }
 
-    const nextMediaUrls = collectWeddingMediaUrls(
-      params.savedWedding.cover_image_url,
-      Array.isArray(params.savedWedding.album_urls) ? params.savedWedding.album_urls : [],
-      params.savedWedding.og_image_url,
-      params.savedWedding.custom_config?.video_url,
-    );
+    const nextMediaUrls = collectAllWeddingMediaUrls(params.savedWedding);
     await cleanupRemovedWeddingMedia(params.previousMediaUrls, nextMediaUrls);
   } catch (cleanupError) {
     console.error('[finalizeSavedWeddingCacheAndCleanup] Lỗi khi dọn tệp cũ sau lưu:', cleanupError);
@@ -165,7 +372,7 @@ async function finalizeSavedWeddingCacheAndCleanup(params: {
 
 /**
  * Xử lý dùng chung cho PATCH /api/admin/weddings và PATCH /api/admin/weddings/[id],
- * đồng bộ dọn tệp cũ trên Storage và gọi revalidateWeddingCache ngay sau khi lưu thành công.
+ * cho phép Quản trị viên cập nhật toàn bộ nội dung, mẫu giao diện, gói, ảnh, nhạc và video thiệp.
  */
 export async function handleAdminPatchWeddingRequest(
   request: NextRequest,
@@ -207,19 +414,30 @@ export async function handleAdminPatchWeddingRequest(
     }
   }
 
-  const hasVideoOrPackagePatch =
-    patchData.package_type !== undefined ||
-    patchData.custom_design_idea !== undefined ||
-    patchData.video_url !== undefined ||
-    patchData.video_title !== undefined ||
-    patchData.video_duration_seconds !== undefined;
-
   const hasMusicPatch =
     patchData.music_config !== undefined ||
     patchData.music_url !== undefined ||
     patchData.music_title !== undefined;
 
-  const hasComplexPatch = hasVideoOrPackagePatch || hasMusicPatch;
+  const hasComplexPatch =
+    hasMusicPatch ||
+    patchData.template_id !== undefined ||
+    patchData.package_type !== undefined ||
+    patchData.basic_invite_side !== undefined ||
+    patchData.customer_name !== undefined ||
+    patchData.customer_phone !== undefined ||
+    patchData.groom_info !== undefined ||
+    patchData.bride_info !== undefined ||
+    patchData.groom_event !== undefined ||
+    patchData.bride_event !== undefined ||
+    patchData.invitation_quote !== undefined ||
+    patchData.bank_info !== undefined ||
+    patchData.og_image_url !== undefined ||
+    patchData.album_urls !== undefined ||
+    patchData.custom_design_idea !== undefined ||
+    patchData.video_url !== undefined ||
+    patchData.video_title !== undefined ||
+    patchData.video_duration_seconds !== undefined;
 
   if (hasAdminSupabase()) {
     try {
@@ -265,51 +483,31 @@ export async function handleAdminPatchWeddingRequest(
           { status: 404 },
         );
       } else {
-        const nextEffectivePackage =
-          patchData.package_type ??
-          resolveEffectiveWeddingPackageType(currentRow.package_type, currentRow.custom_config);
-
-        const nextVideoUrl =
-          patchData.video_url !== undefined
-            ? sanitizeMediaPathOrUrl(patchData.video_url)
-            : currentRow.custom_config?.video_url ?? null;
-
-        if (nextVideoUrl && nextEffectivePackage !== 'vip') {
-          return NextResponse.json(
-            { error: 'Chỉ thiệp Gói Premium (799.000 đ) mới được gắn video kỷ niệm.' },
-            { status: 400 },
-          );
+        let nextTemplateSnapshot: TemplateDynamicConfig | null | undefined;
+        if (patchData.template_id && patchData.template_id !== currentRow.template_id) {
+          const templateRepo = new TemplateRepository(client);
+          const tplRes = await templateRepo.getTemplateById(patchData.template_id);
+          if (tplRes.error || !tplRes.data) {
+            return NextResponse.json(
+              { error: 'Không tìm thấy mẫu giao diện cần chuyển.' },
+              { status: 404 },
+            );
+          }
+          nextTemplateSnapshot = buildTemplateConfigSnapshot(tplRes.data);
         }
 
-        const { oldStoragePath, nextMusicConfig, nextCustomConfig } = buildMergedPatchMusicAndConfig({
-          currentMusicUrl: currentRow.music_url,
-          currentMusicTitle: currentRow.music_title,
-          currentCustomConfig: currentRow.custom_config,
+        const prepared = prepareAdminWeddingMutation({
+          currentWedding: currentRow as PublicWeddingRecord,
           patchData,
-          nextPackage: nextEffectivePackage,
-          nextVideoUrl,
           hasMusicPatch,
+          nextTemplateConfigSnapshot: nextTemplateSnapshot,
         });
 
-        const previousMedia = collectWeddingMediaUrls(
-          currentRow.cover_image_url,
-          Array.isArray(currentRow.album_urls) ? currentRow.album_urls : [],
-          currentRow.og_image_url,
-          currentRow.custom_config?.video_url,
-        );
+        if ('error' in prepared) {
+          return NextResponse.json({ error: prepared.error }, { status: prepared.status });
+        }
 
-        const res = await repo.updateWedding(patchData.id, {
-          ...(patchData.is_active !== undefined ? { is_active: patchData.is_active } : {}),
-          ...(patchData.package_type !== undefined ? { package_type: patchData.package_type } : {}),
-          ...(hasMusicPatch
-            ? {
-                music_url: nextMusicConfig.url,
-                music_title: nextMusicConfig.title || null,
-              }
-            : {}),
-          custom_config: nextCustomConfig,
-        });
-
+        const res = await repo.updateWedding(patchData.id, prepared.updatePayload);
         if (res.error || !res.data) {
           return NextResponse.json(
             { error: res.error || 'Chưa cập nhật được thông tin thiệp trên Supabase.' },
@@ -319,9 +517,9 @@ export async function handleAdminPatchWeddingRequest(
 
         await finalizeSavedWeddingCacheAndCleanup({
           savedWedding: res.data,
-          previousMediaUrls: previousMedia,
-          oldMusicStoragePath: oldStoragePath,
-          newMusicStoragePath: nextMusicConfig.storagePath,
+          previousMediaUrls: prepared.previousMediaUrls,
+          oldMusicStoragePath: prepared.oldStoragePath,
+          newMusicStoragePath: prepared.nextMusicConfig.storagePath,
           hasMusicPatch,
         });
         return NextResponse.json({ wedding: res.data });
@@ -356,58 +554,39 @@ export async function handleAdminPatchWeddingRequest(
     return NextResponse.json({ wedding: updated });
   }
 
-  const nextPackage =
-    patchData.package_type ??
-    resolveEffectiveWeddingPackageType(localCurrent.package_type, localCurrent.custom_config);
-  const nextVideoUrl =
-    patchData.video_url !== undefined
-      ? sanitizeMediaPathOrUrl(patchData.video_url)
-      : localCurrent.custom_config?.video_url ?? null;
-
-  if (nextVideoUrl && nextPackage !== 'vip') {
-    return NextResponse.json(
-      { error: 'Chỉ thiệp Gói Premium (799.000 đ) mới được gắn video kỷ niệm.' },
-      { status: 400 },
-    );
+  let nextLocalTemplateSnapshot: TemplateDynamicConfig | null | undefined;
+  if (patchData.template_id && patchData.template_id !== localCurrent.template_id) {
+    const matchedTemplate = getMockTemplateById(patchData.template_id);
+    if (!matchedTemplate) {
+      return NextResponse.json(
+        { error: 'Không tìm thấy mẫu giao diện cần chuyển.' },
+        { status: 404 },
+      );
+    }
+    nextLocalTemplateSnapshot = buildTemplateConfigSnapshot(matchedTemplate);
   }
 
-  const { oldStoragePath, nextMusicConfig, nextCustomConfig } = buildMergedPatchMusicAndConfig({
-    currentMusicUrl: localCurrent.music_url,
-    currentMusicTitle: localCurrent.music_title,
-    currentCustomConfig: localCurrent.custom_config,
+  const preparedLocal = prepareAdminWeddingMutation({
+    currentWedding: localCurrent,
     patchData,
-    nextPackage,
-    nextVideoUrl,
     hasMusicPatch,
+    nextTemplateConfigSnapshot: nextLocalTemplateSnapshot,
   });
 
-  const previousLocalMedia = collectWeddingMediaUrls(
-    localCurrent.cover_image_url,
-    localCurrent.album_urls,
-    localCurrent.og_image_url,
-    localCurrent.custom_config?.video_url,
-  );
+  if ('error' in preparedLocal) {
+    return NextResponse.json({ error: preparedLocal.error }, { status: preparedLocal.status });
+  }
 
-  const updated = updateMockWeddingForAdmin(patchData.id, {
-    ...(patchData.is_active !== undefined ? { is_active: patchData.is_active } : {}),
-    ...(patchData.package_type !== undefined ? { package_type: patchData.package_type } : {}),
-    ...(hasMusicPatch
-      ? {
-          music_url: nextMusicConfig.url,
-          music_title: nextMusicConfig.title || null,
-        }
-      : {}),
-    custom_config: nextCustomConfig,
-  });
+  const updated = updateMockWeddingForAdmin(patchData.id, preparedLocal.updatePayload);
   if (!updated) {
     return NextResponse.json({ error: 'Không tìm thấy thiệp cưới.' }, { status: 404 });
   }
 
   await finalizeSavedWeddingCacheAndCleanup({
     savedWedding: updated,
-    previousMediaUrls: previousLocalMedia,
-    oldMusicStoragePath: oldStoragePath,
-    newMusicStoragePath: nextMusicConfig.storagePath,
+    previousMediaUrls: preparedLocal.previousMediaUrls,
+    oldMusicStoragePath: preparedLocal.oldStoragePath,
+    newMusicStoragePath: preparedLocal.nextMusicConfig.storagePath,
     hasMusicPatch,
   });
 

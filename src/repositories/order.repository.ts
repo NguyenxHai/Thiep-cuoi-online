@@ -158,4 +158,25 @@ export class OrderRepository {
       .update({ telegram_notified: true })
       .eq('id', orderId);
   }
+
+  /**
+   * Xóa một yêu cầu đặt thiệp khỏi danh sách quản trị.
+   */
+  async deleteOrder(orderId: string): Promise<ServiceResult<{ deleted: true }>> {
+    const { data, error } = await this.client
+      .from('orders')
+      .delete()
+      .eq('id', orderId)
+      .select('id');
+
+    if (error) {
+      return { data: null, error: `Không thể xóa yêu cầu đặt thiệp: ${error.message}` };
+    }
+
+    if (!data || data.length === 0) {
+      return { data: null, error: 'Không tìm thấy yêu cầu đặt thiệp cần xóa.' };
+    }
+
+    return { data: { deleted: true }, error: null };
+  }
 }

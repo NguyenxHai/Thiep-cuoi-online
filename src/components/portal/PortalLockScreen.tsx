@@ -46,7 +46,7 @@ export function PortalLockScreen({
           as="h1"
           eyebrow="Cổng quản lý cặp đôi"
           title={coupleHint}
-          description={`${packageSummaryLabel}. Nhập mã PIN 6 chữ số được cấp để mở khóa trang tự sửa nội dung thiệp và xem danh sách khách xác nhận tham dự.`}
+          description={`${packageSummaryLabel}. Nhập mã PIN 6 chữ số được cấp để mở khóa công cụ tạo liên kết mời gửi khách và theo dõi xác nhận tham dự.`}
         />
 
         {isExpired ? (

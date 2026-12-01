@@ -31,9 +31,9 @@ export interface SectionHeadingProps {
 }
 
 const HEADING_SCALE_CLASSES: Record<'h1' | 'h2' | 'h3', string> = {
-  h1: 'text-3xl md:text-5xl font-light leading-[1.2] tracking-tight',
-  h2: 'text-3xl md:text-4xl font-light sm:font-normal leading-[1.2] tracking-tight',
-  h3: 'text-lg md:text-xl font-normal leading-[1.3]',
+  h1: 'text-3xl md:text-5xl font-semibold leading-[1.2] tracking-tight',
+  h2: 'text-3xl md:text-4xl font-semibold leading-[1.22] tracking-tight',
+  h3: 'text-lg md:text-xl font-semibold leading-[1.3]',
 };
 
 /**
@@ -43,7 +43,7 @@ export function SectionHeading({
   eyebrow,
   title,
   accentText,
-  accentClassName = 'font-highSpirited inline-block px-1.5 font-normal italic leading-none text-brand-300 text-[1.45em] tracking-normal',
+  accentClassName = 'font-highSpirited inline-block px-1.5 text-[1.9em] font-normal not-italic leading-[1.12] tracking-normal text-brand-300',
   description,
   as: HeadingTag = 'h2',
   align = 'left',
@@ -57,7 +57,7 @@ export function SectionHeading({
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <HeadingTag
         id={id}
-        className={`font-serifClassic text-balance text-site-ink ${
+        className={`font-siteSans text-balance text-site-ink ${
           eyebrow ? 'mt-2' : ''
         } ${HEADING_SCALE_CLASSES[HeadingTag]}`.trim()}
       >
