@@ -11,7 +11,7 @@ const NO_STORE_HEADERS = {
  * Trả về số liệu thống kê mới nhất trên trang chủ (lượt truy cập, khách đã đặt hàng, mẫu trong kho).
  */
 export async function GET() {
-  const stats = await loadSitePublicStats();
+  const stats = await loadSitePublicStats({ bypassCache: true });
   return NextResponse.json(stats, { headers: NO_STORE_HEADERS });
 }
 

@@ -9,6 +9,7 @@ import { buildOrderClipboardMessage, OrderRepository } from '../repositories/ord
 import { checkRateLimit } from '../security/rate-limiter';
 import type { CreateOrderInput, OrderRecord } from '../types/order.types';
 import { validateCreateOrderInput } from '../validators/order.validator';
+import { revalidateSiteStatsCache } from './site-stats.service';
 import { sendOrderTelegramNotification } from './telegram-notifier.service';
 import { isSupabaseConfigured } from './wedding-data-loader';
 
@@ -133,6 +134,7 @@ export async function submitOrderPipeline(
     }
   }
 
+  revalidateSiteStatsCache();
   try {
     revalidatePath('/');
   } catch {

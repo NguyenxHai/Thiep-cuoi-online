@@ -1,3 +1,4 @@
+import { revalidateTag, unstable_cache } from 'next/cache';
 import { createSupabaseAdminClient, type TypedSupabaseClient } from '@/config/supabase-client';
 import { listMockOrders } from '@/data/mock-order-store';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
@@ -16,6 +17,7 @@ export interface SitePublicStats {
 
 interface GlobalSiteStatsState {
   visitDelta: number;
+  missingSiteStatsTable?: boolean;
 }
 
 const globalForSiteStats = globalThis as unknown as {
@@ -26,6 +28,7 @@ function getRuntimeStatsState(): GlobalSiteStatsState {
   if (!globalForSiteStats.__weddingSiteStatsRuntime) {
     globalForSiteStats.__weddingSiteStatsRuntime = {
       visitDelta: 0,
+      missingSiteStatsTable: false,
     };
   }
   return globalForSiteStats.__weddingSiteStatsRuntime;
@@ -67,29 +70,29 @@ function parseStoredVisitCount(raw: unknown): number | null {
   return null;
 }
 
-async function readSupabaseVisitCount(client: TypedSupabaseClient): Promise<{
-  count: number | null;
-  useLegacyAnchor: boolean;
-}> {
-  const { data, error } = await client
-    .from('site_stats')
-    .select('visit_count')
-    .eq('id', 'homepage')
-    .maybeSingle();
+async function readSupabaseVisitCount(client: TypedSupabaseClient): Promise<number | null> {
+  const runtimeState = getRuntimeStatsState();
 
-  if (!error && data && typeof data.visit_count === 'number') {
-    return {
-      count: Math.max(BASE_WEBSITE_VISITS, Math.round(data.visit_count)),
-      useLegacyAnchor: false,
-    };
-  }
+  if (!runtimeState.missingSiteStatsTable) {
+    const { data, error } = await client
+      .from('site_stats')
+      .select('visit_count')
+      .eq('id', 'homepage')
+      .maybeSingle();
 
-  if (error && !isMissingSiteStatsTableError(error)) {
-    return { count: null, useLegacyAnchor: false };
-  }
+    if (!error && data && typeof data.visit_count === 'number') {
+      return Math.max(BASE_WEBSITE_VISITS, Math.round(data.visit_count));
+    }
 
-  if (!error && !data) {
-    return { count: BASE_WEBSITE_VISITS, useLegacyAnchor: false };
+    if (!error && !data) {
+      return BASE_WEBSITE_VISITS;
+    }
+
+    if (error && isMissingSiteStatsTableError(error)) {
+      runtimeState.missingSiteStatsTable = true;
+    } else if (error) {
+      return null;
+    }
   }
 
   const anchorRes = await getLegacyAnchorTemplatesClient(client)
@@ -99,14 +102,10 @@ async function readSupabaseVisitCount(client: TypedSupabaseClient): Promise<{
     .maybeSingle();
 
   if (!anchorRes.error && anchorRes.data) {
-    const parsed = parseStoredVisitCount(anchorRes.data.default_config?.site_visit_count);
-    return {
-      count: parsed ?? BASE_WEBSITE_VISITS,
-      useLegacyAnchor: true,
-    };
+    return parseStoredVisitCount(anchorRes.data.default_config?.site_visit_count) ?? BASE_WEBSITE_VISITS;
   }
 
-  return { count: null, useLegacyAnchor: false };
+  return null;
 }
 
 async function readCustomerOrdersCount(client?: TypedSupabaseClient): Promise<number> {
@@ -126,17 +125,11 @@ async function readCustomerOrdersCount(client?: TypedSupabaseClient): Promise<nu
   return BASE_CUSTOMER_ORDERS + listMockOrders().length;
 }
 
-/**
- * Tải 3 thông số thống kê trang chủ:
- * - Lượt truy cập website (từ mốc > 2000 và cộng dồn lượt ghé thăm thật)
- * - Khách đã đặt hàng (mốc 63 cộng thêm các đơn hàng thực tế)
- * - Số lượng mẫu trong kho (30+)
- */
-export async function loadSitePublicStats(): Promise<SitePublicStats> {
+async function fetchSitePublicStatsUncached(): Promise<SitePublicStats> {
   if (isSupabaseConfigured()) {
     try {
       const client = createSupabaseAdminClient();
-      const [visitRes, ordersCount] = await Promise.all([
+      const [visitCount, ordersCount] = await Promise.all([
         readSupabaseVisitCount(client),
         readCustomerOrdersCount(client),
       ]);
@@ -144,9 +137,7 @@ export async function loadSitePublicStats(): Promise<SitePublicStats> {
       const runtimeState = getRuntimeStatsState();
       return {
         websiteVisits:
-          visitRes.count !== null
-            ? visitRes.count
-            : BASE_WEBSITE_VISITS + runtimeState.visitDelta,
+          visitCount !== null ? visitCount : BASE_WEBSITE_VISITS + runtimeState.visitDelta,
         customerOrders: ordersCount,
         templateStockLabel: TEMPLATE_STOCK_LABEL,
       };
@@ -163,36 +154,68 @@ export async function loadSitePublicStats(): Promise<SitePublicStats> {
   };
 }
 
+const getCachedSitePublicStats = unstable_cache(
+  async () => fetchSitePublicStatsUncached(),
+  ['site-public-stats'],
+  { revalidate: 30, tags: ['site-stats'] },
+);
+
+export function revalidateSiteStatsCache(): void {
+  try {
+    revalidateTag('site-stats', { expire: 0 });
+  } catch {
+    // Bỏ qua nếu chạy ngoài ngữ cảnh yêu cầu Next.js
+  }
+}
+
+/**
+ * Tải 3 thông số thống kê trang chủ (có bộ nhớ đệm 30 giây và tự làm mới khi có lượt truy cập/đơn hàng mới).
+ */
+export async function loadSitePublicStats(
+  options: { bypassCache?: boolean } = {},
+): Promise<SitePublicStats> {
+  if (options.bypassCache) {
+    return fetchSitePublicStatsUncached();
+  }
+  return getCachedSitePublicStats();
+}
+
 /**
  * Ghi nhận tăng thêm 1 lượt truy cập website thật (lưu vào Supabase nếu sẵn sàng hoặc bộ nhớ máy chủ).
  */
 export async function recordRealSiteVisit(): Promise<SitePublicStats> {
+  const runtimeState = getRuntimeStatsState();
+
   if (isSupabaseConfigured()) {
     try {
       const client = createSupabaseAdminClient();
       const [visitResult, customerOrders] = await Promise.all([
         runWithKeyLock(`tpl-config:${LEGACY_STATS_ANCHOR_SLUG}`, async () => {
-          const { data: statRow, error: statErr } = await client
-            .from('site_stats')
-            .select('visit_count')
-            .eq('id', 'homepage')
-            .maybeSingle();
-
-          if (!statErr) {
-            const current = Math.max(
-              BASE_WEBSITE_VISITS,
-              Math.round(statRow?.visit_count ?? BASE_WEBSITE_VISITS),
-            );
-            const next = current + 1;
-            const upsertRes = await client
+          if (!runtimeState.missingSiteStatsTable) {
+            const { data: statRow, error: statErr } = await client
               .from('site_stats')
-              .upsert({ id: 'homepage', visit_count: next, updated_at: new Date().toISOString() });
-            if (!upsertRes.error) {
-              return next;
+              .select('visit_count')
+              .eq('id', 'homepage')
+              .maybeSingle();
+
+            if (!statErr) {
+              const current = Math.max(
+                BASE_WEBSITE_VISITS,
+                Math.round(statRow?.visit_count ?? BASE_WEBSITE_VISITS),
+              );
+              const next = current + 1;
+              const upsertRes = await client
+                .from('site_stats')
+                .upsert({ id: 'homepage', visit_count: next, updated_at: new Date().toISOString() });
+              if (!upsertRes.error) {
+                return next;
+              }
+            } else if (isMissingSiteStatsTableError(statErr)) {
+              runtimeState.missingSiteStatsTable = true;
             }
           }
 
-          if (statErr && isMissingSiteStatsTableError(statErr)) {
+          if (runtimeState.missingSiteStatsTable) {
             const legacyClient = getLegacyAnchorTemplatesClient(client);
             const anchorRes = await legacyClient
               .from('templates')
@@ -225,6 +248,7 @@ export async function recordRealSiteVisit(): Promise<SitePublicStats> {
       ]);
 
       if (visitResult !== null) {
+        revalidateSiteStatsCache();
         return {
           websiteVisits: visitResult,
           customerOrders,
@@ -236,8 +260,8 @@ export async function recordRealSiteVisit(): Promise<SitePublicStats> {
     }
   }
 
-  const runtimeState = getRuntimeStatsState();
   runtimeState.visitDelta += 1;
+  revalidateSiteStatsCache();
   return {
     websiteVisits: BASE_WEBSITE_VISITS + runtimeState.visitDelta,
     customerOrders: BASE_CUSTOMER_ORDERS + listMockOrders().length,

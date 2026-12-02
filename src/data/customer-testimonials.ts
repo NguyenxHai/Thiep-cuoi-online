@@ -42,7 +42,7 @@ export const CUSTOMER_TESTIMONIALS: CustomerTestimonialItem[] = [
     initials: 'P & T',
     location: 'Đà Nẵng',
     weddingMonth: 'Tháng 10/2026',
-    ratingDisplay: '4.9 / 5',
+    ratingDisplay: '4.5 / 5',
     quote:
       'Tiệc hai nhà ở hai tỉnh khác nhau nên tách riêng hai đường dẫn cho Nhà Trai và Nhà Gái rất tiện, không sợ khách bấm nhầm ngày giờ. Nhà hàng báo đổi sảnh sát ngày cưới hai hôm, mình nhắn nhờ bạn hỗ trợ cập nhật lại chưa đầy 15 phút đã xong.',
     templateName: 'Velvet Romance',
@@ -81,7 +81,7 @@ export const CUSTOMER_TESTIMONIALS: CustomerTestimonialItem[] = [
     initials: 'B & H',
     location: 'Hải Phòng',
     weddingMonth: 'Tháng 09/2026',
-    ratingDisplay: '4.8 / 5',
+    ratingDisplay: '4.0 / 5',
     quote:
       'Mình khá kỹ tính khoản hiển thị trên điện thoại vì trước từng thử tự ghép thiệp miễn phí nhưng mở trong Zalo toàn bị nhảy chữ. Bên Chạm Studio làm sẵn gọn gàng sau đúng 2 ngày, mở trên cả iPhone lẫn máy Android đều sắc nét. Hơi tiếc ban đầu chọn gói Cơ bản giới hạn 10 ảnh nên lúc sau phải nhắn nâng cấp thêm.',
     templateName: 'Lotus Grace',
@@ -133,7 +133,7 @@ export const CUSTOMER_TESTIMONIALS: CustomerTestimonialItem[] = [
     initials: 'T & C',
     location: 'Nha Trang',
     weddingMonth: 'Tháng 06/2026',
-    ratingDisplay: '4.9 / 5',
+    ratingDisplay: '4.5 / 5',
     quote:
       'Quy trình làm việc rất nhẹ đầu: tụi mình chỉ cần gửi ảnh cưới, thông tin hai gia đình và chọn bài hát yêu thích rồi đợi 2 ngày nhận liên kết hoàn chỉnh. Có nhờ chỉnh lại câu từ xưng hô một lần và đổi vị trí hai tấm ảnh bìa, bên studio sửa rất nhanh và đúng ý.',
     templateName: 'Golden Hour',
@@ -196,7 +196,7 @@ export const CUSTOMER_TESTIMONIALS: CustomerTestimonialItem[] = [
     initials: 'B & O',
     location: 'Thanh Hóa',
     weddingMonth: 'Tháng 02/2026',
-    ratingDisplay: '4.8 / 5',
+    ratingDisplay: '4.5 / 5',
     quote:
       'Tông trắng xám phối nơ đỏ ngoài thực tế nhìn thanh lịch hơn ảnh xem thử nhiều. Lúc mới nhận thiệp mình có hỏi cách tạo đường dẫn có tên khách trên điện thoại, bạn tư vấn hướng dẫn chi tiết từng bước nên mình làm theo vài phút là quen.',
     templateName: 'Trắng Xám Nơ Đỏ',
