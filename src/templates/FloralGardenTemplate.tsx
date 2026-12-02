@@ -345,7 +345,7 @@ export function FloralGardenTemplate({
                   A celebration of love in the softest whispers of nature.
                 </p>
 
-                <div className="mt-10">
+                <div className="-mx-5 mt-10">
                   <JmiiGallerySlider photos={albumPhotos} accentColor="#840B1D" ready={isIntroReady} />
                 </div>
               </section>

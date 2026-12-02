@@ -568,7 +568,7 @@ export function JmiiCallaLotusBase({
                 </div>
 
                 {sections.album && (
-                  <div className="mt-12">
+                  <div className="-mx-5 mt-12">
                     <JmiiGallerySlider
                       photos={albumPhotos}
                       accentColor={config.primaryColor}

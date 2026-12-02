@@ -461,7 +461,7 @@ export function RoyalIvoryTemplate({
                 </ScrollReveal>
 
                 {sections.album && (
-                  <div className="mt-8">
+                  <div className="-mx-5 mt-8">
                     <JmiiGallerySlider
                       photos={albumPhotos}
                       accentColor="#FFFFFF"

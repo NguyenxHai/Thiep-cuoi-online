@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState, type ReactNode, type TouchEvent } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
@@ -466,70 +467,126 @@ function JmiiLightbox({
   onClose: () => void;
   onSelect: (next: number) => void;
 }) {
-  if (activeIdx === null || !photos[activeIdx]) {
+  const total = photos.length;
+
+  useEffect(() => {
+    if (activeIdx === null || total === 0) {
+      return undefined;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      } else if (event.key === 'ArrowRight') {
+        onSelect((activeIdx + 1) % total);
+      } else if (event.key === 'ArrowLeft') {
+        onSelect((activeIdx - 1 + total) % total);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeIdx, total, onClose, onSelect]);
+
+  if (activeIdx === null || !photos[activeIdx] || typeof document === 'undefined') {
     return null;
   }
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Xem ảnh cưới kích thước lớn"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-black/92 p-4 backdrop-blur-sm"
     >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Đóng ảnh"
-        className="absolute right-4 top-4 rounded-full bg-white/15 px-3 py-1.5 text-sm font-medium text-white hover:bg-white/25"
-      >
-        Đóng
-      </button>
-      {photos.length > 1 && (
+      <div className="flex w-full items-center justify-between px-1 text-white">
+        <span className="text-sm font-light tracking-wide tabular-nums text-white/85">
+          {activeIdx + 1} / {total}
+        </span>
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelect((activeIdx - 1 + photos.length) % photos.length);
-          }}
-          aria-label="Ảnh trước"
-          className="mr-2 rounded-full bg-white/15 p-2.5 text-white hover:bg-white/25"
+          onClick={onClose}
+          aria-label="Đóng ảnh"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth={2}>
-            <path d="M15 18l-6-6 6-6" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
-      )}
-      <img
-        src={photos[activeIdx]}
-        alt={`Ảnh cưới ${activeIdx + 1}`}
-        onClick={(e) => e.stopPropagation()}
-        className="max-h-[82vh] max-w-[88vw] rounded-xl object-contain shadow-2xl"
-      />
+      </div>
+
+      <div className="relative flex w-full flex-1 items-center justify-center overflow-hidden py-2">
+        {photos.length > 1 && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect((activeIdx - 1 + photos.length) % photos.length);
+            }}
+            aria-label="Ảnh trước"
+            className="absolute left-1 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/75 sm:left-3"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+        )}
+        <img
+          src={photos[activeIdx]}
+          alt={`Ảnh cưới ${activeIdx + 1}`}
+          onClick={(e) => e.stopPropagation()}
+          className="max-h-[72vh] max-w-[86vw] rounded-xl object-contain shadow-2xl"
+        />
+        {photos.length > 1 && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect((activeIdx + 1) % photos.length);
+            }}
+            aria-label="Ảnh tiếp theo"
+            className="absolute right-1 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/75 sm:right-3"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+        )}
+      </div>
+
       {photos.length > 1 && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelect((activeIdx + 1) % photos.length);
-          }}
-          aria-label="Ảnh tiếp theo"
-          className="ml-2 rounded-full bg-white/15 p-2.5 text-white hover:bg-white/25"
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="flex max-w-full items-center gap-2 overflow-x-auto rounded-xl bg-black/45 px-2.5 py-2"
         >
-          <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth={2}>
-            <path d="M9 18l6-6-6-6" />
-          </svg>
-        </button>
+          {photos.map((src, idx) => (
+            <button
+              key={`lb-thumb-${src}-${idx}`}
+              type="button"
+              onClick={() => onSelect(idx)}
+              aria-label={`Chọn ảnh cưới ${idx + 1}`}
+              className={`h-12 w-12 shrink-0 overflow-hidden rounded-lg transition sm:h-14 sm:w-14 ${
+                idx === activeIdx ? 'ring-2 ring-white opacity-100' : 'opacity-45 hover:opacity-80'
+              }`}
+            >
+              <img src={src} alt="" className="h-full w-full object-cover" />
+            </button>
+          ))}
+        </div>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 
+/**
+ * Sân khấu Album Ảnh 3D Coverflow phối cảnh chiều sâu (perspective 1000px, rotateY ±45deg/±90deg/±135deg),
+ * tự động chuyển cảnh mượt mà khi nằm trong vùng nhìn thấy, hỗ trợ vuốt chạm và phóng to toàn màn hình.
+ */
 export function JmiiGallerySlider({
   photos,
   accentColor,
-  borderColor = 'rgba(0,0,0,0.1)',
   ready = true,
 }: {
   photos: string[];
@@ -539,33 +596,127 @@ export function JmiiGallerySlider({
 }) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-  const touchStartXRef = useRef<number | null>(null);
+  const [aspectRatios, setAspectRatios] = useState<Record<number, number>>({});
+  const [isInView, setIsInView] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isManualPaused, setIsManualPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const manualPauseTimerRef = useRef<number | null>(null);
 
   const total = photos.length;
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) {
+      return undefined;
+    }
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => setPrefersReducedMotion(event.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry) {
+          setIsInView(entry.isIntersecting);
+        }
+      },
+      { threshold: 0, rootMargin: '300px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (
+      total <= 1 ||
+      lightboxIdx !== null ||
+      !isInView ||
+      isHovered ||
+      isManualPaused ||
+      prefersReducedMotion
+    ) {
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      setCurrentIdx((prev) => (prev + 1) % total);
+    }, 1400);
+    return () => window.clearInterval(timer);
+  }, [total, lightboxIdx, isInView, isHovered, isManualPaused, prefersReducedMotion]);
+
+  useEffect(() => {
+    return () => {
+      if (manualPauseTimerRef.current !== null) {
+        window.clearTimeout(manualPauseTimerRef.current);
+      }
+    };
+  }, []);
+
   if (total === 0) {
     return null;
   }
 
-  const goPrev = () => setCurrentIdx((prev) => (prev - 1 + total) % total);
-  const goNext = () => setCurrentIdx((prev) => (prev + 1) % total);
+  const pauseAutoplayTemporarily = () => {
+    setIsManualPaused(true);
+    if (manualPauseTimerRef.current !== null) {
+      window.clearTimeout(manualPauseTimerRef.current);
+    }
+    manualPauseTimerRef.current = window.setTimeout(() => {
+      setIsManualPaused(false);
+    }, 6000);
+  };
+
+  const goToIndex = (nextIdx: number) => {
+    pauseAutoplayTemporarily();
+    setCurrentIdx(((nextIdx % total) + total) % total);
+  };
+
+  const goPrev = () => goToIndex(currentIdx - 1);
+  const goNext = () => goToIndex(currentIdx + 1);
 
   const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
-    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
   };
 
   const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
-    const startX = touchStartXRef.current;
-    touchStartXRef.current = null;
-    if (startX === null || total <= 1) {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || total <= 1) {
       return;
     }
-    const endX = e.changedTouches[0]?.clientX ?? startX;
-    const deltaX = endX - startX;
-    if (deltaX < -36) {
-      goNext();
-    } else if (deltaX > 36) {
-      goPrev();
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      if (deltaX < 0) {
+        goNext();
+      } else {
+        goPrev();
+      }
     }
+  };
+
+  const updateAspectRatio = (idx: number, width: number, height: number) => {
+    if (!width || !height) return;
+    const clamped = Math.min(1.2, Math.max(0.67, width / height));
+    setAspectRatios((prev) => {
+      if (prev[idx] !== undefined && Math.abs(prev[idx]! - clamped) < 0.01) {
+        return prev;
+      }
+      return { ...prev, [idx]: clamped };
+    });
   };
 
   const getRelativeOffset = (index: number): number => {
@@ -579,7 +730,9 @@ export function JmiiGallerySlider({
     return diff;
   };
 
-  // Trường hợp có đúng 2 ảnh: hiển thị ảnh còn lại ở hai bên để khung cân đối hai phía
+  const activeRatio = aspectRatios[currentIdx] ?? 0.707;
+
+  // Khi có đúng 2 ảnh, nhân bản ảnh còn lại sang hai bên để tạo cánh cân đối
   const slideItems =
     total === 2
       ? [
@@ -595,93 +748,131 @@ export function JmiiGallerySlider({
         }));
 
   return (
-    <ScrollReveal variant="scale-pop" ready={ready} className="mx-auto w-full max-w-[420px]">
+    <ScrollReveal variant="scale-pop" ready={ready} className="mx-auto w-full max-w-[520px] overflow-x-clip px-3 sm:px-4">
       <div
-        className="relative mx-auto w-full touch-pan-y select-none overflow-hidden py-2"
+        ref={containerRef}
+        className="relative mx-auto w-full touch-pan-y select-none"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Khung giữ tỷ lệ 3:4 chuẩn theo chiều rộng thẻ chính ở giữa */}
-        <div className="mx-auto w-[72%] aspect-[3/4]" aria-hidden="true" />
+        <div className="relative h-[265px] sm:h-[340px]">
+          {total > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Ảnh trước"
+                className="absolute left-0.5 top-1/2 z-[200] flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white/95 shadow-md backdrop-blur-[2px] transition-colors duration-150 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 sm:left-1"
+                style={{ outlineColor: accentColor }}
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Ảnh tiếp theo"
+                className="absolute right-0.5 top-1/2 z-[200] flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white/95 shadow-md backdrop-blur-[2px] transition-colors duration-150 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 sm:right-1"
+                style={{ outlineColor: accentColor }}
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                </svg>
+              </button>
+            </>
+          )}
 
-        {slideItems.map((item) => {
-          const isCenter = item.offset === 0;
-          const isLeft = item.offset === -1;
-          const isRight = item.offset === 1;
-          const isVisible = isCenter || isLeft || isRight;
+          {/* Sân khấu Coverflow 3D */}
+          <div
+            className="relative flex h-full w-full items-center justify-center"
+            style={{ perspective: '1000px' }}
+          >
+            {slideItems.map((item) => {
+              const absOffset = Math.abs(item.offset);
+              const sign = item.offset === 0 ? 0 : item.offset > 0 ? 1 : -1;
+              const isCenter = item.offset === 0;
+              const isVisible = absOffset <= 2;
 
-          const translateX = isCenter ? '0%' : isLeft ? '-25%' : isRight ? '25%' : item.offset < 0 ? '-32%' : '32%';
-          const scale = isCenter ? 1 : 0.85;
-          const zIndex = isCenter ? 30 : isVisible ? 20 : 10;
+              // Giữ đồng nhất bề rộng từng thẻ để hai cánh 3D liền mạch, không hở khoảng trống và không chạm viền
+              const ratio = aspectRatios[item.index] ?? 0.707;
+              const effectiveRatio = isCenter ? ratio : Math.max(ratio, activeRatio);
 
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => {
-                if (isCenter) {
-                  setLightboxIdx(item.index);
-                } else if (isLeft) {
-                  goPrev();
-                } else if (isRight) {
-                  goNext();
-                }
-              }}
-              aria-label={
-                isCenter
-                  ? `Phóng to ảnh cưới ${item.index + 1}`
-                  : isLeft
-                    ? 'Xem ảnh trước'
-                    : 'Xem ảnh tiếp theo'
-              }
-              tabIndex={isVisible ? 0 : -1}
-              className="absolute left-[14%] top-2 w-[72%] aspect-[3/4] overflow-hidden rounded-2xl border bg-black/5 transition-all duration-500 ease-out focus-visible:outline-none focus-visible:ring-2"
-              style={{
-                borderColor: isCenter ? borderColor : 'rgba(255,255,255,0.28)',
-                boxShadow: isCenter ? '0 14px 30px rgba(0,0,0,0.18)' : '0 6px 16px rgba(0,0,0,0.10)',
-                transform: `translateX(${translateX}) scale(${scale})`,
-                opacity: isCenter ? 1 : isVisible ? 0.72 : 0,
-                pointerEvents: isVisible ? 'auto' : 'none',
-                zIndex,
-                outlineColor: accentColor,
-              }}
-            >
-              <img
-                src={item.src}
-                alt={isCenter ? `Album ảnh cưới ${item.index + 1}` : ''}
-                loading={isCenter ? 'eager' : 'lazy'}
-                className={`h-full w-full object-cover transition-all duration-500 ${
-                  isCenter
-                    ? 'opacity-100 blur-0 hover:scale-[1.02]'
-                    : 'opacity-70 blur-[2px] brightness-95'
-                }`}
-              />
-            </button>
-          );
-        })}
+              const translateXPct =
+                absOffset === 0 ? 0 : absOffset === 1 ? sign * 56 : absOffset === 2 ? sign * 90 : sign * 112;
+              const translateZPx =
+                absOffset === 0 ? 0 : absOffset === 1 ? -140 : absOffset === 2 ? -280 : -400;
+              const rotateYDeg =
+                absOffset === 0 ? 0 : absOffset === 1 ? sign * 45 : absOffset === 2 ? sign * 70 : sign * 80;
+              const scale =
+                absOffset === 0 ? 1 : absOffset === 1 ? 0.85 : absOffset === 2 ? 0.72 : 0.62;
+              const opacity = !isVisible
+                ? 0
+                : absOffset === 0
+                  ? 1
+                  : absOffset === 1
+                    ? 0.75
+                    : 0.5;
+              const zIndex = 100 - absOffset;
+
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => {
+                    if (isCenter) {
+                      setLightboxIdx(item.index);
+                    } else {
+                      goToIndex(item.index);
+                    }
+                  }}
+                  aria-label={
+                    isCenter
+                      ? `Phóng to ảnh cưới ${item.index + 1}`
+                      : `Xem ảnh cưới ${item.index + 1}`
+                  }
+                  tabIndex={isVisible ? 0 : -1}
+                  className={`absolute w-[44%] cursor-pointer overflow-hidden rounded-2xl shadow-xl transition-all ease-in-out focus-visible:outline-none focus-visible:ring-2 ${
+                    isCenter ? 'ring-2 ring-white/30' : ''
+                  }`}
+                  style={{
+                    aspectRatio: `${effectiveRatio}`,
+                    transitionDuration: '1100ms',
+                    transform: `translateX(${translateXPct}%) translateZ(${translateZPx}px) rotateY(${rotateYDeg}deg) scale(${scale})`,
+                    opacity,
+                    pointerEvents: isVisible ? 'auto' : 'none',
+                    zIndex,
+                    outlineColor: accentColor,
+                  }}
+                >
+                  <img
+                    src={item.src}
+                    alt={isCenter ? `Album ảnh cưới ${item.index + 1}` : ''}
+                    loading={absOffset <= 3 ? 'eager' : 'lazy'}
+                    onLoad={(e) => {
+                      const img = e.currentTarget;
+                      updateAspectRatio(item.index, img.naturalWidth, img.naturalHeight);
+                    }}
+                    ref={(el) => {
+                      if (el && el.complete && el.naturalWidth > 0 && aspectRatios[item.index] === undefined) {
+                        updateAspectRatio(item.index, el.naturalWidth, el.naturalHeight);
+                      }
+                    }}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {total > 1 && (
-          <div className="pointer-events-none absolute inset-y-2 left-[14%] z-40 flex w-[72%] items-center justify-between px-2.5">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Ảnh trước"
-              className="pointer-events-auto rounded-full bg-black/45 p-2 text-white backdrop-blur-sm transition hover:bg-black/65"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth={2}>
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Ảnh tiếp theo"
-              className="pointer-events-auto rounded-full bg-black/45 p-2 text-white backdrop-blur-sm transition hover:bg-black/65"
-            >
-              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth={2}>
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
+          <div className="mt-3 flex justify-center">
+            <span className="text-sm font-light tracking-wide tabular-nums opacity-65">
+              {currentIdx + 1} / {total}
+            </span>
           </div>
         )}
       </div>

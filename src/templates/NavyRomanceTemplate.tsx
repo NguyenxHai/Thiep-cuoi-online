@@ -511,7 +511,7 @@ export function NavyRomanceTemplate({
                 </ScrollReveal>
 
                 {sections.album && (
-                  <div id="album-anh" className="mt-10">
+                  <div id="album-anh" className="-mx-6 mt-10">
                     <JmiiGallerySlider
                       photos={albumPhotos}
                       accentColor="#1A3E59"

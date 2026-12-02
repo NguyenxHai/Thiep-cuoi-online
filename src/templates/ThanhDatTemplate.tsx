@@ -403,7 +403,9 @@ export function ThanhDatTemplate({
 
               {/* 8. ALBUM + RSVP + SỔ LỜI CHÚC */}
               <section id="album-wishes" className="px-5 py-8 text-center">
-                <JmiiGallerySlider photos={albumPhotos} accentColor="#52613E" ready={isIntroReady} />
+                <div className="-mx-5">
+                  <JmiiGallerySlider photos={albumPhotos} accentColor="#52613E" ready={isIntroReady} />
+                </div>
                 <div className="mt-10">
                   <JmiiRsvpAndWishesSection
                     weddingId={wedding.id}

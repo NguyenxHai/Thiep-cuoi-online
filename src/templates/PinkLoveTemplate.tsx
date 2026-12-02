@@ -435,7 +435,7 @@ export function PinkLoveTemplate({
 
               {/* 7. GALLERY ẢNH CƯỚI */}
               {sections.album && (
-                <section className="px-5 py-10">
+                <section className="py-10">
                   <JmiiGallerySlider
                     photos={albumPhotos}
                     accentColor="#8F3A4E"
