@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Notice } from '@/components/ui';
 import type { TemplateStyleCategory, TemplateSummary } from '@/types/template.types';
 import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
@@ -19,41 +19,71 @@ interface TemplateCatalogSectionProps {
   eventDateDisplay: string;
 }
 
-/**
- * Trích xuất nhãn phong cách và tông màu từ tên mẫu thiệp
- */
-function parseTemplateTags(template: TemplateSummary): { style: string; tone: string } {
-  const parts = template.name.split(' - ').map((s) => s.trim());
-  let style = STYLE_CATEGORY_LABELS[template.style_category] || 'Hiện đại';
-  let tone = 'Sang trọng';
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_NEW_BADGE_COUNT = 2;
 
-  if (parts.length >= 2 && parts[0] && parts[1]) {
-    style = parts[0].replace(/\s+V\d+/i, '').trim() || style;
-    tone = parts[1];
-  } else if (parts.length === 1 && parts[0]) {
-    style = STYLE_CATEGORY_LABELS[template.style_category] || parts[0];
+function isRecentlyCreated(createdAt: string, nowMs: number): boolean {
+  const createdMs = Date.parse(createdAt);
+  if (Number.isNaN(createdMs)) {
+    return false;
   }
-
-  return { style, tone };
+  const ageMs = nowMs - createdMs;
+  return ageMs >= 0 && ageMs <= THIRTY_DAYS_MS;
 }
 
 /**
- * Xác định nhãn nổi bật cho từng mẫu thiệp (Hot hoặc Mới)
+ * Tách tên mẫu, phần tên phụ sau dấu gạch và nhãn phong cách để hiển thị trên thẻ và lớp phủ.
+ */
+function buildCardCaption(template: TemplateSummary): {
+  title: string;
+  secondaryName: string | null;
+  styleLabel: string;
+} {
+  const styleLabel = STYLE_CATEGORY_LABELS[template.style_category] || 'Hiện đại';
+  const separatorIndex = template.name.indexOf(' - ');
+  if (separatorIndex === -1) {
+    return {
+      title: template.name,
+      secondaryName: null,
+      styleLabel,
+    };
+  }
+
+  const primaryName = template.name.slice(0, separatorIndex).trim();
+  const secondaryLabel = template.name.slice(separatorIndex + 3).trim();
+  if (!primaryName || !secondaryLabel) {
+    return {
+      title: template.name,
+      secondaryName: null,
+      styleLabel,
+    };
+  }
+
+  return {
+    title: primaryName,
+    secondaryName: secondaryLabel,
+    styleLabel,
+  };
+}
+
+/**
+ * Xác định nhãn nổi bật cho từng mẫu thiệp (Nổi bật cho 3 mẫu đầu, Mới cho tối đa 2 mẫu tạo gần nhất trong 30 ngày)
  */
 function getTemplateBadge(
   template: TemplateSummary,
   index: number,
+  newBadgeIds: Set<string>,
 ): { label: string; className: string } | null {
-  if (template.sort_order <= 3 || index === 0 || index === 1 || index === 2) {
+  if (index < 3) {
     return {
-      label: 'Hot',
-      className: 'bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white',
+      label: 'Nổi bật',
+      className: 'bg-site-accent text-site-on-accent',
     };
   }
-  if (template.sort_order > 15 || index === 4 || index === 9) {
+  if (newBadgeIds.has(template.id)) {
     return {
       label: 'Mới',
-      className: 'bg-gradient-to-r from-[#EC4899] to-[#F43F5E] text-white',
+      className: 'bg-site-champagne text-site-ink',
     };
   }
   return null;
@@ -99,6 +129,29 @@ export function TemplateCatalogSection({
   const displayedTemplates = templates.slice(0, visibleCount);
   const hasMoreTemplates = templates.length > visibleCount;
 
+  // Tính một lần trên toàn bộ danh sách mẫu để chọn tối đa 2 thẻ mang nhãn "Mới"
+  const newBadgeIds = useMemo(() => {
+    const nowMs = Date.now();
+    const candidates = templates
+      .slice(3)
+      .map((template, offset) => ({
+        id: template.id,
+        createdAt: template.created_at,
+        createdMs: Date.parse(template.created_at),
+        order: offset,
+      }))
+      .filter((item) => !Number.isNaN(item.createdMs) && isRecentlyCreated(item.createdAt, nowMs));
+
+    candidates.sort((a, b) => {
+      if (b.createdMs !== a.createdMs) {
+        return b.createdMs - a.createdMs;
+      }
+      return a.order - b.order;
+    });
+
+    return new Set(candidates.slice(0, MAX_NEW_BADGE_COUNT).map((item) => item.id));
+  }, [templates]);
+
   return (
     <section className="mt-8 sm:mt-10">
       {templates.length === 0 ? (
@@ -112,8 +165,8 @@ export function TemplateCatalogSection({
             {displayedTemplates.map((template, index) => {
               const thumbSrc =
                 resolveTemplateAssetPublicUrl(template.thumbnail_url) || template.thumbnail_url;
-              const badge = getTemplateBadge(template, index);
-              const tags = parseTemplateTags(template);
+              const badge = getTemplateBadge(template, index, newBadgeIds);
+              const cardCaption = buildCardCaption(template);
               const isTouched = touchedId === template.id;
 
               return (
@@ -129,63 +182,84 @@ export function TemplateCatalogSection({
                       setTouchedId(template.id);
                     }
                   }}
-                  className="group relative block aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/10 bg-site-surface shadow-md transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:border-white/25 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg sm:rounded-3xl"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-site-line bg-site-surface shadow-[0_10px_30px_-12px_rgba(140,59,74,0.25)] transition-all duration-300 hover:-translate-y-1 hover:border-site-accent/40 hover:shadow-[0_16px_38px_-12px_rgba(140,59,74,0.34)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg sm:rounded-3xl"
                 >
-                  {/* Nhãn nổi bật góc trên (Hot / Mới) */}
-                  {badge && (
-                    <span
-                      className={`absolute right-2.5 top-2.5 z-10 rounded-full px-2.5 py-0.5 text-[10px] font-bold shadow-sm sm:right-3 sm:top-3 sm:text-xs ${badge.className}`}
-                    >
-                      {badge.label}
-                    </span>
-                  )}
-
-                  {/* Ảnh nền thiệp trọn vẹn */}
-                  <img
-                    src={thumbSrc}
-                    alt={template.name}
-                    loading={index < 5 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
-                  />
-
-                  {/* Lớp thông tin thiệp xuất hiện khi chạm (touch) hoặc rê chuột (hover) */}
-                  <div
-                    className={`absolute inset-0 z-20 flex flex-col justify-between p-3.5 sm:p-4.5 bg-gradient-to-t from-black/95 via-black/65 to-black/85 backdrop-blur-[2px] transition-all duration-300 ${
-                      isTouched
-                        ? 'opacity-100 pointer-events-auto'
-                        : 'opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto'
-                    }`}
-                  >
-                    {/* Tên thương hiệu mờ ở đỉnh thẻ */}
-                    <div className="flex items-center justify-between text-[11px] text-white/60">
-                      <span>Chạm Studio</span>
-                      <span className="text-[10px] uppercase tracking-wider text-gold-300/80">
-                        Thiệp Cưới
+                  <div className="relative aspect-[9/16] w-full overflow-hidden bg-site-surface-soft">
+                    {/* Nhãn nổi bật góc trên (Nổi bật / Mới) */}
+                    {badge && (
+                      <span
+                        className={`absolute right-2.5 top-2.5 z-10 rounded-full px-2.5 py-0.5 text-xs font-bold shadow-sm sm:right-3 sm:top-3 ${badge.className}`}
+                      >
+                        {badge.label}
                       </span>
-                    </div>
+                    )}
 
-                    {/* Thông tin chính: Tên mẫu và các thẻ tag phân loại */}
-                    <div className="my-auto pt-2 text-left">
-                      <h3 className="font-siteSans text-base font-semibold leading-snug text-white sm:text-lg drop-shadow-sm">
-                        {template.name}
-                      </h3>
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        <span className="rounded-md border border-white/10 bg-white/20 px-2 py-0.5 text-[11px] font-medium text-white shadow-xs backdrop-blur-sm sm:px-2.5 sm:py-1 sm:text-xs">
-                          {tags.style}
+                    {/* Ảnh nền thiệp trọn vẹn */}
+                    <img
+                      src={thumbSrc}
+                      alt={template.name}
+                      loading={index < 5 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                    />
+
+                    {/* Lớp thông tin thiệp xuất hiện khi chạm (touch) hoặc rê chuột (hover) */}
+                    <div
+                      className={`absolute inset-0 z-20 flex flex-col justify-between bg-[linear-gradient(to_top,rgba(52,20,30,0.75)_0%,rgba(52,20,30,0.55)_50%,rgba(52,20,30,0.72)_100%)] p-3.5 backdrop-blur-[2px] transition-all duration-300 sm:p-4.5 ${
+                        isTouched
+                          ? 'opacity-100 pointer-events-auto'
+                          : 'opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto'
+                      }`}
+                    >
+                      {/* Tên thương hiệu mờ ở đỉnh thẻ */}
+                      <div className="hidden items-center justify-between text-xs text-white/85 sm:flex">
+                        <span>Chạm Studio</span>
+                        <span className="text-xs uppercase tracking-wider text-gold-300">
+                          Thiệp Cưới
                         </span>
-                        <span className="rounded-md border border-white/10 bg-white/20 px-2 py-0.5 text-[11px] font-medium text-white shadow-xs backdrop-blur-sm sm:px-2.5 sm:py-1 sm:text-xs">
-                          {tags.tone}
+                      </div>
+
+                      {/* Thông tin chính: Tên mẫu và nhãn phong cách */}
+                      <div className="my-auto pt-2 text-left">
+                        <p className="font-siteSans text-base font-semibold leading-snug text-white drop-shadow-sm sm:text-lg">
+                          {cardCaption.title}
+                        </p>
+                        {cardCaption.secondaryName && (
+                          <p className="mt-0.5 text-xs text-white/85 sm:text-[13px]">
+                            {cardCaption.secondaryName}
+                          </p>
+                        )}
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          <span className="rounded-md border border-white/15 bg-white/20 px-2 py-0.5 text-xs font-medium text-white shadow-xs backdrop-blur-sm sm:px-2.5 sm:py-1">
+                            {cardCaption.styleLabel}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Nút chỉ dẫn xem chi tiết */}
+                      <div className="pt-2 text-center">
+                        <span className="inline-block w-full rounded-full bg-white/25 py-1.5 text-xs font-semibold text-white shadow-xs backdrop-blur-md transition group-hover:bg-site-accent sm:py-2">
+                          Xem chi tiết
                         </span>
                       </div>
                     </div>
+                  </div>
 
-                    {/* Nút chỉ dẫn xem chi tiết */}
-                    <div className="pt-2 text-center">
-                      <span className="inline-block w-full rounded-full bg-white/25 py-1.5 text-xs font-semibold text-white shadow-xs backdrop-blur-md transition group-hover:bg-site-accent sm:py-2">
-                        Xem chi tiết
-                      </span>
-                    </div>
+                  {/* Phần chữ luôn hiển thị bên dưới thẻ ảnh */}
+                  <div className="border-t border-site-line/60 bg-site-surface px-3 py-2.5 sm:px-3.5 sm:py-3">
+                    <h3 className="font-siteSans truncate text-sm font-semibold text-site-ink sm:text-base">
+                      {cardCaption.title}
+                    </h3>
+                    <p className="mt-0.5 truncate text-xs text-site-muted">
+                      {cardCaption.secondaryName ? (
+                        <>
+                          {cardCaption.secondaryName}
+                          <span className="hidden sm:inline">{` · ${cardCaption.styleLabel}`}</span>
+                        </>
+                      ) : (
+                        cardCaption.styleLabel
+                      )}
+                    </p>
                   </div>
                 </Link>
               );

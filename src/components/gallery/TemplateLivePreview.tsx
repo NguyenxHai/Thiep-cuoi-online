@@ -161,6 +161,13 @@ export function TemplateLivePreview({
 
   useEffect(() => {
     setIsIframeLoaded(false);
+    // Thời hạn dự phòng giúp ẩn lớp chờ nếu tài nguyên phụ trong iframe tải chậm
+    const fallbackTimer = window.setTimeout(() => {
+      setIsIframeLoaded(true);
+    }, 6000);
+    return () => {
+      window.clearTimeout(fallbackTimer);
+    };
   }, [liveDemoUrl]);
 
   // Theo dõi kích thước màn hình để chỉ sinh mã QR khi hiển thị trên máy tính (>= 1024 px)
@@ -336,10 +343,6 @@ export function TemplateLivePreview({
             <Badge variant="neutral">Mã mẫu {templateCode}</Badge>
           </div>
 
-          <h2 className="font-siteSans text-balance mt-2 text-2xl font-semibold text-site-ink md:text-3xl">
-            {template.name}
-          </h2>
-
           {/* Hàng chỉ số tương tác: Thích, Lượt xem & Chia sẻ tăng dần thật */}
           <div className="mt-4 flex flex-wrap items-center gap-2.5 text-xs">
             <button
@@ -409,12 +412,6 @@ export function TemplateLivePreview({
             <Notice variant="success" className="mt-3">
               {shareNotice}
             </Notice>
-          )}
-
-          {template.description && (
-            <p className="mt-4 text-sm leading-relaxed text-site-muted">
-              {template.description}
-            </p>
           )}
 
           {/* Ô thử cá nhân hóa tên khách mời ngay trong khung xem thử */}

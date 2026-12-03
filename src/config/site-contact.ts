@@ -11,6 +11,6 @@ export const SITE_CONTACT_INFO = {
   email: 'nglhai.207@gmail.com',
   address: '',
   workingHours: '08:00 – 22:00 tất cả các ngày trong tuần (kể cả Thứ 7 & Chủ Nhật)',
-  facebookLabel: 'facebook.com/profile.php?id=61596843518751',
+  facebookLabel: 'Chạm Studio trên Facebook',
   facebookHref: 'https://www.facebook.com/profile.php?id=61596843518751',
 };

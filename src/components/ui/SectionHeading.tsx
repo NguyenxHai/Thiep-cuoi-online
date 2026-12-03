@@ -43,7 +43,7 @@ export function SectionHeading({
   eyebrow,
   title,
   accentText,
-  accentClassName = 'font-highSpirited inline-block px-1.5 text-[1.9em] font-normal not-italic leading-[1.12] tracking-normal text-brand-300',
+  accentClassName = "font-highSpirited inline-block px-1.5 text-[1.9em] font-normal not-italic leading-[1.12] tracking-normal text-brand-500 [[data-tone='dark']_&]:text-brand-300",
   description,
   as: HeadingTag = 'h2',
   align = 'left',

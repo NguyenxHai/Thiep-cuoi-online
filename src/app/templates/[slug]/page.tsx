@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteFooter } from '@/components/gallery/SiteFooter';
 import { TemplateDetailSectionClient } from '@/components/gallery/TemplateDetailSectionClient';
 import { ButtonLink, SectionHeading } from '@/components/ui';
 import { getZaloConsultUrl } from '@/config/env';
+import { SITE_CONTACT_INFO } from '@/config/site-contact';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
 import {
   loadEffectivePricingPackageList,
@@ -55,17 +58,43 @@ export default async function TemplateDetailPage({ params }: TemplateDetailPageP
 
   const sampleSlug = MOCK_WEDDING_PHUONG_HUAN.slug;
   const zaloUrl = getZaloConsultUrl();
+  const shortBrandName =
+    SITE_CONTACT_INFO.brandName.split(' - ')[0]?.trim() || SITE_CONTACT_INFO.brandName;
 
   return (
     <div className="min-h-screen bg-site-bg pt-6 text-site-ink sm:pt-10">
       <div className="mx-auto w-full max-w-6xl space-y-12 px-4 sm:px-6 md:space-y-16 lg:px-8">
-        {/* Thanh điều hướng quay lại */}
+        {/* Thanh đầu trang mảnh đồng bộ thương hiệu cùng nút quay lại danh mục */}
         <div>
-          <ButtonLink href="/#danh-sach-mau" variant="ghost" size="md" className="-ml-4">
-            Quay lại danh mục mẫu thiệp
-          </ButtonLink>
+          <header className="flex items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="group flex min-w-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
+            >
+              <Image
+                src="/brand/logo.webp"
+                alt={SITE_CONTACT_INFO.brandName}
+                width={36}
+                height={36}
+                className="h-9 w-9 shrink-0 rounded-full object-cover shadow-sm ring-1 ring-gold-400/40 transition-transform duration-300 group-hover:scale-105"
+                priority
+              />
+              <span className="font-siteSans truncate whitespace-nowrap text-sm font-semibold tracking-wide text-site-ink sm:text-base">
+                {shortBrandName}
+              </span>
+            </Link>
 
-          <div className="mt-4">
+            <ButtonLink
+              href="/#danh-sach-mau"
+              variant="ghost"
+              size="md"
+              className="-mr-2.5 shrink-0 px-2.5 text-xs sm:-mr-4 sm:px-5 sm:text-sm"
+            >
+              Quay lại danh mục mẫu thiệp
+            </ButtonLink>
+          </header>
+
+          <div className="mt-6 sm:mt-8">
             <SectionHeading
               as="h1"
               eyebrow={STYLE_LABELS[template.style_category] ?? 'Mẫu thiệp cưới'}

@@ -31,7 +31,7 @@ export default async function HomePage() {
   const vipPackage = pricingPackages.find((pkg) => pkg.code === 'vip');
 
   return (
-    <div data-tone="dark" className="min-h-screen bg-site-bg text-site-ink">
+    <div className="min-h-screen bg-site-bg text-site-ink">
       {/* Khung đầu trang động: dải thiệp chạy ngang hai hàng & nút cuộn xuống danh sách mẫu */}
       <DynamicShowcaseHero
         templates={templates}
@@ -39,12 +39,13 @@ export default async function HomePage() {
         sampleSlug={sampleSlug}
       />
 
-      <div className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:px-6 sm:pt-10 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 pb-14 pt-6 sm:px-6 sm:pb-16 sm:pt-10 lg:px-8">
         {/* Thống kê lượt truy cập, khách đã đặt hàng & số lượng mẫu trong kho */}
         <SiteStatsCards initialStats={siteStats} />
 
         {/* Khu vực Danh sách mẫu thiệp cưới */}
-        <div id="danh-sach-mau" className="mt-16 scroll-mt-6">
+        <div id="danh-sach-mau" className="mt-14 scroll-mt-6 sm:mt-16">
+          <div aria-hidden="true" className="mx-auto mb-5 h-px w-16 bg-site-champagne/60" />
           <SectionHeading
             eyebrow="Bộ sưu tập thiết kế"
             title="Danh sách mẫu thiệp cưới"
@@ -62,14 +63,18 @@ export default async function HomePage() {
         />
 
         <TemplateShowcaseActions templates={templates} sampleWeddingSlug={sampleSlug} />
+      </div>
 
-        {/* Cảm nhận thực tế từ các cặp cô dâu chú rể */}
-        <CustomerTestimonialsSection />
+      {/* Cảm nhận thực tế từ các cặp cô dâu chú rể trên dải nền hồng phấn */}
+      <div className="border-y border-site-line bg-site-surface-soft py-14 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <CustomerTestimonialsSection />
+        </div>
+      </div>
 
-        <section
-          id="bang-gia"
-          className="mt-16 scroll-mt-6 rounded-2xl border border-site-line bg-site-surface-soft p-5 sm:p-8"
-        >
+      <div className="mx-auto max-w-6xl px-4 pb-8 pt-14 sm:px-6 sm:pt-16 lg:px-8">
+        <section id="bang-gia" className="scroll-mt-6">
+          <div aria-hidden="true" className="mx-auto mb-5 h-px w-16 bg-site-champagne/60" />
           <SectionHeading
             eyebrow="Bảng giá đồng nhất cho mọi mẫu thiệp"
             title="Ba gói dịch vụ —"

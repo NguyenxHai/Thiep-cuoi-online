@@ -21,7 +21,7 @@ const VARIANT_CLASSES: Record<ZaloButtonVariant, string> = {
   'outline-dark':
     'inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white/70 hover:bg-white/20',
   floating:
-    'inline-flex min-h-[44px] items-center justify-center rounded-full bg-zalo px-5 py-2.5 text-sm font-semibold text-white shadow-lg ring-2 ring-white transition hover:scale-[1.02] hover:opacity-95',
+    'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-zalo px-4 py-2.5 text-sm font-semibold text-white shadow-lg ring-2 ring-white transition hover:scale-[1.02] hover:opacity-95 sm:px-5',
 };
 
 /**
@@ -42,7 +42,14 @@ export function ZaloConsultButton({
       aria-label={ariaLabel ?? `${label} (mở trong cửa sổ mới)`}
       className={`${VARIANT_CLASSES[variant]} ${FOCUS_RING} ${className}`.trim()}
     >
-      {label}
+      {variant === 'floating' ? (
+        <>
+          <span className="sm:hidden">Zalo</span>
+          <span className="hidden sm:inline">{label}</span>
+        </>
+      ) : (
+        label
+      )}
     </a>
   );
 }

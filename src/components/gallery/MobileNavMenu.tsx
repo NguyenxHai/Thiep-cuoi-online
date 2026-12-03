@@ -52,7 +52,7 @@ export function MobileNavMenu({ sampleSlug }: MobileNavMenuProps) {
   }
 
   return (
-    <div ref={wrapperRef} className="relative md:hidden">
+    <div ref={wrapperRef} className="relative lg:hidden">
       <button
         ref={toggleButtonRef}
         type="button"

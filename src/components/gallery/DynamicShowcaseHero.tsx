@@ -75,13 +75,15 @@ export function DynamicShowcaseHero({
 }: DynamicShowcaseHeroProps) {
   const firstRowBase = expandTemplatesForTrack(templates, 0);
   const secondRowBase = expandTemplatesForTrack(templates, 0.5);
+  const shortBrandName =
+    SITE_CONTACT_INFO.brandName.split(' - ')[0]?.trim() || SITE_CONTACT_INFO.brandName;
 
   return (
-    <div className="relative overflow-hidden bg-gradient-to-b from-night-surface via-night-raised to-site-bg text-site-ink">
+    <div className="relative overflow-hidden bg-gradient-to-b from-site-surface-soft via-site-bg to-site-bg text-site-ink">
       {/* Ánh sáng hồng ấm dịu lan tỏa phía sau sân khấu đầu trang */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[760px] bg-[radial-gradient(90%_90%_at_50%_0%,rgba(247,99,107,0.22)_15%,rgba(0,0,0,0)_100%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[760px] bg-[radial-gradient(90%_90%_at_50%_0%,rgba(227,91,119,0.12)_15%,rgba(227,91,119,0)_100%)]"
       />
 
       {/* Thanh điều hướng trên cùng */}
@@ -99,35 +101,36 @@ export function DynamicShowcaseHero({
             priority
           />
           <span className="font-siteSans truncate whitespace-nowrap text-sm font-semibold tracking-wide text-site-ink sm:text-base">
-            {SITE_CONTACT_INFO.brandName}
+            <span className="lg:hidden">{shortBrandName}</span>
+            <span className="hidden lg:inline">{SITE_CONTACT_INFO.brandName}</span>
           </span>
         </Link>
 
         <nav
           aria-label="Điều hướng chính"
-          className="hidden items-center gap-7 text-sm font-medium text-site-muted md:flex"
+          className="hidden items-center gap-7 text-sm font-medium text-site-muted lg:flex"
         >
           <SmoothScrollLink
             href="#danh-sach-mau"
-            className="rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
+            className="whitespace-nowrap rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
           >
             Mẫu thiệp
           </SmoothScrollLink>
           <Link
             href={`/${sampleSlug}`}
-            className="rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
+            className="whitespace-nowrap rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
           >
             Xem thiệp thực tế
           </Link>
           <SmoothScrollLink
             href="#bang-gia"
-            className="rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
+            className="whitespace-nowrap rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
           >
             Bảng giá
           </SmoothScrollLink>
           <SmoothScrollLink
             href="#lien-he"
-            className="rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
+            className="whitespace-nowrap rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
           >
             Liên hệ
           </SmoothScrollLink>
@@ -153,7 +156,7 @@ export function DynamicShowcaseHero({
       <div className="relative z-10 mx-auto max-w-[1440px] px-4 pb-10 pt-2 sm:px-8 sm:pb-14 lg:px-12">
         <div className="marquee-hero-arch-shadow">
           <div className="marquee-hero-stage relative h-[436px] overflow-hidden sm:h-[480px] lg:h-[566px]">
-            <div className="marquee-hero-bottom-fade absolute inset-0 overflow-hidden bg-[#F99297]/20">
+            <div className="marquee-hero-bottom-fade absolute inset-0 overflow-hidden bg-site-accent-soft">
               {/* Hai hàng ảnh mẫu sạch phẳng chạy đồng tốc từ phải sang trái */}
               <div className="marquee-track-cinema flex h-full flex-col justify-center gap-1 p-1">
                 <div className="flex shrink-0 gap-1">
@@ -190,48 +193,67 @@ export function DynamicShowcaseHero({
                   ))}
                 </div>
               </div>
-
-              {/* Lớp phủ tối chuyển sắc từ dưới lên giúp phần chữ và nút ở nửa dưới nổi bật mà vẫn giữ hàng ảnh trên sắc nét */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.84)_31.45%,rgba(0,0,0,0.65)_75%,rgba(0,0,0,0.55)_84.5%)]"
-              />
             </div>
 
-            {/* Cụm tiêu đề và nút hành động neo ở phần nửa dưới giống màn hình rạp */}
-            <div className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-end px-5 pb-10 text-center sm:px-10 sm:pb-14 lg:pb-20">
-              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-white/75 sm:text-[13.5px]">
-                {SITE_CONTACT_INFO.brandName}
-              </p>
-              <h1 className="font-siteSans text-balance mt-2 max-w-4xl text-3xl font-extrabold leading-[1.2] tracking-tight text-white sm:text-5xl lg:text-[3.35rem]">
-                Trao lời mời{' '}
-                <span className="font-highSpirited inline-block px-1.5 text-[1.9em] font-normal not-italic leading-[1.06] tracking-normal text-brand-300">
-                  trọn vẹn
-                </span>{' '}
-                <span className="md:mt-0.5 md:block">trên từng điểm chạm</span>
-              </h1>
+            {/* Lớp phủ rượu vang đậm chuyển sắc từ dưới lên giúp phần chữ và nút ở nửa dưới nổi bật mà vẫn giữ khoảng một phần ba trên khung ảnh sáng rõ */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(52,20,30,0.92)_0%,rgba(52,20,30,0.86)_45%,rgba(52,20,30,0.68)_66%,rgba(52,20,30,0.22)_84%,rgba(52,20,30,0.06)_100%)] sm:bg-[linear-gradient(to_top,rgba(52,20,30,0.92)_0%,rgba(52,20,30,0.84)_38%,rgba(52,20,30,0.65)_58%,rgba(52,20,30,0.18)_74%,rgba(52,20,30,0.05)_100%)] lg:bg-[linear-gradient(to_top,rgba(52,20,30,0.92)_0%,rgba(52,20,30,0.82)_35%,rgba(52,20,30,0.62)_54%,rgba(52,20,30,0.15)_70%,rgba(52,20,30,0.04)_100%)]"
+            />
 
-              <div className="pointer-events-auto mt-6 flex flex-wrap items-center justify-center gap-3">
-                <SmoothScrollLink
-                  href="#danh-sach-mau"
-                  className="group inline-flex h-[45px] items-center justify-center gap-2 rounded-full bg-[#FF6682] px-6 text-base font-semibold text-white shadow-[0_4px_12px_rgba(246,143,163,0.35)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#EE4C6E] hover:shadow-[0_6px_16px_rgba(246,143,163,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night"
-                >
-                  <span>Bắt đầu</span>
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 10h12m0 0l-4.5-4.5M16 10l-4.5 4.5" />
-                  </svg>
-                </SmoothScrollLink>
-                <ZaloConsultButton
-                  variant="outline-dark"
-                  label="Nhắn Zalo tư vấn"
+            {/* Cụm tiêu đề và nút hành động neo ở phần nửa dưới giống màn hình rạp */}
+            <div
+              data-tone="dark"
+              className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-end px-5 pb-10 text-center sm:px-10 sm:pb-14 lg:pb-20"
+            >
+              <div className="relative flex w-full max-w-4xl flex-col items-center">
+                {/* Lớp phủ phụ hình elip mềm tập trung ngay sau cụm chữ để giữ tương phản mà không làm tối phần ảnh phía trên */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-10 -inset-y-8 z-0 bg-[radial-gradient(ellipse_at_center,rgba(52,20,30,0.5)_0%,rgba(52,20,30,0.28)_45%,transparent_72%)] sm:-inset-x-16 sm:-inset-y-10"
                 />
+
+                <div className="relative z-10 flex w-full flex-col items-center">
+                  <p className="inline-flex items-center rounded-full bg-[rgba(52,20,30,0.45)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-white ring-1 ring-white/15 backdrop-blur-sm sm:text-[13px]">
+                    Thiệp cưới online
+                  </p>
+                  <h1 className="font-siteSans text-balance mt-3 max-w-4xl text-3xl font-extrabold leading-[1.12] tracking-tight text-white [text-shadow:0_2px_14px_rgba(40,12,22,0.55)] sm:text-5xl lg:text-[3.35rem]">
+                    <span>
+                      Trao lời mời{' '}
+                      <span className="font-highSpirited inline-block px-1.5 text-[1.9em] font-normal not-italic leading-[0.6] tracking-normal text-brand-200">
+                        trọn vẹn
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block">trên từng điểm chạm</span>
+                  </h1>
+
+                  <div className="pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-3">
+                    <SmoothScrollLink
+                      href="#danh-sach-mau"
+                      className={buildButtonClasses({
+                        variant: 'primary',
+                        size: 'lg',
+                        className: 'group',
+                      })}
+                    >
+                      <span>Bắt đầu</span>
+                      <svg
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 10h12m0 0l-4.5-4.5M16 10l-4.5 4.5" />
+                      </svg>
+                    </SmoothScrollLink>
+                    <ZaloConsultButton
+                      variant="outline-dark"
+                      label="Nhắn Zalo tư vấn"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </div>

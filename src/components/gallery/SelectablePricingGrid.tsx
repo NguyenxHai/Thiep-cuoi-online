@@ -74,7 +74,7 @@ export function SelectablePricingGrid({
             className={`flex cursor-pointer flex-col justify-between transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg ${
               isSelected
                 ? 'bg-gradient-to-b from-site-accent-soft/45 to-site-surface ring-2 ring-site-accent shadow-md md:-translate-y-1'
-                : 'opacity-90 hover:border-site-accent/60 hover:opacity-100'
+                : 'border-site-line bg-site-surface shadow-[0_10px_28px_-14px_rgba(140,59,74,0.16)] hover:border-site-accent/60 hover:shadow-[0_14px_32px_-14px_rgba(140,59,74,0.22)]'
             }`.trim()}
           >
             <div>
@@ -98,13 +98,15 @@ export function SelectablePricingGrid({
               <div className="mt-4 flex flex-wrap gap-2">
                 <Badge variant="neutral">{pkg.photo_limit_label}</Badge>
                 <Badge variant="accent">{pkg.retention_label}</Badge>
-                {pkg.allow_video && <Badge variant="accent">Kèm 1 video dưới 30s</Badge>}
+                {pkg.allow_video && <Badge variant="accent">Kèm 1 video dưới 30 giây</Badge>}
               </div>
 
-              <ul className="mt-5 list-disc space-y-2 pl-5 text-sm leading-relaxed text-site-muted">
-                {pkg.highlights.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
+              <ul className="mt-5 list-disc space-y-2 pl-5 text-sm leading-relaxed text-site-muted marker:text-brand-500">
+                {pkg.highlights
+                  .filter((item) => item.trim() !== pkg.retention_label.trim())
+                  .map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
               </ul>
             </div>
 
