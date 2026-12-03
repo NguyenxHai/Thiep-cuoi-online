@@ -210,10 +210,6 @@ export function DynamicShowcaseHero({
                 </span>{' '}
                 <span className="md:mt-0.5 md:block">trên từng điểm chạm</span>
               </h1>
-              <p className="mt-4 max-w-[56ch] text-sm leading-relaxed text-white/90 sm:text-base lg:text-[1.08rem]">
-                Có nhạc nền lãng mạn – Có mã QR mừng cưới – Nhận thiệp sau 2-3 ngày. Gửi một bộ
-                thông tin cưới để đổi qua mọi mẫu thiệp yêu thích tức thì.
-              </p>
 
               <div className="pointer-events-auto mt-6 flex flex-wrap items-center justify-center gap-3">
                 <SmoothScrollLink
