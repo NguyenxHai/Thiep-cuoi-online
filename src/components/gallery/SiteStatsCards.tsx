@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Card } from '@/components/ui';
 import type { SitePublicStats } from '@/services/site-stats.service';
 
 interface SiteStatsCardsProps {
@@ -89,17 +88,25 @@ export function SiteStatsCards({ initialStats }: SiteStatsCardsProps) {
   ];
 
   return (
-    <section aria-label="Thống kê nổi bật" className="grid gap-4 sm:grid-cols-3 md:gap-6">
+    <section
+      aria-label="Thống kê nổi bật"
+      className="grid grid-cols-3 divide-x divide-site-line rounded-2xl border border-site-line bg-site-surface shadow-sm sm:divide-x-0 sm:gap-4 sm:rounded-none sm:border-0 sm:bg-transparent sm:shadow-none md:gap-6"
+    >
       {cards.map((item) => (
-        <Card key={item.title} variant="surface">
-          <span className="font-siteSans block text-3xl font-semibold leading-none text-site-accent-text/85 tabular-nums">
+        <div
+          key={item.title}
+          className="px-2 py-3 text-center sm:rounded-2xl sm:border sm:border-site-line sm:bg-site-surface sm:p-5 sm:text-left sm:shadow-sm md:p-6"
+        >
+          <span className="font-siteSans block text-[22px] font-semibold leading-none text-site-accent-text/85 tabular-nums sm:text-3xl">
             {item.value}
           </span>
-          <h2 className="font-siteSans mt-3 text-lg font-semibold text-site-ink md:text-xl">
+          <h2 className="font-siteSans mt-1.5 line-clamp-2 text-xs font-semibold leading-snug text-site-ink sm:mt-3 sm:line-clamp-none sm:text-lg md:text-xl">
             {item.title}
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-site-muted">{item.detail}</p>
-        </Card>
+          <p className="hidden sm:mt-1.5 sm:block sm:text-sm sm:leading-relaxed sm:text-site-muted">
+            {item.detail}
+          </p>
+        </div>
       ))}
     </section>
   );

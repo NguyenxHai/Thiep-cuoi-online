@@ -236,20 +236,21 @@
   --t-overlay-opacity: 0.35;
 
   /* Nhóm token ngữ nghĩa cho lớp nền tảng (tông sáng mặc định) */
-  --site-bg: 250 248 245;
+  --site-bg: 255 251 247;
   --site-surface: 255 255 255;
-  --site-surface-soft: 245 240 235;
+  --site-surface-soft: 253 242 240;
   --site-ink: 45 36 38;
   --site-muted: 106 92 95;
-  --site-line: 232 225 221;
+  --site-line: 240 228 224;
   --site-line-strong: 148 130 125;
-  --site-accent: 140 59 74;
-  --site-accent-hover: 110 35 50;
+  --site-accent: 184 59 88;
+  --site-accent-hover: 140 59 74;
   --site-on-accent: 255 255 255;
-  --site-accent-text: 140 59 74;
-  --site-accent-soft: 248 236 238;
+  --site-accent-text: 184 59 88;
+  --site-accent-soft: 252 231 236;
   --site-accent-soft-text: 140 59 74;
-  --site-focus: 140 59 74;
+  --site-focus: 184 59 88;
+  --site-champagne: 201 166 107;
 }
 
 /* Ghi đè token lớp nền tảng cho tông tối */
@@ -268,6 +269,7 @@
   --site-accent-soft: 67 38 45;
   --site-accent-soft-text: 255 159 179;
   --site-focus: 255 159 179;
+  --site-champagne: 201 166 107;
 }
 
 html {
@@ -367,12 +369,12 @@ img[data-qr-image='true'] {
 }
 
 .marquee-hero-arch-shadow {
-  filter: drop-shadow(12px 16px 12px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 14px 28px rgba(140, 59, 74, 0.16));
 }
 
 @media (min-width: 960px) {
   .marquee-hero-arch-shadow {
-    filter: drop-shadow(24px 32px 24px rgba(0, 0, 0, 0.6));
+    filter: drop-shadow(0 20px 40px rgba(140, 59, 74, 0.18));
   }
 }
 

@@ -92,7 +92,7 @@ export function SiteFooter({
                   href={SITE_CONTACT_INFO.facebookHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`break-all font-medium text-site-ink hover:text-site-accent-text hover:underline ${LINK_FOCUS}`}
+                  className={`font-medium text-site-ink hover:text-site-accent-text hover:underline ${LINK_FOCUS}`}
                 >
                   {SITE_CONTACT_INFO.facebookLabel}
                 </a>

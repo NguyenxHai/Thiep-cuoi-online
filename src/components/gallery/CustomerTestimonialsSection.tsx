@@ -29,7 +29,8 @@ export function CustomerTestimonialsSection() {
   }
 
   return (
-    <section id="cam-nhan" className="mt-16 scroll-mt-6">
+    <section id="cam-nhan" className="scroll-mt-6">
+      <div aria-hidden="true" className="mx-auto mb-5 h-px w-16 bg-site-champagne/60" />
       <SectionHeading
         eyebrow="Chia sẻ thực tế sau ngày cưới"
         title="Cảm nhận từ các"
@@ -39,7 +40,7 @@ export function CustomerTestimonialsSection() {
       />
 
       {/* Thanh tóm tắt mức độ hài lòng */}
-      <div className="mx-auto mt-6 grid max-w-2xl grid-cols-3 divide-x divide-site-line rounded-2xl border border-site-line bg-site-surface-soft py-3.5 text-center sm:py-4">
+      <div className="mx-auto mt-6 grid max-w-2xl grid-cols-3 divide-x divide-site-line rounded-2xl border border-site-line bg-site-surface py-3.5 text-center shadow-sm sm:py-4">
         <div className="px-2">
           <p className="font-siteSans text-lg font-semibold text-site-ink tabular-nums sm:text-2xl">
             4.9 / 5
@@ -71,7 +72,7 @@ export function CustomerTestimonialsSection() {
         {visibleItems.map((item) => (
           <article
             key={item.id}
-            className="flex flex-col justify-between rounded-2xl border border-site-line bg-site-surface p-5 transition duration-300 hover:border-site-line-strong sm:p-6"
+            className="flex flex-col justify-between rounded-2xl border border-site-line bg-site-surface p-5 shadow-sm transition duration-300 hover:border-site-line-strong sm:p-6"
           >
             <div>
               <div className="flex items-start justify-between gap-2.5">
