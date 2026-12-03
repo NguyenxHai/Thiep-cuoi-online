@@ -1,10 +1,12 @@
 import { CustomerTestimonialsSection } from '@/components/gallery/CustomerTestimonialsSection';
 import { DynamicShowcaseHero } from '@/components/gallery/DynamicShowcaseHero';
+import { SectionOrnament } from '@/components/gallery/SectionOrnament';
 import { SelectablePricingGrid } from '@/components/gallery/SelectablePricingGrid';
 import { SiteFooter } from '@/components/gallery/SiteFooter';
 import { SiteStatsCards } from '@/components/gallery/SiteStatsCards';
 import { TemplateCatalogSection } from '@/components/gallery/TemplateCatalogSection';
 import { TemplateShowcaseActions } from '@/components/gallery/TemplateShowcaseActions';
+import { RevealOnScroll } from '@/components/shared/RevealOnScroll';
 import { SectionHeading } from '@/components/ui';
 import { getZaloConsultUrl } from '@/config/env';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
@@ -45,14 +47,16 @@ export default async function HomePage() {
 
         {/* Khu vực Danh sách mẫu thiệp cưới */}
         <div id="danh-sach-mau" className="mt-14 scroll-mt-6 sm:mt-16">
-          <div aria-hidden="true" className="mx-auto mb-5 h-px w-16 bg-site-champagne/60" />
-          <SectionHeading
-            eyebrow="Bộ sưu tập thiết kế"
-            title="Danh sách mẫu thiệp cưới"
-            accentText="tuyển chọn"
-            description="Chọn mẫu thiệp ưng ý bên dưới để xem thử giao diện thực tế trên điện thoại và gửi yêu cầu thiết kế."
-            align="center"
-          />
+          <RevealOnScroll>
+            <SectionOrnament />
+            <SectionHeading
+              eyebrow="Bộ sưu tập thiết kế"
+              title="Danh sách mẫu thiệp cưới"
+              accentText="tuyển chọn"
+              description="Chọn mẫu thiệp ưng ý bên dưới để xem thử giao diện thực tế trên điện thoại và gửi yêu cầu thiết kế."
+              align="center"
+            />
+          </RevealOnScroll>
         </div>
 
         {/* Lưới Card mẫu thiệp */}
@@ -74,18 +78,20 @@ export default async function HomePage() {
 
       <div className="mx-auto max-w-6xl px-4 pb-8 pt-14 sm:px-6 sm:pt-16 lg:px-8">
         <section id="bang-gia" className="scroll-mt-6">
-          <div aria-hidden="true" className="mx-auto mb-5 h-px w-16 bg-site-champagne/60" />
-          <SectionHeading
-            eyebrow="Bảng giá đồng nhất cho mọi mẫu thiệp"
-            title="Ba gói dịch vụ —"
-            accentText="Đầy đủ toàn bộ tính năng"
-            description={
-              vipPackage
-                ? `Mọi mẫu giao diện đều tích hợp sẵn toàn bộ tính năng (Nhạc nền, Mừng cưới trực tuyến, Sổ lưu bút, Lịch tháng, Đếm ngược). Riêng ${vipPackage.name} hỗ trợ tùy biến theo ý tưởng riêng, tùy chọn số lượng ảnh và gắn thêm 1 video kỷ niệm dưới 30 giây.`
-                : 'Mọi mẫu giao diện đều tích hợp sẵn toàn bộ tính năng (Nhạc nền, Mừng cưới trực tuyến, Sổ lưu bút, Lịch tháng, Đếm ngược).'
-            }
-            align="center"
-          />
+          <RevealOnScroll>
+            <SectionOrnament />
+            <SectionHeading
+              eyebrow="Bảng giá đồng nhất cho mọi mẫu thiệp"
+              title="Ba gói dịch vụ —"
+              accentText="Đầy đủ toàn bộ tính năng"
+              description={
+                vipPackage
+                  ? `Mọi mẫu giao diện đều tích hợp sẵn toàn bộ tính năng (Nhạc nền, Mừng cưới trực tuyến, Sổ lưu bút, Lịch tháng, Đếm ngược). Riêng ${vipPackage.name} hỗ trợ tùy biến theo ý tưởng riêng, tùy chọn số lượng ảnh và gắn thêm 1 video kỷ niệm dưới 30 giây.`
+                  : 'Mọi mẫu giao diện đều tích hợp sẵn toàn bộ tính năng (Nhạc nền, Mừng cưới trực tuyến, Sổ lưu bút, Lịch tháng, Đếm ngược).'
+              }
+              align="center"
+            />
+          </RevealOnScroll>
 
           <SelectablePricingGrid
             pricingPackages={pricingPackages}

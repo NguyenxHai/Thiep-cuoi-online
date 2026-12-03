@@ -234,6 +234,106 @@ Kết quả duyệt Vòng 2: đạt cả 6 nhiệm vụ (NV-S8 đến NV-S13) �
 - **Làm**: dưới 640 px dòng phụ chỉ hiện phần tên tiếng Việt (ví dụ "Hồng Ngọc Hoa Rum"); phần " · Hiện đại" chỉ hiện từ 640 px (ví dụ bọc trong `<span className="hidden sm:inline">`). Với mẫu không có dấu gạch thì dòng phụ vẫn là nhãn phong cách ở mọi khổ.
 - **Nghiệm thu**: ở 375 px dòng phụ của 10 thẻ đầu không còn bị cắt giữa chữ phong cách; ở 1280 px giữ như hiện tại.
 
+### Vòng 4 — Hiệu ứng động trang chủ
+
+Kết quả duyệt Vòng 3: đạt cả NV-S14 và NV-S15. Chủ dự án yêu cầu thêm hiệu ứng động cho trang chủ (tham khảo cảm hứng từ một trang thiệp khác, **không** sao chép). Mục 1 vẫn áp dụng.
+
+**Quy tắc chung cho cả vòng (bắt buộc):**
+
+- Chỉ tạo chuyển động bằng `transform` và `opacity` (riêng NV-S24 được dùng `box-shadow`). Thời gian vào màn 400 đến 700 ms, `ease-out`, không nảy mạnh.
+- Mọi hiệu ứng mới phải tắt hẳn khi máy bật giảm chuyển động: dùng tiền tố `motion-safe:` của Tailwind, hoặc bọc keyframe trong `@media (prefers-reduced-motion: no-preference)`. Khi tắt, phần tử hiện thẳng ở trạng thái cuối.
+- Không thêm thư viện (không framer-motion, không GSAP). Keyframe mới đặt trong `src/app/globals.css` (hoặc `tailwind.config.ts` nếu cần dùng như lớp `animate-*`). Đặt tên keyframe có tiền tố `home-` để không đụng keyframe của mẫu thiệp.
+- Không làm nội dung biến mất khi chưa có JavaScript: máy chủ phải trả về HTML hiển thị đầy đủ; chỉ phía trình duyệt mới được ẩn tạm những phần **đang nằm dưới màn hình**.
+- Không sửa `src/templates/**`, không sửa `src/components/wedding/**`, không đổi nội dung chữ.
+
+#### NV-S16. Thành phần hiện dần khi cuộn tới (dùng chung)
+
+- **Tệp**: tạo `src/components/shared/RevealOnScroll.tsx` (`'use client'`), thêm lớp CSS trong `globals.css`.
+- **Làm**:
+  1. Thành phần `RevealOnScroll` nhận `children`, `className`, `as` (mặc định `div`), `delayMs` (mặc định 0). Hiển thị một phần tử có `data-reveal`.
+  2. Khi gắn vào trang (`useEffect`): nếu máy bật giảm chuyển động, hoặc trình duyệt không có `IntersectionObserver`, đặt `data-reveal-state="shown"` và dừng. Nếu phần tử **đang trong màn hình**, đặt ngay `"shown"` (không chạy hiệu ứng). Nếu phần tử **ở dưới màn hình**, đặt `"pending"` rồi theo dõi; khi lọt vào màn hình (ngưỡng khoảng 15%, `rootMargin` đáy âm khoảng 8%) thì đặt `"shown"` và ngừng theo dõi (chỉ chạy một lần).
+  3. CSS: `[data-reveal-state='pending']` mờ hẳn và lùi xuống 16 px; `[data-reveal-state='shown']` về vị trí cũ với `transition` 600 ms `ease-out`, có trễ theo biến `--reveal-delay` (lấy từ `delayMs`).
+- **Không làm**: không ẩn phần tử bằng CSS khi chưa có thuộc tính `data-reveal-state` (để HTML từ máy chủ luôn hiện đủ).
+- **Nghiệm thu**: tắt JavaScript thì trang hiện đủ; cuộn chậm thì các phần bên dưới hiện dần một lần; cuộn ngược lên không chạy lại.
+
+#### NV-S17. Áp dụng hiện dần cho các mục trang chủ
+
+- **Tệp**: `src/app/page.tsx`, `src/components/gallery/TemplateCatalogSection.tsx`, `src/components/gallery/SelectablePricingGrid.tsx`, `src/components/gallery/CustomerTestimonialsSection.tsx`.
+- **Làm**:
+  1. Bọc cụm đầu mục (đường kẻ + `SectionHeading`) của "Danh sách mẫu" và "Bảng giá", và đầu mục của phần cảm nhận khách hàng, bằng `RevealOnScroll`.
+  2. Thẻ mẫu thiệp: mỗi thẻ hiện dần, trễ so le theo cột: `delayMs = (vị trí trong hàng) × 70`, tối đa 280 ms. Số cột lấy theo lưới hiện có (đơn giản: `index % 2` × 70 cho điện thoại là đủ nếu khó lấy số cột; có thể dùng `index % 4`, miễn trễ không vượt 280 ms). Thẻ được nạp thêm khi bấm "Xem thêm" cũng hiện dần.
+  3. Ba thẻ gói giá: hiện dần, trễ 0 / 90 / 180 ms.
+  4. Thẻ cảm nhận khách hàng: hiện dần, trễ 0 / 90 / 180 ms theo vị trí.
+- **Không làm**: không đổi hành vi chạm hai lần của thẻ mẫu, không đổi hiệu ứng nâng thẻ khi rê chuột (lớp `hover:-translate-y-1` phải nằm ở phần tử con bên trong, không trùng với phần tử đang chạy hiệu ứng hiện dần, để hai `transform` không đè nhau).
+- **Nghiệm thu**: ở 375 px và 1280 px, khi cuộn xuống các mục hiện dần nhẹ; thẻ mẫu vẫn nâng lên khi rê chuột như cũ.
+
+#### NV-S18. Đường kẻ champagne thành họa tiết trái tim
+
+- **Tệp**: tạo `src/components/gallery/SectionOrnament.tsx`; dùng ở `src/app/page.tsx` (thay hai thẻ `div` đường kẻ `h-px w-16 bg-site-champagne/60` ở đầu "Danh sách mẫu" và "Bảng giá").
+- **Làm**:
+  1. Họa tiết gồm: đường kẻ trái, trái tim nhỏ nét vàng (SVG, khoảng 12 px, màu `gold-400`, `aria-hidden`), đường kẻ phải; tổng rộng khoảng 96 px, giữ khoảng cách dưới `mb-5`.
+  2. Khi họa tiết hiện ra (nằm trong `RevealOnScroll`, dựa vào `[data-reveal-state='shown']` của phần tử cha): hai đường kẻ dài ra từ giữa (`scaleX` 0 → 1, 600 ms), trái tim lắc nhẹ hai nhịp (khoảng ±8 độ, 900 ms) rồi đứng yên.
+- **Nghiệm thu**: trái tim chỉ lắc khi cuộn tới, không lắc mãi; giảm chuyển động thì đứng yên.
+
+#### NV-S19. Khung đầu trang hiện ra có nhịp
+
+- **Tệp**: `src/components/gallery/DynamicShowcaseHero.tsx`, `globals.css`.
+- **Làm**:
+  1. Nhãn "Thiệp cưới online", tiêu đề, đoạn mô tả, cụm hai nút: mờ-hiện trượt lên 12 px, lần lượt trễ 0 / 100 / 220 / 320 ms, mỗi phần 600 ms, `animation-fill-mode: both`. Chỉ dùng CSS (thành phần này đang là server component, giữ nguyên).
+  2. Chữ "trọn vẹn": hiện như đang viết tay bằng `clip-path: inset(...)` quét từ trái sang phải trong khoảng 900 ms, bắt đầu sau khoảng 250 ms. Chừa lề âm ở trên, dưới, trái (ví dụ `inset(-25% 100% -25% -10%)` → `inset(-25% -10% -25% -10%)`) để nét chữ bay của font viết tay không bị cắt khi đã hiện xong.
+- **Nghiệm thu**: tải lại trang thấy cụm chữ hiện theo nhịp trong khoảng 1,2 giây; nét chữ "trọn vẹn" không bị cắt; giảm chuyển động thì hiện ngay.
+
+#### NV-S20. Vệt sáng lụa lướt qua khung vòm
+
+- **Tệp**: `DynamicShowcaseHero.tsx`, `globals.css`.
+- **Làm**: thêm một lớp `aria-hidden`, `pointer-events-none` nằm **trên dải ảnh và dưới lớp phủ rượu vang**: một dải sáng chéo (gradient trắng, đỉnh khoảng 14% độ đậm, rộng khoảng 35% khung, nghiêng khoảng 20 độ) chạy ngang từ ngoài trái sang ngoài phải bằng `transform: translateX`. Một chu kỳ 8 giây: lướt trong khoảng 2,4 giây đầu, phần còn lại đứng ngoài khung (không thấy).
+- **Không làm**: không dùng video, không đổi `marquee-hero-stage::before`.
+- **Nghiệm thu**: thấy vệt sáng lướt qua phần ảnh sáng ở trên khung khoảng 8 giây một lần; chữ trong khung không bị chói.
+
+#### NV-S21. Nút tạm dừng dải thiệp và dừng hẳn khi giảm chuyển động
+
+- **Tệp**: `DynamicShowcaseHero.tsx`, tạo thành phần khách (client) nhỏ ví dụ `src/components/gallery/HeroMarqueeMotionControl.tsx`, `globals.css`.
+- **Hiện trạng**: dải thiệp tự chạy mãi; khi bật giảm chuyển động chỉ chạy chậm lại (`animation-duration: 360s`), không dừng.
+- **Làm**:
+  1. Khi `prefers-reduced-motion: reduce`: dừng hẳn các lớp `marquee-track-*` (`animation: none`).
+  2. Thêm nút tròn nhỏ (tối thiểu 36 px vùng bấm, nền tối mờ, biểu tượng tạm dừng/chạy tiếp, `aria-label` "Tạm dừng dải thiệp" / "Chạy tiếp dải thiệp", `aria-pressed`) ở góc trên bên phải khung vòm, cách mép 12 px. Bấm thì đặt `data-motion-paused="true"` lên vùng chứa dải thiệp (CSS dừng đã có sẵn trong `globals.css`).
+  3. Ẩn nút này khi bật giảm chuyển động (vì dải đã dừng).
+- **Nghiệm thu**: bấm nút dải thiệp dừng, bấm lại chạy tiếp; dùng phím Tab đến được nút và thấy vòng focus.
+
+#### NV-S22. Vệt sáng trên nút "Bắt đầu" ở khung đầu trang
+
+- **Tệp**: `DynamicShowcaseHero.tsx`, `globals.css`.
+- **Làm**: chỉ nút "Bắt đầu" lớn trong khung (không phải nút ở thanh đầu trang). Thêm một vệt sáng chéo trắng mờ lướt qua nút, chu kỳ khoảng 4,5 giây (lướt trong khoảng 1 giây đầu). Dùng một phần tử con `aria-hidden` hoặc `::after`; nút cần `relative overflow-hidden`, chữ và mũi tên nằm trên vệt sáng. Có thể dùng lại keyframe `button-shine` sẵn có nếu hợp.
+- **Không làm**: không thêm hiệu ứng lặp cho bất kỳ nút nào khác trên trang.
+- **Nghiệm thu**: chỉ một nút trên toàn trang có vệt sáng lặp lại; mũi tên vẫn nhích khi rê chuột.
+
+#### NV-S23. Số thống kê đếm lên
+
+- **Tệp**: `src/components/gallery/SiteStatsCards.tsx`.
+- **Làm**: hai số "Lượt truy cập website" và "Khách đã đặt hàng" đếm từ 0 lên giá trị thật trong khoảng 1200 ms (`easeOutCubic`, dùng `requestAnimationFrame`) **khi khối thống kê lọt vào màn hình lần đầu**. Ô "Mẫu thiệp trong kho" giữ nguyên chữ.
+  - Máy chủ vẫn trả về số thật. Nếu lúc gắn vào trang khối đã nằm trong màn hình, hoặc máy bật giảm chuyển động, thì **không** đếm (giữ số thật, tránh số nhảy về 0 trước mắt khách).
+  - Khi số liệu được cập nhật sau lời gọi `/api/site-visit` thì hiện thẳng số mới (không đếm lại từ 0).
+  - Giữ `tabular-nums` để số không xô ngang.
+- **Nghiệm thu**: mở trang ở khổ thấp (ví dụ 375 × 600) rồi cuộn xuống thì thấy số đếm lên; khổ cao thấy số thật ngay.
+
+#### NV-S24. Điểm nhấn nhỏ ở thẻ mẫu và bảng giá
+
+- **Tệp**: `TemplateCatalogSection.tsx`, `SelectablePricingGrid.tsx`, `globals.css`.
+- **Làm**:
+  1. Thẻ mẫu (chỉ máy có chuột, `@media (hover: hover)`): khi rê chuột, một vệt sáng chéo trắng mờ (khoảng 18%) lướt qua ảnh **một lần** trong khoảng 700 ms; khi rời chuột vệt sáng quay về chỗ cũ ngay, không lướt ngược (ví dụ: `transition` chỉ đặt ở trạng thái hover). Vệt sáng nằm dưới lớp thông tin phủ và dưới nhãn.
+  2. Nhãn "Nổi bật": lấp lánh ánh vàng một lần (vệt sáng chạy qua nhãn, khoảng 900 ms) khi thẻ chứa nó hiện ra (dựa vào `[data-reveal-state='shown']`), không lặp.
+  3. Gói giá: khi khách bấm chọn một gói, thẻ được chọn có một vòng sáng vàng (`box-shadow` màu `gold-400`) lan ra rồi tắt, một lần, khoảng 600 ms. Không chạy khi trang vừa tải (gói chọn sẵn mặc định không nháy).
+- **Nghiệm thu**: các điểm nhấn chỉ chạy một lần theo thao tác; không có thêm chuyển động lặp lại nào ngoài dải thiệp, vệt sáng lụa và nút "Bắt đầu".
+
+#### Kết quả rà soát vòng 4
+
+- agy làm xong NV-S16 đến NV-S24; `npm run typecheck` và `npm run build` đều qua.
+- Đã kiểm ở khổ 1280 px và 375 px: chữ hero hiện lần lượt, "trọn vẹn" viết ra không bị cắt, nút tạm dừng dải thiệp đổi nhãn và dừng được chuyển động, các khối hiện dần khi cuộn, hoa văn "—♡—" hiện ở ba tiêu đề, không tràn ngang.
+- Hai chỗ đã sửa thêm sau rà soát:
+  - Trạng thái `shown` dùng `transform: none` thay vì `translate3d(0,0,0)` để không làm hỏng phần tử `position: fixed` nằm bên trong.
+  - Tiêu đề "Cảm nhận" chuyển sang `SectionOrnament` cho đồng bộ với hai tiêu đề còn lại.
+- Chưa xem trực tiếp được nhịp thời gian (số đếm lên, vòng sáng gói giá tự tắt) vì khung xem thử chạy ẩn; cần xem lại trên trình duyệt thật.
+
 ---
 
 ## 6. Mẫu báo cáo sau mỗi vòng

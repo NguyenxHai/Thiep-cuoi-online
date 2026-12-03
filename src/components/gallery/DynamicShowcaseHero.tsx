@@ -1,5 +1,7 @@
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { HeroMarqueeMotionControl } from '@/components/gallery/HeroMarqueeMotionControl';
 import { MobileNavMenu } from '@/components/gallery/MobileNavMenu';
 import { SmoothScrollLink } from '@/components/shared/SmoothScrollLink';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
@@ -15,6 +17,7 @@ interface DynamicShowcaseHeroProps {
 }
 
 const MIN_ROW_ITEMS = 14;
+const HERO_MARQUEE_TRACK_ID = 'hero-marquee-track-container';
 
 function expandTemplatesForTrack(
   source: TemplateSummary[],
@@ -156,7 +159,10 @@ export function DynamicShowcaseHero({
       <div className="relative z-10 mx-auto max-w-[1440px] px-4 pb-10 pt-2 sm:px-8 sm:pb-14 lg:px-12">
         <div className="marquee-hero-arch-shadow">
           <div className="marquee-hero-stage relative h-[436px] overflow-hidden sm:h-[480px] lg:h-[566px]">
-            <div className="marquee-hero-bottom-fade absolute inset-0 overflow-hidden bg-site-accent-soft">
+            <div
+              id={HERO_MARQUEE_TRACK_ID}
+              className="marquee-hero-bottom-fade absolute inset-0 overflow-hidden bg-site-accent-soft"
+            >
               {/* Hai hàng ảnh mẫu sạch phẳng chạy đồng tốc từ phải sang trái */}
               <div className="marquee-track-cinema flex h-full flex-col justify-center gap-1 p-1">
                 <div className="flex shrink-0 gap-1">
@@ -195,11 +201,18 @@ export function DynamicShowcaseHero({
               </div>
             </div>
 
+            {/* Vệt sáng lụa lướt ngang trên dải ảnh và nằm dưới lớp phủ rượu vang */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div className="home-hero-silk-sweep absolute inset-y-[-20%] left-0 w-[35%]" />
+            </div>
+
             {/* Lớp phủ rượu vang đậm chuyển sắc từ dưới lên giúp phần chữ và nút ở nửa dưới nổi bật mà vẫn giữ khoảng một phần ba trên khung ảnh sáng rõ */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(52,20,30,0.92)_0%,rgba(52,20,30,0.86)_45%,rgba(52,20,30,0.68)_66%,rgba(52,20,30,0.22)_84%,rgba(52,20,30,0.06)_100%)] sm:bg-[linear-gradient(to_top,rgba(52,20,30,0.92)_0%,rgba(52,20,30,0.84)_38%,rgba(52,20,30,0.65)_58%,rgba(52,20,30,0.18)_74%,rgba(52,20,30,0.05)_100%)] lg:bg-[linear-gradient(to_top,rgba(52,20,30,0.92)_0%,rgba(52,20,30,0.82)_35%,rgba(52,20,30,0.62)_54%,rgba(52,20,30,0.15)_70%,rgba(52,20,30,0.04)_100%)]"
             />
+
+            <HeroMarqueeMotionControl targetId={HERO_MARQUEE_TRACK_ID} />
 
             {/* Cụm tiêu đề và nút hành động neo ở phần nửa dưới giống màn hình rạp */}
             <div
@@ -214,35 +227,48 @@ export function DynamicShowcaseHero({
                 />
 
                 <div className="relative z-10 flex w-full flex-col items-center">
-                  <p className="inline-flex items-center rounded-full bg-[rgba(52,20,30,0.45)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-white ring-1 ring-white/15 backdrop-blur-sm sm:text-[13px]">
+                  <p
+                    style={{ '--hero-enter-delay': '0ms' } as CSSProperties}
+                    className="home-hero-enter inline-flex items-center rounded-full bg-[rgba(52,20,30,0.45)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-white ring-1 ring-white/15 backdrop-blur-sm sm:text-[13px]"
+                  >
                     Thiệp cưới online
                   </p>
-                  <h1 className="font-siteSans text-balance mt-3 max-w-4xl text-3xl font-extrabold leading-[1.12] tracking-tight text-white [text-shadow:0_2px_14px_rgba(40,12,22,0.55)] sm:text-5xl lg:text-[3.35rem]">
+                  <h1
+                    style={{ '--hero-enter-delay': '100ms' } as CSSProperties}
+                    className="home-hero-enter font-siteSans text-balance mt-3 max-w-4xl text-3xl font-extrabold leading-[1.12] tracking-tight text-white [text-shadow:0_2px_14px_rgba(40,12,22,0.55)] sm:text-5xl lg:text-[3.35rem]"
+                  >
                     <span>
                       Trao lời mời{' '}
-                      <span className="font-highSpirited inline-block px-1.5 text-[1.9em] font-normal not-italic leading-[0.6] tracking-normal text-brand-200">
+                      <span className="home-hero-script-reveal font-highSpirited inline-block px-1.5 text-[1.9em] font-normal not-italic leading-[0.6] tracking-normal text-brand-200">
                         trọn vẹn
                       </span>
                     </span>
                     <span className="mt-0.5 block">trên từng điểm chạm</span>
                   </h1>
 
-                  <div className="pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-3">
+                  <div
+                    style={{ '--hero-enter-delay': '260ms' } as CSSProperties}
+                    className="home-hero-enter pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-3"
+                  >
                     <SmoothScrollLink
                       href="#danh-sach-mau"
                       className={buildButtonClasses({
                         variant: 'primary',
                         size: 'lg',
-                        className: 'group',
+                        className: 'group relative overflow-hidden',
                       })}
                     >
-                      <span>Bắt đầu</span>
+                      <span
+                        aria-hidden="true"
+                        className="home-hero-cta-shine pointer-events-none absolute inset-y-0 left-0 w-1/3"
+                      />
+                      <span className="relative z-10">Bắt đầu</span>
                       <svg
                         viewBox="0 0 20 20"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
-                        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                        className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
                         aria-hidden="true"
                       >
                         <path strokeLinecap="round" strokeLinejoin="round" d="M4 10h12m0 0l-4.5-4.5M16 10l-4.5 4.5" />

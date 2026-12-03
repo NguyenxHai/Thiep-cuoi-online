@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type KeyboardEvent } from 'react';
+import { RevealOnScroll } from '@/components/shared/RevealOnScroll';
 import { SmoothScrollLink } from '@/components/shared/SmoothScrollLink';
 import {
   Badge,
@@ -35,9 +36,13 @@ export function SelectablePricingGrid({
   onOrderPackage,
 }: SelectablePricingGridProps) {
   const [internalSelected, setInternalSelected] = useState<PricingPackageType>('vip');
+  const [pulsingCode, setPulsingCode] = useState<PricingPackageType | null>(null);
   const activePackage = selectedPackage ?? internalSelected;
 
   function handleSelect(code: PricingPackageType) {
+    if (code !== activePackage) {
+      setPulsingCode(code);
+    }
     if (selectedPackage === undefined) {
       setInternalSelected(code);
     }
@@ -56,27 +61,37 @@ export function SelectablePricingGrid({
 
   return (
     <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-6">
-      {pricingPackages.map((pkg) => {
+      {pricingPackages.map((pkg, index) => {
         const isVip = pkg.code === 'vip' || pkg.name.toLowerCase().includes('premium');
         const isSelected = activePackage === pkg.code;
+        const isPulsing = pulsingCode === pkg.code;
         const vipBadgeText =
           mode === 'home' ? 'Theo ý tưởng riêng + Video' : 'Thiết kế riêng + Video';
 
         return (
-          <Card
+          <RevealOnScroll
             key={pkg.code}
-            role="button"
-            tabIndex={0}
-            aria-pressed={isSelected}
-            variant={isSelected ? 'highlight' : 'surface'}
-            onClick={() => handleSelect(pkg.code)}
-            onKeyDown={(event) => handleCardKeyDown(event, pkg.code)}
-            className={`flex cursor-pointer flex-col justify-between transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg ${
-              isSelected
-                ? 'bg-gradient-to-b from-site-accent-soft/45 to-site-surface ring-2 ring-site-accent shadow-md md:-translate-y-1'
-                : 'border-site-line bg-site-surface shadow-[0_10px_28px_-14px_rgba(140,59,74,0.16)] hover:border-site-accent/60 hover:shadow-[0_14px_32px_-14px_rgba(140,59,74,0.22)]'
-            }`.trim()}
+            delayMs={Math.min(180, index * 90)}
+            className="flex"
           >
+            <Card
+              role="button"
+              tabIndex={0}
+              aria-pressed={isSelected}
+              variant={isSelected ? 'highlight' : 'surface'}
+              onClick={() => handleSelect(pkg.code)}
+              onKeyDown={(event) => handleCardKeyDown(event, pkg.code)}
+              onAnimationEnd={(event) => {
+                if (event.animationName === 'home-pricing-gold-pulse' && isPulsing) {
+                  setPulsingCode(null);
+                }
+              }}
+              className={`flex w-full cursor-pointer flex-col justify-between transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg ${
+                isSelected
+                  ? 'bg-gradient-to-b from-site-accent-soft/45 to-site-surface ring-2 ring-site-accent shadow-md md:-translate-y-1'
+                  : 'border-site-line bg-site-surface shadow-[0_10px_28px_-14px_rgba(140,59,74,0.16)] hover:border-site-accent/60 hover:shadow-[0_14px_32px_-14px_rgba(140,59,74,0.22)]'
+              } ${isPulsing ? 'home-pricing-gold-pulse' : ''}`.trim()}
+            >
             <div>
               {isVip && (
                 <Badge variant="accent" className="mb-3">
@@ -160,6 +175,7 @@ export function SelectablePricingGrid({
               )}
             </div>
           </Card>
+          </RevealOnScroll>
         );
       })}
     </div>

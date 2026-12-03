@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { SectionOrnament } from '@/components/gallery/SectionOrnament';
+import { RevealOnScroll } from '@/components/shared/RevealOnScroll';
 import { Button, SectionHeading } from '@/components/ui';
 import { CUSTOMER_TESTIMONIALS } from '@/data/customer-testimonials';
 
@@ -30,14 +32,16 @@ export function CustomerTestimonialsSection() {
 
   return (
     <section id="cam-nhan" className="scroll-mt-6">
-      <div aria-hidden="true" className="mx-auto mb-5 h-px w-16 bg-site-champagne/60" />
-      <SectionHeading
-        eyebrow="Chia sẻ thực tế sau ngày cưới"
-        title="Cảm nhận từ các"
-        accentText="cặp đôi"
-        description="Những chia sẻ chân thật từ cô dâu chú rể đã gửi thiệp cưới trực tuyến tại Chạm Studio tới gia đình và bạn bè."
-        align="center"
-      />
+      <RevealOnScroll>
+        <SectionOrnament />
+        <SectionHeading
+          eyebrow="Chia sẻ thực tế sau ngày cưới"
+          title="Cảm nhận từ các"
+          accentText="cặp đôi"
+          description="Những chia sẻ chân thật từ cô dâu chú rể đã gửi thiệp cưới trực tuyến tại Chạm Studio tới gia đình và bạn bè."
+          align="center"
+        />
+      </RevealOnScroll>
 
       {/* Thanh tóm tắt mức độ hài lòng */}
       <div className="mx-auto mt-6 grid max-w-2xl grid-cols-3 divide-x divide-site-line rounded-2xl border border-site-line bg-site-surface py-3.5 text-center shadow-sm sm:py-4">
@@ -69,11 +73,15 @@ export function CustomerTestimonialsSection() {
 
       {/* Lưới thẻ cảm nhận khách hàng */}
       <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-        {visibleItems.map((item) => (
-          <article
+        {visibleItems.map((item, index) => (
+          <RevealOnScroll
             key={item.id}
-            className="flex flex-col justify-between rounded-2xl border border-site-line bg-site-surface p-5 shadow-sm transition duration-300 hover:border-site-line-strong sm:p-6"
+            delayMs={(index % 3) * 90}
+            className="flex"
           >
+            <article
+              className="flex w-full flex-col justify-between rounded-2xl border border-site-line bg-site-surface p-5 shadow-sm transition duration-300 hover:border-site-line-strong sm:p-6"
+            >
             <div>
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex min-w-0 items-center gap-2.5">
@@ -116,7 +124,8 @@ export function CustomerTestimonialsSection() {
                 {item.packageName}
               </span>
             </div>
-          </article>
+            </article>
+          </RevealOnScroll>
         ))}
       </div>
 

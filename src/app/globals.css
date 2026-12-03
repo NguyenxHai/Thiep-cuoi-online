@@ -420,13 +420,11 @@ img[data-qr-image='true'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track-cinema {
-    animation-duration: 360s;
-  }
+  .marquee-track-cinema,
   .marquee-track-left,
   .marquee-track-left-slow,
   .marquee-track-right {
-    animation-duration: 180s;
+    animation: none;
   }
 }
 
@@ -1004,4 +1002,233 @@ img[data-qr-image='true'] {
   background: linear-gradient(125deg, #FBF9F6 0%, #EFEBE4 30%, #FDFCFA 52%, #EAE3DA 76%, #FAF7F4 100%);
   background-size: 260% 260%;
   animation: jmii-silk-drift 14s ease-in-out infinite;
+}
+
+/* Hiệu ứng chuyển động lớp nền tảng trang chủ (Vòng 4) */
+@keyframes home-ornament-line-grow {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes home-ornament-heart-rock {
+  0% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-8deg);
+  }
+  42% {
+    transform: rotate(8deg);
+  }
+  64% {
+    transform: rotate(-6deg);
+  }
+  82% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes home-hero-fade-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes home-hero-script-write {
+  0% {
+    clip-path: inset(-30% 105% -30% -14%);
+  }
+  100% {
+    clip-path: inset(-30% -14% -30% -14%);
+  }
+}
+
+@keyframes home-silk-sweep {
+  0% {
+    transform: translate3d(-150%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  28% {
+    opacity: 1;
+  }
+  30%,
+  100% {
+    transform: translate3d(380%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes home-button-shine {
+  0% {
+    transform: translate3d(-160%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 1;
+  }
+  23%,
+  100% {
+    transform: translate3d(380%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes home-badge-gold-glint {
+  0% {
+    transform: translate3d(-180%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(320%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes home-pricing-gold-pulse {
+  0% {
+    box-shadow:
+      0 0 0 2px rgb(var(--site-accent)),
+      0 0 0 0 rgba(201, 166, 107, 0.65);
+  }
+  65% {
+    box-shadow:
+      0 0 0 2px rgb(var(--site-accent)),
+      0 0 0 12px rgba(201, 166, 107, 0.18);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px rgb(var(--site-accent)),
+      0 0 0 16px rgba(201, 166, 107, 0);
+  }
+}
+
+.home-hero-silk-sweep,
+.home-hero-cta-shine,
+.home-featured-badge-glint {
+  opacity: 0;
+}
+
+.home-card-glint {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal-state='pending'] {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+
+  /* Trạng thái cuối dùng transform: none để không tạo khối chứa mới cho phần tử position: fixed bên trong */
+  [data-reveal-state='shown'] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 600ms ease-out var(--reveal-delay, 0ms),
+      transform 600ms ease-out var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal-state='pending'] .home-ornament-line-left,
+  [data-reveal-state='pending'] .home-ornament-line-right {
+    transform: scaleX(0);
+  }
+
+  [data-reveal-state='shown'] .home-ornament-line-left,
+  [data-reveal-state='shown'] .home-ornament-line-right {
+    animation: home-ornament-line-grow 600ms ease-out var(--reveal-delay, 0ms) both;
+  }
+
+  [data-reveal-state='shown'] .home-ornament-heart {
+    animation: home-ornament-heart-rock 900ms ease-in-out calc(var(--reveal-delay, 0ms) + 120ms) both;
+  }
+
+  .home-hero-enter {
+    animation: home-hero-fade-up 600ms ease-out var(--hero-enter-delay, 0ms) both;
+  }
+
+  .home-hero-script-reveal {
+    animation: home-hero-script-write 900ms ease-out 250ms both;
+  }
+
+  .home-hero-silk-sweep {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.06) 28%,
+      rgba(255, 255, 255, 0.14) 50%,
+      rgba(255, 255, 255, 0.06) 72%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    animation: home-silk-sweep 8s ease-in-out 0.6s infinite;
+    will-change: transform, opacity;
+  }
+
+  .home-hero-cta-shine {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.3) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    animation: home-button-shine 4.5s ease-in-out 1s infinite;
+    will-change: transform, opacity;
+  }
+
+  .home-featured-badge-glint {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(226, 201, 154, 0.72) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+  }
+
+  [data-reveal-state='shown'] .home-featured-badge-glint {
+    animation: home-badge-gold-glint 900ms ease-out 220ms 1 both;
+  }
+
+  .home-pricing-gold-pulse {
+    animation: home-pricing-gold-pulse 600ms ease-out 1;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-card-glint {
+    display: block;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.18) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    transform: translate3d(-180%, 0, 0) skewX(-20deg);
+  }
+
+  .group:hover .home-card-glint {
+    transform: translate3d(340%, 0, 0) skewX(-20deg);
+    transition: transform 700ms ease-out;
+  }
 }
