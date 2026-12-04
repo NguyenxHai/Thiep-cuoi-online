@@ -361,41 +361,41 @@ export function JmiiCallaLotusBase({
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow"
                     />
-                    <div className="relative z-10 space-y-2.5">
-                      <p className="text-[30px] leading-tight" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                    <div className="relative z-10 mx-auto w-full max-w-[206px] space-y-2">
+                      <p className="text-[26px] leading-tight sm:text-[28px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                         {groomShort}
                       </p>
-                      <p className="text-[30px] leading-tight" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                      <p className="text-[26px] leading-tight sm:text-[28px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                         {brideShort}
                       </p>
 
-                      <div className="pt-2" style={{ fontFamily: JMII_FONTS.lora }}>
-                        <p className="text-[11px] uppercase tracking-[0.12em]">ĐƯỢC TỔ CHỨC VÀO LÚC</p>
-                        <p className="text-xs font-semibold">
+                      <div className="pt-1.5" style={{ fontFamily: JMII_FONTS.lora }}>
+                        <p className="text-[10.5px] uppercase tracking-[0.1em]">ĐƯỢC TỔ CHỨC VÀO LÚC</p>
+                        <p className="text-[11.5px] font-semibold">
                           {formatJmiiTimeLabel(primaryEvent.time_range)}, {getJmiiWeekdayLabel(primaryEvent.solar_date)}
                         </p>
-                        <div className="my-2 flex items-center justify-center gap-3">
-                          <span className="border-y border-current px-2 py-0.5 text-[11px]">
+                        <div className="my-2 flex items-center justify-center gap-2.5">
+                          <span className="border-y border-current px-1.5 py-0.5 text-[10.5px]">
                             THÁNG {String(month).padStart(2, '0')}
                           </span>
                           <span
-                            className="text-[34px] leading-none"
+                            className="text-[32px] leading-none"
                             style={{ fontFamily: JMII_FONTS.britishGreen }}
                           >
                             {String(parseVietnamDateParts(primaryEvent.solar_date).day).padStart(2, '0')}
                           </span>
-                          <span className="border-y border-current px-2 py-0.5 text-[11px]">
+                          <span className="border-y border-current px-1.5 py-0.5 text-[10.5px]">
                             NĂM {parseVietnamDateParts(primaryEvent.solar_date).year}
                           </span>
                         </div>
-                        <p className="text-[11px] italic opacity-80">({primaryEvent.lunar_date})</p>
+                        <p className="text-[10.5px] italic opacity-80">({primaryEvent.lunar_date})</p>
                       </div>
 
                       <div className="pt-1" style={{ fontFamily: JMII_FONTS.lora }}>
-                        <p className="text-xs font-semibold uppercase tracking-[0.06em]">
+                        <p className="text-[10.5px] font-semibold uppercase leading-snug tracking-[0.03em]">
                           TẠI {primaryEvent.venue_name}
                         </p>
-                        <p className="mt-0.5 text-[11px] opacity-85">
+                        <p className="mt-0.5 text-[9.5px] leading-snug opacity-85">
                           {primaryEvent.address_text || primaryEvent.address}
                         </p>
                       </div>

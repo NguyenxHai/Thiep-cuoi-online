@@ -247,8 +247,8 @@ export function FloralGardenTemplate({
                     <p>
                       {formatJmiiTimeLabel(sideOne.time_range)}, {getJmiiWeekdayLabel(sideOne.solar_date)} · {sideOne.solar_date}
                     </p>
-                    <p className="font-medium">{sideOne.venue_name}</p>
-                    <p className="mx-auto max-w-[290px] opacity-80">{sideOne.address}</p>
+                    <p className="mx-auto max-w-[250px] text-xs font-medium leading-snug">{sideOne.venue_name}</p>
+                    <p className="mx-auto max-w-[250px] text-[10.5px] leading-relaxed opacity-80">{sideOne.address}</p>
                     <div className="pt-1">
                       <JmiiMapPinButton event={sideOne} accentColor="#840B1D" />
                     </div>
@@ -257,7 +257,7 @@ export function FloralGardenTemplate({
 
                 <ScrollReveal variant="scale-pop" ready={isIntroReady}>
                   <div
-                    className="mx-auto max-w-[335px] rounded-[42px] border-[1.5px] border-[#AC5F2A] px-5 py-7"
+                    className="mx-auto max-w-[335px] rounded-[42px] border-[1.5px] border-[#AC5F2A] px-6 py-7"
                     style={{ fontFamily: JMII_FONTS.lora }}
                   >
                     <p className="text-[34px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
@@ -269,8 +269,8 @@ export function FloralGardenTemplate({
                     <p className="mt-1 text-base font-semibold tracking-[0.16em]">
                       {String(day).padStart(2, '0')} | THÁNG {month} · {year}
                     </p>
-                    <p className="mt-2 text-sm font-semibold">{sideTwo.venue_name}</p>
-                    <p className="mt-1 text-xs opacity-85">{sideTwo.address}</p>
+                    <p className="mx-auto mt-2 max-w-[250px] text-xs font-semibold leading-snug">{sideTwo.venue_name}</p>
+                    <p className="mx-auto mt-1 max-w-[250px] text-[10.5px] leading-relaxed opacity-85">{sideTwo.address}</p>
                     <div className="pt-3">
                       <JmiiMapPinButton event={sideTwo} accentColor="#840B1D" />
                     </div>

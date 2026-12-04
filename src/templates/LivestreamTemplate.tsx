@@ -602,9 +602,9 @@ export function LivestreamTemplate({
                   </div>
                 </div>
 
-                <div className="mt-7">
-                  <p className="text-sm font-bold text-white">{receptionEvent.venue_name}</p>
-                  <p className="mx-auto mt-1 max-w-xs text-xs text-[#9184B8]">
+                <div className="mt-7 px-2">
+                  <p className="mx-auto max-w-[270px] text-xs font-bold text-white leading-snug">{receptionEvent.venue_name}</p>
+                  <p className="mx-auto mt-1 max-w-[265px] text-[11px] text-[#9184B8] leading-relaxed">
                     {receptionEvent.address_text || receptionEvent.address}
                   </p>
                 </div>

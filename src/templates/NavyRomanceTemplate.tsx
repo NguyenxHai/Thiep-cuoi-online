@@ -6,6 +6,7 @@ import {
   type QuickTocSectionItem,
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
+import { JmiiCottonEnvelopeCover } from '@/components/wedding/jmii/JmiiNext6Covers';
 import {
   JmiiCountdownRow,
   JmiiDressCodeSwatches,
@@ -96,8 +97,33 @@ export function NavyRomanceTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
       disableDefaultAmbient
+      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
+        <JmiiCottonEnvelopeCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          guestName={resolvedGuestName}
+          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
+          paperBgSrc={`${JMII_DECOR_DIR}/navy-paper-section.png`}
+          paperBgColor="#1A3E59"
+          envelopeSrc={`${JMII_DECOR_DIR}/cream-lace-env-closed.png`}
+          waxSealSrc={`${JMII_DECOR_DIR}/silver-wax-seal.png`}
+          waxSealTopClassName="top-[53%]"
+          accentColor="#F4EDE2"
+          topLeftFlorals={[
+            {
+              src: `${JMII_DECOR_DIR}/blue-butterfly-1.png`,
+              className: '-left-4 -top-8 w-[84px]',
+            },
+          ]}
+          bottomRightFlorals={[
+            {
+              src: `${JMII_DECOR_DIR}/blue-butterfly-2.png`,
+              className: '-bottom-10 -right-2 w-[68px]',
+            },
+          ]}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';
@@ -370,11 +396,11 @@ export function NavyRomanceTemplate({
                     ({primaryEvent.lunar_date})
                   </p>
 
-                  <div className="mt-6" style={{ fontFamily: JMII_FONTS.lora }}>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em]">
+                  <div className="mx-auto mt-6 max-w-[270px]" style={{ fontFamily: JMII_FONTS.lora }}>
+                    <p className="text-[11px] font-semibold uppercase leading-snug tracking-[0.06em]">
                       TẠI {primaryEvent.venue_name}
                     </p>
-                    <p className="mt-1 text-[11px] opacity-80">
+                    <p className="mt-1 text-[10px] leading-relaxed opacity-80">
                       {primaryEvent.address_text || primaryEvent.address}
                     </p>
                   </div>

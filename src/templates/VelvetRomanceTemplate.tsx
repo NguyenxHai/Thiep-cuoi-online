@@ -6,6 +6,7 @@ import {
   type QuickTocSectionItem,
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
+import { JmiiCottonEnvelopeCover } from '@/components/wedding/jmii/JmiiNext6Covers';
 import {
   JmiiCountdownRow,
   JmiiDressCodeSwatches,
@@ -16,6 +17,7 @@ import {
   JmiiTimelineList,
 } from '@/components/wedding/jmii/JmiiSharedSections';
 import {
+  formatJmiiDateDots,
   formatJmiiDatePipes,
   formatJmiiTimeLabel,
   getCoupleInitials,
@@ -103,8 +105,27 @@ export function VelvetRomanceTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
       disableDefaultAmbient
+      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
+        <JmiiCottonEnvelopeCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          guestName={resolvedGuestName}
+          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
+          paperBgSrc={`${JMII_DECOR_DIR}/velvet-curtain-bg.png`}
+          paperBgColor="#520101"
+          envelopeSrc={`${JMII_DECOR_DIR}/ruby-env-closed.png`}
+          waxSealSrc={`${JMII_DECOR_DIR}/gold-wax-seal.png`}
+          waxSealTopClassName="top-[53%]"
+          accentColor="#DCCCB8"
+          bottomRightFlorals={[
+            {
+              src: `${JMII_DECOR_DIR}/velvet-heart-flourish.png`,
+              className: '-bottom-10 left-1/2 -translate-x-1/2 w-[84px] opacity-90',
+            },
+          ]}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';
@@ -246,15 +267,15 @@ export function VelvetRomanceTemplate({
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-xl"
                     />
-                    <div className="relative z-10 space-y-2.5">
-                      <p className="text-2xl tracking-[0.2em]" style={{ fontFamily: JMII_FONTS.desirable }}>
+                    <div className="relative z-10 mx-auto w-full max-w-[196px] space-y-2 px-1">
+                      <p className="text-xl tracking-[0.18em]" style={{ fontFamily: JMII_FONTS.desirable }}>
                         {initials}
                       </p>
-                      <p className="text-[11px] uppercase tracking-[0.14em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                      <p className="text-[10px] uppercase leading-snug tracking-[0.1em]" style={{ fontFamily: JMII_FONTS.lora }}>
                         KÍNH MỜI {displayGuest.toUpperCase()} THAM DỰ TIỆC CƯỚI
                       </p>
                       <p
-                        className="pt-2 text-[34px] uppercase leading-[1.06]"
+                        className="pt-1 text-[28px] uppercase leading-[1.06] sm:text-[31px]"
                         style={{ fontFamily: JMII_FONTS.braven }}
                       >
                         {groomShort}
@@ -263,31 +284,31 @@ export function VelvetRomanceTemplate({
                         src={`${JMII_DECOR_DIR}/velvet-heart-flourish.png`}
                         alt=""
                         aria-hidden="true"
-                        className="mx-auto h-6 w-auto opacity-80"
+                        className="mx-auto h-5 w-auto opacity-80"
                       />
                       <p
-                        className="text-[34px] uppercase leading-[1.06]"
+                        className="text-[28px] uppercase leading-[1.06] sm:text-[31px]"
                         style={{ fontFamily: JMII_FONTS.braven }}
                       >
                         {brideShort}
                       </p>
 
-                      <div className="pt-2" style={{ fontFamily: JMII_FONTS.lora }}>
-                        <p className="text-[11px]">ĐƯỢC TỔ CHỨC VÀO LÚC</p>
-                        <p className="text-xs font-semibold">
+                      <div className="pt-1.5" style={{ fontFamily: JMII_FONTS.lora }}>
+                        <p className="text-[10px]">ĐƯỢC TỔ CHỨC VÀO LÚC</p>
+                        <p className="text-[11px] font-semibold">
                           {formatJmiiTimeLabel(primaryEvent.time_range)}, {getJmiiWeekdayLabel(primaryEvent.solar_date)}
                         </p>
-                        <p className="mt-1.5 text-[26px] tracking-[0.1em]" style={{ fontFamily: JMII_FONTS.braven }}>
+                        <p className="mt-1 text-[23px] tracking-[0.08em]" style={{ fontFamily: JMII_FONTS.braven }}>
                           {formatJmiiDatePipes(primaryEvent.solar_date)}
                         </p>
-                        <p className="mt-1 text-[11px] italic opacity-85">({primaryEvent.lunar_date})</p>
+                        <p className="mt-0.5 text-[10px] italic opacity-85">({primaryEvent.lunar_date})</p>
                       </div>
 
-                      <div className="pt-2" style={{ fontFamily: JMII_FONTS.lora }}>
-                        <p className="text-xs font-semibold uppercase tracking-[0.06em]">
+                      <div className="pt-1.5" style={{ fontFamily: JMII_FONTS.lora }}>
+                        <p className="text-[10px] font-semibold uppercase leading-snug tracking-[0.02em]">
                           TẠI {primaryEvent.venue_name}
                         </p>
-                        <p className="mt-1 text-[11px] opacity-85">
+                        <p className="mt-0.5 text-[9.5px] leading-snug opacity-85">
                           {primaryEvent.address_text || primaryEvent.address}
                         </p>
                       </div>

@@ -249,10 +249,10 @@ export function ThanhDatTemplate({
                   <p className="text-xs opacity-80" style={{ fontFamily: JMII_FONTS.lora }}>
                     NĂM {year} · ({primaryEvent.lunar_date})
                   </p>
-                  <p className="pt-1 text-sm font-semibold uppercase" style={{ fontFamily: JMII_FONTS.lora }}>
+                  <p className="mx-auto max-w-[275px] pt-1 text-xs font-semibold uppercase leading-snug" style={{ fontFamily: JMII_FONTS.lora }}>
                     {primaryEvent.venue_name}
                   </p>
-                  <p className="mx-auto max-w-[290px] text-xs opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
+                  <p className="mx-auto max-w-[275px] text-[10.5px] leading-relaxed opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
                     {primaryEvent.address_text || primaryEvent.address}
                   </p>
                   <div className="pt-2">

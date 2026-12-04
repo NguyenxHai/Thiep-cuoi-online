@@ -412,10 +412,10 @@ export function GreenLoveTemplate({
                   <p className="mt-4 text-sm font-semibold text-[#38472B]">
                     Vào lúc {formatTimeDigits(receptionEvent.time_range)}
                   </p>
-                  <p className="mt-1 text-sm font-medium text-[#5B6E47]">
+                  <p className="mx-auto mt-1 max-w-[265px] text-xs font-medium leading-snug text-[#5B6E47] sm:text-sm">
                     {receptionEvent.venue_name}
                   </p>
-                  <p className="mt-1 text-xs text-[#6B7A63] max-w-xs mx-auto">
+                  <p className="mx-auto mt-1 max-w-[265px] text-[11px] leading-relaxed text-[#6B7A63]">
                     {receptionEvent.address_text || receptionEvent.address}
                   </p>
 
@@ -510,10 +510,10 @@ export function GreenLoveTemplate({
                   <p className="mt-4 text-sm font-semibold text-[#38472B]">
                     Vào lúc {formatTimeDigits(ceremonyEvent.time_range)}
                   </p>
-                  <p className="mt-1 text-sm font-medium text-[#5B6E47]">
+                  <p className="mx-auto mt-1 max-w-[270px] text-xs font-medium text-[#5B6E47] leading-snug">
                     {ceremonyEvent.venue_name}
                   </p>
-                  <p className="mt-1 text-xs text-[#6B7A63] max-w-xs mx-auto">
+                  <p className="mx-auto mt-1 max-w-[265px] text-[11px] text-[#6B7A63] leading-relaxed">
                     {ceremonyEvent.address_text || ceremonyEvent.address}
                   </p>
 

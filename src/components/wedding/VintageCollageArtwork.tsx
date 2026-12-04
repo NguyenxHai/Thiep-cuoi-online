@@ -363,11 +363,11 @@ export function VintageMapCard({
           </svg>
 
           {/* Nhãn tên địa điểm bên cạnh ghim */}
-          <div className="pointer-events-none absolute left-[162px] top-[76px] max-w-[168px] rounded-md bg-white/90 px-2.5 py-1.5 text-left shadow-sm backdrop-blur-[2px]">
-            <p className="truncate text-xs font-bold leading-tight text-[#913636]">
+          <div className="pointer-events-none absolute left-[146px] right-2.5 top-[72px] rounded-md bg-white/90 px-2 py-1.5 text-left shadow-sm backdrop-blur-[2px]">
+            <p className="line-clamp-2 text-[10.5px] font-bold leading-tight text-[#913636]">
               {venueName}
             </p>
-            <p className="truncate text-sm leading-snug text-[#5B3A3A]">{address}</p>
+            <p className="mt-0.5 line-clamp-2 text-[9.5px] leading-tight text-[#5B3A3A]">{address}</p>
           </div>
 
           <a

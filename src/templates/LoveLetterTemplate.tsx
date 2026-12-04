@@ -560,9 +560,12 @@ export function LoveLetterTemplate({
                     </ScrollReveal>
 
                     <div className="mx-auto mt-5 max-w-[300px] overflow-hidden rounded-2xl border border-[#424242]/15 bg-[#EDEAD8]/70 p-4 shadow-sm">
-                      <div className="relative flex aspect-[16/10] flex-col items-center justify-center rounded-xl border border-black/5 bg-[#E7ECE2]">
-                        <p className="px-4 text-xs font-medium text-[#2A3A29]">
+                      <div className="relative flex min-h-[180px] flex-col items-center justify-center rounded-xl border border-black/5 bg-[#E7ECE2] px-4 py-4">
+                        <p className="max-w-[235px] text-xs font-semibold leading-snug text-[#2A3A29]">
                           {primaryEvent.venue_name}
+                        </p>
+                        <p className="mt-1 max-w-[235px] text-[10.5px] leading-relaxed text-[#425241]/85">
+                          {primaryEvent.address_text || primaryEvent.address}
                         </p>
                         <a
                           href={resolveGoogleMapLink(primaryEvent)}
@@ -575,10 +578,6 @@ export function LoveLetterTemplate({
                         </a>
                       </div>
                     </div>
-
-                    <p className="mx-auto mt-4 max-w-xs text-xs leading-relaxed text-[#666666]">
-                      {primaryEvent.address_text || primaryEvent.address}
-                    </p>
                   </section>
                 )}
 

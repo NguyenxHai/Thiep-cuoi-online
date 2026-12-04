@@ -143,11 +143,11 @@ export function EventsAndMapSection({
                   className="mt-2.5 border-t border-dashed pt-2"
                   style={{ borderColor: 'var(--t-border-muted, rgba(0,0,0,0.08))' }}
                 >
-                  <p className="text-[15px] sm:text-base font-semibold leading-snug">
+                  <p className="text-sm sm:text-[15px] font-semibold leading-snug">
                     {item.event.venue_name}
                   </p>
                   <p
-                    className="mt-1 text-xs sm:text-sm leading-relaxed"
+                    className="mt-1 text-[11px] sm:text-xs leading-relaxed"
                     style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.85 }}
                   >
                     {item.event.address_text || item.event.address}

@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { HeroMarqueeMotionControl } from '@/components/gallery/HeroMarqueeMotionControl';
 import { MobileNavMenu } from '@/components/gallery/MobileNavMenu';
 import { SmoothScrollLink } from '@/components/shared/SmoothScrollLink';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
@@ -17,7 +16,6 @@ interface DynamicShowcaseHeroProps {
 }
 
 const MIN_ROW_ITEMS = 14;
-const HERO_MARQUEE_TRACK_ID = 'hero-marquee-track-container';
 
 function expandTemplatesForTrack(
   source: TemplateSummary[],
@@ -159,10 +157,7 @@ export function DynamicShowcaseHero({
       <div className="relative z-10 mx-auto max-w-[1440px] px-4 pb-10 pt-2 sm:px-8 sm:pb-14 lg:px-12">
         <div className="marquee-hero-arch-shadow">
           <div className="marquee-hero-stage relative h-[436px] overflow-hidden sm:h-[480px] lg:h-[566px]">
-            <div
-              id={HERO_MARQUEE_TRACK_ID}
-              className="marquee-hero-bottom-fade absolute inset-0 overflow-hidden bg-site-accent-soft"
-            >
+            <div className="marquee-hero-bottom-fade absolute inset-0 overflow-hidden bg-site-accent-soft">
               {/* Hai hàng ảnh mẫu sạch phẳng chạy đồng tốc từ phải sang trái */}
               <div className="marquee-track-cinema flex h-full flex-col justify-center gap-1 p-1">
                 <div className="flex shrink-0 gap-1">
@@ -211,8 +206,6 @@ export function DynamicShowcaseHero({
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(52,20,30,0.92)_0%,rgba(52,20,30,0.86)_45%,rgba(52,20,30,0.68)_66%,rgba(52,20,30,0.22)_84%,rgba(52,20,30,0.06)_100%)] sm:bg-[linear-gradient(to_top,rgba(52,20,30,0.92)_0%,rgba(52,20,30,0.84)_38%,rgba(52,20,30,0.65)_58%,rgba(52,20,30,0.18)_74%,rgba(52,20,30,0.05)_100%)] lg:bg-[linear-gradient(to_top,rgba(52,20,30,0.92)_0%,rgba(52,20,30,0.82)_35%,rgba(52,20,30,0.62)_54%,rgba(52,20,30,0.15)_70%,rgba(52,20,30,0.04)_100%)]"
             />
-
-            <HeroMarqueeMotionControl targetId={HERO_MARQUEE_TRACK_ID} />
 
             {/* Cụm tiêu đề và nút hành động neo ở phần nửa dưới giống màn hình rạp */}
             <div

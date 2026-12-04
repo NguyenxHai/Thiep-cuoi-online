@@ -447,10 +447,10 @@ export function ThiepCuoi110PreTemplate({
 
                 {/* Khung địa chỉ và bản đồ */}
                 <ScrollReveal ready={isIntroReady} variant="slide-up" className="mt-8 rounded-2xl border border-[#8A7B65]/20 bg-white/80 p-5 shadow-sm text-left max-w-md mx-auto">
-                  <p className="text-sm font-semibold text-[#736652]">
+                  <p className="text-xs font-semibold leading-snug text-[#736652] sm:text-sm">
                     {receptionEvent.venue_name || 'Khách sạn ZenLove'}
                   </p>
-                  <p className="mt-1 text-xs text-[#8A7B65] leading-relaxed">
+                  <p className="mt-1 text-[11px] text-[#8A7B65] leading-relaxed">
                     {receptionEvent.address_text || receptionEvent.address || 'Hoàng Mai, Tp Hà Nội'}
                   </p>
 

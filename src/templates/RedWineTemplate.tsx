@@ -6,6 +6,7 @@ import {
   type QuickTocSectionItem,
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
+import { JmiiCottonEnvelopeCover } from '@/components/wedding/jmii/JmiiNext6Covers';
 import {
   JmiiCountdownRow,
   JmiiDressCodeSwatches,
@@ -19,6 +20,7 @@ import {
   formatJmiiTimeLabel,
   getJmiiWeekdayLabel,
   JMII_CURATED_PHOTOS,
+  JMII_DECOR_DIR,
   JMII_FONTS,
   JMII_NEXT6_DECOR_DIR,
 } from '@/components/wedding/jmii/jmii-presets';
@@ -96,8 +98,33 @@ export function RedWineTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
       disableDefaultAmbient
+      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
+        <JmiiCottonEnvelopeCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          guestName={resolvedGuestName}
+          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
+          paperBgSrc={`${JMII_NEXT6_DECOR_DIR}/silk-white-bg.jpg`}
+          paperBgColor="#FAF7F4"
+          envelopeSrc={`${JMII_DECOR_DIR}/ruby-env-closed.png`}
+          waxSealSrc={`${JMII_DECOR_DIR}/gold-wax-seal.png`}
+          waxSealTopClassName="top-[53%]"
+          accentColor="#670202"
+          topLeftFlorals={[
+            {
+              src: `${JMII_NEXT6_DECOR_DIR}/rw-floral-sketch.png`,
+              className: '-left-8 -top-12 w-[142px] opacity-85',
+            },
+          ]}
+          bottomRightFlorals={[
+            {
+              src: `${JMII_NEXT6_DECOR_DIR}/rw-floral-sketch.png`,
+              className: '-bottom-16 -right-6 w-[148px] rotate-180 opacity-85',
+            },
+          ]}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';
@@ -276,26 +303,26 @@ export function RedWineTemplate({
                     <p className="text-[11px] uppercase tracking-[0.18em]" style={{ fontFamily: JMII_FONTS.lora }}>
                       THÂN MỜI {displayGuest.toUpperCase()} TỚI DỰ LỄ CƯỚI THÂN MẬT
                     </p>
-                    <p className="mt-3 text-[34px] leading-tight" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                    <p className="mt-3 text-[34px] leading-[1.3]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                       {brideFull}
                     </p>
-                    <p className="text-[11px] tracking-[0.28em] opacity-80" style={{ fontFamily: JMII_FONTS.lora }}>
+                    <p className="my-1 text-[11px] tracking-[0.28em] opacity-80" style={{ fontFamily: JMII_FONTS.lora }}>
                       AND
                     </p>
-                    <p className="text-[34px] leading-tight" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                    <p className="text-[34px] leading-[1.3]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                       {groomFull}
                     </p>
                     <div className="mx-auto my-4 h-7 w-px bg-[#940202]" />
-                    <p className="text-xs font-semibold tracking-[0.16em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                    <p className="text-xs font-semibold tracking-[0.12em]" style={{ fontFamily: JMII_FONTS.lora }}>
                       ĐƯỢC TỔ CHỨC VÀO LÚC {formatJmiiTimeLabel(primaryEvent.time_range)}, {getJmiiWeekdayLabel(primaryEvent.solar_date)}
                     </p>
                     <p className="mt-2 text-lg tracking-[0.16em]" style={{ fontFamily: JMII_FONTS.lora }}>
                       {String(day).padStart(2, '0')} | THÁNG {month} · {year}
                     </p>
-                    <p className="mt-3 text-sm font-semibold uppercase" style={{ fontFamily: JMII_FONTS.lora }}>
+                    <p className="mx-auto mt-3 max-w-[275px] text-xs font-semibold uppercase leading-snug" style={{ fontFamily: JMII_FONTS.lora }}>
                       {primaryEvent.venue_name}
                     </p>
-                    <p className="mt-1 text-xs opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
+                    <p className="mx-auto mt-1 max-w-[275px] text-[10.5px] leading-relaxed opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
                       {primaryEvent.address_text || primaryEvent.address}
                     </p>
                     <div className="pt-3">

@@ -828,10 +828,10 @@ export function VintageCollageTemplate({
                     <h3 className="mt-5 text-sm font-bold text-[#913636]">
                       Địa chỉ tổ chức tiệc cưới
                     </h3>
-                    <p className="mt-1 text-sm font-semibold text-[#5B1F1F]">
+                    <p className="mx-auto mt-1 max-w-[255px] text-xs font-semibold leading-snug text-[#5B1F1F] sm:text-sm">
                       {displayEvent.venue_name}
                     </p>
-                    <p className="mx-auto mt-0.5 max-w-[270px] text-xs text-[#7A2929]/90">
+                    <p className="mx-auto mt-0.5 max-w-[255px] text-[11px] leading-relaxed text-[#7A2929]/90">
                       {displayEvent.address_text || displayEvent.address}
                     </p>
                   </div>

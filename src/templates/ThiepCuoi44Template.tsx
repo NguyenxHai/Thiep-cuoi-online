@@ -431,13 +431,13 @@ export function ThiepCuoi44Template({
 
                   {/* Địa điểm tổ chức */}
                   <div className="mt-6 pt-6 border-t border-[#DAD3C8]">
-                    <span className="text-xs uppercase tracking-[0.2em] text-[#8C7B6A] font-semibold">
+                    <span className="text-[11px] uppercase tracking-[0.18em] text-[#8C7B6A] font-semibold">
                       Địa điểm tổ chức
                     </span>
-                    <p className="mt-1 text-base font-serif font-bold text-[#3C3630]">
+                    <p className="mx-auto mt-1 max-w-[270px] text-sm font-serif font-bold text-[#3C3630] leading-snug">
                       {receptionEvent.venue_name}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#5C5349] leading-relaxed">
+                    <p className="mx-auto mt-1 max-w-[265px] text-[11px] text-[#5C5349] leading-relaxed">
                       {receptionEvent.address_text || receptionEvent.address}
                     </p>
 

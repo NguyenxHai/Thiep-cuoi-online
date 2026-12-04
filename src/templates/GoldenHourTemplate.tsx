@@ -323,11 +323,11 @@ export function GoldenHourTemplate({
                     {String(day).padStart(2, '0')} THÁNG {String(month).padStart(2, '0')} NĂM {year}
                   </p>
 
-                  <div className="mt-5" style={{ fontFamily: JMII_FONTS.lora }}>
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em]">
+                  <div className="mx-auto mt-5 max-w-[250px]" style={{ fontFamily: JMII_FONTS.lora }}>
+                    <p className="text-[11px] font-semibold uppercase leading-snug tracking-[0.04em]">
                       TẠI {primaryEvent.venue_name}
                     </p>
-                    <p className="mt-1 text-xs opacity-85">
+                    <p className="mt-1 text-[10.5px] leading-relaxed opacity-85">
                       {primaryEvent.address_text || primaryEvent.address}
                     </p>
                   </div>

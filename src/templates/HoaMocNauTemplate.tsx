@@ -503,10 +503,10 @@ export function HoaMocNauTemplate({
                 </ScrollReveal>
 
                 <ScrollReveal ready={isIntroReady} variant="slide-up" className="mt-6 rounded-2xl border border-[#A9553D]/20 bg-white p-6 shadow-sm text-center">
-                  <p className="text-base font-semibold text-[#4A2816]">
+                  <p className="mx-auto max-w-[270px] text-sm font-semibold leading-snug text-[#4A2816] sm:text-base">
                     {receptionEvent.venue_name || 'Trung tâm Tiệc cưới'}
                   </p>
-                  <p className="mt-1.5 text-xs sm:text-sm text-[#6E4B3B] leading-relaxed max-w-sm mx-auto">
+                  <p className="mx-auto mt-1.5 max-w-[270px] text-[11px] sm:text-xs text-[#6E4B3B] leading-relaxed">
                     {receptionEvent.address_text || receptionEvent.address}
                   </p>
 

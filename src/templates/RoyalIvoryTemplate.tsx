@@ -7,6 +7,7 @@ import {
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import { JmiiPeonyPeelCurtain } from '@/components/wedding/jmii/JmiiInteractiveCovers';
+import { JmiiCottonEnvelopeCover } from '@/components/wedding/jmii/JmiiNext6Covers';
 import {
   JmiiCountdownRow,
   JmiiDressCodeSwatches,
@@ -96,8 +97,33 @@ export function RoyalIvoryTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
       disableDefaultAmbient
+      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
+        <JmiiCottonEnvelopeCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          guestName={resolvedGuestName}
+          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
+          paperBgSrc={`${JMII_DECOR_DIR}/plaster-ivory.png`}
+          paperBgColor="#F5F4F0"
+          envelopeSrc={`${JMII_DECOR_DIR}/cream-lace-env-closed.png`}
+          waxSealSrc={`${JMII_DECOR_DIR}/gold-wax-seal.png`}
+          waxSealTopClassName="top-[53%]"
+          accentColor="#705628"
+          topLeftFlorals={[
+            {
+              src: `${JMII_DECOR_DIR}/peony-left-relief.png`,
+              className: '-left-6 -top-10 w-[112px] opacity-95',
+            },
+          ]}
+          bottomRightFlorals={[
+            {
+              src: `${JMII_DECOR_DIR}/peony-corner-relief.png`,
+              className: '-bottom-14 -right-4 w-[128px] opacity-95',
+            },
+          ]}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';
@@ -299,42 +325,42 @@ export function RoyalIvoryTemplate({
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 h-full w-full object-contain"
                     />
-                    <div className="relative z-10 space-y-2.5">
-                      <p className="text-[12px]" style={{ fontFamily: JMII_FONTS.lora }}>
+                    <div className="relative z-10 mx-auto w-full max-w-[228px] space-y-2 px-1">
+                      <p className="text-[11px]" style={{ fontFamily: JMII_FONTS.lora }}>
                         Trân trọng kính mời <strong className="font-semibold">{displayGuest}</strong> tới dự
                         <br />
                         buổi tiệc cưới của gia đình chúng tôi
                       </p>
-                      <p className="pt-2 text-[33px] leading-[1.12]" style={{ fontFamily: JMII_FONTS.thei }}>
+                      <p className="pt-1.5 text-[29px] leading-[1.12] sm:text-[31px]" style={{ fontFamily: JMII_FONTS.thei }}>
                         {brideFull}
                       </p>
-                      <p className="text-[26px] leading-none" style={{ fontFamily: JMII_FONTS.thei }}>
+                      <p className="text-[23px] leading-none" style={{ fontFamily: JMII_FONTS.thei }}>
                         and
                       </p>
-                      <p className="text-[33px] leading-[1.12]" style={{ fontFamily: JMII_FONTS.thei }}>
+                      <p className="text-[29px] leading-[1.12] sm:text-[31px]" style={{ fontFamily: JMII_FONTS.thei }}>
                         {groomFull}
                       </p>
 
-                      <div className="pt-3">
-                        <p className="text-[11px] uppercase tracking-[0.14em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                      <div className="pt-2">
+                        <p className="text-[10.5px] uppercase tracking-[0.12em]" style={{ fontFamily: JMII_FONTS.lora }}>
                           ĐƯỢC TỔ CHỨC VÀO LÚC
                         </p>
-                        <p className="mt-0.5 text-[12px] font-semibold" style={{ fontFamily: JMII_FONTS.lora }}>
+                        <p className="mt-0.5 text-[11.5px] font-semibold" style={{ fontFamily: JMII_FONTS.lora }}>
                           {formatJmiiTimeLabel(primaryEvent.time_range)}, {getJmiiWeekdayLabel(primaryEvent.solar_date)}
                         </p>
                         <p
-                          className="mt-2 text-[28px] tracking-[0.1em]"
+                          className="mt-1.5 text-[26px] tracking-[0.08em]"
                           style={{ fontFamily: JMII_FONTS.oranienbaum }}
                         >
                           {formatJmiiDatePipes(primaryEvent.solar_date)}
                         </p>
                       </div>
 
-                      <div className="pt-2" style={{ fontFamily: JMII_FONTS.lora }}>
-                        <p className="text-[12px] font-semibold uppercase tracking-[0.06em]">
+                      <div className="pt-1.5" style={{ fontFamily: JMII_FONTS.lora }}>
+                        <p className="text-[10.5px] font-semibold uppercase leading-snug tracking-[0.03em]">
                           TẠI {primaryEvent.venue_name}
                         </p>
-                        <p className="mt-1 text-[11px] opacity-85">
+                        <p className="mt-0.5 text-[9.5px] leading-snug opacity-85">
                           {primaryEvent.address_text || primaryEvent.address}
                         </p>
                       </div>

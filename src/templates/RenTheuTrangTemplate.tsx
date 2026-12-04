@@ -601,13 +601,13 @@ export function RenTheuTrangTemplate({
                         Tiệc Cưới Sẽ Tổ Chức Tại
                       </h2>
                       <p
-                        className="mt-2 max-w-[340px] text-sm font-semibold text-[#D4AF37]"
+                        className="mx-auto mt-2 max-w-[280px] text-xs font-semibold leading-snug text-[#D4AF37] sm:text-sm"
                         style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
                       >
                         {receptionEvent.venue_name}
                       </p>
                       <p
-                        className="mt-1 max-w-[340px] text-xs leading-relaxed text-white/80"
+                        className="mx-auto mt-1 max-w-[280px] text-[11px] leading-relaxed text-white/80"
                         style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
                       >
                         {receptionEvent.address_text || receptionEvent.address}

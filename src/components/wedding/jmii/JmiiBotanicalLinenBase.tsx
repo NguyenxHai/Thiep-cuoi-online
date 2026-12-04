@@ -339,10 +339,10 @@ export function JmiiBotanicalLinenBase({
                     <p className="text-xs uppercase tracking-[0.18em]" style={{ fontFamily: JMII_FONTS.lora }}>
                       NĂM {year} · ({primaryEvent.lunar_date})
                     </p>
-                    <p className="pt-2 text-sm font-semibold uppercase tracking-wide" style={{ fontFamily: JMII_FONTS.lora }}>
+                    <p className="mx-auto max-w-[275px] pt-2 text-xs font-semibold uppercase leading-snug tracking-wide" style={{ fontFamily: JMII_FONTS.lora }}>
                       TẠI {primaryEvent.venue_name}
                     </p>
-                    <p className="mx-auto max-w-[300px] text-xs opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
+                    <p className="mx-auto max-w-[275px] text-[10.5px] leading-relaxed opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
                       {primaryEvent.address_text || primaryEvent.address}
                     </p>
                     <div className="pt-2">

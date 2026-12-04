@@ -158,15 +158,17 @@ export interface JmiiCottonEnvelopeCoverProps {
   guestName: string;
   formattedDate: string;
   paperBgSrc: string;
+  paperBgColor?: string;
   envelopeSrc: string;
   waxSealSrc: string;
+  waxSealTopClassName?: string;
   accentColor: string;
   topLeftFlorals?: { src: string; className: string }[];
   bottomRightFlorals?: { src: string; className: string }[];
 }
 
 /**
- * Bìa giấy cotton dập nổi kèm phong bì đóng dấu sáp dùng cho Thành Đạt và Pearl Orchid.
+ * Bìa giấy cotton dập nổi kèm phong bì đóng dấu sáp dùng cho Thành Đạt, Pearl Orchid và các mẫu đồng bộ phong bì Jmii.
  */
 export function JmiiCottonEnvelopeCover({
   isOpen,
@@ -174,8 +176,10 @@ export function JmiiCottonEnvelopeCover({
   guestName,
   formattedDate,
   paperBgSrc,
+  paperBgColor = '#FAF9F6',
   envelopeSrc,
   waxSealSrc,
+  waxSealTopClassName = 'top-[60%]',
   accentColor,
   topLeftFlorals = [],
   bottomRightFlorals = [],
@@ -203,7 +207,7 @@ export function JmiiCottonEnvelopeCover({
       <div
         className="relative flex h-full w-full max-w-[430px] flex-col items-center justify-between overflow-hidden px-6 py-12 sm:h-[92vh] sm:max-h-[820px] sm:rounded-[28px] sm:shadow-2xl"
         style={{
-          backgroundColor: '#FAF9F6',
+          backgroundColor: paperBgColor,
           backgroundImage: `url("${paperBgSrc}")`,
           backgroundSize: 'cover',
           color: accentColor,
@@ -252,7 +256,7 @@ export function JmiiCottonEnvelopeCover({
                 handleOpen();
               }}
               aria-label="Chạm vào dấu sáp để mở thiệp"
-              className="absolute left-1/2 top-[60%] z-30 -translate-x-1/2 -translate-y-1/2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+              className={`absolute left-1/2 ${waxSealTopClassName} z-30 -translate-x-1/2 -translate-y-1/2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-700`}
             >
               <img
                 src={waxSealSrc}

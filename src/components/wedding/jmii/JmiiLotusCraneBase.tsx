@@ -6,6 +6,7 @@ import {
   type QuickTocSectionItem,
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
+import { JmiiCottonEnvelopeCover } from '@/components/wedding/jmii/JmiiNext6Covers';
 import {
   JmiiCountdownRow,
   JmiiEditorialCollage,
@@ -107,8 +108,33 @@ export function JmiiLotusCraneBase({
       payload={payload}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
       disableDefaultAmbient
+      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
+        <JmiiCottonEnvelopeCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          guestName={resolvedGuestName}
+          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
+          paperBgSrc={config.bgTextureUrl}
+          paperBgColor={config.bgColor}
+          envelopeSrc={`${JMII_DECOR_DIR}/${isHongLien ? 'ruby-env-closed.png' : 'cream-lace-env-closed.png'}`}
+          waxSealSrc={`${JMII_DECOR_DIR}/${isHongLien ? 'gold-hy-wax-seal.png' : 'lotus-wax-seal.png'}`}
+          waxSealTopClassName="top-[53%]"
+          accentColor={config.primaryColor}
+          topLeftFlorals={[
+            {
+              src: `${JMII_DECOR_DIR}/flying-crane-top.png`,
+              className: '-left-6 -top-8 w-[126px] opacity-90',
+            },
+          ]}
+          bottomRightFlorals={[
+            {
+              src: config.mainFlowerSrc,
+              className: '-bottom-14 -right-4 w-[132px]',
+            },
+          ]}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';
@@ -364,7 +390,7 @@ export function JmiiLotusCraneBase({
                     Tới dự buổi tiệc chung vui cùng gia đình chúng tôi · Together in celebration of our love
                   </p>
 
-                  <h2 className="mt-5 text-[42px] leading-tight" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                  <h2 className="mt-5 text-[38px] leading-[1.3]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                     {brideShort}{' '}
                     <span className="text-3xl" style={{ fontFamily: JMII_FONTS.arcittya }}>
                       &amp;
@@ -372,7 +398,7 @@ export function JmiiLotusCraneBase({
                     {groomShort}
                   </h2>
 
-                  <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                  <p className="mt-5 text-xs font-semibold uppercase tracking-[0.1em]" style={{ fontFamily: JMII_FONTS.lora }}>
                     {formatJmiiTimeLabel(primaryEvent.time_range)}, {getJmiiWeekdayLabel(primaryEvent.solar_date)} ·{' '}
                     {String(day).padStart(2, '0')} THÁNG {String(month).padStart(2, '0')} NĂM {year}
                   </p>
@@ -380,9 +406,9 @@ export function JmiiLotusCraneBase({
                     ({primaryEvent.lunar_date})
                   </p>
 
-                  <div className="mt-5" style={{ fontFamily: JMII_FONTS.lora }}>
-                    <p className="text-xs font-semibold uppercase">{primaryEvent.venue_name}</p>
-                    <p className="mt-1 text-xs opacity-85">
+                  <div className="mx-auto mt-5 max-w-[265px]" style={{ fontFamily: JMII_FONTS.lora }}>
+                    <p className="text-[11px] font-semibold uppercase leading-snug">{primaryEvent.venue_name}</p>
+                    <p className="mt-1 text-[10.5px] leading-relaxed opacity-85">
                       {primaryEvent.address_text || primaryEvent.address}
                     </p>
                   </div>

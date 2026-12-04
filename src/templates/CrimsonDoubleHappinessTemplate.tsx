@@ -600,12 +600,12 @@ export function CrimsonDoubleHappinessTemplate({
 
                     <p className="mt-8 text-sm text-[#680E0E]/90">Tổ chức tại</p>
                     <p
-                      className="mt-1.5 text-lg font-bold uppercase tracking-wide text-[#680E0E]"
+                      className="mx-auto mt-1.5 max-w-[265px] text-sm font-bold uppercase leading-snug tracking-wide text-[#680E0E] sm:text-base"
                       style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                     >
                       {displayEvent.venue_name}
                     </p>
-                    <p className="mx-auto mt-2 max-w-[290px] text-sm italic leading-relaxed text-[#680E0E]/90">
+                    <p className="mx-auto mt-1.5 max-w-[265px] text-[11.5px] italic leading-relaxed text-[#680E0E]/90 sm:text-xs">
                       {displayEvent.address_text || displayEvent.address}
                     </p>
 

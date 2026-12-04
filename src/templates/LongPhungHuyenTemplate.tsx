@@ -490,10 +490,10 @@ export function LongPhungHuyenTemplate({
                     Địa điểm hôn lễ
                   </h2>
 
-                  <p className="mt-4 text-base font-semibold text-[#FFE494]">
+                  <p className="mx-auto mt-4 max-w-[270px] text-sm font-semibold leading-snug text-[#FFE494] sm:text-base">
                     {receptionEvent.venue_name}
                   </p>
-                  <p className="mt-1 text-xs text-[#CFCFCF] leading-relaxed">
+                  <p className="mx-auto mt-1 max-w-[270px] text-[11px] text-[#CFCFCF] leading-relaxed">
                     {receptionEvent.address_text || receptionEvent.address}
                   </p>
 

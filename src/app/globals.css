@@ -420,11 +420,13 @@ img[data-qr-image='true'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track-cinema,
+  .marquee-track-cinema {
+    animation-duration: 280s;
+  }
   .marquee-track-left,
   .marquee-track-left-slow,
   .marquee-track-right {
-    animation: none;
+    animation-duration: 180s;
   }
 }
 

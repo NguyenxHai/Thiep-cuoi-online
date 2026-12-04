@@ -138,7 +138,6 @@ export function NgayThanhDoiTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
       disableDefaultAmbient
       hideDefaultMusicButton
     >
@@ -146,6 +145,7 @@ export function NgayThanhDoiTemplate({
         primaryEvent,
         resolvedGuestName,
         resolvedSide,
+        isOpened,
         isPlaying,
         hasMusic,
         toggleMusic,
@@ -155,6 +155,7 @@ export function NgayThanhDoiTemplate({
           primaryEvent={primaryEvent}
           resolvedGuestName={resolvedGuestName}
           resolvedSide={resolvedSide}
+          isOpened={isOpened}
           isPlaying={isPlaying}
           hasMusic={hasMusic}
           toggleMusic={toggleMusic}
@@ -175,6 +176,7 @@ function NgayThanhDoiContent({
   primaryEvent,
   resolvedGuestName,
   resolvedSide,
+  isOpened,
   isPlaying,
   hasMusic,
   toggleMusic,
@@ -190,6 +192,7 @@ function NgayThanhDoiContent({
   primaryEvent: WeddingEventDetail;
   resolvedGuestName: string;
   resolvedSide: PreferredGuestSide;
+  isOpened: boolean;
   isPlaying: boolean;
   hasMusic: boolean;
   toggleMusic: () => void;
@@ -229,8 +232,10 @@ function NgayThanhDoiContent({
   const musicStateRef = useRef({ hasMusic, isPlaying, toggleMusic });
   musicStateRef.current = { hasMusic, isPlaying, toggleMusic };
 
-  // Cho phép kích hoạt nhạc tự nhiên ngay khi khách chạm lần đầu nếu trình duyệt chặn phát tự động
+  // Cho phép kích hoạt nhạc tự nhiên ngay khi khách chạm lần đầu sau khi đã mở phong bì nếu trình duyệt chặn phát tự động
   useEffect(() => {
+    if (!isOpened) return undefined;
+
     const handleFirstInteraction = () => {
       const { hasMusic: canPlay, isPlaying: playingNow, toggleMusic: toggle } =
         musicStateRef.current;
@@ -242,7 +247,7 @@ function NgayThanhDoiContent({
 
     window.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
     return () => window.removeEventListener('pointerdown', handleFirstInteraction);
-  }, []);
+  }, [isOpened]);
 
   // Tránh che cụm nút ở đáy ảnh bìa Hero trên màn hình máy tính khi chưa cuộn xuống
   useEffect(() => {
@@ -999,8 +1004,10 @@ function NgayThanhDoiContent({
                     className="mt-0.5 h-[19px] w-[19px] shrink-0 object-contain"
                   />
                   <div>
-                    <p>{item.event.venue_name || 'Tư gia gia đình'}</p>
-                    <p className="mt-0.5 text-[#F8F6F6]/95">
+                    <p className="text-[13px] font-medium leading-snug sm:text-[14px]">
+                      {item.event.venue_name || 'Tư gia gia đình'}
+                    </p>
+                    <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#F8F6F6]/90 sm:text-[12px]">
                       {item.event.address_text || item.event.address}
                     </p>
                   </div>

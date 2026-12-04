@@ -397,13 +397,13 @@ export function ThiepCuoi2Template({
 
                   {/* Địa điểm tổ chức */}
                   <div className="mt-6 pt-6 border-t border-[#D5DDD6]">
-                    <span className="text-xs uppercase tracking-[0.2em] text-[#556B5B] font-semibold">
+                    <span className="text-[11px] uppercase tracking-[0.18em] text-[#556B5B] font-semibold">
                       Địa điểm tổ chức
                     </span>
-                    <p className="mt-1 text-base font-serif font-bold text-[#26322A]">
+                    <p className="mx-auto mt-1 max-w-[270px] text-sm font-serif font-bold text-[#26322A] leading-snug">
                       {receptionEvent.venue_name}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#4A574E] leading-relaxed">
+                    <p className="mx-auto mt-1 max-w-[265px] text-[11px] text-[#4A574E] leading-relaxed">
                       {receptionEvent.address_text || receptionEvent.address}
                     </p>
 

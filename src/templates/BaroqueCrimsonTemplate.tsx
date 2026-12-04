@@ -602,8 +602,9 @@ export function BaroqueCrimsonTemplate({
                       </h2>
                     </ScrollReveal>
 
-                    <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#FFEFD6]/90">
-                      {receptionEvent.venue_name}, {receptionEvent.address_text || receptionEvent.address}
+                    <p className="mx-auto mt-4 max-w-[265px] text-xs leading-relaxed text-[#FFEFD6]/90">
+                      <span className="block font-semibold text-[#FFDFAF]">{receptionEvent.venue_name}</span>
+                      <span className="mt-0.5 block text-[11px] opacity-90">{receptionEvent.address_text || receptionEvent.address}</span>
                     </p>
 
                     <a
@@ -625,7 +626,7 @@ export function BaroqueCrimsonTemplate({
                               <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
                             </svg>
                           </span>
-                          <span className="mt-2 rounded-full bg-white/95 px-3.5 py-1 text-xs font-semibold text-[#2B0303] shadow">
+                          <span className="mt-2 max-w-[235px] rounded-2xl bg-white/95 px-3 py-1 text-[11px] font-semibold leading-snug text-[#2B0303] shadow">
                             {receptionEvent.venue_name}
                           </span>
                         </div>

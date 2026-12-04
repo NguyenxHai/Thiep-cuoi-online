@@ -610,13 +610,13 @@ export function MinimalismBrownTemplate({
                         Tiệc cưới sẽ tổ chức tại
                       </h2>
                       <p
-                        className="mt-2 max-w-[340px] text-xs font-semibold text-[#3E2723] sm:text-sm"
+                        className="mx-auto mt-2 max-w-[280px] text-xs font-semibold leading-snug text-[#3E2723] sm:text-sm"
                         style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                       >
                         {receptionEvent.venue_name}
                       </p>
                       <p
-                        className="mt-1 max-w-[340px] text-xs leading-relaxed text-[#3E2723]/80"
+                        className="mx-auto mt-1 max-w-[280px] text-[11px] leading-relaxed text-[#3E2723]/80"
                         style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                       >
                         {receptionEvent.address_text || receptionEvent.address}

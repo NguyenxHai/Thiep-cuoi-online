@@ -358,11 +358,11 @@ export function ThiepCuoi68Template({
                           </div>
 
                           {/* Địa điểm */}
-                          <div className="mt-3.5 text-center">
-                            <p className="text-base font-bold text-[#14373E]">
+                          <div className="mt-3.5 text-center px-1">
+                            <p className="mx-auto max-w-[260px] text-sm font-bold text-[#14373E] leading-snug">
                               {evt.venue_name}
                             </p>
-                            <p className="mt-1 text-xs leading-relaxed text-[#456B73]">
+                            <p className="mx-auto mt-1 max-w-[255px] text-[11px] leading-relaxed text-[#456B73]">
                               {evt.address_text || evt.address}
                             </p>
                           </div>
