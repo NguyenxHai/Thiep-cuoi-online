@@ -8,6 +8,7 @@ import {
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import {
+  NgayThanhDoiEnvelopeCover,
   NgayThanhDoiKeyframesStyle,
   ZenBottomToolbar,
   ZenCalendarGrid,
@@ -132,6 +133,13 @@ export function NgayThanhDoiTemplate({
 }: NgayThanhDoiTemplateProps) {
   const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
 
+  const envelopeHeroPhoto =
+    isCustomCouplePhotoUrl(wedding.cover_image_url) && wedding.cover_image_url
+      ? wedding.cover_image_url
+      : CURATED_IMAGES.heroBg;
+  const envelopeGroomShort = wedding.groom_info.short_name || 'Mạnh Đức';
+  const envelopeBrideShort = wedding.bride_info.short_name || 'Hà Nhi';
+
   return (
     <WeddingInvitationShell
       payload={payload}
@@ -140,6 +148,21 @@ export function NgayThanhDoiTemplate({
       preferredSide={preferredSide}
       disableDefaultAmbient
       hideDefaultMusicButton
+      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
+        <NgayThanhDoiEnvelopeCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          guestName={resolvedGuestName}
+          formattedDate={formatVietnamSolarDateDisplay(primaryEvent.solar_date)}
+          groomShort={envelopeGroomShort}
+          brideShort={envelopeBrideShort}
+          heroPhotoUrl={envelopeHeroPhoto}
+          threeHeartsSrc={CURATED_IMAGES.threeHearts}
+          botanicalSprigSrc={CURATED_IMAGES.botanicalSprig}
+          coupleLineArtSrc={CURATED_IMAGES.coupleLineArt}
+          happyWeddingOverlaySrc={CURATED_IMAGES.happyWeddingOverlay}
+        />
+      )}
     >
       {({
         primaryEvent,

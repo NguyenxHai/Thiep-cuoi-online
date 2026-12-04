@@ -959,3 +959,249 @@ export function ZenBottomToolbar({
     </div>
   );
 }
+
+export interface NgayThanhDoiEnvelopeCoverProps {
+  isOpen: boolean;
+  onOpen: () => void;
+  guestName: string;
+  formattedDate: string;
+  groomShort: string;
+  brideShort: string;
+  heroPhotoUrl: string;
+  threeHeartsSrc: string;
+  botanicalSprigSrc: string;
+  coupleLineArtSrc: string;
+  happyWeddingOverlaySrc: string;
+}
+
+/**
+ * Màn phong bì mở thiệp thiết kế riêng theo ngôn ngữ tối giản Hàn Quốc của mẫu Ngày Thành Đôi:
+ * cành lá olive, khung thiệp ảnh đôi Happy Wedding và dấu ấn ba trái tim đỏ đặc trưng.
+ */
+export function NgayThanhDoiEnvelopeCover({
+  isOpen,
+  onOpen,
+  guestName,
+  formattedDate,
+  groomShort,
+  brideShort,
+  heroPhotoUrl,
+  threeHeartsSrc,
+  botanicalSprigSrc,
+  coupleLineArtSrc,
+  happyWeddingOverlaySrc,
+}: NgayThanhDoiEnvelopeCoverProps) {
+  const [stage, setStage] = useState<'idle' | 'opening' | 'fading'>('idle');
+  const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      for (const timerId of timers) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, []);
+
+  if (isOpen) {
+    return null;
+  }
+
+  function handleOpen() {
+    if (stage !== 'idle') {
+      return;
+    }
+    setStage('opening');
+    timersRef.current.push(
+      window.setTimeout(() => setStage('fading'), 880),
+      window.setTimeout(() => onOpen(), 1240),
+    );
+  }
+
+  const isOpeningOrLater = stage !== 'idle';
+
+  return (
+    <div
+      className={`fixed inset-0 z-50 flex items-center justify-center transition-opacity duration-350 ${
+        stage === 'fading' ? 'pointer-events-none opacity-0' : 'opacity-100'
+      }`}
+      style={{
+        backgroundColor: 'rgba(28, 28, 28, 0.48)',
+        backdropFilter: 'blur(4px)',
+        fontFamily: 'var(--font-quicksand), var(--font-be-vietnam), system-ui, sans-serif',
+      }}
+    >
+      <div
+        className="relative flex h-full w-full max-w-[440px] flex-col items-center justify-between overflow-hidden bg-[#FAF7F4] px-6 py-10 text-[#1C1C1C] sm:h-[92vh] sm:max-h-[820px] sm:rounded-[28px] sm:shadow-2xl"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 50% 42%, rgba(255, 73, 105, 0.06) 0%, rgba(250, 247, 244, 1) 66%)',
+        }}
+      >
+        {/* Nhánh lá tối giản & lời kính mời */}
+        <div className="relative z-20 flex flex-col items-center text-center">
+          <img
+            src={botanicalSprigSrc}
+            alt=""
+            aria-hidden="true"
+            className="h-auto w-[74px] object-contain opacity-85"
+          />
+          <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.28em] text-[#7D6E65]">
+            Thiệp mời cưới
+          </p>
+          <p className="mt-2 text-xs text-[#6B615A]">Trân trọng kính mời</p>
+          <p
+            className="mt-1 text-[30px] font-bold leading-tight text-[#1C1C1C]"
+            style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
+          >
+            {guestName || 'Quý khách'}
+          </p>
+        </div>
+
+        {/* Phong bì trắng kem tối giản với tấm thiệp Happy Wedding bên trong */}
+        <div
+          className="relative z-10 my-auto flex w-full max-w-[318px] items-end justify-center pt-14"
+          style={{ perspective: '1000px' }}
+        >
+          <div className="relative w-full" style={{ aspectRatio: '4 / 2.85' }}>
+            {/* Lòng phong bì tối giản khi nắp bật lên */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 rounded-md border border-[#E4DBD2] bg-[#ECE5DD] shadow-[0_22px_52px_-14px_rgba(28,28,28,0.2)]"
+            />
+
+            {/* Tấm thiệp ảnh cưới & chữ Happy Wedding ánh vàng nằm gọn bên trong và trồi lên khi mở */}
+            <div
+              className={`pointer-events-none absolute inset-x-4 bottom-2 z-10 overflow-hidden rounded-t-xl border border-white bg-[#2C2E2B] shadow-xl transition-all duration-700 ease-out ${
+                isOpeningOrLater
+                  ? '-translate-y-16 opacity-100'
+                  : 'translate-y-1 opacity-0'
+              }`}
+              style={{
+                height: '92%',
+                transitionDelay: isOpeningOrLater ? '160ms' : '0ms',
+              }}
+            >
+              <img
+                src={heroPhotoUrl}
+                alt={`${groomShort} và ${brideShort}`}
+                className="h-full w-full object-cover object-top"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-3 top-3 flex justify-end">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 p-1.5 shadow">
+                  <img
+                    src={coupleLineArtSrc}
+                    alt=""
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+              </div>
+              <div className="pointer-events-none absolute inset-x-4 bottom-4">
+                <img
+                  src={happyWeddingOverlaySrc}
+                  alt="Happy wedding"
+                  className="mx-auto h-auto w-[72%] object-contain"
+                />
+              </div>
+            </div>
+
+            {/* Thân túi phong bì trước hình thang chữ V hiện đại */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-md border border-[#E5DDD5]"
+            >
+              <svg
+                viewBox="0 0 320 228"
+                preserveAspectRatio="none"
+                className="h-full w-full drop-shadow-sm"
+              >
+                <defs>
+                  <linearGradient id="ntdPocketSide" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#FDFBF9" />
+                    <stop offset="100%" stopColor="#F4EEE8" />
+                  </linearGradient>
+                  <linearGradient id="ntdPocketFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#FFFFFF" />
+                    <stop offset="100%" stopColor="#F7F2EC" />
+                  </linearGradient>
+                </defs>
+                {/* Hai vạt gấp bên */}
+                <polygon points="0,0 164,122 0,228" fill="url(#ntdPocketSide)" stroke="#E6DDD4" strokeWidth="1" />
+                <polygon points="320,0 156,122 320,228" fill="url(#ntdPocketSide)" stroke="#E6DDD4" strokeWidth="1" />
+                {/* Vạt đáy hình thang chữ V */}
+                <polygon points="0,228 160,104 320,228" fill="url(#ntdPocketFront)" stroke="#E3DAD1" strokeWidth="1.2" />
+              </svg>
+            </div>
+
+            {/* Nắp tam giác đóng mở 3D trên cùng */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-x-0 top-0 origin-top transition-all duration-700 ease-out ${
+                isOpeningOrLater ? 'z-10 opacity-0' : 'z-30 opacity-100'
+              }`}
+              style={{
+                height: '62%',
+                transform: isOpeningOrLater ? 'rotateX(170deg)' : 'rotateX(0deg)',
+                transformStyle: 'preserve-3d',
+              }}
+            >
+              <div
+                className="h-full w-full drop-shadow-[0_6px_12px_rgba(28,28,28,0.1)]"
+                style={{
+                  clipPath: 'polygon(0% 0%, 100% 0%, 50% 96%)',
+                  background: 'linear-gradient(175deg, #FFFFFF 0%, #F7F2EC 100%)',
+                }}
+              />
+            </div>
+
+            {/* Dấu ấn 3 trái tim đỏ đặc trưng của Ngày Thành Đôi để chạm mở */}
+            <button
+              type="button"
+              onClick={handleOpen}
+              aria-label="Chạm vào dấu tim để mở thiệp"
+              className={`absolute left-1/2 top-[56%] z-40 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4969] ${
+                isOpeningOrLater
+                  ? 'pointer-events-none scale-125 opacity-0'
+                  : 'hover:scale-105 active:scale-95'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute -inset-1 rounded-full bg-[#FF4969]/25 animate-ping"
+              />
+              <span className="relative flex h-[70px] w-[70px] items-center justify-center rounded-full border-2 border-[#E9DFD6] bg-white shadow-[0_8px_22px_rgba(196,43,62,0.22)]">
+                <span className="flex h-[56px] w-[56px] items-center justify-center rounded-full border border-[#C42B3E]/25 bg-[#FFF7F8] p-2">
+                  <img
+                    src={threeHeartsSrc}
+                    alt="Dấu tim mở thiệp"
+                    className="h-full w-full object-contain"
+                  />
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Tên cô dâu chú rể, ngày cưới & chỉ dẫn */}
+        <div className="relative z-20 flex flex-col items-center text-center">
+          <p
+            className="text-[24px] font-bold leading-tight text-[#1C1C1C]"
+            style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
+          >
+            {groomShort} &amp; {brideShort}
+          </p>
+          <p
+            className="mt-1 text-xs font-bold tracking-[0.2em] text-[#6B615A]"
+            style={{ fontFamily: 'var(--font-mulish), sans-serif' }}
+          >
+            {formattedDate}
+          </p>
+          <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8A7B71]">
+            Chạm vào dấu tim để mở thiệp
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

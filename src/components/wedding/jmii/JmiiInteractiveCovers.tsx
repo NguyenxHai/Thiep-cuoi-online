@@ -566,3 +566,228 @@ export function JmiiFrostedMirrorCover({
     </div>
   );
 }
+
+export interface PinkLoveEnvelopeCoverProps {
+  isOpen: boolean;
+  onOpen: () => void;
+  guestName: string;
+  formattedDate: string;
+  groomShort: string;
+  brideShort: string;
+  envPhotoL: string;
+  envPhotoR: string;
+}
+
+/**
+ * Phong bì mở thiệp tương tác thiết kế riêng cho Pink Love:
+ * giữ nguyên nền giấy thạch cao, cành hoa lan hồng, phong bì nghiêng và dấu sáp hoa đồng bộ với thiệp bên trong.
+ */
+export function PinkLoveEnvelopeCover({
+  isOpen,
+  onOpen,
+  guestName,
+  formattedDate,
+  groomShort,
+  brideShort,
+  envPhotoL,
+  envPhotoR,
+}: PinkLoveEnvelopeCoverProps) {
+  const [stage, setStage] = useState<'idle' | 'opening' | 'fading'>('idle');
+  const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      for (const timerId of timers) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, []);
+
+  if (isOpen) {
+    return null;
+  }
+
+  function handleOpen() {
+    if (stage !== 'idle') {
+      return;
+    }
+    setStage('opening');
+    timersRef.current.push(
+      window.setTimeout(() => setStage('fading'), 880),
+      window.setTimeout(() => onOpen(), 1260),
+    );
+  }
+
+  const isOpeningOrLater = stage !== 'idle';
+
+  return (
+    <div
+      className={`fixed inset-0 z-50 flex items-center justify-center transition-opacity duration-350 ${
+        stage === 'fading' ? 'pointer-events-none opacity-0' : 'opacity-100'
+      }`}
+      style={{ backgroundColor: 'rgba(28, 22, 24, 0.45)', backdropFilter: 'blur(4px)' }}
+    >
+      <div
+        className="relative flex h-full w-full max-w-[430px] flex-col items-center justify-between overflow-hidden px-5 py-9 sm:h-[92vh] sm:max-h-[820px] sm:rounded-[28px] sm:shadow-2xl"
+        style={{
+          backgroundColor: '#F5F4F0',
+          backgroundImage: `url("${JMII_DECOR_DIR}/plaster-art.png")`,
+          backgroundSize: 'cover',
+          color: '#364619',
+        }}
+      >
+        {/* Tiêu đề & tên khách mời */}
+        <div className="relative z-20 mt-2 text-center">
+          <p
+            className="text-[11px] uppercase tracking-[0.24em] text-[#8F3A4E]"
+            style={{ fontFamily: JMII_FONTS.ebGaramond }}
+          >
+            TRÂN TRỌNG KÍNH MỜI
+          </p>
+          <p
+            className="mt-1.5 font-serif text-[26px] italic font-medium leading-tight text-[#364619]"
+            style={{ fontFamily: JMII_FONTS.ebGaramond }}
+          >
+            {guestName || 'Quý khách'}
+          </p>
+          <p
+            className="mt-1 text-[38px] leading-none text-[#364619] sm:text-[42px]"
+            style={{ fontFamily: JMII_FONTS.bohemeFloral }}
+          >
+            For our special day!
+          </p>
+        </div>
+
+        {/* Phong bì hoa lan hồng đóng kín có nắp gập 3D & dấu sáp hoa */}
+        <div
+          className="relative z-10 my-auto flex w-full max-w-[330px] -rotate-[1.5deg] items-end justify-center pt-16"
+          style={{ perspective: '1000px' }}
+        >
+          {/* Hoa lan hồng trang trí hai bên phong bì */}
+          <img
+            src={`${JMII_DECOR_DIR}/pink-orchid-left.png`}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-8 -left-5 z-30 w-[112px] drop-shadow-md"
+          />
+          <img
+            src={`${JMII_DECOR_DIR}/pink-orchid-right.png`}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-3 -top-2 z-30 w-[84px] drop-shadow"
+          />
+
+          {/* Lòng phong bì vẽ bầu trời mây (lộ dần khi mở nắp) */}
+          <img
+            src={`${JMII_DECOR_DIR}/pink-env-back.png`}
+            alt=""
+            aria-hidden="true"
+            className={`pointer-events-none absolute bottom-0 left-0 w-full transition-all duration-700 ease-out ${
+              isOpeningOrLater ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
+            }`}
+          />
+
+          {/* Khung túi phong bì chính tỉ lệ chuẩn của pink-env-front */}
+          <div className="relative w-full" style={{ aspectRatio: '785 / 550' }}>
+            {/* Lớp nền sau khi chưa mở để giữ khối hộp đồng nhất */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 rounded-b-sm bg-[#DDD7C8] shadow-[0_18px_40px_rgba(68,52,42,0.18)]"
+            />
+
+            {/* Hai khung ảnh kỷ niệm trượt dần lên khi nắp phong bì bật mở */}
+            <div
+              className={`pointer-events-none absolute inset-x-0 bottom-5 z-10 flex items-end justify-center transition-all duration-700 ease-out ${
+                isOpeningOrLater
+                  ? '-translate-y-12 scale-100 opacity-100'
+                  : 'translate-y-6 scale-90 opacity-0'
+              }`}
+              style={{ transitionDelay: isOpeningOrLater ? '180ms' : '0ms' }}
+            >
+              <div className="-mr-4 -rotate-6 border-4 border-white bg-white shadow-lg">
+                <img src={envPhotoL} alt="" className="h-[118px] w-[92px] object-cover" />
+              </div>
+              <div className="rotate-6 border-4 border-white bg-white shadow-xl">
+                <img src={envPhotoR} alt="" className="h-[140px] w-[110px] object-cover" />
+              </div>
+            </div>
+
+            {/* Thân trước phong bì giấy cotton vân nổi */}
+            <img
+              src={`${JMII_DECOR_DIR}/pink-env-front.png`}
+              alt="Phong bì Pink Love"
+              className="pointer-events-none relative z-20 h-full w-full object-fill"
+            />
+
+            {/* Nắp phong bì gập xuống khi đóng và lật ngược lên trên khi mở */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-x-0 top-0 origin-top transition-all duration-700 ease-out ${
+                isOpeningOrLater ? 'z-10 opacity-0' : 'z-30 opacity-100'
+              }`}
+              style={{
+                height: '64%',
+                transform: isOpeningOrLater ? 'rotateX(170deg)' : 'rotateX(0deg)',
+                transformStyle: 'preserve-3d',
+              }}
+            >
+              <div
+                className="h-full w-full shadow-[0_6px_14px_rgba(74,58,48,0.16)]"
+                style={{
+                  clipPath: 'polygon(0% 0%, 100% 0%, 50% 96%)',
+                  background: 'linear-gradient(170deg, #EBE6D9 0%, #DFD9C9 60%, #D5CEBC 100%)',
+                  borderTop: '1px solid rgba(255,255,255,0.65)',
+                }}
+              />
+            </div>
+
+            {/* Nút dấu sáp hoa tương tác ở điểm gài phong bì */}
+            <button
+              type="button"
+              onClick={handleOpen}
+              aria-label="Chạm vào dấu sáp để mở thiệp"
+              className={`absolute left-1/2 top-[56%] z-40 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8F3A4E] ${
+                isOpeningOrLater
+                  ? 'pointer-events-none scale-125 opacity-0'
+                  : 'hover:scale-105 active:scale-95'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-1 rounded-full bg-[#8F3A4E]/30 animate-ping"
+              />
+              <img
+                src={`${JMII_DECOR_DIR}/pink-wax-olive.png`}
+                alt="Dấu sáp niêm phong"
+                className="relative h-[74px] w-[74px] object-contain drop-shadow-[0_6px_14px_rgba(72,22,34,0.34)] sm:h-[82px] sm:w-[82px]"
+              />
+            </button>
+          </div>
+        </div>
+
+        {/* Tên cô dâu chú rể, ngày cưới & chỉ dẫn chạm */}
+        <div className="relative z-20 mb-2 text-center">
+          <p
+            className="text-[22px] font-medium tracking-[0.04em] text-[#364619]"
+            style={{ fontFamily: JMII_FONTS.ebGaramond }}
+          >
+            {groomShort} &amp; {brideShort}
+          </p>
+          <p
+            className="mt-1 text-lg tracking-[0.2em] text-[#8F3A4E]"
+            style={{ fontFamily: JMII_FONTS.ebGaramond }}
+          >
+            {formattedDate}
+          </p>
+          <p
+            className="mt-2.5 text-[11px] uppercase tracking-[0.2em] text-[#5B564C]"
+            style={{ fontFamily: JMII_FONTS.lora }}
+          >
+            Chạm vào dấu sáp để mở thiệp
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

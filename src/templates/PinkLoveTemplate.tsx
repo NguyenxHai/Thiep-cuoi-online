@@ -6,7 +6,7 @@ import {
   type QuickTocSectionItem,
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
-import { JmiiCottonEnvelopeCover } from '@/components/wedding/jmii/JmiiNext6Covers';
+import { PinkLoveEnvelopeCover } from '@/components/wedding/jmii/JmiiInteractiveCovers';
 import {
   JmiiCountdownRow,
   JmiiDressCodeSwatches,
@@ -103,29 +103,15 @@ export function PinkLoveTemplate({
       preferredSide={preferredSide}
       disableDefaultAmbient
       customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
-        <JmiiCottonEnvelopeCover
+        <PinkLoveEnvelopeCover
           isOpen={isOpened}
           onOpen={onOpen}
           guestName={resolvedGuestName}
           formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
-          paperBgSrc={`${JMII_DECOR_DIR}/plaster-art.png`}
-          paperBgColor="#FAF7F4"
-          envelopeSrc={`${JMII_DECOR_DIR}/cream-lace-env-closed.png`}
-          waxSealSrc={`${JMII_DECOR_DIR}/pink-wax-olive.png`}
-          waxSealTopClassName="top-[53%]"
-          accentColor="#8C3A4E"
-          topLeftFlorals={[
-            {
-              src: `${JMII_DECOR_DIR}/pink-orchid-right.png`,
-              className: '-left-6 -top-10 w-[124px]',
-            },
-          ]}
-          bottomRightFlorals={[
-            {
-              src: `${JMII_DECOR_DIR}/pink-orchid-left.png`,
-              className: '-bottom-16 -right-4 w-[134px]',
-            },
-          ]}
+          groomShort={groomShort}
+          brideShort={brideShort}
+          envPhotoL={envPhotoL}
+          envPhotoR={envPhotoR}
         />
       )}
     >

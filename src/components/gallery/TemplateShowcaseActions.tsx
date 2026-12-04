@@ -28,7 +28,7 @@ export function TemplateShowcaseActions({
 }: TemplateShowcaseActionsProps) {
   const [guestNameInput, setGuestNameInput] = useState('Anh Tuấn');
   const [selectedTemplateSlug, setSelectedTemplateSlug] = useState(
-    templates[0]?.slug ?? 'modern-elegant-rose',
+    templates[0]?.slug ?? 'royal-ivory',
   );
   const { copiedKey, notice, copy } = useClipboardCopy();
 

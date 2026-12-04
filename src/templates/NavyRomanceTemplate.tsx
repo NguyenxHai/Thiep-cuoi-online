@@ -6,7 +6,6 @@ import {
   type QuickTocSectionItem,
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
-import { JmiiCottonEnvelopeCover } from '@/components/wedding/jmii/JmiiNext6Covers';
 import {
   JmiiCountdownRow,
   JmiiDressCodeSwatches,
@@ -97,33 +96,8 @@ export function NavyRomanceTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
+      showEnvelope={false}
       disableDefaultAmbient
-      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
-        <JmiiCottonEnvelopeCover
-          isOpen={isOpened}
-          onOpen={onOpen}
-          guestName={resolvedGuestName}
-          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
-          paperBgSrc={`${JMII_DECOR_DIR}/navy-paper-section.png`}
-          paperBgColor="#1A3E59"
-          envelopeSrc={`${JMII_DECOR_DIR}/cream-lace-env-closed.png`}
-          waxSealSrc={`${JMII_DECOR_DIR}/silver-wax-seal.png`}
-          waxSealTopClassName="top-[53%]"
-          accentColor="#F4EDE2"
-          topLeftFlorals={[
-            {
-              src: `${JMII_DECOR_DIR}/blue-butterfly-1.png`,
-              className: '-left-4 -top-8 w-[84px]',
-            },
-          ]}
-          bottomRightFlorals={[
-            {
-              src: `${JMII_DECOR_DIR}/blue-butterfly-2.png`,
-              className: '-bottom-10 -right-2 w-[68px]',
-            },
-          ]}
-        />
-      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';

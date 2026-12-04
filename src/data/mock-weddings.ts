@@ -1852,7 +1852,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
 export const MOCK_WEDDING_PHUONG_HUAN: PublicWeddingRecord = {
   id: '22222222-2222-4222-8222-222222222201',
   slug: 'phuong-huan-wedding',
-  template_id: '11111111-1111-4111-8111-111111111101',
+  template_id: '11111111-1111-4111-8111-111111111137',
   package_type: 'premium',
   is_active: true,
   status: 'published',

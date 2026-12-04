@@ -6,7 +6,6 @@ import {
   type QuickTocSectionItem,
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
-import { JmiiCottonEnvelopeCover } from '@/components/wedding/jmii/JmiiNext6Covers';
 import {
   JmiiCountdownRow,
   JmiiDressCodeSwatches,
@@ -17,7 +16,6 @@ import {
   JmiiTimelineList,
 } from '@/components/wedding/jmii/JmiiSharedSections';
 import {
-  formatJmiiDateDots,
   formatJmiiDatePipes,
   formatJmiiTimeLabel,
   getCoupleInitials,
@@ -105,27 +103,8 @@ export function VelvetRomanceTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
+      showEnvelope={false}
       disableDefaultAmbient
-      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
-        <JmiiCottonEnvelopeCover
-          isOpen={isOpened}
-          onOpen={onOpen}
-          guestName={resolvedGuestName}
-          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
-          paperBgSrc={`${JMII_DECOR_DIR}/velvet-curtain-bg.png`}
-          paperBgColor="#520101"
-          envelopeSrc={`${JMII_DECOR_DIR}/ruby-env-closed.png`}
-          waxSealSrc={`${JMII_DECOR_DIR}/gold-wax-seal.png`}
-          waxSealTopClassName="top-[53%]"
-          accentColor="#DCCCB8"
-          bottomRightFlorals={[
-            {
-              src: `${JMII_DECOR_DIR}/velvet-heart-flourish.png`,
-              className: '-bottom-10 left-1/2 -translate-x-1/2 w-[84px] opacity-90',
-            },
-          ]}
-        />
-      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';

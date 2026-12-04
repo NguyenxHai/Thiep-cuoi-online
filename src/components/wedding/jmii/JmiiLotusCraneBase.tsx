@@ -6,7 +6,6 @@ import {
   type QuickTocSectionItem,
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
-import { JmiiCottonEnvelopeCover } from '@/components/wedding/jmii/JmiiNext6Covers';
 import {
   JmiiCountdownRow,
   JmiiEditorialCollage,
@@ -108,33 +107,8 @@ export function JmiiLotusCraneBase({
       payload={payload}
       guestName={guestName}
       preferredSide={preferredSide}
+      showEnvelope={false}
       disableDefaultAmbient
-      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
-        <JmiiCottonEnvelopeCover
-          isOpen={isOpened}
-          onOpen={onOpen}
-          guestName={resolvedGuestName}
-          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
-          paperBgSrc={config.bgTextureUrl}
-          paperBgColor={config.bgColor}
-          envelopeSrc={`${JMII_DECOR_DIR}/${isHongLien ? 'ruby-env-closed.png' : 'cream-lace-env-closed.png'}`}
-          waxSealSrc={`${JMII_DECOR_DIR}/${isHongLien ? 'gold-hy-wax-seal.png' : 'lotus-wax-seal.png'}`}
-          waxSealTopClassName="top-[53%]"
-          accentColor={config.primaryColor}
-          topLeftFlorals={[
-            {
-              src: `${JMII_DECOR_DIR}/flying-crane-top.png`,
-              className: '-left-6 -top-8 w-[126px] opacity-90',
-            },
-          ]}
-          bottomRightFlorals={[
-            {
-              src: config.mainFlowerSrc,
-              className: '-bottom-14 -right-4 w-[132px]',
-            },
-          ]}
-        />
-      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';

@@ -7,7 +7,6 @@ import {
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import { JmiiPeonyPeelCurtain } from '@/components/wedding/jmii/JmiiInteractiveCovers';
-import { JmiiCottonEnvelopeCover } from '@/components/wedding/jmii/JmiiNext6Covers';
 import {
   JmiiCountdownRow,
   JmiiDressCodeSwatches,
@@ -97,33 +96,8 @@ export function RoyalIvoryTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
+      showEnvelope={false}
       disableDefaultAmbient
-      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
-        <JmiiCottonEnvelopeCover
-          isOpen={isOpened}
-          onOpen={onOpen}
-          guestName={resolvedGuestName}
-          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
-          paperBgSrc={`${JMII_DECOR_DIR}/plaster-ivory.png`}
-          paperBgColor="#F5F4F0"
-          envelopeSrc={`${JMII_DECOR_DIR}/cream-lace-env-closed.png`}
-          waxSealSrc={`${JMII_DECOR_DIR}/gold-wax-seal.png`}
-          waxSealTopClassName="top-[53%]"
-          accentColor="#705628"
-          topLeftFlorals={[
-            {
-              src: `${JMII_DECOR_DIR}/peony-left-relief.png`,
-              className: '-left-6 -top-10 w-[112px] opacity-95',
-            },
-          ]}
-          bottomRightFlorals={[
-            {
-              src: `${JMII_DECOR_DIR}/peony-corner-relief.png`,
-              className: '-bottom-14 -right-4 w-[128px] opacity-95',
-            },
-          ]}
-        />
-      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';

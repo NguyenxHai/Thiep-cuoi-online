@@ -56,19 +56,12 @@ function buildCardCaption(template: TemplateSummary): {
 }
 
 /**
- * Xác định nhãn nổi bật cho từng mẫu thiệp (Nổi bật cho 3 mẫu đầu, Mới cho tối đa 2 mẫu tạo gần nhất trong 30 ngày)
+ * Xác định nhãn cho từng mẫu thiệp (Mới cho tối đa 2 mẫu tạo gần nhất trong 30 ngày)
  */
 function getTemplateBadge(
   template: TemplateSummary,
-  index: number,
   newBadgeIds: Set<string>,
 ): { label: string; className: string } | null {
-  if (index < 3) {
-    return {
-      label: 'Nổi bật',
-      className: 'bg-site-accent text-site-on-accent',
-    };
-  }
   if (newBadgeIds.has(template.id)) {
     return {
       label: 'Mới',
@@ -122,7 +115,6 @@ export function TemplateCatalogSection({
   const newBadgeIds = useMemo(() => {
     const nowMs = Date.now();
     const candidates = templates
-      .slice(3)
       .map((template, offset) => ({
         id: template.id,
         createdAt: template.created_at,
@@ -154,10 +146,9 @@ export function TemplateCatalogSection({
             {displayedTemplates.map((template, index) => {
               const thumbSrc =
                 resolveTemplateAssetPublicUrl(template.thumbnail_url) || template.thumbnail_url;
-              const badge = getTemplateBadge(template, index, newBadgeIds);
+              const badge = getTemplateBadge(template, newBadgeIds);
               const cardCaption = buildCardCaption(template);
               const isTouched = touchedId === template.id;
-              const isFeaturedBadge = badge?.label === 'Nổi bật';
 
               return (
                 <RevealOnScroll
@@ -179,18 +170,12 @@ export function TemplateCatalogSection({
                     className="group flex w-full flex-col overflow-hidden rounded-2xl border border-site-line bg-site-surface shadow-[0_10px_30px_-12px_rgba(140,59,74,0.25)] transition-all duration-300 hover:-translate-y-1 hover:border-site-accent/40 hover:shadow-[0_16px_38px_-12px_rgba(140,59,74,0.34)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg sm:rounded-3xl"
                   >
                     <div className="relative aspect-[9/16] w-full overflow-hidden bg-site-surface-soft">
-                      {/* Nhãn nổi bật góc trên (Nổi bật / Mới) */}
+                      {/* Nhãn góc trên (Mới) */}
                       {badge && (
                         <span
                           className={`absolute right-2.5 top-2.5 z-10 overflow-hidden rounded-full px-2.5 py-0.5 text-xs font-bold shadow-sm sm:right-3 sm:top-3 ${badge.className}`}
                         >
                           <span className="relative z-10">{badge.label}</span>
-                          {isFeaturedBadge && (
-                            <span
-                              aria-hidden="true"
-                              className="home-featured-badge-glint pointer-events-none absolute inset-y-0 left-0 w-1/2"
-                            />
-                          )}
                         </span>
                       )}
 
