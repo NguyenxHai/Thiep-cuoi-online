@@ -4,15 +4,8 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { RevealOnScroll } from '@/components/shared/RevealOnScroll';
 import { Notice } from '@/components/ui';
-import type { TemplateStyleCategory, TemplateSummary } from '@/types/template.types';
+import type { TemplateSummary } from '@/types/template.types';
 import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
-
-const STYLE_CATEGORY_LABELS: Record<TemplateStyleCategory, string> = {
-  modern: 'Hiện đại',
-  traditional: 'Truyền thống',
-  chibi: 'Chibi',
-  minimalist: 'Tối giản',
-};
 
 interface TemplateCatalogSectionProps {
   templates: TemplateSummary[];
@@ -33,20 +26,17 @@ function isRecentlyCreated(createdAt: string, nowMs: number): boolean {
 }
 
 /**
- * Tách tên mẫu, phần tên phụ sau dấu gạch và nhãn phong cách để hiển thị trên thẻ và lớp phủ.
+ * Tách tên mẫu và phần tên phụ sau dấu gạch để hiển thị trên thẻ và lớp phủ.
  */
 function buildCardCaption(template: TemplateSummary): {
   title: string;
   secondaryName: string | null;
-  styleLabel: string;
 } {
-  const styleLabel = STYLE_CATEGORY_LABELS[template.style_category] || 'Hiện đại';
   const separatorIndex = template.name.indexOf(' - ');
   if (separatorIndex === -1) {
     return {
       title: template.name,
       secondaryName: null,
-      styleLabel,
     };
   }
 
@@ -56,14 +46,12 @@ function buildCardCaption(template: TemplateSummary): {
     return {
       title: template.name,
       secondaryName: null,
-      styleLabel,
     };
   }
 
   return {
     title: primaryName,
     secondaryName: secondaryLabel,
-    styleLabel,
   };
 }
 
@@ -237,7 +225,7 @@ export function TemplateCatalogSection({
                           </span>
                         </div>
 
-                        {/* Thông tin chính: Tên mẫu và nhãn phong cách */}
+                        {/* Thông tin chính: Tên mẫu */}
                         <div className="my-auto pt-2 text-left">
                           <p className="font-siteSans text-base font-semibold leading-snug text-white drop-shadow-sm sm:text-lg">
                             {cardCaption.title}
@@ -247,11 +235,6 @@ export function TemplateCatalogSection({
                               {cardCaption.secondaryName}
                             </p>
                           )}
-                          <div className="mt-2.5 flex flex-wrap gap-1.5">
-                            <span className="rounded-md border border-white/15 bg-white/20 px-2 py-0.5 text-xs font-medium text-white shadow-xs backdrop-blur-sm sm:px-2.5 sm:py-1">
-                              {cardCaption.styleLabel}
-                            </span>
-                          </div>
                         </div>
 
                         {/* Nút chỉ dẫn xem chi tiết */}
@@ -264,20 +247,15 @@ export function TemplateCatalogSection({
                     </div>
 
                     {/* Phần chữ luôn hiển thị bên dưới thẻ ảnh */}
-                    <div className="border-t border-site-line/60 bg-site-surface px-3 py-2.5 sm:px-3.5 sm:py-3">
+                    <div className="flex-1 border-t border-site-line/60 bg-site-surface px-3 py-2.5 sm:px-3.5 sm:py-3">
                       <h3 className="font-siteSans truncate text-sm font-semibold text-site-ink sm:text-base">
                         {cardCaption.title}
                       </h3>
-                      <p className="mt-0.5 truncate text-xs text-site-muted">
-                        {cardCaption.secondaryName ? (
-                          <>
-                            {cardCaption.secondaryName}
-                            <span className="hidden sm:inline">{` · ${cardCaption.styleLabel}`}</span>
-                          </>
-                        ) : (
-                          cardCaption.styleLabel
-                        )}
-                      </p>
+                      {cardCaption.secondaryName && (
+                        <p className="mt-0.5 truncate text-xs text-site-muted">
+                          {cardCaption.secondaryName}
+                        </p>
+                      )}
                     </div>
                   </Link>
                 </RevealOnScroll>

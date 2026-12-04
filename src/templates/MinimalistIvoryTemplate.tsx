@@ -12,6 +12,8 @@ import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationSh
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
+import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface TemplateProps {
   payload: RenderedWeddingPayload;
@@ -29,6 +31,14 @@ export function MinimalistIvoryTemplate({
   preferredSide = null,
 }: TemplateProps) {
   const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
+  const heroPhotoUrl = resolveCuratedHeroPhoto(wedding.cover_image_url, PHOTO_SETS.drape.landscapes[0]!);
+  const groomPortrait = resolveCuratedHeroPhoto(wedding.groom_info.avatar_url, PHOTO_SETS.drape.groom);
+  const bridePortrait = resolveCuratedHeroPhoto(wedding.bride_info.avatar_url, PHOTO_SETS.drape.bride);
+  const curatedAlbum = resolveCuratedAlbumRecords(
+    wedding.cover_image_url,
+    sorted_album,
+    buildCuratedAlbumObjects('drape', { includeSoloPortraits: true }),
+  );
 
   return (
     <WeddingInvitationShell
@@ -62,23 +72,21 @@ export function MinimalistIvoryTemplate({
                 </p>
               </ScrollReveal>
 
-              {wedding.cover_image_url && (
-                <ScrollReveal
-                  variant="scale-pop"
-                  delayMs={90}
-                  ready={isIntroReady}
-                  requireScroll={false}
-                >
-                  <div className="mx-auto mt-10 max-w-xl border border-[#DCD8CF] bg-white p-3">
-                    <img
-                      src={wedding.cover_image_url}
-                      alt={`${wedding.groom_info.short_name} và ${wedding.bride_info.short_name}`}
-                      decoding="async"
-                      className="aspect-[16/11] w-full object-cover"
-                    />
-                  </div>
-                </ScrollReveal>
-              )}
+              <ScrollReveal
+                variant="scale-pop"
+                delayMs={90}
+                ready={isIntroReady}
+                requireScroll={false}
+              >
+                <div className="mx-auto mt-10 max-w-xl border border-[#DCD8CF] bg-white p-3">
+                  <img
+                    src={heroPhotoUrl}
+                    alt={`${wedding.groom_info.short_name} và ${wedding.bride_info.short_name}`}
+                    decoding="async"
+                    className="aspect-[16/11] w-full object-cover object-top"
+                  />
+                </div>
+              </ScrollReveal>
 
               <ScrollReveal
                 variant="slide-up"
@@ -113,9 +121,9 @@ export function MinimalistIvoryTemplate({
           <section className="border-b border-[#E4E0D8] bg-white py-14 px-4">
             <div className="mx-auto grid max-w-4xl gap-10 md:grid-cols-2">
               {[
-                { side: 'Nhà Trai', person: wedding.groom_info },
-                { side: 'Nhà Gái', person: wedding.bride_info },
-              ].map(({ side, person }, idx) => (
+                { side: 'Nhà Trai', person: wedding.groom_info, portraitUrl: groomPortrait },
+                { side: 'Nhà Gái', person: wedding.bride_info, portraitUrl: bridePortrait },
+              ].map(({ side, person, portraitUrl }, idx) => (
                 <ScrollReveal
                   key={side}
                   variant={idx === 0 ? 'slide-left' : 'slide-right'}
@@ -123,15 +131,13 @@ export function MinimalistIvoryTemplate({
                   ready={isIntroReady}
                 >
                   <div className="flex h-full flex-col items-center border border-[#E4E0D8] bg-[#FAFAF8] p-7 text-center">
-                    {person.avatar_url && (
-                      <img
-                        src={person.avatar_url}
-                        alt={person.full_name}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-32 w-32 rounded-full border border-[#D4CFC5] object-cover"
-                      />
-                    )}
+                    <img
+                      src={portraitUrl}
+                      alt={person.full_name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-32 w-32 rounded-full border border-[#D4CFC5] object-cover object-top"
+                    />
                     <p
                       className="mt-5 text-[11px] uppercase tracking-[0.24em]"
                       style={{ color: theme.primary_color }}
@@ -212,7 +218,7 @@ export function MinimalistIvoryTemplate({
           {sections.album && (
             <div className="border-b border-[#E4E0D8] bg-white">
               <AlbumLightboxGallery
-                photos={sorted_album}
+                photos={curatedAlbum}
                 theme={theme}
                 styleCategory={template.style_category}
                 revealOnScroll

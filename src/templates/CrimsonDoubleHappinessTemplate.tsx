@@ -32,6 +32,7 @@ import type { AlbumPhoto, TimelineItem, WeddingEventDetail } from '@/types/weddi
 import type { PublicWishDto } from '@/types/wish.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { isCustomCouplePhotoUrl } from '@/utils/storage-url';
 
 interface CrimsonDoubleHappinessTemplateProps {
   payload: RenderedWeddingPayload;
@@ -77,10 +78,6 @@ const DEFAULT_CEREMONY_TIMELINE: TimelineItem[] = [
   { time: '20:00', title: 'Lễ Thành Hôn' },
   { time: '20:00', title: 'Giao lưu' },
 ];
-
-function isCustomPhotoUrl(url?: string | null): url is string {
-  return Boolean(url && url.trim().length > 0 && !url.trim().toLowerCase().endsWith('.svg'));
-}
 
 function getWeekdayUpper(solarDate: string): string {
   const { year, month, day } = parseVietnamDateParts(solarDate);
@@ -251,10 +248,10 @@ export function CrimsonDoubleHappinessTemplate({
     selectedSide === 'bride' ? brideEvent : groomEvent;
 
   const customPhotos = useMemo(() => {
-    if (!isCustomPhotoUrl(wedding.cover_image_url)) return [];
+    if (!isCustomCouplePhotoUrl(wedding.cover_image_url)) return [];
     return sorted_album
       .map((item: AlbumPhoto) => item.full_url || item.url || item.thumb_url || '')
-      .filter((url) => isCustomPhotoUrl(url));
+      .filter((url) => isCustomCouplePhotoUrl(url));
   }, [sorted_album, wedding.cover_image_url]);
 
   const photoWhiteRobe = customPhotos[0] ?? '/assets/templates/crimson-hy-white.jpg';

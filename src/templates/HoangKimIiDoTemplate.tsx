@@ -16,6 +16,7 @@ import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationSh
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { PHOTO_SETS } from '@/utils/photo-sets';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface HoangKimIiDoTemplateProps {
@@ -39,11 +40,12 @@ const TOC_SECTIONS: QuickTocSectionItem[] = [
 ];
 
 const DEFAULT_ALBUM_PHOTOS = [
-  '/templates/hoang-kim-ii-do/images/asset_03.webp',
-  '/templates/hoang-kim-ii-do/images/asset_07.webp',
-  '/templates/hoang-kim-ii-do/images/asset_08.webp',
-  '/templates/hoang-kim-ii-do/images/asset_10.webp',
-  '/templates/hoang-kim-ii-do/images/asset_01.webp',
+  PHOTO_SETS.crimson.groom,
+  PHOTO_SETS.crimson.bride,
+  PHOTO_SETS.crimson.portraits[1],
+  PHOTO_SETS.crimson.portraits[2],
+  PHOTO_SETS.crimson.portraits[3],
+  PHOTO_SETS.crimson.portraits[4],
 ];
 
 const WEDDING_TIMELINE_ITEMS = [
@@ -82,7 +84,7 @@ export function HoangKimIiDoTemplate({
 
   const heroImage = resolveCuratedHeroPhoto(
     wedding.cover_image_url,
-    '/templates/hoang-kim-ii-do/images/asset_07.webp',
+    PHOTO_SETS.crimson.hero,
   );
 
   const albumImages = resolveCuratedAlbumPhotos(

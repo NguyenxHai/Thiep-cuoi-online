@@ -40,6 +40,8 @@ import type { AlbumPhoto, PersonProfile, WeddingEventDetail } from '@/types/wedd
 import type { PublicWishDto } from '@/types/wish.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { PHOTO_SETS } from '@/utils/photo-sets';
+import { isCustomCouplePhotoUrl } from '@/utils/storage-url';
 
 interface VintageCollageTemplateProps {
   payload: RenderedWeddingPayload;
@@ -70,10 +72,6 @@ const FALLBACK_FLOAT_WISHES: Array<{ guest_name: string; message: string }> = [
   { guest_name: 'Hà', message: 'Chúc mừng hạnh phúc đôi uyên ương!' },
   { guest_name: 'Huy', message: 'Chúc hai bạn trăm năm hạnh phúc viên mãn!' },
 ];
-
-function isCustomPhotoUrl(url?: string | null): url is string {
-  return Boolean(url && url.trim().length > 0 && !url.trim().toLowerCase().endsWith('.svg'));
-}
 
 function formatParentNames(person: PersonProfile): string {
   const names = [person.father_name, person.mother_name].filter(
@@ -253,23 +251,23 @@ export function VintageCollageTemplate({
   const activeEvent: WeddingEventDetail =
     selectedSide === 'bride' ? brideEvent : groomEvent;
 
-  const heroPhoto = isCustomPhotoUrl(wedding.cover_image_url)
+  const heroPhoto = isCustomCouplePhotoUrl(wedding.cover_image_url)
     ? wedding.cover_image_url
     : '/assets/templates/vintage-collage-hero.jpg';
-  const bridePhoto = isCustomPhotoUrl(wedding.bride_info.avatar_url)
+  const bridePhoto = isCustomCouplePhotoUrl(wedding.bride_info.avatar_url)
     ? wedding.bride_info.avatar_url
-    : '/assets/weddings/phuong-huan/bride.jpg';
-  const groomPhoto = isCustomPhotoUrl(wedding.groom_info.avatar_url)
+    : PHOTO_SETS.crimson.bride;
+  const groomPhoto = isCustomCouplePhotoUrl(wedding.groom_info.avatar_url)
     ? wedding.groom_info.avatar_url
-    : '/assets/weddings/phuong-huan/groom.jpg';
+    : PHOTO_SETS.crimson.groom;
 
   const customAlbum = useMemo(() => {
-    if (!isCustomPhotoUrl(wedding.cover_image_url)) {
+    if (!isCustomCouplePhotoUrl(wedding.cover_image_url)) {
       return [];
     }
     return sorted_album
       .map((item: AlbumPhoto) => item.full_url || item.url || item.thumb_url || '')
-      .filter((url) => isCustomPhotoUrl(url));
+      .filter((url) => isCustomCouplePhotoUrl(url));
   }, [sorted_album, wedding.cover_image_url]);
 
   const photoHeart = customAlbum[0] ?? '/assets/templates/vintage-collage-heart.jpg';

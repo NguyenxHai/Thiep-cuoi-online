@@ -24,6 +24,8 @@ import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service
 import type { TimelineItem, WeddingEventDetail } from '@/types/wedding.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
+import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface RenTheuTrangTemplateProps {
   payload: RenderedWeddingPayload;
@@ -250,12 +252,15 @@ export function RenTheuTrangTemplate({
         const receptionParts = parseVietnamDateParts(receptionEvent.solar_date);
         const ceremonyWeekday = getWeekdayLabel(ceremonyEvent.solar_date);
         const receptionWeekday = getWeekdayLabel(receptionEvent.solar_date);
-        const heroPhotoUrl =
-          wedding.cover_image_url ||
-          sorted_album[0]?.full_url ||
-          sorted_album[0]?.url ||
-          sorted_album[0]?.thumb_url ||
-          '/templates/ren-theu-trang/thumb.webp';
+        const curatedAlbum = resolveCuratedAlbumRecords(
+          wedding.cover_image_url,
+          sorted_album,
+          buildCuratedAlbumObjects('drape', { includeSoloPortraits: true }),
+        );
+        const heroPhotoUrl = resolveCuratedHeroPhoto(
+          wedding.cover_image_url,
+          PHOTO_SETS.drape.hero,
+        );
         const timelineItems =
           wedding.timeline.length > 0 ? wedding.timeline : DEFAULT_TIMELINE_ITEMS;
         const dresscodeSwatches =
@@ -268,7 +273,7 @@ export function RenTheuTrangTemplate({
         const tocSections: QuickTocSectionItem[] = [
           { id: 'mo-dau', label: 'Save The Date' },
           { id: 'le-cuoi', label: 'Thông tin lễ cưới' },
-          ...(sections.album && sorted_album.length > 0
+          ...(sections.album && curatedAlbum.length > 0
             ? [{ id: 'album-anh', label: 'Album Ảnh 3D' }]
             : []),
           { id: 'tiec-cuoi', label: 'Thông tin tiệc cưới' },
@@ -487,9 +492,9 @@ export function RenTheuTrangTemplate({
               </section>
 
               {/* 3. ALBUM ẢNH PHỐI CẢNH 3D */}
-              {sections.album && sorted_album.length > 0 && (
+              {sections.album && curatedAlbum.length > 0 && (
                 <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative z-10 overflow-x-clip py-4">
-                  <BurgundyCoverflowAlbum photos={sorted_album} title="Album Ảnh Cưới" />
+                  <BurgundyCoverflowAlbum photos={curatedAlbum} title="Album Ảnh Cưới" />
                 </ScrollReveal>
               )}
 

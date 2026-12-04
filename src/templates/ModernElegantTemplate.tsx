@@ -12,6 +12,8 @@ import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationSh
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
+import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface TemplateProps {
   payload: RenderedWeddingPayload;
@@ -29,6 +31,14 @@ export function ModernElegantTemplate({
   preferredSide = null,
 }: TemplateProps) {
   const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
+  const heroPhotoUrl = resolveCuratedHeroPhoto(wedding.cover_image_url, PHOTO_SETS.drape.hero);
+  const groomPortrait = resolveCuratedHeroPhoto(wedding.groom_info.avatar_url, PHOTO_SETS.drape.groom);
+  const bridePortrait = resolveCuratedHeroPhoto(wedding.bride_info.avatar_url, PHOTO_SETS.drape.bride);
+  const curatedAlbum = resolveCuratedAlbumRecords(
+    wedding.cover_image_url,
+    sorted_album,
+    buildCuratedAlbumObjects('drape', { includeSoloPortraits: true }),
+  );
 
   return (
     <WeddingInvitationShell
@@ -98,23 +108,21 @@ export function ModernElegantTemplate({
               </div>
 
               <div className="md:col-span-6">
-                {wedding.cover_image_url && (
-                  <ScrollReveal
-                    variant="scale-pop"
-                    delayMs={80}
-                    ready={isIntroReady}
-                    requireScroll={false}
-                  >
-                    <div className="relative overflow-hidden rounded-[2rem] border border-black/5 shadow-xl">
-                      <img
-                        src={wedding.cover_image_url}
-                        alt={`${wedding.groom_info.short_name} và ${wedding.bride_info.short_name}`}
-                        decoding="async"
-                        className="aspect-[4/5] w-full object-cover"
-                      />
-                    </div>
-                  </ScrollReveal>
-                )}
+                <ScrollReveal
+                  variant="scale-pop"
+                  delayMs={80}
+                  ready={isIntroReady}
+                  requireScroll={false}
+                >
+                  <div className="relative overflow-hidden rounded-[2rem] border border-black/5 shadow-xl">
+                    <img
+                      src={heroPhotoUrl}
+                      alt={`${wedding.groom_info.short_name} và ${wedding.bride_info.short_name}`}
+                      decoding="async"
+                      className="aspect-[4/5] w-full object-cover object-top"
+                    />
+                  </div>
+                </ScrollReveal>
               </div>
             </div>
           </header>
@@ -144,9 +152,9 @@ export function ModernElegantTemplate({
 
               <div className="mt-10 grid gap-8 md:grid-cols-2">
                 {[
-                  { label: 'Chú rể', profile: wedding.groom_info },
-                  { label: 'Cô dâu', profile: wedding.bride_info },
-                ].map(({ label, profile }, idx) => (
+                  { label: 'Chú rể', profile: wedding.groom_info, portraitUrl: groomPortrait },
+                  { label: 'Cô dâu', profile: wedding.bride_info, portraitUrl: bridePortrait },
+                ].map(({ label, profile, portraitUrl }, idx) => (
                   <ScrollReveal
                     key={label}
                     variant={idx === 0 ? 'slide-left' : 'slide-right'}
@@ -154,16 +162,14 @@ export function ModernElegantTemplate({
                     ready={isIntroReady}
                   >
                     <div className="flex h-full flex-col items-center rounded-2xl bg-white p-7 text-center shadow-sm">
-                      {profile.avatar_url && (
-                        <img
-                          src={profile.avatar_url}
-                          alt={profile.full_name}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-36 w-36 rounded-full border-4 object-cover shadow"
-                          style={{ borderColor: theme.secondary_color }}
-                        />
-                      )}
+                      <img
+                        src={portraitUrl}
+                        alt={profile.full_name}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-36 w-36 rounded-full border-4 object-cover object-top shadow"
+                        style={{ borderColor: theme.secondary_color }}
+                      />
                       <p
                         className="mt-5 text-xs uppercase tracking-[0.2em]"
                         style={{ color: theme.primary_color }}
@@ -222,18 +228,19 @@ export function ModernElegantTemplate({
                       ready={isIntroReady}
                     >
                       <div className="grid items-center gap-6 rounded-2xl border border-black/5 bg-white p-5 shadow-sm sm:grid-cols-12 sm:p-6">
-                        {story.image_url && (
-                          <div className="sm:col-span-5">
-                            <img
-                              src={story.image_url}
-                              alt={story.title}
-                              loading="lazy"
-                              decoding="async"
-                              className="aspect-[4/3] w-full rounded-xl object-cover"
-                            />
-                          </div>
-                        )}
-                        <div className={story.image_url ? 'sm:col-span-7' : 'sm:col-span-12'}>
+                        <div className="sm:col-span-5">
+                          <img
+                            src={resolveCuratedHeroPhoto(
+                              story.image_url,
+                              PHOTO_SETS.drape.landscapes[idx % PHOTO_SETS.drape.landscapes.length]!,
+                            )}
+                            alt={story.title}
+                            loading="lazy"
+                            decoding="async"
+                            className="aspect-[4/3] w-full rounded-xl object-cover object-top"
+                          />
+                        </div>
+                        <div className="sm:col-span-7">
                           <p
                             className="text-xs font-semibold uppercase tracking-[0.2em]"
                             style={{ color: theme.primary_color }}
@@ -312,7 +319,7 @@ export function ModernElegantTemplate({
           {/* Thư viện ảnh cưới Lightbox */}
           {sections.album && (
             <AlbumLightboxGallery
-              photos={sorted_album}
+              photos={curatedAlbum}
               theme={theme}
               styleCategory={template.style_category}
               revealOnScroll

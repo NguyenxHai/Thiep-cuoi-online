@@ -12,6 +12,8 @@ import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationSh
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
+import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface TemplateProps {
   payload: RenderedWeddingPayload;
@@ -29,6 +31,13 @@ export function ChibiSweetTemplate({
   preferredSide = null,
 }: TemplateProps) {
   const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
+  const groomPortrait = resolveCuratedHeroPhoto(wedding.groom_info.avatar_url, PHOTO_SETS.garden.groom);
+  const bridePortrait = resolveCuratedHeroPhoto(wedding.bride_info.avatar_url, PHOTO_SETS.garden.bride);
+  const curatedAlbum = resolveCuratedAlbumRecords(
+    wedding.cover_image_url,
+    sorted_album,
+    buildCuratedAlbumObjects('garden', { includeSoloPortraits: true }),
+  );
 
   return (
     <WeddingInvitationShell
@@ -132,9 +141,9 @@ export function ChibiSweetTemplate({
           <section className="px-4 py-12">
             <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
               {[
-                { label: 'Gia đình Nhà Trai', person: wedding.groom_info },
-                { label: 'Gia đình Nhà Gái', person: wedding.bride_info },
-              ].map(({ label, person }, idx) => (
+                { label: 'Gia đình Nhà Trai', person: wedding.groom_info, portraitUrl: groomPortrait },
+                { label: 'Gia đình Nhà Gái', person: wedding.bride_info, portraitUrl: bridePortrait },
+              ].map(({ label, person, portraitUrl }, idx) => (
                 <ScrollReveal
                   key={label}
                   variant={idx === 0 ? 'slide-left' : 'slide-right'}
@@ -145,16 +154,14 @@ export function ChibiSweetTemplate({
                     className="h-full rounded-3xl border bg-white p-7 text-center shadow-sm"
                     style={{ borderColor: `${theme.primary_color}26` }}
                   >
-                    {person.avatar_url && (
-                      <img
-                        src={person.avatar_url}
-                        alt={person.full_name}
-                        loading="lazy"
-                        decoding="async"
-                        className="mx-auto h-28 w-28 rounded-full border-4 object-cover"
-                        style={{ borderColor: theme.secondary_color }}
-                      />
-                    )}
+                    <img
+                      src={portraitUrl}
+                      alt={person.full_name}
+                      loading="lazy"
+                      decoding="async"
+                      className="mx-auto h-28 w-28 rounded-full border-4 object-cover object-top"
+                      style={{ borderColor: theme.secondary_color }}
+                    />
                     <p
                       className="mt-4 text-xs font-semibold uppercase tracking-[0.2em]"
                       style={{ color: theme.primary_color }}
@@ -232,7 +239,7 @@ export function ChibiSweetTemplate({
           {/* Thư viện ảnh cưới Lightbox */}
           {sections.album && (
             <AlbumLightboxGallery
-              photos={sorted_album}
+              photos={curatedAlbum}
               theme={theme}
               styleCategory={template.style_category}
               revealOnScroll

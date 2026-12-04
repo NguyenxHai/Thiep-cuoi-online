@@ -223,7 +223,7 @@ export function BurgundyCoverflowAlbum({
                   <img
                     src={imgSrc}
                     alt={photo.caption || `Ảnh cưới ${index + 1}`}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     className="h-full w-full object-cover"
                   />

@@ -93,7 +93,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'royal-ivory',
     description:
       'Phong cách Hoàng gia ngà thanh lịch với màn dập nổi hoa mẫu đơn trắng tự tách mở thiệp, khung vòm La Mã, tông vàng đồng cổ điển và giấy rách olive trầm ấm.',
-    thumbnail_url: '/templates/royal-ivory/thumb.png',
+    thumbnail_url: '/templates/royal-ivory/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=royal-ivory',
     style_category: 'modern',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -125,7 +125,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'navy-romance',
     description:
       'Thiết kế giấy thạch cao ngà xen kẽ giấy rách xanh Navy trầm lắng, phong bì navy đóng dấu sáp bạc cùng hiệu ứng bướm xanh bay nhẹ nhàng.',
-    thumbnail_url: '/templates/navy-romance/thumb.png',
+    thumbnail_url: '/templates/navy-romance/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=navy-romance',
     style_category: 'modern',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -157,7 +157,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'ruby-calla',
     description:
       'Phong bì đỏ Ruby viền ren tinh tế, dấu sáp hoa Calla Lily mở thiệp cùng hiệu ứng ánh sáng chuyển trang và sắc đỏ rượu vang quý phái.',
-    thumbnail_url: '/templates/ruby-calla/thumb.png',
+    thumbnail_url: '/templates/ruby-calla/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=ruby-calla',
     style_category: 'modern',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -189,7 +189,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'olive-calla',
     description:
       'Bìa sơn dầu rêu đậm lóe sáng chuyển trang, phong bì kem viền ren cổ điển với dấu sáp xanh ô-liu và bố cục thư pháp lãng mạn.',
-    thumbnail_url: '/templates/olive-calla/thumb.png',
+    thumbnail_url: '/templates/olive-calla/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=olive-calla',
     style_category: 'modern',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -221,7 +221,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'velvet-romance',
     description:
       'Rèm nhung đỏ xếp ly sang trọng phối sắc Champagne cổ điển, khung phù điêu hoa văn nhung đỏ và bộ sưu tập ảnh xếp lớp nghệ thuật.',
-    thumbnail_url: '/templates/velvet-romance/thumb.png',
+    thumbnail_url: '/templates/velvet-romance/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=velvet-romance',
     style_category: 'traditional',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -253,7 +253,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'golden-hour',
     description:
       'Bìa gương vàng cổ điển phủ sương mờ tương tác chạm kéo để hé lộ ảnh cưới, khung ren dấu sáp vàng và bảng màu hoàng hôn ấm áp.',
-    thumbnail_url: '/templates/golden-hour/thumb.png',
+    thumbnail_url: '/templates/golden-hour/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=golden-hour',
     style_category: 'modern',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -285,7 +285,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'pink-love',
     description:
       'Phong bì kem điểm hoa lan hồng dịu dàng, bưu thiếp kỷ niệm kèm tem thư, đĩa than Vinyl xoay động theo nhạc và tông hồng pastel ngọt ngào.',
-    thumbnail_url: '/templates/pink-love/thumb.png',
+    thumbnail_url: '/templates/pink-love/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=pink-love',
     style_category: 'modern',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -317,7 +317,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'lotus-grace',
     description:
       'Bìa hồ sen hội họa kết hợp phong bì ren trắng dấu sáp hoa sen xanh, chim hạc bay nhẹ và họa tiết Song Hỷ thanh tao sắc xanh cổ vịt.',
-    thumbnail_url: '/templates/lotus-grace/thumb.png',
+    thumbnail_url: '/templates/lotus-grace/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=lotus-grace',
     style_category: 'traditional',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -349,7 +349,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'hong-lien',
     description:
       'Chất liệu giấy lanh ấm phối nâu đồng cổ điển, đóa sen hồng Á Đông kết hợp chim hạc, làn mây nhẹ và cánh bướm vỗ sinh động.',
-    thumbnail_url: '/templates/hong-lien/thumb.png',
+    thumbnail_url: '/templates/hong-lien/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=hong-lien',
     style_category: 'traditional',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -381,7 +381,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'bach-lien',
     description:
       'Giấy thạch cao mát kết hợp thiệp giấy xé rách thủ công, sắc xanh rêu sen dịu mắt cùng đóa bạch liên tinh khôi và chim hạc cát tường.',
-    thumbnail_url: '/templates/bach-lien/thumb.png',
+    thumbnail_url: '/templates/bach-lien/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=bach-lien',
     style_category: 'minimalist',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -413,7 +413,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'red-wine',
     description:
       'Phong cách ảnh đen trắng sang trọng trên nền lụa trắng động kèm hiệu ứng kim tuyến rơi, phong bì đỏ rượu dập nổi lá bạch quả và dải ảnh photobooth 3 khung.',
-    thumbnail_url: '/templates/red-wine/thumb.png',
+    thumbnail_url: '/templates/red-wine/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=red-wine',
     style_category: 'modern',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -445,7 +445,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'floral-garden',
     description:
       'Bìa vải lanh hồng nhạt buộc dây thừng vàng và dấu sáp tim đỏ thẫm, mở ra khu vườn hoa cúc bướm hồng tím, lịch dệt hồng và timeline trục đứng nét mảnh.',
-    thumbnail_url: '/templates/floral-garden/thumb.png',
+    thumbnail_url: '/templates/floral-garden/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=floral-garden',
     style_category: 'modern',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -477,7 +477,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'thanh-dat',
     description:
       'Bìa giấy cotton dập nổi kèm phong bì cẩm tú cầu xanh ô-liu, lịch tháng phủ trên vườn tranh sơn dầu Monet, timeline màu nước và cặp ảnh polaroid nối dấu sáp.',
-    thumbnail_url: '/templates/thanh-dat/thumb.png',
+    thumbnail_url: '/templates/thanh-dat/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=thanh-dat',
     style_category: 'modern',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -509,7 +509,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'pearl-orchid',
     description:
       'Bìa phong bì gắn lan hồ điệp trắng buông chuỗi ngọc trai kép, tấm thiệp giấy rách xé viền trồi lên, timeline icon trắng trên nền đêm và album sắc đồng cát.',
-    thumbnail_url: '/templates/pearl-orchid/thumb.png',
+    thumbnail_url: '/templates/pearl-orchid/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=pearl-orchid',
     style_category: 'modern',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -541,7 +541,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'autumn',
     description:
       'Bìa gấp dọc vải lanh kem điểm hoa cúc dại khô mùa thu và dấu sáp lá đồng hổ phách, nổi bật với chữ lồng đôi và bộ sưu tập ảnh ghép hình chữ L-O-V-E.',
-    thumbnail_url: '/templates/autumn/thumb.png',
+    thumbnail_url: '/templates/autumn/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=autumn',
     style_category: 'modern',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -573,7 +573,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'viet-hoang',
     description:
       'Bìa vải lanh xanh rừng thẫm ép dấu sáp lá hương thảo lục bảo, cặp ảnh đôi thắt nơ ruy-băng lụa xanh ngọc, hiệu ứng ánh sáng rơi và album ghép chữ L-O-V-E.',
-    thumbnail_url: '/templates/viet-hoang/thumb.png',
+    thumbnail_url: '/templates/viet-hoang/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=viet-hoang',
     style_category: 'modern',
     features: ['countdown', 'album', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -957,7 +957,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'song-hy-hong-lien',
     description:
       'Thiệp cưới phong cách Á Đông hiện đại với tông đỏ son nổi bật, kết hợp ảnh cưới studio sang trọng và họa tiết chữ Hỷ truyền thống.',
-    thumbnail_url: '/templates/song-hy-hong-lien/thumb.jpg',
+    thumbnail_url: '/templates/song-hy-hong-lien/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=song-hy-hong-lien',
     style_category: 'traditional',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1021,7 +1021,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'khung-dem-diu-em',
     description:
       'Thiệp cưới phong cách hiện đại tối giản với tông xanh lá dịu mát, điểm nhấn là khung ảnh oval lãng mạn, hiệu ứng bụi sáng đêm và bố cục chữ thanh lịch.',
-    thumbnail_url: '/templates/khung-dem-diu-em/thumb.jpg',
+    thumbnail_url: '/templates/khung-dem-diu-em/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=khung-dem-diu-em',
     style_category: 'modern',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1053,7 +1053,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'crimson-double-happiness',
     description:
       'Thiệp cưới truyền thống nền lụa kem dập nổi họa tiết song long vân mây, khung ảnh tròn Song Hỷ, thông tin hai họ trang trọng, lịch tháng đánh dấu trái tim, lịch trình nghi lễ và phong bì sáp niêm phong mừng cưới.',
-    thumbnail_url: '/assets/templates/crimson-double-happiness-thumb.svg',
+    thumbnail_url: '/templates/crimson-double-happiness/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=crimson-double-happiness',
     style_category: 'traditional',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1085,7 +1085,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'vintage-crimson-collage',
     description:
       'Thiệp cưới phong cách cắt dán giấy kraft cổ điển kết hợp sắc đỏ son trầm, mép giấy xé, ảnh dán viền trắng, tờ lịch đánh dấu trái tim, đếm ngược và thanh thả tim trực tiếp.',
-    thumbnail_url: '/assets/templates/vintage-collage-thumb.svg',
+    thumbnail_url: '/templates/vintage-crimson-collage/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=vintage-crimson-collage',
     style_category: 'modern',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1117,7 +1117,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'livestream-on-air',
     description:
       'Thiệp cưới ý tưởng trường quay phát sóng trực tiếp với màn hình ON AIR góc máy quay, khung ảnh TRỰC TIẾP, xấp ảnh hậu trường xòe quạt, đồng hồ đếm ngược 4 ô và Hỏi đáp khách mời.',
-    thumbnail_url: '/assets/templates/livestream-on-air-thumb.svg',
+    thumbnail_url: '/templates/livestream-on-air/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=livestream-on-air',
     style_category: 'modern',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1149,7 +1149,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'long-phung-emerald',
     description:
       'Thiệp cưới truyền thống sắc xanh lục bảo thẫm kết hợp họa tiết Rồng Phượng khắc nét vàng cổ, chữ thư pháp, Album 3D Coverflow và cặp bao lì xì ánh kim.',
-    thumbnail_url: '/assets/templates/long-phung-emerald-thumb.svg',
+    thumbnail_url: '/templates/long-phung-emerald/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=long-phung-emerald',
     style_category: 'traditional',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1181,7 +1181,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'baroque-crimson-gold',
     description:
       'Thiệp cưới phong cách Baroque sang trọng trên nền nhung đỏ thẫm Damask, khung ảnh mạ vàng hoa mẫu đơn, Album 3D Coverflow, đếm ngược trực tiếp và bao lì xì gấm đỏ.',
-    thumbnail_url: '/assets/templates/baroque-crimson-thumb.svg',
+    thumbnail_url: '/templates/baroque-crimson-gold/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=baroque-crimson-gold',
     style_category: 'modern',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1213,7 +1213,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'long-phung-red',
     description:
       'Thiệp cưới truyền thống nền đỏ thẫm khắc mây rồng phụng ánh kim vàng đào, khung ảnh vòm chim én chầu, Album 3D Coverflow, lịch hồi văn và hộp quà mừng.',
-    thumbnail_url: '/assets/templates/long-phung-thumb.svg',
+    thumbnail_url: '/templates/long-phung-red/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=long-phung-red',
     style_category: 'traditional',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1245,7 +1245,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'love-letter-toast',
     description:
       'Thiệp cưới nền kem ấm áp với cánh cửa mở đôi dấu sáp, minh họa cô dâu chú rể rót rượu vui nhộn, lịch dấu vân tay trái tim và hiệu ứng bắn tim.',
-    thumbnail_url: '/assets/templates/love-letter-thumb.svg',
+    thumbnail_url: '/templates/love-letter-toast/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=love-letter-toast',
     style_category: 'chibi',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1597,7 +1597,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'thiep-cuoi-7',
     description:
       'Thiệp cưới Indie nghệ thuật phong cách tạp chí hoài niệm, viền xé giấy thủ công độc bản, phong bì mở nắp, ảnh cưới film đen trắng cổ điển và sắc đỏ son trầm ấm sâu lắng.',
-    thumbnail_url: '/templates/giay-do-xe-anh/thumb.webp',
+    thumbnail_url: '/templates/thiep-cuoi-7/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=thiep-cuoi-7',
     style_category: 'modern',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1693,7 +1693,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'minimalism-burgundy-velvet',
     description:
       'Phong cách tối giản sang trọng với cành hoa mẫu đơn cổ điển nghệ thuật, phông nền kiến trúc hoàng gia châu Âu và bố cục hoàng gia.',
-    thumbnail_url: '/templates/minimalism-burgundy/thumb.webp',
+    thumbnail_url: '/templates/minimalism-burgundy-velvet/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=minimalism-burgundy-velvet',
     style_category: 'minimalist',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1725,7 +1725,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'modern-elegant-rose',
     description:
       'Phong cách biên tập tạp chí đương đại với gam màu hồng tro và kem ngà, bố cục thoáng tinh tế.',
-    thumbnail_url: '/assets/weddings/phuong-huan/cover.svg',
+    thumbnail_url: '/templates/modern-elegant-rose/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=modern-elegant-rose',
     style_category: 'modern',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1757,7 +1757,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'traditional-crimson-lotus',
     description:
       'Mẫu thiệp đậm nét văn hóa cưới Việt Nam với sắc đỏ son, vàng đồng và khung viền trang trọng.',
-    thumbnail_url: '/assets/weddings/phuong-huan/album-04.svg',
+    thumbnail_url: '/templates/traditional-crimson-lotus/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=traditional-crimson-lotus',
     style_category: 'traditional',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1789,7 +1789,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'minimalist-ivory-silk',
     description:
       'Bố cục tối giản thanh lịch tập trung vào nghệ thuật chữ và lưới ảnh cân đối trên nền lụa ngà.',
-    thumbnail_url: '/assets/weddings/phuong-huan/album-03.svg',
+    thumbnail_url: '/templates/minimalist-ivory-silk/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=minimalist-ivory-silk',
     style_category: 'minimalist',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],
@@ -1821,7 +1821,7 @@ export const MOCK_TEMPLATES: TemplateRecord[] = [
     slug: 'chibi-sweet-memory',
     description:
       'Phong cách Chibi trẻ trung tươi sáng với gam màu cam san hô và kem dịu, phù hợp cặp đôi yêu thích sự ngọt ngào, gần gũi.',
-    thumbnail_url: '/assets/templates/chibi-sweet-memory.svg',
+    thumbnail_url: '/templates/chibi-sweet-memory/thumb.webp',
     demo_url: '/phuong-huan-wedding?template=chibi-sweet-memory',
     style_category: 'chibi',
     features: ['countdown', 'album', 'love_story', 'timeline', 'map', 'music', 'bank_qr', 'rsvp'],

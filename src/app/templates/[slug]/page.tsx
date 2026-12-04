@@ -12,18 +12,9 @@ import {
   loadEffectivePricingPackageList,
   loadTemplateSummaryBySlug,
 } from '@/services/wedding-data-loader';
-import type { TemplateStyleCategory } from '@/types/template.types';
-
 interface TemplateDetailPageProps {
   params: Promise<{ slug: string }>;
 }
-
-const STYLE_LABELS: Record<TemplateStyleCategory, string> = {
-  modern: 'Mẫu thiệp Hiện đại',
-  traditional: 'Mẫu thiệp Truyền thống',
-  chibi: 'Mẫu thiệp Chibi',
-  minimalist: 'Mẫu thiệp Tối giản',
-};
 
 export const dynamic = 'force-dynamic';
 
@@ -97,7 +88,7 @@ export default async function TemplateDetailPage({ params }: TemplateDetailPageP
           <div className="mt-6 sm:mt-8">
             <SectionHeading
               as="h1"
-              eyebrow={STYLE_LABELS[template.style_category] ?? 'Mẫu thiệp cưới'}
+              eyebrow="Chi tiết thiết kế"
               title={template.name}
               description={template.description ?? undefined}
             />

@@ -21,15 +21,8 @@ import {
   type TemplateEngagementMetrics,
 } from '@/config/template-metrics';
 import { useClipboardCopy } from '@/hooks/useClipboardCopy';
-import type { TemplateStyleCategory, TemplateSummary } from '@/types/template.types';
+import type { TemplateSummary } from '@/types/template.types';
 import { resolveTemplateAssetPublicUrl } from '@/utils/storage-url';
-
-const STYLE_LABELS: Record<TemplateStyleCategory, string> = {
-  modern: 'Hiện đại',
-  traditional: 'Truyền thống',
-  chibi: 'Chibi',
-  minimalist: 'Hiện đại - Tối giản',
-};
 
 const FEATURE_ITEMS = [
   'Phong bì mở thiệp kèm nhạc nền',
@@ -89,7 +82,6 @@ export function TemplateLivePreview({
 
   const liveDemoUrl = `/${sampleWeddingSlug}?${queryParams.toString()}`;
   const iframeDemoUrl = `${liveDemoUrl}&embed=1`;
-  const primaryColor = template.default_config.primary_color ?? '#8C3B4A';
   const templateCode = getTemplateDisplayCode(template.slug, template.sort_order);
   const previewThumbUrl =
     resolveTemplateAssetPublicUrl(template.thumbnail_url) || template.thumbnail_url;
@@ -332,14 +324,6 @@ export function TemplateLivePreview({
       <div className="space-y-6 lg:col-span-5">
         <Card variant="surface" className="rounded-3xl p-5 sm:p-7">
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="h-2.5 w-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: primaryColor }}
-            />
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-site-accent-text">
-              {STYLE_LABELS[template.style_category]}
-            </span>
             <Badge variant="neutral">Mã mẫu {templateCode}</Badge>
           </div>
 

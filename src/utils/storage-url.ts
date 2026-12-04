@@ -43,10 +43,26 @@ export function resolveTemplateAssetPublicUrl(rawPathOrUrl: string | null | unde
 }
 
 /**
- * Kiểm tra đường dẫn ảnh có phải ảnh cưới thật của cặp đôi hay chỉ là ảnh minh họa vector (.svg) mặc định.
+ * Kiểm tra đường dẫn ảnh có phải ảnh mẫu mặc định dựng sẵn của hệ thống xem thử hay không.
+ */
+export function isSampleDemoWeddingPhoto(url?: string | null): boolean {
+  const trimmed = url?.trim().toLowerCase() ?? '';
+  return trimmed.startsWith('/assets/weddings/phuong-huan/');
+}
+
+/**
+ * Kiểm tra đường dẫn ảnh có phải ảnh cưới thật của cặp đôi hay chỉ là ảnh minh họa vector (.svg) / ảnh mẫu mặc định.
  */
 export function isCustomCouplePhotoUrl(url?: string | null): url is string {
-  return Boolean(url && url.trim().length > 0 && !url.trim().toLowerCase().endsWith('.svg'));
+  const trimmed = url?.trim() ?? '';
+  if (!trimmed) {
+    return false;
+  }
+  const lower = trimmed.toLowerCase();
+  if (lower.endsWith('.svg') || isSampleDemoWeddingPhoto(trimmed)) {
+    return false;
+  }
+  return true;
 }
 
 /**
@@ -60,7 +76,7 @@ export function resolveCuratedHeroPhoto(
 }
 
 /**
- * Lấy danh sách ảnh album thật của cặp đôi; nếu là bộ dữ liệu xem thử (.svg) hoặc trống thì giữ bộ ảnh chuẩn của mẫu.
+ * Lấy danh sách ảnh album thật của cặp đôi; nếu là bộ dữ liệu xem thử (.svg / ảnh mẫu) hoặc trống thì giữ bộ ảnh chuẩn của mẫu.
  */
 export function resolveCuratedAlbumPhotos(
   coverImageUrl: string | null | undefined,
@@ -75,8 +91,7 @@ export function resolveCuratedAlbumPhotos(
   >,
   fallbackAlbum: string[],
 ): string[] {
-  const trimmedCover = coverImageUrl?.trim() ?? '';
-  if (trimmedCover.toLowerCase().endsWith('.svg')) {
+  if (!isCustomCouplePhotoUrl(coverImageUrl)) {
     return fallbackAlbum;
   }
   const urls = rawAlbum
@@ -87,9 +102,33 @@ export function resolveCuratedAlbumPhotos(
     )
     .map((u) => u.trim())
     .filter((u) => u.length > 0);
-  if (urls.some((u) => u.toLowerCase().endsWith('.svg'))) {
+  if (urls.some((u) => !isCustomCouplePhotoUrl(u))) {
     return fallbackAlbum;
   }
-  const realUrls = urls.filter((url) => isCustomCouplePhotoUrl(url));
-  return realUrls.length > 0 ? realUrls : fallbackAlbum;
+  return urls.length > 0 ? urls : fallbackAlbum;
+}
+
+/**
+ * Trả về danh sách AlbumPhoto đầy đủ metadata cho Gallery 3D / Lightbox:
+ * ưu tiên album thật của khách hàng, ngược lại dùng album chuẩn của đúng mẫu đang hiển thị.
+ */
+export function resolveCuratedAlbumRecords<
+  T extends {
+    url?: string | null;
+    full_url?: string | null;
+    thumb_url?: string | null;
+    photo_url?: string | null;
+  },
+>(
+  coverImageUrl: string | null | undefined,
+  rawAlbum: ReadonlyArray<T>,
+  fallbackAlbum: T[],
+): T[] {
+  if (!isCustomCouplePhotoUrl(coverImageUrl)) {
+    return fallbackAlbum;
+  }
+  const customOnly = rawAlbum.filter((item) =>
+    isCustomCouplePhotoUrl(item?.full_url || item?.photo_url || item?.url || item?.thumb_url),
+  );
+  return customOnly.length > 0 ? customOnly : fallbackAlbum;
 }

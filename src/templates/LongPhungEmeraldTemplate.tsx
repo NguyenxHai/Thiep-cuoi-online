@@ -21,6 +21,8 @@ import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service
 import type { AlbumPhoto, TimelineItem, WeddingEventDetail } from '@/types/wedding.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { buildCuratedAlbumObjects } from '@/utils/photo-sets';
+import { resolveCuratedAlbumRecords } from '@/utils/storage-url';
 
 interface LongPhungEmeraldTemplateProps {
   payload: RenderedWeddingPayload;
@@ -232,42 +234,11 @@ export function LongPhungEmeraldTemplate({
         const receptionTime = formatHourMinute(receptionEvent.time_range);
         const coupleTitle = `${wedding.groom_info.short_name} & ${wedding.bride_info.short_name}`;
 
-        const realAlbumPhotos = sorted_album.filter((item) => {
-          const src = item.full_url || item.url || item.thumb_url || '';
-          return Boolean(src) && !src.endsWith('.svg');
-        });
-
-        const fallbackPortraits: AlbumPhoto[] = [
-          {
-            order: 1,
-            thumb_url: '/assets/weddings/phuong-huan/bride.jpg',
-            full_url: '/assets/weddings/phuong-huan/bride.jpg',
-            caption: wedding.bride_info.full_name,
-          },
-          {
-            order: 2,
-            thumb_url: '/assets/weddings/phuong-huan/groom.jpg',
-            full_url: '/assets/weddings/phuong-huan/groom.jpg',
-            caption: wedding.groom_info.full_name,
-          },
-          {
-            order: 3,
-            thumb_url: '/assets/weddings/phuong-huan/bride-thumb.jpg',
-            full_url: '/assets/weddings/phuong-huan/bride.jpg',
-            caption: 'Khoảnh khắc hạnh phúc',
-          },
-          {
-            order: 4,
-            thumb_url: '/assets/weddings/phuong-huan/groom-thumb.jpg',
-            full_url: '/assets/weddings/phuong-huan/groom.jpg',
-            caption: 'Lời hứa trăm năm',
-          },
-        ];
-
-        const albumPhotos: AlbumPhoto[] =
-          realAlbumPhotos.length >= 3
-            ? realAlbumPhotos
-            : [...realAlbumPhotos, ...fallbackPortraits];
+        const albumPhotos: AlbumPhoto[] = resolveCuratedAlbumRecords(
+          wedding.cover_image_url,
+          sorted_album,
+          buildCuratedAlbumObjects('garden', { includeSoloPortraits: true }),
+        );
 
         const dresscodeSwatches =
           wedding.custom_config.dresscode?.colors &&

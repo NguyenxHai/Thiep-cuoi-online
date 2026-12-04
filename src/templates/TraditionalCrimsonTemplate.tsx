@@ -16,6 +16,8 @@ import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationSh
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
+import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface TemplateProps {
   payload: RenderedWeddingPayload;
@@ -34,6 +36,14 @@ export function TraditionalCrimsonTemplate({
   preferredSide = null,
 }: TemplateProps) {
   const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
+  const heroPhotoUrl = resolveCuratedHeroPhoto(wedding.cover_image_url, PHOTO_SETS.crimson.landscapes[0]!);
+  const groomPortrait = resolveCuratedHeroPhoto(wedding.groom_info.avatar_url, PHOTO_SETS.crimson.groom);
+  const bridePortrait = resolveCuratedHeroPhoto(wedding.bride_info.avatar_url, PHOTO_SETS.crimson.bride);
+  const curatedAlbum = resolveCuratedAlbumRecords(
+    wedding.cover_image_url,
+    sorted_album,
+    buildCuratedAlbumObjects('crimson', { includeSoloPortraits: true }),
+  );
 
   return (
     <WeddingInvitationShell
@@ -49,7 +59,7 @@ export function TraditionalCrimsonTemplate({
           { id: 'hai-ho', label: 'Thông tin hai họ' },
           { id: 'dia-diem', label: 'Địa điểm & Bản đồ' },
           ...(sections.timeline ? [{ id: 'lich-cuoi', label: 'Lịch cưới & Trang phục' }] : []),
-          ...(sections.album && sorted_album.length > 0
+          ...(sections.album && curatedAlbum.length > 0
             ? [{ id: 'album-anh', label: 'Album ảnh cưới' }]
             : []),
           ...(sections.rsvp || (sections.bank_qr && wedding.bank_info.length > 0)
@@ -121,28 +131,26 @@ export function TraditionalCrimsonTemplate({
                       </div>
                     </ScrollReveal>
 
-                    {wedding.cover_image_url && (
-                      <ScrollReveal
-                        ready={isIntroReady}
-                        requireScroll={false}
-                        delayMs={320}
-                        variant="scale-pop"
-                      >
-                        <div className="mx-auto mt-7 max-w-xl border-2 border-[#D4AF37]/70 bg-white p-1.5">
-                          <div className="aspect-[16/10] w-full overflow-hidden bg-[#F3E5D5]/55">
-                            <img
-                              src={wedding.cover_image_url}
-                              alt="Ảnh cưới truyền thống"
-                              width={1200}
-                              height={750}
-                              fetchPriority="high"
-                              decoding="async"
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
+                    <ScrollReveal
+                      ready={isIntroReady}
+                      requireScroll={false}
+                      delayMs={320}
+                      variant="scale-pop"
+                    >
+                      <div className="mx-auto mt-7 max-w-xl border-2 border-[#D4AF37]/70 bg-white p-1.5">
+                        <div className="aspect-[16/10] w-full overflow-hidden bg-[#F3E5D5]/55">
+                          <img
+                            src={heroPhotoUrl}
+                            alt="Ảnh cưới truyền thống"
+                            width={1200}
+                            height={750}
+                            fetchPriority="high"
+                            decoding="async"
+                            className="h-full w-full object-cover object-top"
+                          />
                         </div>
-                      </ScrollReveal>
-                    )}
+                      </div>
+                    </ScrollReveal>
                   </div>
                 </div>
               </header>
@@ -199,15 +207,17 @@ export function TraditionalCrimsonTemplate({
                       title: 'Nhà Trai',
                       roleLabel: 'Chú rể',
                       profile: wedding.groom_info,
+                      portraitUrl: groomPortrait,
                       slideVariant: 'slide-left' as const,
                     },
                     {
                       title: 'Nhà Gái',
                       roleLabel: 'Cô dâu',
                       profile: wedding.bride_info,
+                      portraitUrl: bridePortrait,
                       slideVariant: 'slide-right' as const,
                     },
-                  ].map(({ title, roleLabel, profile, slideVariant }) => (
+                  ].map(({ title, roleLabel, profile, portraitUrl, slideVariant }) => (
                     <div
                       key={title}
                       className="border-2 border-[#D4AF37]/70 bg-[#FFFDF8] p-6 text-center"
@@ -229,21 +239,19 @@ export function TraditionalCrimsonTemplate({
 
                       <div className="my-5 border-t border-[#D4AF37]/40" />
 
-                      {profile.avatar_url && (
-                        <ScrollReveal ready={isOpened} variant="scale-pop">
-                          <div className="mx-auto h-44 w-36 overflow-hidden border-2 border-[#D4AF37] bg-[#F3E5D5]/55 p-1">
-                            <img
-                              src={profile.avatar_url}
-                              alt={profile.full_name}
-                              width={144}
-                              height={176}
-                              loading="lazy"
-                              decoding="async"
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                        </ScrollReveal>
-                      )}
+                      <ScrollReveal ready={isOpened} variant="scale-pop">
+                        <div className="mx-auto h-44 w-36 overflow-hidden border-2 border-[#D4AF37] bg-[#F3E5D5]/55 p-1">
+                          <img
+                            src={portraitUrl}
+                            alt={profile.full_name}
+                            width={144}
+                            height={176}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover object-top"
+                          />
+                        </div>
+                      </ScrollReveal>
 
                       <ScrollReveal ready={isOpened} variant="text-reveal" delayMs={80}>
                         <p className="mt-4 text-xs uppercase tracking-[0.22em] text-[#9E1B24]">
@@ -299,7 +307,7 @@ export function TraditionalCrimsonTemplate({
               {sections.album && (
                 <div id="album-anh" className="scroll-mt-6 bg-[#FDF4E7]">
                   <AlbumLightboxGallery
-                    photos={sorted_album}
+                    photos={curatedAlbum}
                     theme={theme}
                     styleCategory={template.style_category}
                     revealOnScroll

@@ -24,6 +24,8 @@ import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service
 import type { TimelineItem, WeddingEventDetail } from '@/types/wedding.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { PHOTO_SETS } from '@/utils/photo-sets';
+import { resolveCuratedAlbumPhotos } from '@/utils/storage-url';
 
 interface LoveLetterTemplateProps {
   payload: RenderedWeddingPayload;
@@ -52,10 +54,7 @@ const WEEKDAY_VN = [
   'Thứ Bảy',
 ];
 
-const EDITORIAL_DEFAULT_PHOTOS = [
-  '/assets/weddings/phuong-huan/bride.jpg',
-  '/assets/weddings/phuong-huan/groom.jpg',
-];
+const EDITORIAL_DEFAULT_PHOTOS = [...PHOTO_SETS.drape.portraits];
 
 const DEFAULT_TIMELINE: TimelineItem[] = [
   { time: '10:30', title: 'Đến với cuộc hẹn lãng mạn' },
@@ -180,22 +179,13 @@ export function LoveLetterTemplate({
     return () => window.clearInterval(timer);
   }, [showFloatingWishes, wishes.length]);
 
-  const primaryAlbumUrls = useMemo(() => {
-    const customRealPhotos = sorted_album
-      .map((item) => item?.full_url || item?.url || item?.thumb_url || '')
-      .filter((url) => Boolean(url) && !url.endsWith('.svg'));
-
-    const combined = [...customRealPhotos];
-    for (const fallbackUrl of EDITORIAL_DEFAULT_PHOTOS) {
-      if (!combined.includes(fallbackUrl)) {
-        combined.push(fallbackUrl);
-      }
-    }
-    return combined.length > 0 ? combined : EDITORIAL_DEFAULT_PHOTOS;
-  }, [sorted_album]);
+  const primaryAlbumUrls = useMemo(
+    () => resolveCuratedAlbumPhotos(wedding.cover_image_url, sorted_album, EDITORIAL_DEFAULT_PHOTOS),
+    [sorted_album, wedding.cover_image_url],
+  );
 
   const photoUrlAt = (idx: number) => {
-    return primaryAlbumUrls[idx % primaryAlbumUrls.length] ?? '/assets/weddings/phuong-huan/bride.jpg';
+    return primaryAlbumUrls[idx % primaryAlbumUrls.length] ?? PHOTO_SETS.drape.hero;
   };
 
   const triggerHeartBurst = () => {
