@@ -14,6 +14,7 @@ import {
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
+import { GreenLoveOliveCover } from '@/components/wedding/SignatureBatch4Covers';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import { useCountdownTimer } from '@/hooks/useCountdownTimer';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
@@ -116,6 +117,11 @@ export function GreenLoveTemplate({
     { id: 'xac-nhan-tham-du', label: 'Lời chúc' },
   ];
 
+  const heroCoverPhoto = resolveCuratedHeroPhoto(
+    wedding.cover_image_url,
+    '/templates/green-love/images/hero_cover.webp',
+  );
+
   return (
     <WeddingInvitationShell
       payload={payload}
@@ -123,6 +129,18 @@ export function GreenLoveTemplate({
       guestName={guestName}
       preferredSide={preferredSide}
       disableDefaultAmbient
+      customEnvelope={({ isOpened, onOpen, primaryEvent, resolvedGuestName }) => (
+        <GreenLoveOliveCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          groomName={groomShortName}
+          brideName={brideShortName}
+          guestName={resolvedGuestName}
+          solarDate={primaryEvent.solar_date}
+          lunarDate={primaryEvent.lunar_date}
+          coverPhotoUrl={heroCoverPhoto}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuestName = resolvedGuestName || guestName || 'Quý Khách';

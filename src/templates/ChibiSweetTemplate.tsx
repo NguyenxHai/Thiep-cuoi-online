@@ -7,6 +7,7 @@ import { CountdownTimer } from '@/components/wedding/CountdownTimer';
 import { EventsAndMapSection } from '@/components/wedding/EventsAndMapSection';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
+import { ChibiSweetMemoryPostcardCover } from '@/components/wedding/SignatureBatch4Covers';
 import { TimelineAndDresscode } from '@/components/wedding/TimelineAndDresscode';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
@@ -39,12 +40,29 @@ export function ChibiSweetTemplate({
     buildCuratedAlbumObjects('garden', { includeSoloPortraits: true }),
   );
 
+  const heroCoverPhoto = resolveCuratedHeroPhoto(
+    wedding.cover_image_url,
+    template.thumbnail_url || PHOTO_SETS.garden.hero,
+  );
+
   return (
     <WeddingInvitationShell
       payload={payload}
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
+      customEnvelope={({ isOpened, onOpen, primaryEvent, resolvedGuestName }) => (
+        <ChibiSweetMemoryPostcardCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          groomName={wedding.groom_info.short_name}
+          brideName={wedding.bride_info.short_name}
+          guestName={resolvedGuestName}
+          solarDate={primaryEvent.solar_date}
+          lunarDate={primaryEvent.lunar_date}
+          coverPhotoUrl={heroCoverPhoto}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => (
         <div>

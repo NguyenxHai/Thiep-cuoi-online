@@ -7,6 +7,7 @@ import {
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import { JmiiPeonyPeelCurtain } from '@/components/wedding/jmii/JmiiInteractiveCovers';
+import { RoyalIvoryArchCover } from '@/components/wedding/jmii/JmiiSignatureCovers';
 import {
   JmiiCountdownRow,
   JmiiDressCodeSwatches,
@@ -96,8 +97,19 @@ export function RoyalIvoryTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
       disableDefaultAmbient
+      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
+        <RoyalIvoryArchCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          guestName={resolvedGuestName}
+          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
+          groomShort={groomShort}
+          brideShort={brideShort}
+          initials={initials}
+          heroPhoto={heroPhoto}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';

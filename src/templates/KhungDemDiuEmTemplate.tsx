@@ -12,10 +12,12 @@ import { EventsAndMapSection } from '@/components/wedding/EventsAndMapSection';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import { NightSkyParticleCanvas } from '@/components/wedding/NightSkyParticleCanvas';
 import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
+import { KhungDemDiuEmNightCover } from '@/components/wedding/SignatureBatch3Covers';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface KhungDemDiuEmTemplateProps {
   payload: RenderedWeddingPayload;
@@ -113,6 +115,10 @@ export function KhungDemDiuEmTemplate({
   const brideShortName = wedding.bride_info.short_name;
   const groomFullName = wedding.groom_info.full_name;
   const brideFullName = wedding.bride_info.full_name;
+  const heroCoverPhoto = resolveCuratedHeroPhoto(
+    wedding.cover_image_url,
+    '/templates/khung-dem-diu-em/images/Zmpub2NqZERIel8xNzg5MjQ0MDY0XzF1eA.png',
+  );
 
   return (
     <WeddingInvitationShell
@@ -121,6 +127,18 @@ export function KhungDemDiuEmTemplate({
       guestName={guestName}
       preferredSide={preferredSide}
       disableDefaultAmbient
+      customEnvelope={({ isOpened, onOpen, primaryEvent, resolvedGuestName }) => (
+        <KhungDemDiuEmNightCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          groomName={groomShortName}
+          brideName={brideShortName}
+          guestName={resolvedGuestName}
+          solarDate={primaryEvent.solar_date}
+          lunarDate={primaryEvent.lunar_date}
+          coverPhotoUrl={heroCoverPhoto}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const weddingContent = (

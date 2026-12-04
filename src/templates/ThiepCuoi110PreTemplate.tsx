@@ -19,12 +19,14 @@ import {
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
+import { ThiepCuoi110StarryCover } from '@/components/wedding/SignatureBatch4Covers';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import { useCountdownTimer } from '@/hooks/useCountdownTimer';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { WeddingEventDetail } from '@/types/wedding.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { resolveCuratedHeroPhoto } from '@/utils/storage-url';
 
 interface ThiepCuoi110PreTemplateProps {
   payload: RenderedWeddingPayload;
@@ -123,6 +125,11 @@ export function ThiepCuoi110PreTemplate({
     { id: 'xac-nhan-tham-du', label: 'Lời chúc' },
   ];
 
+  const heroCoverPhoto = resolveCuratedHeroPhoto(
+    wedding.cover_image_url,
+    '/templates/thiep-cuoi-110-pre/images/couple_smile.webp',
+  );
+
   return (
     <WeddingInvitationShell
       payload={payload}
@@ -130,6 +137,18 @@ export function ThiepCuoi110PreTemplate({
       guestName={guestName}
       preferredSide={preferredSide}
       disableDefaultAmbient
+      customEnvelope={({ isOpened, onOpen, primaryEvent, resolvedGuestName }) => (
+        <ThiepCuoi110StarryCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          groomName={groomShortName}
+          brideName={brideShortName}
+          guestName={resolvedGuestName}
+          solarDate={primaryEvent.solar_date}
+          lunarDate={primaryEvent.lunar_date}
+          coverPhotoUrl={heroCoverPhoto}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuestName = resolvedGuestName || guestName || 'Quý Khách';

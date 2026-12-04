@@ -6,6 +6,7 @@ import {
   type QuickTocSectionItem,
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
+import { JmiiLotusCraneCover } from '@/components/wedding/jmii/JmiiSignatureCovers';
 import {
   JmiiCountdownRow,
   JmiiEditorialCollage,
@@ -107,8 +108,26 @@ export function JmiiLotusCraneBase({
       payload={payload}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
       disableDefaultAmbient
+      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
+        <JmiiLotusCraneCover
+          variant={config.variant}
+          isOpen={isOpened}
+          onOpen={onOpen}
+          guestName={resolvedGuestName}
+          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
+          groomShort={groomShort}
+          brideShort={brideShort}
+          primaryColor={config.primaryColor}
+          bgColor={config.bgColor}
+          bgTextureUrl={config.bgTextureUrl}
+          insertCardBgUrl={config.insertCardBgUrl}
+          mainFlowerSrc={config.mainFlowerSrc}
+          secondaryFlowerSrc={config.secondaryFlowerSrc}
+          butterflyCssFilter={config.butterflyCssFilter}
+          cloudCssFilter={config.cloudCssFilter}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';

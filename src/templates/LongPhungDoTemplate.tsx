@@ -12,6 +12,7 @@ import {
 import { EventsAndMapSection } from '@/components/wedding/EventsAndMapSection';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
+import { LongPhungDoGateCover } from '@/components/wedding/SignatureBatch2Covers';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
@@ -129,6 +130,17 @@ export function LongPhungDoTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
+      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
+        <LongPhungDoGateCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          groomName={groomShortName}
+          brideName={brideShortName}
+          guestName={resolvedGuestName}
+          solarDate={primaryEvent.solar_date}
+          lunarDate={primaryEvent.lunar_date}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const weddingContent = (

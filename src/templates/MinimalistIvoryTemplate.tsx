@@ -7,6 +7,7 @@ import { CountdownTimer } from '@/components/wedding/CountdownTimer';
 import { EventsAndMapSection } from '@/components/wedding/EventsAndMapSection';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
+import { MinimalistIvorySilkCover } from '@/components/wedding/SignatureBatch4Covers';
 import { TimelineAndDresscode } from '@/components/wedding/TimelineAndDresscode';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
@@ -46,6 +47,18 @@ export function MinimalistIvoryTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
+      customEnvelope={({ isOpened, onOpen, primaryEvent, resolvedGuestName }) => (
+        <MinimalistIvorySilkCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          groomName={wedding.groom_info.short_name}
+          brideName={wedding.bride_info.short_name}
+          guestName={resolvedGuestName}
+          solarDate={primaryEvent.solar_date}
+          lunarDate={primaryEvent.lunar_date}
+          coverPhotoUrl={heroPhotoUrl}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => (
         <div>

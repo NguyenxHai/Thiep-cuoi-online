@@ -12,6 +12,7 @@ import {
 import { EventsAndMapSection } from '@/components/wedding/EventsAndMapSection';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
+import { ToDuyenXanhLilyCover } from '@/components/wedding/SignatureBatch3Covers';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
@@ -102,6 +103,19 @@ export function ToDuyenXanhTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
+      customEnvelope={({ isOpened, onOpen, primaryEvent, resolvedGuestName }) => (
+        <ToDuyenXanhLilyCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          groomName={groomShortName}
+          brideName={brideShortName}
+          guestName={resolvedGuestName}
+          solarDate={primaryEvent.solar_date}
+          lunarDate={primaryEvent.lunar_date}
+          photoUrl1={heroImage1}
+          photoUrl2={heroImage2}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const weddingContent = (

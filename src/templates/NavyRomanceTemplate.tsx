@@ -6,6 +6,7 @@ import {
   type QuickTocSectionItem,
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
+import { NavyRomanceRibbonCover } from '@/components/wedding/jmii/JmiiSignatureCovers';
 import {
   JmiiCountdownRow,
   JmiiDressCodeSwatches,
@@ -96,8 +97,19 @@ export function NavyRomanceTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
       disableDefaultAmbient
+      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
+        <NavyRomanceRibbonCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          guestName={resolvedGuestName}
+          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
+          groomShort={groomShort}
+          brideShort={brideShort}
+          envPhotoA={envPhotoA}
+          envPhotoB={envPhotoB}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';

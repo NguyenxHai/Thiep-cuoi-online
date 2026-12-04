@@ -18,6 +18,7 @@ import {
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import { RsvpWishSection } from '@/components/wedding/RsvpWishSection';
+import { MinimalismBrownBranchCover } from '@/components/wedding/SignatureBatch4Covers';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
 import { useCountdownTimer } from '@/hooks/useCountdownTimer';
 import { useWeddingCalendar } from '@/hooks/useWeddingCalendar';
@@ -242,6 +243,7 @@ export function MinimalismBrownTemplate({
   preferredSide = null,
 }: MinimalismBrownTemplateProps) {
   const { wedding, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
+  const coverHeroPhoto = resolveCuratedHeroPhoto(wedding.cover_image_url, PHOTO_SETS.garden.hero);
 
   return (
     <WeddingInvitationShell
@@ -249,6 +251,18 @@ export function MinimalismBrownTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
+      customEnvelope={({ isOpened, onOpen, primaryEvent, resolvedGuestName }) => (
+        <MinimalismBrownBranchCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          groomName={wedding.groom_info.short_name}
+          brideName={wedding.bride_info.short_name}
+          guestName={resolvedGuestName}
+          solarDate={primaryEvent.solar_date}
+          lunarDate={primaryEvent.lunar_date}
+          coverPhotoUrl={coverHeroPhoto}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const ceremonyEvent = wedding.groom_event;

@@ -6,6 +6,7 @@ import {
   type QuickTocSectionItem,
 } from '@/components/wedding/DesktopSplitInvitationLayout';
 import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationShell';
+import { VelvetRomanceCurtainCover } from '@/components/wedding/jmii/JmiiSignatureCovers';
 import {
   JmiiCountdownRow,
   JmiiDressCodeSwatches,
@@ -16,6 +17,7 @@ import {
   JmiiTimelineList,
 } from '@/components/wedding/jmii/JmiiSharedSections';
 import {
+  formatJmiiDateDots,
   formatJmiiDatePipes,
   formatJmiiTimeLabel,
   getCoupleInitials,
@@ -103,8 +105,18 @@ export function VelvetRomanceTemplate({
       musicConfig={payload.music_config}
       guestName={guestName}
       preferredSide={preferredSide}
-      showEnvelope={false}
       disableDefaultAmbient
+      customEnvelope={({ primaryEvent, resolvedGuestName, isOpened, onOpen }) => (
+        <VelvetRomanceCurtainCover
+          isOpen={isOpened}
+          onOpen={onOpen}
+          guestName={resolvedGuestName}
+          formattedDate={formatJmiiDateDots(primaryEvent.solar_date)}
+          groomShort={groomShort}
+          brideShort={brideShort}
+          initials={initials}
+        />
+      )}
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';
