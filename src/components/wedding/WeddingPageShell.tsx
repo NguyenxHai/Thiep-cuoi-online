@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
@@ -18,6 +17,7 @@ import {
   resolveGuestSideFromQuery,
   sanitizeMetaAttributeText,
 } from '@/utils/guest-personalization';
+import { resolvePublicSiteOrigin, toAbsoluteUrl } from '@/utils/site-origin';
 
 export interface WeddingRouteSearchParams {
   name?: string | string[];
@@ -30,38 +30,6 @@ export interface WeddingRouteSearchParams {
 export interface WeddingRouteProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<WeddingRouteSearchParams>;
-}
-
-async function resolvePublicSiteOrigin(): Promise<string> {
-  const configured = process.env.APP_BASE_URL?.trim().replace(/\/+$/, '');
-  if (configured && !configured.includes('localhost') && !configured.includes('127.0.0.1')) {
-    return configured;
-  }
-
-  try {
-    const reqHeaders = await headers();
-    const forwardedHost = reqHeaders.get('x-forwarded-host')?.split(',')[0]?.trim();
-    const host = forwardedHost || reqHeaders.get('host')?.trim();
-    if (host) {
-      const forwardedProto = reqHeaders.get('x-forwarded-proto')?.split(',')[0]?.trim();
-      const proto =
-        forwardedProto ||
-        (host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https');
-      return `${proto}://${host}`;
-    }
-  } catch {
-    // Dự phòng khi không có ngữ cảnh yêu cầu HTTP
-  }
-
-  return configured || 'http://localhost:3000';
-}
-
-function toAbsoluteUrl(origin: string, urlOrPath: string): string {
-  if (/^https?:\/\/.+/i.test(urlOrPath)) {
-    return urlOrPath;
-  }
-  const normalizedPath = urlOrPath.startsWith('/') ? urlOrPath : `/${urlOrPath}`;
-  return `${origin}${normalizedPath}`;
 }
 
 function buildCompactOgTitle(coupleLabel: string, guestName: string, isPersonalized: boolean): string {
@@ -170,12 +138,15 @@ export async function buildWeddingPageMetadata(options: {
     if (isPersonalized) {
       ogParams.set('name', safeGuestName);
     }
+    if (preferredSide) {
+      ogParams.set('side', preferredSide === 'bride' ? 'gai' : 'trai');
+    }
     if (templateOverride) {
       ogParams.set('template', templateOverride);
     }
     ogParams.set('v', versionStamp);
     resolvedOgImageUrl = toAbsoluteUrl(origin, `/api/og?${ogParams.toString()}`);
-    resolvedOgMimeType = 'image/png';
+    resolvedOgMimeType = 'image/jpeg';
   } else {
     resolvedOgImageUrl = toAbsoluteUrl(origin, `/assets/og-default.png?v=${versionStamp}`);
     resolvedOgMimeType = 'image/png';

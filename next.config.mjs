@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  serverExternalPackages: ['isomorphic-dompurify', 'jsdom'],
+  serverExternalPackages: ['isomorphic-dompurify', 'jsdom', 'sharp'],
   images: {
     unoptimized: true,
   },

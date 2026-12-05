@@ -3,14 +3,62 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
-import { loadRenderedWedding } from '@/services/wedding-data-loader';
+import { resolveAllowedBasicSide } from '@/config/pricing-packages';
+import { SITE_CONTACT_INFO } from '@/config/site-contact';
+import {
+  loadRenderedWedding,
+  loadTemplateSummaryBySlug,
+} from '@/services/wedding-data-loader';
+import type { TemplateStyleCategory, TemplateSummary } from '@/types/template.types';
 import type { PublicWeddingRecord } from '@/types/wedding.types';
-import { resolveGuestNameFromQuery } from '@/utils/guest-personalization';
+import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
+import {
+  resolveGuestNameFromQuery,
+  resolveGuestSideFromQuery,
+  sanitizeMetaAttributeText,
+} from '@/utils/guest-personalization';
+import {
+  isCustomCouplePhotoUrl,
+  resolveTemplateAssetPublicUrl,
+} from '@/utils/storage-url';
 
 export const runtime = 'nodejs';
 
 const MAX_OG_IMAGE_BYTES = 295 * 1024;
-const MAX_SOURCE_IMAGE_BYTES = 1800 * 1024;
+const MAX_SOURCE_IMAGE_BYTES = 6 * 1024 * 1024;
+const ALLOWED_MIME_MAP: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.heic': 'image/heic',
+};
+
+const STYLE_CATEGORY_LABELS: Record<TemplateStyleCategory, string> = {
+  modern: 'Hiện đại sang trọng',
+  traditional: 'Truyền thống Việt Nam',
+  minimalist: 'Tối giản tinh tế',
+  chibi: 'Trẻ trung ngọt ngào',
+};
+
+function getHexLuminance(hexColor: string): number | null {
+  const clean = hexColor.trim().replace(/^#/, '');
+  const fullHex =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => `${c}${c}`)
+          .join('')
+      : clean;
+  if (!/^[0-9a-f]{6}$/i.test(fullHex)) {
+    return null;
+  }
+  const r = Number.parseInt(fullHex.slice(0, 2), 16) / 255;
+  const g = Number.parseInt(fullHex.slice(2, 4), 16) / 255;
+  const b = Number.parseInt(fullHex.slice(4, 6), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
 
 type OgFontOption = {
   name: string;
@@ -19,7 +67,23 @@ type OgFontOption = {
   style: 'normal';
 };
 
+type SharpConstructor = typeof import('sharp').default;
+
 let cachedOgFonts: OgFontOption[] | null = null;
+let cachedSharp: SharpConstructor | null | undefined;
+
+async function getSharp(): Promise<SharpConstructor | null> {
+  if (cachedSharp !== undefined) {
+    return cachedSharp;
+  }
+  try {
+    const mod = await import('sharp');
+    cachedSharp = (mod.default ?? mod) as unknown as SharpConstructor;
+  } catch {
+    cachedSharp = null;
+  }
+  return cachedSharp;
+}
 
 function loadOgFonts(): OgFontOption[] {
   if (cachedOgFonts) {
@@ -88,122 +152,83 @@ function loadOgFonts(): OgFontOption[] {
   return cachedOgFonts;
 }
 
-function getSupportedRasterMime(urlOrExt: string): 'image/jpeg' | 'image/png' | null {
-  const lower = urlOrExt.toLowerCase().split('?')[0] ?? '';
-  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) {
-    return 'image/jpeg';
+function getRasterMimeFromPath(urlOrExt: string): string | null {
+  const clean = (urlOrExt.toLowerCase().split('?')[0] ?? '').split('#')[0] ?? '';
+  const ext = path.extname(clean);
+  if (!ext || ext === '.svg') {
+    return null;
   }
-  if (lower.endsWith('.png')) {
-    return 'image/png';
-  }
-  return null;
+  return ALLOWED_MIME_MAP[ext] ?? null;
 }
 
-async function readLocalPublicFileAsDataUrl(relativeUrl: string): Promise<string | null> {
+function resolveLocalPublicDiskPath(relativeUrl: string): string | null {
   const publicRoot = path.resolve(process.cwd(), 'public');
-  let diskPath: string | null = null;
-
   if (relativeUrl.startsWith('/api/media/local/')) {
     const subPath = relativeUrl.replace('/api/media/local/', '').split('?')[0] ?? '';
     const segments = subPath.split('/').filter((s) => s && s !== '.' && s !== '..');
     const uploadsRoot = path.resolve(publicRoot, 'uploads');
     const resolved = path.resolve(uploadsRoot, ...segments);
-    if (resolved.startsWith(`${uploadsRoot}${path.sep}`)) {
-      diskPath = resolved;
-    }
-  } else if (relativeUrl.startsWith('/')) {
-    const cleanPath = relativeUrl.slice(1).split('?')[0] ?? '';
+    return resolved.startsWith(`${uploadsRoot}${path.sep}`) ? resolved : null;
+  }
+
+  if (relativeUrl.startsWith('/') && !relativeUrl.startsWith('//')) {
+    const cleanPath = decodeURIComponent(relativeUrl.slice(1).split('?')[0] ?? '');
     const resolved = path.resolve(publicRoot, cleanPath);
-    if (resolved.startsWith(`${publicRoot}${path.sep}`)) {
-      diskPath = resolved;
-    }
+    return resolved.startsWith(`${publicRoot}${path.sep}`) ? resolved : null;
   }
 
-  if (!diskPath) {
-    return null;
-  }
-
-  const mime = getSupportedRasterMime(diskPath);
-  if (!mime) {
-    return null;
-  }
-
-  try {
-    const fileStat = await fsp.stat(diskPath);
-    if (!fileStat.isFile() || fileStat.size > MAX_SOURCE_IMAGE_BYTES) {
-      return null;
-    }
-    const buffer = await fsp.readFile(diskPath);
-    return `data:${mime};base64,${buffer.toString('base64')}`;
-  } catch {
-    return null;
-  }
+  return null;
 }
 
-async function resolveCoverImageDataUrl(wedding?: PublicWeddingRecord): Promise<string | null> {
-  if (!wedding) {
-    return null;
-  }
-
-  const candidates: string[] = [];
-  if (wedding.og_image_url) {
-    candidates.push(wedding.og_image_url);
-  }
-  if (wedding.cover_image_url) {
-    const matchingAlbumItem = (wedding.album_urls ?? []).find(
-      (item) =>
-        item.full_url === wedding.cover_image_url ||
-        item.url === wedding.cover_image_url ||
-        item.thumb_url === wedding.cover_image_url,
-    );
-    if (matchingAlbumItem?.thumb_url) {
-      candidates.push(matchingAlbumItem.thumb_url);
+async function readRawImageBuffer(candidateUrl: string): Promise<{ buffer: Buffer; mime: string | null } | null> {
+  if (candidateUrl.startsWith('/')) {
+    const diskPath = resolveLocalPublicDiskPath(candidateUrl);
+    if (!diskPath) {
+      return null;
     }
-    candidates.push(wedding.cover_image_url);
-  }
-
-  for (const item of wedding.album_urls ?? []) {
-    if (item.thumb_url) {
-      candidates.push(item.thumb_url);
+    const mime = getRasterMimeFromPath(diskPath);
+    if (!mime) {
+      return null;
     }
-  }
-
-  for (const candidate of candidates) {
-    if (!candidate) {
-      continue;
-    }
-
-    if (candidate.startsWith('/')) {
-      const localDataUrl = await readLocalPublicFileAsDataUrl(candidate);
-      if (localDataUrl) {
-        return localDataUrl;
+    try {
+      const fileStat = await fsp.stat(diskPath);
+      if (!fileStat.isFile() || fileStat.size === 0 || fileStat.size > MAX_SOURCE_IMAGE_BYTES) {
+        return null;
       }
-      continue;
+      const buffer = await fsp.readFile(diskPath);
+      return { buffer, mime };
+    } catch {
+      return null;
     }
+  }
 
-    if (candidate.startsWith('https://')) {
-      const mime = getSupportedRasterMime(candidate);
+  if (candidateUrl.startsWith('https://')) {
+    const inferredMime = getRasterMimeFromPath(candidateUrl);
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      const res = await fetch(candidateUrl, { signal: controller.signal });
+      clearTimeout(timer);
+
+      if (!res.ok) {
+        return null;
+      }
+
+      const headerMime = res.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() ?? null;
+      const mime = headerMime && headerMime.startsWith('image/') && !headerMime.includes('svg')
+        ? headerMime
+        : inferredMime;
       if (!mime) {
-        continue;
+        return null;
       }
 
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 2500);
-        const res = await fetch(candidate, { signal: controller.signal });
-        clearTimeout(timer);
-
-        if (!res.ok) {
-          continue;
-        }
-
-        const arrayBuf = await res.arrayBuffer();
-        if (arrayBuf.byteLength > 0 && arrayBuf.byteLength <= MAX_SOURCE_IMAGE_BYTES) {
-          return `data:${mime};base64,${Buffer.from(arrayBuf).toString('base64')}`;
-        }
-      } catch {
-        // Bỏ qua nếu ảnh từ xa không kịp phản hồi trong giới hạn thời gian
+      const arrayBuf = await res.arrayBuffer();
+      if (arrayBuf.byteLength === 0 || arrayBuf.byteLength > MAX_SOURCE_IMAGE_BYTES) {
+        return null;
       }
+      return { buffer: Buffer.from(arrayBuf), mime };
+    } catch {
+      return null;
     }
   }
 
@@ -211,25 +236,356 @@ async function resolveCoverImageDataUrl(wedding?: PublicWeddingRecord): Promise<
 }
 
 /**
- * Sinh ảnh xem trước OpenGraph (1200x630, luôn < 300KB) phía máy chủ cho Zalo, Messenger và Facebook.
- * Hiển thị tên cặp đôi, ảnh bìa cưới (khi đủ gọn), ngày cưới và tên khách mời đã làm sạch.
+ * Chuyển đổi mọi định dạng ảnh (WebP, PNG, JPG, HEIC...) sang JPEG gọn nhẹ (<= 520px) để dựng thẻ ổn định.
+ */
+async function prepareEmbeddedPhotoDataUrl(candidateUrl: string): Promise<string | null> {
+  const loaded = await readRawImageBuffer(candidateUrl);
+  if (!loaded) {
+    return null;
+  }
+
+  const sharpLib = await getSharp();
+  if (sharpLib) {
+    try {
+      const normalizedJpg = await sharpLib(loaded.buffer)
+        .rotate()
+        .resize({ width: 520, height: 700, fit: 'inside', withoutEnlargement: true })
+        .jpeg({ quality: 86, mozjpeg: true })
+        .toBuffer();
+      return `data:image/jpeg;base64,${normalizedJpg.toString('base64')}`;
+    } catch {
+      // Thử dùng trực tiếp nếu ảnh đã là JPEG/PNG chuẩn
+    }
+  }
+
+  if (loaded.mime === 'image/jpeg' || loaded.mime === 'image/jpg' || loaded.mime === 'image/png') {
+    if (loaded.buffer.byteLength <= 1800 * 1024) {
+      return `data:${loaded.mime};base64,${loaded.buffer.toString('base64')}`;
+    }
+  }
+
+  return null;
+}
+
+async function resolveFirstUsablePhoto(candidates: string[]): Promise<string | null> {
+  const seen = new Set<string>();
+  for (const rawCandidate of candidates) {
+    const trimmed = rawCandidate?.trim();
+    if (!trimmed || seen.has(trimmed)) {
+      continue;
+    }
+    seen.add(trimmed);
+    const resolvedUrl = trimmed.startsWith('/') || /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : resolveTemplateAssetPublicUrl(trimmed);
+    if (!resolvedUrl) {
+      continue;
+    }
+    const dataUrl = await prepareEmbeddedPhotoDataUrl(resolvedUrl);
+    if (dataUrl) {
+      return dataUrl;
+    }
+  }
+  return null;
+}
+
+async function resolveWeddingCoverPhotoDataUrl(params: {
+  wedding: PublicWeddingRecord;
+  template: TemplateSummary;
+  hasTemplateOverride: boolean;
+}): Promise<string | null> {
+  const { wedding, template, hasTemplateOverride } = params;
+  const candidates: string[] = [];
+
+  if (isCustomCouplePhotoUrl(wedding.og_image_url)) {
+    candidates.push(wedding.og_image_url);
+  }
+
+  const hasCustomCoupleCover = isCustomCouplePhotoUrl(wedding.cover_image_url);
+  if (!hasTemplateOverride && hasCustomCoupleCover && wedding.cover_image_url) {
+    const matchingAlbumItem = (wedding.album_urls ?? []).find(
+      (item) =>
+        item.full_url === wedding.cover_image_url ||
+        item.url === wedding.cover_image_url ||
+        item.thumb_url === wedding.cover_image_url,
+    );
+    if (matchingAlbumItem?.thumb_url && isCustomCouplePhotoUrl(matchingAlbumItem.thumb_url)) {
+      candidates.push(matchingAlbumItem.thumb_url);
+    }
+    candidates.push(wedding.cover_image_url);
+    for (const item of wedding.album_urls ?? []) {
+      const candidate = item.thumb_url || item.url || item.full_url;
+      if (isCustomCouplePhotoUrl(candidate)) {
+        candidates.push(candidate);
+      }
+    }
+  }
+
+  // Trường hợp thiệp mẫu xem thử (chưa có ảnh riêng hoặc đang xem thử đổi mẫu): ưu tiên ảnh đại diện của chính mẫu đang mở
+  if (template.thumbnail_url) {
+    candidates.push(template.thumbnail_url);
+  }
+
+  for (const item of wedding.album_urls ?? []) {
+    const candidate = item.thumb_url || item.url || item.full_url;
+    if (candidate && !candidate.toLowerCase().endsWith('.svg')) {
+      candidates.push(candidate);
+    }
+  }
+
+  return resolveFirstUsablePhoto(candidates);
+}
+
+/**
+ * Nén ảnh 1200x630 đầu ra thành JPEG tối ưu dung lượng luôn nằm gọn dưới ngưỡng 300 KB của Zalo.
+ */
+async function finalizeOgImageResponse(
+  rawPngBuffer: Buffer,
+  cacheControl = 'public, max-age=300',
+): Promise<Response> {
+  const sharpLib = await getSharp();
+  if (sharpLib) {
+    for (const quality of [86, 74, 62]) {
+      try {
+        const jpegBuf = await sharpLib(rawPngBuffer)
+          .jpeg({ quality, mozjpeg: true })
+          .toBuffer();
+        if (jpegBuf.byteLength <= MAX_OG_IMAGE_BYTES || quality === 62) {
+          return new Response(new Uint8Array(jpegBuf), {
+            status: 200,
+            headers: {
+              'Content-Type': 'image/jpeg',
+              'Content-Length': String(jpegBuf.byteLength),
+              'Cache-Control': cacheControl,
+            },
+          });
+        }
+      } catch {
+        break;
+      }
+    }
+  }
+
+  return new Response(new Uint8Array(rawPngBuffer), {
+    status: 200,
+    headers: {
+      'Content-Type': 'image/png',
+      'Content-Length': String(rawPngBuffer.byteLength),
+      'Cache-Control': cacheControl,
+    },
+  });
+}
+
+async function renderTemplateShowcaseOg(templateSlug: string): Promise<Response | null> {
+  const template = await loadTemplateSummaryBySlug(templateSlug);
+  if (!template) {
+    return null;
+  }
+
+  const fonts = loadOgFonts();
+  const thumbDataUrl = template.thumbnail_url
+    ? await resolveFirstUsablePhoto([template.thumbnail_url])
+    : null;
+
+  const separatorIdx = template.name.indexOf(' - ');
+  const mainTitle =
+    separatorIdx !== -1 ? template.name.slice(0, separatorIdx).trim() : template.name;
+  const subTitle =
+    separatorIdx !== -1 ? template.name.slice(separatorIdx + 3).trim() : null;
+  const styleLabel = STYLE_CATEGORY_LABELS[template.style_category] ?? 'Thiết kế tuyển chọn';
+  const shortDesc = sanitizeMetaAttributeText(
+    template.description ||
+      'Thiệp cưới trực tuyến kèm nhạc nền, hộp mừng cưới tiện lợi và sổ lưu bút gửi khách nhanh chóng.',
+    145,
+  );
+  const shortBrand =
+    SITE_CONTACT_INFO.brandName.split(' - ')[0]?.trim() || SITE_CONTACT_INFO.brandName;
+
+  const rawPng = Buffer.from(
+    await new ImageResponse(
+      (
+        <div
+          style={{
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: '#FAF4F0',
+            padding: '32px',
+            fontFamily: 'Be Vietnam Pro',
+            color: '#2D2426',
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '44px',
+              backgroundColor: '#FFFFFF',
+              border: '2px solid #E5D4CC',
+              borderRadius: '26px',
+              padding: '34px 44px',
+            }}
+          >
+            {thumbDataUrl && (
+              <div
+                style={{
+                  width: '286px',
+                  height: '496px',
+                  display: 'flex',
+                  overflow: 'hidden',
+                  borderRadius: '20px',
+                  border: '3px solid #D9B7AD',
+                  backgroundColor: '#FFFDFD',
+                  flexShrink: 0,
+                }}
+              >
+                <img
+                  src={thumbDataUrl}
+                  alt={template.name}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    objectPosition: 'top',
+                  }}
+                />
+              </div>
+            )}
+
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: thumbDataUrl ? 'flex-start' : 'center',
+                justifyContent: 'center',
+                flex: 1,
+                textAlign: thumbDataUrl ? 'left' : 'center',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  fontSize: '16px',
+                  letterSpacing: '4px',
+                  textTransform: 'uppercase',
+                  color: '#8C3B4A',
+                  fontWeight: 600,
+                }}
+              >
+                {`${shortBrand}  ·  ${styleLabel}`}
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  marginTop: '18px',
+                  fontSize: '50px',
+                  lineHeight: 1.15,
+                  fontFamily: 'Playfair Display',
+                  fontWeight: 600,
+                  color: '#2D2426',
+                }}
+              >
+                {mainTitle}
+              </div>
+
+              {subTitle && (
+                <div
+                  style={{
+                    display: 'flex',
+                    marginTop: '8px',
+                    fontSize: '26px',
+                    fontWeight: 600,
+                    color: '#8C3B4A',
+                  }}
+                >
+                  {subTitle}
+                </div>
+              )}
+
+              <div
+                style={{
+                  display: 'flex',
+                  width: '104px',
+                  height: '2px',
+                  backgroundColor: '#D4AF37',
+                  marginTop: '20px',
+                  marginBottom: '20px',
+                }}
+              />
+
+              <div
+                style={{
+                  display: 'flex',
+                  fontSize: '19px',
+                  lineHeight: 1.55,
+                  color: '#5C4D50',
+                }}
+              >
+                {shortDesc}
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  marginTop: '28px',
+                  padding: '12px 26px',
+                  borderRadius: '999px',
+                  backgroundColor: '#8C3B4A',
+                  color: '#FFFFFF',
+                  fontSize: '17px',
+                  fontWeight: 600,
+                }}
+              >
+                Xem thử trực tiếp mẫu thiệp
+              </div>
+            </div>
+          </div>
+        </div>
+      ),
+      { width: 1200, height: 630, fonts },
+    ).arrayBuffer(),
+  );
+
+  return finalizeOgImageResponse(rawPng);
+}
+
+/**
+ * Sinh ảnh xem trước OpenGraph (1200x630, < 300KB JPEG) phía máy chủ cho Zalo, Messenger và Facebook.
+ * Hỗ trợ hai chế độ: ảnh chia sẻ thiệp cưới cá nhân hóa và ảnh chia sẻ trang chi tiết từng mẫu.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
+  const kind = searchParams.get('kind');
+  const templateOverride = searchParams.get('template')?.trim() || null;
+
+  if (kind === 'template' && templateOverride) {
+    const templateOgResponse = await renderTemplateShowcaseOg(templateOverride);
+    if (templateOgResponse) {
+      return templateOgResponse;
+    }
+  }
+
   const slug = searchParams.get('slug') ?? 'phuong-huan-wedding';
-  const templateOverride = searchParams.get('template');
   const guestName = resolveGuestNameFromQuery(searchParams.get('name'), 'Quý khách');
+  const requestedSide = resolveGuestSideFromQuery(searchParams.get('side'));
 
   const result = await loadRenderedWedding(slug, templateOverride);
 
   if (!result.payload) {
     try {
-      const defaultPath = path.join(process.cwd(), 'public', 'assets', 'og-default.png');
+      const defaultPath = path.join(process.cwd(), 'public', 'assets', 'og-default.jpg');
       const fallbackBuf = await fsp.readFile(defaultPath);
-      return new Response(fallbackBuf, {
+      return new Response(new Uint8Array(fallbackBuf), {
         status: 200,
         headers: {
-          'Content-Type': 'image/png',
+          'Content-Type': 'image/jpeg',
           'Content-Length': String(fallbackBuf.byteLength),
           'Cache-Control': 'public, max-age=3600',
         },
@@ -239,35 +595,73 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const isTraditional = result.payload?.template.style_category === 'traditional';
-  const isMinimalist = result.payload?.template.style_category === 'minimalist';
+  const wedding = result.payload?.wedding;
+  const template = result.payload?.template;
+  const isTraditional = template?.style_category === 'traditional';
+  const isMinimalist = template?.style_category === 'minimalist';
 
-  const bgColor = isTraditional
+  const rawBgColor = isTraditional
     ? '#6E131B'
     : isMinimalist
       ? '#FAFAF8'
       : result.payload?.theme.background_color ?? '#FFFDFD';
-  const cardBg = isTraditional ? '#7C1720' : '#FFFFFF';
-  const primaryColor = isTraditional
+  const rawPrimaryColor = isTraditional
     ? '#F2D28B'
     : result.payload?.theme.primary_color ?? '#B76E79';
+  const rawTextColor = isTraditional
+    ? '#FFF7EC'
+    : result.payload?.theme.text_color ?? '#2D2426';
+
+  const bgLum = getHexLuminance(rawBgColor) ?? 0.95;
+  const textLum = getHexLuminance(rawTextColor) ?? 0.15;
+  const primaryLum = getHexLuminance(rawPrimaryColor) ?? 0.35;
+  const isDarkTheme = isTraditional || bgLum < 0.32;
+
+  const bgColor = rawBgColor;
+  const cardBg = isTraditional ? '#7C1720' : isDarkTheme ? rawBgColor : '#FFFFFF';
+  const textColor = isDarkTheme
+    ? textLum > 0.62
+      ? rawTextColor
+      : '#FFF9F2'
+    : textLum < 0.45
+      ? rawTextColor
+      : '#2D2426';
+  const primaryColor = isDarkTheme
+    ? primaryLum > 0.38
+      ? rawPrimaryColor
+      : '#F2D28B'
+    : primaryLum < 0.55
+      ? rawPrimaryColor
+      : '#8C3B4A';
   const borderColor = isTraditional ? '#D4AF37' : primaryColor;
-  const textColor = isTraditional ? '#FFF7EC' : result.payload?.theme.text_color ?? '#2D2426';
+  const guestBoxBg = isDarkTheme ? 'rgba(255,255,255,0.08)' : '#FAF6F4';
 
-  const groomName = result.payload?.wedding.groom_info.short_name ?? 'Chú rể';
-  const brideName = result.payload?.wedding.bride_info.short_name ?? 'Cô dâu';
-  const primaryEvent =
-    result.payload?.wedding.custom_config?.countdown_target_side === 'bride'
-      ? result.payload?.wedding.bride_event
-      : result.payload?.wedding.groom_event;
+  const groomName = wedding?.groom_info.short_name ?? 'Chú rể';
+  const brideName = wedding?.bride_info.short_name ?? 'Cô dâu';
+  const lockedBasicSide = wedding
+    ? resolveAllowedBasicSide(wedding.package_type, wedding.custom_config)
+    : null;
+  const effectiveSide =
+    lockedBasicSide ?? requestedSide ?? wedding?.custom_config?.countdown_target_side ?? 'groom';
+  const primaryEvent = effectiveSide === 'bride' ? wedding?.bride_event : wedding?.groom_event;
 
+  const formattedSolarDate = primaryEvent?.solar_date
+    ? formatVietnamSolarDateDisplay(primaryEvent.solar_date)
+    : '';
   const dateLine = primaryEvent
-    ? `${primaryEvent.solar_date}  |  ${primaryEvent.lunar_date}`
+    ? [formattedSolarDate, primaryEvent.lunar_date].filter(Boolean).join('  |  ')
     : 'Trân trọng đón tiếp';
   const venueLine = primaryEvent?.venue_name ?? '';
 
   const fonts = loadOgFonts();
-  const coverDataUrl = await resolveCoverImageDataUrl(result.payload?.wedding);
+  const coverDataUrl =
+    wedding && template
+      ? await resolveWeddingCoverPhotoDataUrl({
+          wedding,
+          template,
+          hasTemplateOverride: Boolean(templateOverride),
+        })
+      : null;
 
   function renderCard(withPhotoUrl: string | null) {
     return (
@@ -303,7 +697,7 @@ export async function GET(request: NextRequest) {
           {withPhotoUrl && (
             <div
               style={{
-                width: '360px',
+                width: '340px',
                 height: '100%',
                 display: 'flex',
                 alignItems: 'center',
@@ -321,6 +715,7 @@ export async function GET(request: NextRequest) {
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
+                  objectPosition: 'top',
                 }}
               />
             </div>
@@ -345,14 +740,14 @@ export async function GET(request: NextRequest) {
                 fontWeight: 600,
               }}
             >
-              Thiệp Cưới Thành Hôn
+              {primaryEvent?.ceremony_name || 'Thiệp Cưới Thành Hôn'}
             </div>
 
             <div
               style={{
                 display: 'flex',
                 marginTop: '18px',
-                fontSize: withPhotoUrl ? '54px' : '64px',
+                fontSize: withPhotoUrl ? '52px' : '64px',
                 fontFamily: 'Playfair Display',
                 fontWeight: 600,
                 color: textColor,
@@ -381,7 +776,7 @@ export async function GET(request: NextRequest) {
                 padding: '16px 32px',
                 borderRadius: isTraditional || isMinimalist ? '4px' : '16px',
                 border: `1px solid ${primaryColor}`,
-                backgroundColor: isTraditional ? 'rgba(255,255,255,0.06)' : '#FAF6F4',
+                backgroundColor: guestBoxBg,
               }}
             >
               <div
@@ -402,7 +797,7 @@ export async function GET(request: NextRequest) {
                   marginTop: '8px',
                   fontSize: '30px',
                   fontWeight: 600,
-                  color: isTraditional ? '#F2D28B' : primaryColor,
+                  color: primaryColor,
                 }}
               >
                 {guestName}
@@ -446,28 +841,19 @@ export async function GET(request: NextRequest) {
         height: 630,
         fonts,
       });
-      const photoBuffer = Buffer.from(await photoResponse.arrayBuffer());
-      if (photoBuffer.byteLength <= MAX_OG_IMAGE_BYTES) {
-        return new Response(photoBuffer, {
-          status: 200,
-          headers: {
-            'Content-Type': 'image/png',
-            'Content-Length': String(photoBuffer.byteLength),
-            'Cache-Control': 'public, max-age=300',
-          },
-        });
-      }
+      const rawPng = Buffer.from(await photoResponse.arrayBuffer());
+      return finalizeOgImageResponse(rawPng);
     } catch {
-      // Quay về phiên bản chữ gọn nhẹ nếu ảnh nguồn vượt ngưỡng dung lượng hoặc không giải mã được
+      // Chuyển sang khung chữ gọn nhẹ nếu không giải mã được ảnh nguồn
     }
   }
 
-  return new ImageResponse(renderCard(null), {
-    width: 1200,
-    height: 630,
-    fonts,
-    headers: {
-      'Cache-Control': 'public, max-age=300',
-    },
-  });
+  const fallbackPng = Buffer.from(
+    await new ImageResponse(renderCard(null), {
+      width: 1200,
+      height: 630,
+      fonts,
+    }).arrayBuffer(),
+  );
+  return finalizeOgImageResponse(fallbackPng);
 }

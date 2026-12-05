@@ -12,6 +12,8 @@ import {
   loadEffectivePricingPackageList,
   loadTemplateSummaryBySlug,
 } from '@/services/wedding-data-loader';
+import { sanitizeMetaAttributeText } from '@/utils/guest-personalization';
+import { resolvePublicSiteOrigin, toAbsoluteUrl } from '@/utils/site-origin';
 interface TemplateDetailPageProps {
   params: Promise<{ slug: string }>;
 }
@@ -28,11 +30,49 @@ export async function generateMetadata({ params }: TemplateDetailPageProps): Pro
     };
   }
 
-  return {
-    title: `${template.name} - Chi tiết & Bảng giá thiệp cưới trực tuyến`,
-    description:
-      template.description ??
+  const origin = await resolvePublicSiteOrigin();
+  const title = sanitizeMetaAttributeText(
+    `${template.name} - Chi tiết & Bảng giá thiệp cưới trực tuyến`,
+    120,
+  );
+  const description = sanitizeMetaAttributeText(
+    template.description ??
       'Xem thử trực tiếp mẫu thiệp cưới có nhạc nền, hộp mừng cưới QR Code và nhận thiệp sau 2-3 ngày.',
+    160,
+  );
+  const updatedMs = Date.parse(template.updated_at);
+  const versionStamp = Number.isFinite(updatedMs) ? String(Math.floor(updatedMs / 1000)) : '1';
+  const canonicalUrl = toAbsoluteUrl(origin, `/templates/${template.slug}`);
+  const ogImageUrl = toAbsoluteUrl(
+    origin,
+    `/api/og?kind=template&template=${encodeURIComponent(template.slug)}&v=${versionStamp}`,
+  );
+
+  return {
+    title,
+    description,
+    openGraph: {
+      type: 'website',
+      locale: 'vi_VN',
+      url: canonicalUrl,
+      title,
+      description,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          type: 'image/jpeg',
+          alt: template.name,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImageUrl],
+    },
   };
 }
 
