@@ -8,6 +8,15 @@ import {
   type PortalWeddingFormValues,
 } from '@/components/portal/portal-wedding-mapper';
 import { PortalWeddingFormSections } from '@/components/portal/PortalWeddingFormSections';
+import {
+  AdminWeddingCustomizationFields,
+  buildCustomizationApiPayload,
+  cleanSystemDefaultQuote,
+  createEmptyWeddingCustomizationState,
+  mapWeddingToCustomizationState,
+  validateCustomizationState,
+  type WeddingCustomizationFormState,
+} from '@/components/admin/AdminWeddingCustomizationFields';
 import { AlbumManagerField } from '@/components/shared/AlbumManagerField';
 import { MusicLibrarySelector } from '@/components/shared/MusicLibrarySelector';
 import { OgImageUploaderField } from '@/components/shared/OgImageUploaderField';
@@ -87,6 +96,9 @@ export function AdminEditWeddingDialog({
   const [customerPhone, setCustomerPhone] = useState('');
   const [customDesignIdea, setCustomDesignIdea] = useState('');
   const [form, setForm] = useState<PortalWeddingFormValues>(EMPTY_PORTAL_FORM_VALUES);
+  const [customization, setCustomization] = useState<WeddingCustomizationFormState>(
+    createEmptyWeddingCustomizationState,
+  );
   const [videoValue, setVideoValue] = useState<VideoManagerValue>({
     video_url: null,
     video_title: 'Khoảnh khắc đáng nhớ',
@@ -114,7 +126,12 @@ export function AdminEditWeddingDialog({
     setCustomerName(wedding.custom_config?.customer_name || '');
     setCustomerPhone(wedding.custom_config?.customer_phone || '');
     setCustomDesignIdea(wedding.custom_config?.custom_design_idea || '');
-    setForm(mapWeddingToPortalFormValues(wedding));
+    const mappedForm = mapWeddingToPortalFormValues(wedding);
+    setForm({
+      ...mappedForm,
+      invitationQuote: cleanSystemDefaultQuote(mappedForm.invitationQuote),
+    });
+    setCustomization(mapWeddingToCustomizationState(wedding));
     setVideoValue({
       video_url: wedding.custom_config?.video_url || null,
       video_title: wedding.custom_config?.video_title || 'Khoảnh khắc đáng nhớ',
@@ -156,6 +173,14 @@ export function AdminEditWeddingDialog({
       );
       return;
     }
+
+    const customizationError = validateCustomizationState(customization);
+    if (customizationError) {
+      setSaveError(customizationError);
+      return;
+    }
+
+    const customPayload = buildCustomizationApiPayload(customization);
 
     const groomFullName = form.groomFamily.fullName.trim() || 'Chú rể (Đang cập nhật)';
     const groomShortName =
@@ -205,6 +230,7 @@ export function AdminEditWeddingDialog({
           },
           groom_event: {
             ...wedding.groom_event,
+            ceremony_name: customPayload.groomCeremonyName,
             solar_date: form.groomEvent.solarDate.trim() || wedding.groom_event.solar_date || '2026-12-20',
             lunar_date: form.groomEvent.lunarDate.trim() || 'Đang cập nhật ngày âm lịch',
             time_range: form.groomEvent.timeRange.trim() || wedding.groom_event.time_range || '11:00 - 13:30',
@@ -215,6 +241,7 @@ export function AdminEditWeddingDialog({
           },
           bride_event: {
             ...wedding.bride_event,
+            ceremony_name: customPayload.brideCeremonyName,
             solar_date: form.brideEvent.solarDate.trim() || wedding.bride_event.solar_date || '2026-12-20',
             lunar_date: form.brideEvent.lunarDate.trim() || 'Đang cập nhật ngày âm lịch',
             time_range: form.brideEvent.timeRange.trim() || wedding.bride_event.time_range || '09:00 - 11:00',
@@ -224,6 +251,10 @@ export function AdminEditWeddingDialog({
             map_url: form.brideEvent.mapUrl.trim() || null,
           },
           invitation_quote: form.invitationQuote.trim() || null,
+          timeline: customPayload.timeline,
+          dresscode: customPayload.dresscode,
+          copy_overrides: customPayload.copy_overrides,
+          section_toggles: customPayload.section_toggles,
           bank_info: bankInfo,
           og_image_url: form.ogImageUrl.trim() || null,
           album_urls: form.albumPhotos,
@@ -450,9 +481,9 @@ export function AdminEditWeddingDialog({
             onChangeBrideQrUrl={(url) => setForm((prev) => ({ ...prev, brideQrUrl: url }))}
           />
 
-          {/* Nhạc nền & Lời ngỏ */}
+          {/* Nhạc nền */}
           <Card variant="surface" className="space-y-4 p-4 sm:p-5">
-            <h3 className="text-sm font-semibold text-site-ink">Nhạc nền &amp; Lời ngỏ</h3>
+            <h3 className="text-sm font-semibold text-site-ink">Nhạc nền của thiệp cưới</h3>
             <MusicLibrarySelector
               label="Nhạc nền của thiệp cưới"
               value={form.musicConfig}
@@ -463,19 +494,18 @@ export function AdminEditWeddingDialog({
               weddingSlug={wedding.slug}
               disabled={isSaving}
             />
-            <Field>
-              <Label>Lời mời trang trọng đầu thiệp</Label>
-              <Textarea
-                rows={2}
-                disabled={isSaving}
-                value={form.invitationQuote}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, invitationQuote: e.target.value }))
-                }
-                placeholder="Câu trích dẫn hoặc lời mời trân trọng hiển thị đầu thiệp"
-              />
-            </Field>
           </Card>
+
+          {/* Bật/Tắt từng mục & Tùy chỉnh câu chữ riêng */}
+          <AdminWeddingCustomizationFields
+            state={customization}
+            invitationQuote={form.invitationQuote}
+            disabled={isSaving}
+            onChangeInvitationQuote={(value) =>
+              setForm((prev) => ({ ...prev, invitationQuote: value }))
+            }
+            onChangeState={setCustomization}
+          />
 
           {/* Ảnh bìa chia sẻ Zalo / Messenger */}
           <OgImageUploaderField

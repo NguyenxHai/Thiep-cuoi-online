@@ -27,6 +27,7 @@ import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service
 import { parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 export interface JmiiLotusCraneConfig {
   variant: 'hong-lien' | 'bach-lien';
@@ -101,7 +102,8 @@ export function JmiiLotusCraneBase({
     { time: '10:15', title: 'KHAI TIỆC / RECEPTION' },
     { time: '21:30', title: 'ÂM NHẠC / MUSIC' },
   ];
-  const timelineItems = wedding.timeline.length > 0 ? wedding.timeline : defaultTimeline;
+  const copy = resolveWeddingCopy(wedding);
+  const timelineItems = copy.timelineItems(defaultTimeline);
 
   return (
     <WeddingInvitationShell
@@ -136,9 +138,18 @@ export function JmiiLotusCraneBase({
         const groomMother = wedding.groom_info.mother_name || 'Bà Trần Thị Lan';
         const brideFather = wedding.bride_info.father_name || 'Ông Lê Quang Huy';
         const brideMother = wedding.bride_info.mother_name || 'Bà Phạm Thị Hương';
-        const whisperQuote =
-          wedding.love_story?.[0]?.description ||
-          'Một lời hẹn ước dịu dàng giữa trời mây non nước, để từng mùa sen nở đều chứng kiến hai ta nắm chặt tay nhau.';
+        const whisperQuote = copy.story(
+          'Một lời hẹn ước dịu dàng giữa trời mây non nước, để từng mùa sen nở đều chứng kiến hai ta nắm chặt tay nhau.',
+        );
+        const ceremonyNotice = copy.heroInvite(
+          copy.hasCustomQuote
+            ? copy.quote('')
+            : primaryEvent.ceremony_name &&
+                primaryEvent.ceremony_name !== 'Lễ Thành Hôn (Nhà Trai)' &&
+                primaryEvent.ceremony_name !== 'Lễ Vu Quy (Nhà Gái)'
+              ? primaryEvent.ceremony_name
+              : 'Tới dự buổi tiệc chung vui cùng gia đình chúng tôi · Together in celebration of our love',
+        );
 
         return (
           <DesktopSplitInvitationLayout
@@ -380,18 +391,18 @@ export function JmiiLotusCraneBase({
                     {displayGuest}
                   </p>
                   <p className="mt-2 text-xs leading-relaxed opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
-                    Tới dự buổi tiệc chung vui cùng gia đình chúng tôi · Together in celebration of our love
+                    {ceremonyNotice}
                   </p>
 
-                  <h2 className="mt-5 text-[38px] leading-[1.3]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                  <h2 className="mt-5 text-[26px] leading-[1.55] sm:text-[28px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                     {brideShort}{' '}
-                    <span className="text-3xl" style={{ fontFamily: JMII_FONTS.arcittya }}>
+                    <span className="text-2xl" style={{ fontFamily: JMII_FONTS.arcittya }}>
                       &amp;
                     </span>{' '}
                     {groomShort}
                   </h2>
 
-                  <p className="mt-5 text-xs font-semibold uppercase tracking-[0.1em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                  <p className="mt-6 text-xs font-semibold uppercase tracking-[0.1em]" style={{ fontFamily: JMII_FONTS.lora }}>
                     {formatJmiiTimeLabel(primaryEvent.time_range)}, {getJmiiWeekdayLabel(primaryEvent.solar_date)} ·{' '}
                     {String(day).padStart(2, '0')} THÁNG {String(month).padStart(2, '0')} NĂM {year}
                   </p>
@@ -406,11 +417,13 @@ export function JmiiLotusCraneBase({
                     </p>
                   </div>
 
-                  <JmiiMapPinButton
-                    event={primaryEvent}
-                    accentColor={config.primaryColor}
-                    label="CHỈ ĐƯỜNG / DIRECTIONS"
-                  />
+                  {sections.map && (
+                    <JmiiMapPinButton
+                      event={primaryEvent}
+                      accentColor={config.primaryColor}
+                      label="CHỈ ĐƯỜNG / DIRECTIONS"
+                    />
+                  )}
 
                   <img
                     src={config.lineArtSrc}
@@ -456,10 +469,10 @@ export function JmiiLotusCraneBase({
               {/* 6. LỊCH THÁNG + TIMELINE + FORMAL DRESS CODE + GENTLE WHISPER */}
               <section id="lich-trinh" className="relative px-6 py-12 text-center">
                 <ScrollReveal variant="text-reveal" ready={isIntroReady}>
-                  <p className="text-[28px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                    Save the date
+                  <p className="text-[28px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                    {copy.title('save_the_date', 'Save the date')}
                   </p>
-                  <p className="mt-1 text-sm font-semibold uppercase tracking-[0.2em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                  <p className="mt-5 text-sm font-semibold uppercase tracking-[0.2em]" style={{ fontFamily: JMII_FONTS.lora }}>
                     THÁNG {month} - {getJmiiMonthEnglish(primaryEvent.solar_date).toUpperCase()}
                   </p>
                   <div className="mt-4">
@@ -475,11 +488,11 @@ export function JmiiLotusCraneBase({
                 {sections.timeline && (
                   <div className="mt-12">
                     <ScrollReveal variant="text-reveal" ready={isIntroReady}>
-                      <h2 className="text-[36px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                        Timeline
+                      <h2 className="text-[36px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                        {copy.title('timeline', 'Timeline')}
                       </h2>
                     </ScrollReveal>
-                    <div className="mt-5">
+                    <div className="mt-8">
                       <JmiiTimelineList
                         items={timelineItems}
                         textColor={config.primaryColor}
@@ -492,25 +505,27 @@ export function JmiiLotusCraneBase({
                 )}
 
                 {/* Dress code minh họa trang phục trang trọng */}
-                <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mt-12">
-                  <p
-                    className="text-[28px]"
-                    style={{ fontFamily: JMII_FONTS.ecatherina, color: config.secondaryAccent }}
-                  >
-                    Trang phục / Dress code
-                  </p>
-                  <img
-                    src={`${JMII_DECOR_DIR}/formal-dresscode-icon.png`}
-                    alt="Trang trọng, lịch sự"
-                    className="mx-auto my-3 h-20 w-auto object-contain opacity-90"
-                  />
-                  <p
-                    className="text-xs font-semibold uppercase tracking-[0.18em]"
-                    style={{ color: config.secondaryAccent, fontFamily: JMII_FONTS.lora }}
-                  >
-                    TRANG TRỌNG, LỊCH SỰ / FORMAL ATTIRE
-                  </p>
-                </ScrollReveal>
+                {sections.dresscode && (
+                  <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mt-12">
+                    <p
+                      className="text-[24px] leading-[1.5] sm:text-[26px]"
+                      style={{ fontFamily: JMII_FONTS.ecatherina, color: config.secondaryAccent }}
+                    >
+                      {copy.title('dress_code', 'Trang phục / Dress code')}
+                    </p>
+                    <img
+                      src={`${JMII_DECOR_DIR}/formal-dresscode-icon.png`}
+                      alt="Trang trọng, lịch sự"
+                      className="mx-auto mb-3 mt-6 h-20 w-auto object-contain opacity-90"
+                    />
+                    <p
+                      className="text-xs font-semibold uppercase tracking-[0.18em]"
+                      style={{ color: config.secondaryAccent, fontFamily: JMII_FONTS.lora }}
+                    >
+                      {copy.dresscodeNote('TRANG TRỌNG, LỊCH SỰ / FORMAL ATTIRE')}
+                    </p>
+                  </ScrollReveal>
+                )}
 
                 {/* Gentle WHISPER + Bướm GIF + Sen */}
                 {sections.love_story && (
@@ -528,12 +543,15 @@ export function JmiiLotusCraneBase({
                       className="pointer-events-none absolute -top-6 right-4 z-20 w-12"
                     />
                     <ScrollReveal variant="text-reveal" ready={isIntroReady}>
-                      <p className="text-[34px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                        Gentle
+                      <p className="text-[34px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                        {copy.title('our_story', 'Gentle')}
                       </p>
-                      <p className="text-sm font-semibold uppercase tracking-[0.26em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                        WHISPER
-                      </p>
+                      {!copy.overrides.vietnamese_titles_enabled &&
+                        !copy.overrides.section_titles?.our_story?.trim() && (
+                          <p className="mt-7 text-sm font-semibold uppercase tracking-[0.26em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                            WHISPER
+                          </p>
+                        )}
                       <p className="mx-auto mt-3 max-w-[320px] text-xs leading-relaxed opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
                         {whisperQuote}
                       </p>
@@ -562,16 +580,19 @@ export function JmiiLotusCraneBase({
               {/* 7. ALBUM OF LOVE (9 ẢNH BENTO COLLAGE) */}
               {sections.album && (
                 <section id="album-anh" className="relative px-5 py-12 text-center">
-                  <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mb-6">
+                  <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mb-10">
                     <p
                       className="text-[46px] leading-none tracking-[0.06em]"
                       style={{ fontFamily: JMII_FONTS.britishGreen }}
                     >
-                      ALBUM
+                      {copy.title('album', 'ALBUM')}
                     </p>
-                    <p className="-mt-2 text-[32px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                      of love
-                    </p>
+                    {!copy.overrides.vietnamese_titles_enabled &&
+                      !copy.overrides.section_titles?.album?.trim() && (
+                        <p className="mt-0 text-[32px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                          of love
+                        </p>
+                      )}
                   </ScrollReveal>
                   <JmiiEditorialCollage photos={albumPhotos} ready={isIntroReady} />
                 </section>
@@ -617,11 +638,11 @@ export function JmiiLotusCraneBase({
                     ready={isIntroReady}
                     className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center text-white"
                   >
-                    <h2 className="text-[38px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                      Thank you!
+                    <h2 className="text-[36px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                      {copy.title('thank_you', 'Thank you!')}
                     </h2>
-                    <p className="mt-3 max-w-[320px] text-xs leading-relaxed text-white/90" style={{ fontFamily: JMII_FONTS.lora }}>
-                      Cảm ơn bạn đã đến chung vui và góp phần tạo nên ngày cưới thật trọn vẹn!
+                    <p className="mt-6 max-w-[320px] text-xs leading-relaxed text-white/90" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {copy.thankYou('Cảm ơn bạn đã đến chung vui và góp phần tạo nên ngày cưới thật trọn vẹn!')}
                     </p>
                   </ScrollReveal>
                 </div>

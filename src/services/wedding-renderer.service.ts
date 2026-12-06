@@ -31,6 +31,7 @@ export interface WeddingSectionVisibility {
   album: boolean;
   love_story: boolean;
   timeline: boolean;
+  dresscode: boolean;
   map: boolean;
   music: boolean;
   bank_qr: boolean;
@@ -122,12 +123,17 @@ function resolveSectionVisibility(
     ? musicConfig.mode !== 'none' && Boolean(musicConfig.url)
     : custom.show_music !== false && Boolean(wedding.music_url);
 
-  // Mọi mẫu thiệp và mọi gói dịch vụ đều mở khóa đầy đủ toàn bộ tính năng, không rẽ nhánh ẩn/hiện theo giá
+  const hasStoryCopy = Boolean(custom.copy_overrides?.love_story_text?.trim());
   return {
-    countdown: true,
-    album: wedding.album_urls.length > 0,
-    love_story: custom.show_love_story !== false && wedding.love_story.length > 0,
-    timeline: custom.show_timeline !== false && wedding.timeline.length > 0,
+    countdown: custom.show_countdown !== false,
+    album: custom.show_album !== false && (wedding.album_urls.length > 0 || custom.show_album === true),
+    love_story:
+      custom.show_love_story !== false &&
+      (wedding.love_story.length > 0 || hasStoryCopy || custom.show_love_story === true),
+    timeline:
+      custom.show_timeline !== false &&
+      (wedding.timeline.length > 0 || custom.show_timeline === true),
+    dresscode: custom.show_dresscode !== false,
     map: custom.show_map !== false && hasMapData,
     music: hasMusicActive,
     bank_qr: custom.show_bank_info !== false && hasBankData,

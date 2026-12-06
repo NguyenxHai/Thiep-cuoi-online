@@ -27,7 +27,10 @@ import {
 } from '@/storage/supabase-storage.service';
 import type { AlbumPhoto, CreateWeddingInput, WeddingBankInfo } from '@/types/wedding.types';
 import { musicConfigSchema, normalizeMusicConfig } from '@/validators/music.validator';
-import { optionalBankAccountDigitsSchema } from '@/validators/wedding.validator';
+import {
+  adminWeddingCustomizationFieldsSchema,
+  optionalBankAccountDigitsSchema,
+} from '@/validators/wedding.validator';
 import {
   generateSixDigitPasscode,
   generateUniqueWeddingSlug,
@@ -63,16 +66,19 @@ const adminCreateWeddingPayloadSchema = z
     groom_venue_name: z.string().trim().max(160).optional(),
     groom_address: z.string().trim().max(300).optional(),
     groom_map_url: z.string().trim().optional(),
+    groom_ceremony_name: z.string().trim().max(120).optional(),
     bride_solar_date: z.string().trim().max(40).optional(),
     bride_lunar_date: z.string().trim().max(100).optional(),
     bride_time_range: z.string().trim().max(60).optional(),
     bride_venue_name: z.string().trim().max(160).optional(),
     bride_address: z.string().trim().max(300).optional(),
     bride_map_url: z.string().trim().optional(),
+    bride_ceremony_name: z.string().trim().max(120).optional(),
     music_url: z.string().trim().optional(),
     music_title: z.string().trim().max(120).optional(),
     music_config: z.unknown().optional(),
     invitation_quote: z.string().trim().max(500).optional(),
+    ...adminWeddingCustomizationFieldsSchema.shape,
     groom_bank_name: z.string().trim().max(100).optional(),
     groom_account_number: optionalBankAccountDigitsSchema,
     groom_account_holder: z.string().trim().max(120).optional(),
@@ -324,7 +330,7 @@ export async function POST(request: NextRequest) {
       family_address: data.bride_family_address || null,
     },
     groom_event: {
-      ceremony_name: 'Lễ Thành Hôn (Nhà Trai)',
+      ceremony_name: data.groom_ceremony_name?.trim() || 'Lễ Thành Hôn (Nhà Trai)',
       solar_date: resolvedGroomSolarDate,
       lunar_date: resolvedGroomLunarDate,
       time_range: resolvedGroomTimeRange,
@@ -334,7 +340,7 @@ export async function POST(request: NextRequest) {
       map_url: /^https?:\/\/.+/i.test(data.groom_map_url || '') ? data.groom_map_url! : null,
     },
     bride_event: {
-      ceremony_name: 'Lễ Vu Quy (Nhà Gái)',
+      ceremony_name: data.bride_ceremony_name?.trim() || 'Lễ Vu Quy (Nhà Gái)',
       solar_date: resolvedBrideSolarDate,
       lunar_date: resolvedBrideLunarDate,
       time_range: resolvedBrideTimeRange,
@@ -346,6 +352,7 @@ export async function POST(request: NextRequest) {
     cover_image_url: /^https?:\/\/.+/i.test(coverImageUrl) ? coverImageUrl : null,
     og_image_url: sanitizeMediaPathOrUrl(data.og_image_url),
     album_urls: normalizedAlbum,
+    timeline: data.timeline ?? [],
     music_url: resolvedCreateMusicConfig.url,
     music_title: resolvedCreateMusicConfig.title || null,
     bank_info: bankInfo,
@@ -362,18 +369,21 @@ export async function POST(request: NextRequest) {
         data.package_type === 'vip' && typeof data.video_duration_seconds === 'number'
           ? data.video_duration_seconds
           : null,
-      invitation_quote:
-        data.invitation_quote ||
-        'Sự hiện diện của Quý khách là niềm vinh hạnh lớn lao đối với gia đình chúng tôi.',
+      invitation_quote: data.invitation_quote?.trim() || null,
+      ...(data.dresscode ? { dresscode: data.dresscode } : {}),
+      ...(data.copy_overrides ? { copy_overrides: data.copy_overrides } : {}),
       countdown_target_side: data.package_type === 'basic' ? resolvedBasicSide : 'groom',
-      show_love_story: true,
-      show_timeline: true,
-      show_bank_info: bankInfo.length > 0,
-      show_rsvp: true,
+      show_countdown: data.section_toggles?.show_countdown ?? true,
+      show_album: data.section_toggles?.show_album ?? true,
+      show_dresscode: data.section_toggles?.show_dresscode ?? true,
+      show_love_story: data.section_toggles?.show_love_story ?? true,
+      show_timeline: data.section_toggles?.show_timeline ?? true,
+      show_bank_info: data.section_toggles?.show_bank_info ?? true,
+      show_rsvp: data.section_toggles?.show_rsvp ?? true,
       show_music: hasCreateMusicEnabled,
       autoplay_music: resolvedCreateMusicConfig.autoplayOnOpen,
       music_config: resolvedCreateMusicConfig,
-      show_map: true,
+      show_map: data.section_toggles?.show_map ?? true,
     },
   };
 

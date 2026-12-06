@@ -29,6 +29,7 @@ import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service
 import { parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface GoldenHourTemplateProps {
   payload: RenderedWeddingPayload;
@@ -46,6 +47,7 @@ export function GoldenHourTemplate({
   preferredSide = null,
 }: GoldenHourTemplateProps) {
   const { wedding, template, theme, wishes, wishes_pagination, sections, sorted_album } = payload;
+  const copy = resolveWeddingCopy(wedding);
 
   const groomShort = wedding.groom_info.short_name || 'Đức Huấn';
   const brideShort = wedding.bride_info.short_name || 'Minh Phương';
@@ -81,11 +83,15 @@ export function GoldenHourTemplate({
     { time: '6:30 PM', title: 'KHAI TIỆC / RECEPTION BEGINS' },
     { time: '7:00 PM', title: 'TRÒ CHƠI / GAME' },
   ];
-  const timelineItems = wedding.timeline.length > 0 ? wedding.timeline : defaultTimeline;
-  const dressCodeColors =
-    wedding.custom_config.dresscode?.colors?.length
-      ? wedding.custom_config.dresscode.colors
-      : ['#5B3A29', '#8A6A52', '#B68C63', '#C6A375', '#DDD1BF', '#FCF4E3'];
+  const timelineItems = copy.timelineItems(defaultTimeline);
+  const dressCodeColors = copy.dresscodeColors([
+    '#5B3A29',
+    '#8A6A52',
+    '#B68C63',
+    '#C6A375',
+    '#DDD1BF',
+    '#FCF4E3',
+  ]);
 
   return (
     <WeddingInvitationShell
@@ -110,9 +116,19 @@ export function GoldenHourTemplate({
         const groomMother = wedding.groom_info.mother_name || 'Bà Trần Thị Lan';
         const brideFather = wedding.bride_info.father_name || 'Ông Lê Quang Huy';
         const brideMother = wedding.bride_info.mother_name || 'Bà Phạm Thị Hương';
-        const storyExcerpt =
-          wedding.love_story?.[0]?.description ||
-          'Dưới ánh nắng dịu dàng của giờ vàng, hai trái tim cùng hòa chung nhịp đập để bước sang hành trình vĩnh cửu.';
+        const storyExcerpt = copy.story(
+          'Dưới ánh nắng dịu dàng của giờ vàng, hai trái tim cùng hòa chung nhịp đập để bước sang hành trình vĩnh cửu.',
+        );
+        const dresscodeNoteText = copy.dresscodeNote('');
+        const useCustomTimelineTitle = Boolean(
+          copy.overrides.section_titles?.timeline?.trim() || copy.overrides.vietnamese_titles_enabled,
+        );
+        const useCustomStoryTitle = Boolean(
+          copy.overrides.section_titles?.our_story?.trim() || copy.overrides.vietnamese_titles_enabled,
+        );
+        const useCustomAlbumTitle = Boolean(
+          copy.overrides.section_titles?.album?.trim() || copy.overrides.vietnamese_titles_enabled,
+        );
 
         return (
           <DesktopSplitInvitationLayout
@@ -232,7 +248,8 @@ export function GoldenHourTemplate({
 
                 <ScrollReveal variant="text-reveal" ready={isIntroReady} className="relative z-10">
                   <p className="text-xs leading-relaxed opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
-                    Trân trọng kính mời <strong>{displayGuest}</strong> đến chung vui cùng chúng tôi trong ngày trọng đại.
+                    {copy.heroInvite('Trân trọng kính mời')} <strong>{displayGuest}</strong> đến chung vui cùng chúng tôi trong{' '}
+                    <span className="lowercase">{primaryEvent.ceremony_name || 'ngày trọng đại'}</span>.
                   </p>
                 </ScrollReveal>
               </section>
@@ -268,12 +285,18 @@ export function GoldenHourTemplate({
                     className="animate-jmii-pulse pointer-events-none absolute bottom-[72px] z-30 h-12 w-12 object-contain"
                   />
                 </ScrollReveal>
-                <p className="mt-10 text-[34px] leading-none" style={{ fontFamily: JMII_FONTS.desirable }}>
-                  Where{' '}
-                  <span className="text-[22px] tracking-[0.16em]" style={{ fontFamily: JMII_FONTS.britishGreen }}>
-                    LOVE BEGINS
-                  </span>
-                </p>
+                {copy.hasCustomQuote ? (
+                  <p className="mx-auto mt-10 max-w-[300px] text-sm italic leading-relaxed" style={{ fontFamily: JMII_FONTS.lora }}>
+                    {copy.quote('Where LOVE BEGINS')}
+                  </p>
+                ) : (
+                  <p className="mt-10 text-[34px] leading-none" style={{ fontFamily: JMII_FONTS.desirable }}>
+                    Where{' '}
+                    <span className="text-[22px] tracking-[0.16em]" style={{ fontFamily: JMII_FONTS.britishGreen }}>
+                      LOVE BEGINS
+                    </span>
+                  </p>
+                )}
               </section>
 
               {/* 4. THE WEDDING OF + PHÁC HỌA KIẾN TRÚC RESORT */}
@@ -361,84 +384,113 @@ export function GoldenHourTemplate({
               </section>
 
               {/* 6. KHUNG REN DẤU SÁP VÀNG (TIMELINE & DRESS CODE NEUTRAL TONES) */}
-              <section id="lich-trinh" className="relative px-5 py-12 text-center">
-                {sections.timeline && (
-                  <>
-                    <ScrollReveal variant="text-reveal" ready={isIntroReady}>
-                      <p className="text-[36px] tracking-[0.08em]" style={{ fontFamily: JMII_FONTS.braven }}>
-                        WEDDING
-                      </p>
-                      <p className="-mt-3 text-[34px]" style={{ fontFamily: JMII_FONTS.desirable }}>
-                        Timeline
-                      </p>
-                    </ScrollReveal>
+              {(sections.timeline || sections.dresscode) && (
+                <section id="lich-trinh" className="relative px-5 py-12 text-center">
+                  {sections.timeline && (
+                    <>
+                      <ScrollReveal variant="text-reveal" ready={isIntroReady}>
+                        {useCustomTimelineTitle ? (
+                          <p className="text-[32px] leading-[1.35]" style={{ fontFamily: JMII_FONTS.desirable }}>
+                            {copy.title('timeline', 'Timeline')}
+                          </p>
+                        ) : (
+                          <>
+                            <p className="text-[36px] tracking-[0.08em]" style={{ fontFamily: JMII_FONTS.braven }}>
+                              WEDDING
+                            </p>
+                            <p className="-mt-3 text-[34px]" style={{ fontFamily: JMII_FONTS.desirable }}>
+                              Timeline
+                            </p>
+                          </>
+                        )}
+                      </ScrollReveal>
 
-                    <div className="relative mx-auto mt-6 max-w-[360px] px-7 py-10">
-                      <img
-                        src={`${JMII_DECOR_DIR}/gold-lace-square-frame.png`}
-                        alt=""
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 h-full w-full object-fill"
-                      />
-                      <img
-                        src={`${JMII_DECOR_DIR}/gold-wax-seal.png`}
-                        alt=""
-                        aria-hidden="true"
-                        className="animate-jmii-pulse pointer-events-none absolute -top-5 left-1/2 z-20 h-12 w-12 -translate-x-1/2 object-contain"
-                      />
-                      <div className="relative z-10">
-                        <JmiiTimelineList
-                          items={timelineItems}
-                          textColor="#694E1F"
-                          accentColor="#694E1F"
-                          mode="minimal"
-                          ready={isIntroReady}
+                      <div className="relative mx-auto mt-6 max-w-[360px] px-7 py-10">
+                        <img
+                          src={`${JMII_DECOR_DIR}/gold-lace-square-frame.png`}
+                          alt=""
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 h-full w-full object-fill"
                         />
+                        <img
+                          src={`${JMII_DECOR_DIR}/gold-wax-seal.png`}
+                          alt=""
+                          aria-hidden="true"
+                          className="animate-jmii-pulse pointer-events-none absolute -top-5 left-1/2 z-20 h-12 w-12 -translate-x-1/2 object-contain"
+                        />
+                        <div className="relative z-10">
+                          <JmiiTimelineList
+                            items={timelineItems}
+                            textColor="#694E1F"
+                            accentColor="#694E1F"
+                            mode="minimal"
+                            ready={isIntroReady}
+                          />
+                        </div>
                       </div>
-                    </div>
-                  </>
-                )}
+                    </>
+                  )}
 
-                <img
-                  src={`${JMII_DECOR_DIR}/gold-hydrangea-relief.png`}
-                  alt=""
-                  aria-hidden="true"
-                  className="mx-auto my-6 w-32 opacity-85"
-                />
+                  {sections.timeline && sections.dresscode && (
+                    <img
+                      src={`${JMII_DECOR_DIR}/gold-hydrangea-relief.png`}
+                      alt=""
+                      aria-hidden="true"
+                      className="mx-auto my-6 w-32 opacity-85"
+                    />
+                  )}
 
-                <ScrollReveal variant="text-reveal" ready={isIntroReady}>
-                  <h2 className="text-[30px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                    Dress code / trang phục
-                  </h2>
-                  <p className="mt-1 text-base tracking-[0.18em]" style={{ fontFamily: JMII_FONTS.braven }}>
-                    NEUTRAL TONES
-                  </p>
-                </ScrollReveal>
+                  {sections.dresscode && (
+                    <>
+                      <ScrollReveal variant="text-reveal" ready={isIntroReady}>
+                        <h2 className="text-[30px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                          {copy.title('dress_code', 'Dress code / trang phục')}
+                        </h2>
+                        <p className="mt-7 text-base tracking-[0.18em]" style={{ fontFamily: JMII_FONTS.braven }}>
+                          NEUTRAL TONES
+                        </p>
+                      </ScrollReveal>
 
-                <div className="mx-auto mt-5 max-w-[360px] rounded-2xl border border-[#694E1F]/20 bg-white/75 p-5 shadow-sm">
-                  <JmiiDressCodeSwatches colors={dressCodeColors} ready={isIntroReady} />
-                  <div className="mt-4 space-y-1 text-xs" style={{ fontFamily: JMII_FONTS.lora }}>
-                    <p>
-                      <strong>QUÝ BÀ:</strong> Đầm dạ hội thanh lịch tông kem, be hoặc nâu nhạt
-                    </p>
-                    <p>
-                      <strong>QUÝ ÔNG:</strong> Vest hoặc sơ mi lịch sự đồng bộ sắc trung tính
-                    </p>
-                  </div>
-                </div>
-              </section>
+                      <div className="mx-auto mt-5 max-w-[360px] rounded-2xl border border-[#694E1F]/20 bg-white/75 p-5 shadow-sm">
+                        <JmiiDressCodeSwatches colors={dressCodeColors} ready={isIntroReady} />
+                        {dresscodeNoteText && (
+                          <p className="mt-3 text-xs leading-relaxed opacity-90" style={{ fontFamily: JMII_FONTS.lora }}>
+                            {dresscodeNoteText}
+                          </p>
+                        )}
+                        <div className="mt-4 space-y-1 text-xs" style={{ fontFamily: JMII_FONTS.lora }}>
+                          <p>
+                            <strong>QUÝ BÀ:</strong> {copy.dresscodeLadyNote('Đầm dạ hội thanh lịch tông kem, be hoặc nâu nhạt')}
+                          </p>
+                          <p>
+                            <strong>QUÝ ÔNG:</strong> {copy.dresscodeGentlemanNote('Vest hoặc sơ mi lịch sự đồng bộ sắc trung tính')}
+                          </p>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </section>
+              )}
 
               {/* 7. FROM THEN TO FOREVER & GOLDEN HOUR COLLAGE (#8D8062) */}
               {sections.love_story && (
                 <section id="from-then" className="px-6 py-10 text-center">
                   <ScrollReveal variant="text-reveal" ready={isIntroReady}>
-                    <h2 className="text-[38px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                      From then
-                    </h2>
-                    <p className="mt-1 text-xs uppercase tracking-[0.22em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                      TO FOREVER
-                    </p>
-                    <p className="mx-auto mt-3 max-w-[330px] text-xs leading-relaxed opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
+                    {useCustomStoryTitle ? (
+                      <h2 className="text-[34px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                        {copy.title('our_story', 'Câu chuyện của chúng tôi')}
+                      </h2>
+                    ) : (
+                      <>
+                        <h2 className="text-[36px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                          From then
+                        </h2>
+                        <p className="mt-6 text-xs uppercase tracking-[0.22em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                          TO FOREVER
+                        </p>
+                      </>
+                    )}
+                    <p className="mx-auto mt-3.5 max-w-[330px] text-xs leading-relaxed opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
                       {storyExcerpt}
                     </p>
                   </ScrollReveal>
@@ -448,12 +500,20 @@ export function GoldenHourTemplate({
               {sections.album && (
                 <section className="bg-[#8D8062] px-5 py-12 text-center text-white">
                   <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mb-6">
-                    <p className="text-[34px] leading-none" style={{ fontFamily: JMII_FONTS.braven }}>
-                      GOLDEN HOUR
-                    </p>
-                    <p className="-mt-1 text-[34px]" style={{ fontFamily: JMII_FONTS.desirable }}>
-                      of love
-                    </p>
+                    {useCustomAlbumTitle ? (
+                      <p className="text-[32px] leading-[1.35]" style={{ fontFamily: JMII_FONTS.desirable }}>
+                        {copy.title('album', 'Khoảnh khắc đáng nhớ')}
+                      </p>
+                    ) : (
+                      <>
+                        <p className="text-[34px] leading-none" style={{ fontFamily: JMII_FONTS.braven }}>
+                          GOLDEN HOUR
+                        </p>
+                        <p className="-mt-1 text-[34px]" style={{ fontFamily: JMII_FONTS.desirable }}>
+                          of love
+                        </p>
+                      </>
+                    )}
                   </ScrollReveal>
                   <JmiiEditorialCollage photos={albumPhotos} ready={isIntroReady} />
                 </section>
@@ -499,11 +559,11 @@ export function GoldenHourTemplate({
                     ready={isIntroReady}
                     className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center text-white"
                   >
-                    <h2 className="text-[34px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                      Thank you!
+                    <h2 className="text-[34px] leading-[1.35]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                      {copy.title('thank_you', 'Thank you!')}
                     </h2>
-                    <p className="mt-3 max-w-[320px] text-xs leading-relaxed text-white/90" style={{ fontFamily: JMII_FONTS.lora }}>
-                      Cảm ơn bạn đã dành thời gian quý báu đến chúc phúc cho tình yêu của chúng mình!
+                    <p className="mt-5 max-w-[320px] text-xs leading-relaxed text-white/90" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {copy.thankYou('Cảm ơn bạn đã dành thời gian quý báu đến chúc phúc cho tình yêu của chúng mình!')}
                     </p>
                   </ScrollReveal>
                 </div>

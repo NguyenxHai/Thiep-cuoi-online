@@ -18,6 +18,7 @@ import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase'
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface PhongDoILoveYouTemplateProps {
   payload: RenderedWeddingPayload;
@@ -58,6 +59,10 @@ export function PhongDoILoveYouTemplate({
 }: PhongDoILoveYouTemplateProps) {
   const { wedding, template, theme, sections, wishes, wishes_pagination } = payload;
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
+  const copy = resolveWeddingCopy(wedding);
+  const dresscodeSwatches = copy.dresscodeColorLabels(DRESS_CODES);
+  const customTimelineItems = copy.timelineItems([]);
+  const customStoryText = copy.overrides.love_story_text?.trim() || '';
 
   const groomShortName = wedding.groom_info.short_name;
   const brideShortName = wedding.bride_info.short_name;
@@ -149,7 +154,7 @@ export function PhongDoILoveYouTemplate({
               {/* Khách mời danh dự */}
               <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={80} variant="slide-up" className="px-6 py-2.5 rounded-2xl bg-black/30 border border-[#FFD54F]/30 shadow-md inline-block max-w-xs mb-8">
                 <span className="text-[11px] text-[#FFE082] uppercase tracking-wider block mb-0.5">
-                  Trân trọng kính mời
+                  {copy.heroInvite('Trân trọng kính mời')}
                 </span>
                 <span className="text-base font-semibold text-white">
                   {resolvedGuestName || 'Quý Khách & Gia Đình'}
@@ -211,13 +216,19 @@ export function PhongDoILoveYouTemplate({
                   100% Độ Ngọt Ngào
                 </h2>
                 <p className="text-sm sm:text-base leading-relaxed text-[#FFF3E0] font-normal space-y-2">
-                  <span>
-                    Đây là một tấm thiệp mời mang theo 100% sự chân thành và ngọt ngào của tụi mình.
-                  </span>
-                  <br />
-                  <span className="block mt-2">
-                    Trân trọng kính mời bạn đến chứng kiến khoảnh khắc hạnh phúc nhất và nâng ly chúc mừng cho ngày hai đứa chính thức về chung một mái nhà.
-                  </span>
+                  {copy.hasCustomQuote ? (
+                    <span>{copy.quote('')}</span>
+                  ) : (
+                    <>
+                      <span>
+                        Đây là một tấm thiệp mời mang theo 100% sự chân thành và ngọt ngào của tụi mình.
+                      </span>
+                      <br />
+                      <span className="block mt-2">
+                        Trân trọng kính mời bạn đến chứng kiến khoảnh khắc hạnh phúc nhất và nâng ly chúc mừng cho ngày hai đứa chính thức về chung một mái nhà.
+                      </span>
+                    </>
+                  )}
                 </p>
 
                 <div className="mt-6 flex items-center justify-center gap-3 text-xs tracking-widest uppercase font-semibold text-[#FFD54F]">
@@ -229,15 +240,22 @@ export function PhongDoILoveYouTemplate({
             </section>
 
             {/* 3. SECTION TUYÊN NGÔN TÌNH YÊU: Thơ tình lãng mạn & I LOVE YOU */}
-            <section id="love-quote" className="py-10 px-4 max-w-xl mx-auto text-center space-y-6">
-              <ScrollReveal ready={isIntroReady} variant="slide-up" className="p-6 rounded-3xl bg-black/20 border border-white/10">
-                <p className="text-base sm:text-lg italic font-serif text-[#FFE082] leading-relaxed">
-                  “Em như chiếc lá đầu đông<br />
-                  Anh là cơn gió theo lòng lặng ru<br />
-                  Yêu nhau qua những mùa thu<br />
-                  Nhẹ như nắng rụng, dịu như lời thầm.”
-                </p>
-              </ScrollReveal>
+            {sections.love_story && (
+              <section id="love-quote" className="py-10 px-4 max-w-xl mx-auto text-center space-y-6">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="p-6 rounded-3xl bg-black/20 border border-white/10">
+                  {customStoryText ? (
+                    <p className="text-sm sm:text-base font-serif italic text-[#FFE082] leading-relaxed">
+                      {customStoryText}
+                    </p>
+                  ) : (
+                    <p className="text-base sm:text-lg italic font-serif text-[#FFE082] leading-relaxed">
+                      “Em như chiếc lá đầu đông<br />
+                      Anh là cơn gió theo lòng lặng ru<br />
+                      Yêu nhau qua những mùa thu<br />
+                      Nhẹ như nắng rụng, dịu như lời thầm.”
+                    </p>
+                  )}
+                </ScrollReveal>
 
               {/* Typography I LOVE YOU lớn */}
               <ScrollReveal ready={isIntroReady} variant="scale-pop" className="py-6">
@@ -254,6 +272,7 @@ export function PhongDoILoveYouTemplate({
                 Vĩnh hằng không phải là một khoảng cách xa xôi, mà là một sự lựa chọn của hai trái tim. Chúng ta chọn cùng nhau đồng hành, trân trọng và giữ gìn trọn đời.
               </ScrollReveal>
             </section>
+            )}
 
             {/* 4. SECTION LỊCH CƯỚI & ĐẾM NGƯỢC */}
             <section id="calendar" className="py-10 px-4 max-w-xl mx-auto">
@@ -277,17 +296,19 @@ export function PhongDoILoveYouTemplate({
                   revealReady={isIntroReady}
                 />
 
-                <div className="mt-8 pt-6 border-t border-[#F5DADA]">
-                  <CountdownTimer
-                    solarDate={primaryEvent.solar_date}
-                    timeRange={primaryEvent.time_range}
-                    ceremonyLabel={primaryEvent.ceremony_name || 'Lễ Thành Hôn'}
-                    theme={theme}
-                    styleCategory={template.style_category}
-                    revealOnScroll
-                    revealReady={isIntroReady}
-                  />
-                </div>
+                {sections.countdown && (
+                  <div className="mt-8 pt-6 border-t border-[#F5DADA]">
+                    <CountdownTimer
+                      solarDate={primaryEvent.solar_date}
+                      timeRange={primaryEvent.time_range}
+                      ceremonyLabel={primaryEvent.ceremony_name || 'Lễ Thành Hôn'}
+                      theme={theme}
+                      styleCategory={template.style_category}
+                      revealOnScroll
+                      revealReady={isIntroReady}
+                    />
+                  </div>
+                )}
               </div>
             </section>
 
@@ -305,7 +326,7 @@ export function PhongDoILoveYouTemplate({
               <EventsAndMapSection
                 groomEvent={wedding.groom_event}
                 brideEvent={wedding.bride_event}
-                showMap={true}
+                showMap={sections.map}
                 theme={theme}
                 styleCategory={template.style_category}
                 preferredSide={resolvedSide}
@@ -315,15 +336,32 @@ export function PhongDoILoveYouTemplate({
             </section>
 
             {/* 6. SECTION ALBUM ẢNH CƯỚI ĐỎ RỰC RỠ */}
-            <section id="album" className="py-10 px-4 max-w-xl mx-auto">
-              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-6">
-                <span className="text-xs uppercase tracking-widest text-[#FFD54F] font-semibold">
-                  Sweet Gallery
-                </span>
-                <h2 className="text-2xl font-serif font-bold text-white">
-                  Khoảnh Khắc Hạnh Phúc
-                </h2>
-              </ScrollReveal>
+            {sections.timeline && customTimelineItems.length > 0 && (
+              <section className="py-8 px-4 max-w-xl mx-auto">
+                <div className="p-6 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 text-white space-y-3">
+                  <h3 className="text-center text-lg font-serif font-bold text-[#FFD54F]">
+                    {copy.title('timeline', 'Lịch Trình Hôn Lễ')}
+                  </h3>
+                  {customTimelineItems.map((item, idx) => (
+                    <div key={idx} className="flex items-baseline justify-between border-b border-white/10 pb-2 text-xs sm:text-sm">
+                      <span className="font-semibold">{item.title}</span>
+                      <span className="font-mono text-[#FFE082]">{item.time}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {sections.album && (
+              <section id="album" className="py-10 px-4 max-w-xl mx-auto">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-6">
+                  <span className="text-xs uppercase tracking-widest text-[#FFD54F] font-semibold">
+                    Sweet Gallery
+                  </span>
+                  <h2 className="text-2xl font-serif font-bold text-white">
+                    {copy.title('album', 'Khoảnh Khắc Hạnh Phúc')}
+                  </h2>
+                </ScrollReveal>
 
               <div className="grid grid-cols-2 gap-3">
                 {albumImages.map((src, idx) => (
@@ -364,7 +402,8 @@ export function PhongDoILoveYouTemplate({
                   </div>
                 </div>
               )}
-            </section>
+              </section>
+            )}
 
             {/* 7. SECTION VIDEO KỶ NIỆM (NẾU CÓ) */}
             <WeddingVideoShowcase theme={theme} revealOnScroll revealReady={isIntroReady} />
@@ -398,24 +437,48 @@ export function PhongDoILoveYouTemplate({
             )}
 
             {/* 9. SECTION SỔ LƯU BÚT & XÁC NHẬN THAM DỰ */}
-            <section id="rsvp" className="py-10 px-4 max-w-xl mx-auto">
-              <div className="p-6 rounded-3xl bg-white text-[#4A2810] shadow-xl">
-                <RsvpWishSection
-                  weddingId={wedding.id}
-                  initialWishes={wishes}
-                  initialPagination={wishes_pagination}
-                  defaultGuestName={resolvedGuestName}
-                  defaultEventSide={resolvedSide || 'groom'}
-                  canSubmit={true}
-                  theme={theme}
-                  styleCategory={template.style_category}
-                  sectionTitle="Gửi Lời Chúc & Xác Nhận Tham Dự"
-                  singleColumn={true}
-                  revealOnScroll
-                  revealReady={isIntroReady}
-                />
-              </div>
-            </section>
+            {sections.rsvp && (
+              <section id="rsvp" className="py-10 px-4 max-w-xl mx-auto">
+                <div className="p-6 rounded-3xl bg-white text-[#4A2810] shadow-xl">
+                  <RsvpWishSection
+                    weddingId={wedding.id}
+                    initialWishes={wishes}
+                    initialPagination={wishes_pagination}
+                    defaultGuestName={resolvedGuestName}
+                    defaultEventSide={resolvedSide || 'groom'}
+                    canSubmit={sections.can_submit_rsvp}
+                    theme={theme}
+                    styleCategory={template.style_category}
+                    sectionTitle="Gửi Lời Chúc & Xác Nhận Tham Dự"
+                    singleColumn={true}
+                    revealOnScroll
+                    revealReady={isIntroReady}
+                  />
+                </div>
+              </section>
+            )}
+
+            {/* Gợi ý Dresscode (khi tùy chỉnh hoặc bật mục Trang phục) */}
+            {sections.dresscode && (copy.dresscodeNote('') || copy.dresscodeColors([]).length > 0) && (
+              <section className="py-6 px-4 max-w-xl mx-auto text-center">
+                <div className="p-6 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 text-white">
+                  <h4 className="text-xs uppercase tracking-widest font-bold text-[#FFD54F] mb-2">
+                    {copy.title('dress_code', 'Trang Phục Dự Tiệc')}
+                  </h4>
+                  {copy.dresscodeNote('') && (
+                    <p className="text-xs text-[#FFF3E0]/90 mb-3">{copy.dresscodeNote('')}</p>
+                  )}
+                  <div className="flex items-center justify-center gap-4 flex-wrap">
+                    {dresscodeSwatches.map((dc, i) => (
+                      <div key={i} className="flex items-center gap-1.5 text-xs">
+                        <span className="w-4 h-4 rounded-full border border-white/40" style={{ backgroundColor: dc.color }} />
+                        <span>{dc.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
 
             {/* Lời cảm ơn chân thành cuối thiệp */}
             <footer className="pt-8 pb-16 text-center text-[#FFE082] text-xs space-y-2">
@@ -429,10 +492,12 @@ export function PhongDoILoveYouTemplate({
               </ScrollReveal>
               <ScrollReveal ready={isIntroReady} variant="text-reveal">
                 <div className="text-3xl font-serif font-bold text-white mb-1 red-glow">
-                  Welcome &amp; Thank You!
+                  {copy.title('thank_you', 'Welcome & Thank You!')}
                 </div>
                 <p className="text-[#FFE082]/80">
-                  Cảm ơn bạn đã là một phần tươi đẹp trong ngày trọng đại của {groomShortName} &amp; {brideShortName}
+                  {copy.thankYou(
+                    `Cảm ơn bạn đã là một phần tươi đẹp trong ngày trọng đại của ${groomShortName} & ${brideShortName}`,
+                  )}
                 </p>
               </ScrollReveal>
             </footer>

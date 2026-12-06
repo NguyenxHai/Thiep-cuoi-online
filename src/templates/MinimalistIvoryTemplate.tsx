@@ -15,6 +15,7 @@ import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
 import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface TemplateProps {
   payload: RenderedWeddingPayload;
@@ -32,6 +33,9 @@ export function MinimalistIvoryTemplate({
   preferredSide = null,
 }: TemplateProps) {
   const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
+  const copy = resolveWeddingCopy(wedding);
+  const displayQuote = copy.quote('') || wedding.custom_config.invitation_quote;
+  const customStoryText = copy.overrides.love_story_text?.trim() || '';
   const heroPhotoUrl = resolveCuratedHeroPhoto(wedding.cover_image_url, PHOTO_SETS.drape.landscapes[0]!);
   const groomPortrait = resolveCuratedHeroPhoto(wedding.groom_info.avatar_url, PHOTO_SETS.drape.groom);
   const bridePortrait = resolveCuratedHeroPhoto(wedding.bride_info.avatar_url, PHOTO_SETS.drape.bride);
@@ -109,7 +113,7 @@ export function MinimalistIvoryTemplate({
               >
                 <div className="mx-auto mt-10 max-w-md border-t border-[#DCD8CF] pt-7">
                   <p className="text-[11px] uppercase tracking-[0.26em] opacity-65">
-                    Kính mời trân trọng
+                    {copy.heroInvite('Kính mời trân trọng')}
                   </p>
                   <p
                     className="mt-2 break-words text-2xl font-medium"
@@ -120,9 +124,9 @@ export function MinimalistIvoryTemplate({
                   >
                     {resolvedGuestName}
                   </p>
-                  {wedding.custom_config.invitation_quote && (
+                  {displayQuote && (
                     <p className="mt-3 text-sm leading-relaxed opacity-75">
-                      {wedding.custom_config.invitation_quote}
+                      {displayQuote}
                     </p>
                   )}
                 </div>
@@ -174,6 +178,24 @@ export function MinimalistIvoryTemplate({
             </div>
           </section>
 
+          {/* Câu chuyện tình yêu (khi tùy chỉnh) */}
+          {sections.love_story && customStoryText && (
+            <section className="border-b border-[#E4E0D8] px-4 py-12 text-center">
+              <div className="mx-auto max-w-2xl">
+                <h2
+                  className="text-2xl font-medium"
+                  style={{
+                    color: theme.primary_color,
+                    fontFamily: 'var(--font-lora), "Times New Roman", Times, serif',
+                  }}
+                >
+                  {copy.title('our_story', 'Câu chuyện của chúng tôi')}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed opacity-80">{customStoryText}</p>
+              </div>
+            </section>
+          )}
+
           {/* Đếm ngược và Lịch tháng */}
           {sections.countdown && (
             <div className="border-b border-[#E4E0D8]">
@@ -213,7 +235,7 @@ export function MinimalistIvoryTemplate({
           </div>
 
           {/* Lịch trình & Trang phục gợi ý */}
-          {sections.timeline && (
+          {(sections.timeline || sections.dresscode) && (
             <div className="border-b border-[#E4E0D8]">
               <TimelineAndDresscode
                 timeline={wedding.timeline}
@@ -274,6 +296,11 @@ export function MinimalistIvoryTemplate({
 
           <footer className="border-t border-[#E4E0D8] py-10 text-center text-xs opacity-65">
             <ScrollReveal variant="text-reveal" ready={isIntroReady}>
+              {copy.thankYou('') && (
+                <p className="mx-auto mb-2 max-w-md text-xs leading-relaxed opacity-85">
+                  {copy.thankYou('')}
+                </p>
+              )}
               <p>
                 {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
               </p>

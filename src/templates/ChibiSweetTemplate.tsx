@@ -15,6 +15,7 @@ import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
 import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface TemplateProps {
   payload: RenderedWeddingPayload;
@@ -32,6 +33,10 @@ export function ChibiSweetTemplate({
   preferredSide = null,
 }: TemplateProps) {
   const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
+  const copy = resolveWeddingCopy(wedding);
+  const customQuoteText = copy.quote('');
+  const displayQuote = customQuoteText || wedding.custom_config.invitation_quote;
+  const customStoryText = copy.overrides.love_story_text?.trim() || '';
   const groomPortrait = resolveCuratedHeroPhoto(wedding.groom_info.avatar_url, PHOTO_SETS.garden.groom);
   const bridePortrait = resolveCuratedHeroPhoto(wedding.bride_info.avatar_url, PHOTO_SETS.garden.bride);
   const curatedAlbum = resolveCuratedAlbumRecords(
@@ -111,7 +116,7 @@ export function ChibiSweetTemplate({
                       style={{ backgroundColor: theme.secondary_color }}
                     >
                       <p className="text-xs uppercase tracking-[0.2em] opacity-70">
-                        Trân trọng kính mời
+                        {copy.heroInvite('Trân trọng kính mời')}
                       </p>
                       <p
                         className="mt-1.5 break-words text-2xl font-semibold"
@@ -119,9 +124,9 @@ export function ChibiSweetTemplate({
                       >
                         {resolvedGuestName}
                       </p>
-                      {wedding.custom_config.invitation_quote && (
+                      {displayQuote && (
                         <p className="mt-2.5 text-xs leading-relaxed opacity-80">
-                          {wedding.custom_config.invitation_quote}
+                          {displayQuote}
                         </p>
                       )}
                     </div>
@@ -203,6 +208,18 @@ export function ChibiSweetTemplate({
             </div>
           </section>
 
+          {/* Câu chuyện tình yêu tùy chỉnh (nếu có) */}
+          {sections.love_story && customStoryText && (
+            <section className="px-4 py-10 text-center">
+              <div className="mx-auto max-w-2xl rounded-2xl bg-white/80 p-6 shadow-xs">
+                <h2 className="text-xl font-semibold" style={{ color: theme.primary_color }}>
+                  {copy.title('our_story', 'Câu Chuyện Tình Yêu')}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed opacity-85">{customStoryText}</p>
+              </div>
+            </section>
+          )}
+
           {/* Đếm ngược và Lịch tháng */}
           {sections.countdown && (
             <div className="bg-white/75">
@@ -240,7 +257,7 @@ export function ChibiSweetTemplate({
           />
 
           {/* Lịch trình & Trang phục gợi ý */}
-          {sections.timeline && (
+          {(sections.timeline || sections.dresscode) && (
             <div className="bg-white/75">
               <TimelineAndDresscode
                 timeline={wedding.timeline}
@@ -297,6 +314,11 @@ export function ChibiSweetTemplate({
 
           <footer className="border-t border-black/10 py-10 text-center text-xs opacity-65">
             <ScrollReveal variant="text-reveal" ready={isIntroReady}>
+              {copy.thankYou('') && (
+                <p className="mx-auto mb-2 max-w-md text-xs leading-relaxed opacity-85">
+                  {copy.thankYou('')}
+                </p>
+              )}
               <p>
                 {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
               </p>

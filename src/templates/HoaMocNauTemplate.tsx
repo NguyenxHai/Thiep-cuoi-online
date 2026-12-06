@@ -20,6 +20,7 @@ import type { WeddingEventDetail } from '@/types/wedding.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface HoaMocNauTemplateProps {
   payload: RenderedWeddingPayload;
@@ -145,6 +146,9 @@ export function HoaMocNauTemplate({
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuestName = resolvedGuestName || guestName || 'Quý Khách';
+        const copy = resolveWeddingCopy(wedding);
+        const dresscodeSwatches = copy.dresscodeSwatches([]);
+        const customDresscodeNote = copy.dresscodeNote('');
         const ceremonyEvent = wedding.groom_event;
         const receptionEvent = primaryEvent;
         const targetDate = receptionEvent?.solar_date ?? '2026-12-20';
@@ -282,7 +286,7 @@ export function HoaMocNauTemplate({
                     className="text-sm tracking-[0.25em] uppercase text-[#846758]"
                     style={{ fontFamily: 'var(--font-playfair), serif' }}
                   >
-                    Save Our Date
+                    {copy.title('save_the_date', 'Save Our Date')}
                   </p>
                   <p className="mt-1 text-base font-serif text-[#4A2816]">
                     {formatVietnamDateDisplay(receptionEvent.solar_date)}
@@ -355,43 +359,51 @@ export function HoaMocNauTemplate({
               </section>
 
               {/* ==================== 3. CHUYỆN CHÚNG MÌNH (OUR LOVE STORY) ==================== */}
-              <section id="chuyen-chung-minh" className="px-5 py-10 max-w-lg mx-auto text-center relative z-10">
-                <ScrollReveal ready={isIntroReady} variant="text-reveal">
-                  <span className="text-xs uppercase tracking-[0.25em] text-[#846758] font-semibold">
-                    Sweet Memories
-                  </span>
-                  <h2
-                    className="mt-1 text-2xl font-serif text-[#4A2816]"
-                    style={{ fontFamily: 'var(--font-playfair), serif' }}
-                  >
-                    Chuyện chúng mình
-                  </h2>
-                </ScrollReveal>
+              {sections.love_story && (
+                <section id="chuyen-chung-minh" className="px-5 py-10 max-w-lg mx-auto text-center relative z-10">
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                    <span className="text-xs uppercase tracking-[0.25em] text-[#846758] font-semibold">
+                      Sweet Memories
+                    </span>
+                    <h2
+                      className="mt-1 text-2xl font-serif text-[#4A2816]"
+                      style={{ fontFamily: 'var(--font-playfair), serif' }}
+                    >
+                      {copy.title('our_story', 'Chuyện chúng mình')}
+                    </h2>
+                  </ScrollReveal>
 
-                {/* Khung ảnh Polaroid lãng mạn */}
-                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mt-6 mx-auto w-full max-w-[340px] bg-white p-4 pb-8 rounded-xl shadow-lg border border-[#846758]/15 rotate-[-2deg] hover:rotate-0 transition-transform duration-300">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-[#F5EFEA]">
-                    <Image
-                      src={defaultPhotoStory}
-                      alt="Khoảnh khắc tình yêu"
-                      fill
-                      className="object-cover"
-                      sizes="340px"
-                    />
-                  </div>
-                  <p
-                    className="mt-4 text-center font-serif text-sm italic text-[#4A2816]"
-                    style={{ fontFamily: 'var(--font-playfair), serif' }}
-                  >
-                    “Gặp gỡ là duyên, ở bên nhau là định mệnh.”
-                  </p>
-                </ScrollReveal>
+                  {/* Khung ảnh Polaroid lãng mạn */}
+                  <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mt-6 mx-auto w-full max-w-[340px] bg-white p-4 pb-8 rounded-xl shadow-lg border border-[#846758]/15 rotate-[-2deg] hover:rotate-0 transition-transform duration-300">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-[#F5EFEA]">
+                      <Image
+                        src={defaultPhotoStory}
+                        alt="Khoảnh khắc tình yêu"
+                        fill
+                        className="object-cover"
+                        sizes="340px"
+                      />
+                    </div>
+                    <p
+                      className="mt-4 text-center font-serif text-sm italic text-[#4A2816]"
+                      style={{ fontFamily: 'var(--font-playfair), serif' }}
+                    >
+                      {copy.hasCustomQuote ? copy.quote('') : '“Gặp gỡ là duyên, ở bên nhau là định mệnh.”'}
+                    </p>
+                  </ScrollReveal>
 
-                <ScrollReveal ready={isIntroReady} variant="slide-up" className="mt-6 space-y-1.5 text-xs sm:text-sm text-[#6E4B3B] leading-relaxed font-light px-4">
-                  <p>Từ những buổi hò hẹn đầu tiên cho đến lời hẹn ước trăm năm,</p>
-                  <p>chúng mình vô cùng hạnh phúc khi được cùng nhau bước sang trang mới.</p>
-                </ScrollReveal>
-              </section>
+                  <ScrollReveal ready={isIntroReady} variant="slide-up" className="mt-6 space-y-1.5 text-xs sm:text-sm text-[#6E4B3B] leading-relaxed font-light px-4">
+                    {copy.hasCustomStory ? (
+                      <p>{copy.story('')}</p>
+                    ) : (
+                      <>
+                        <p>Từ những buổi hò hẹn đầu tiên cho đến lời hẹn ước trăm năm,</p>
+                        <p>chúng mình vô cùng hạnh phúc khi được cùng nhau bước sang trang mới.</p>
+                      </>
+                    )}
+                  </ScrollReveal>
+                </section>
+              )}
 
               {/* ==================== 4. THÔNG TIN TIỆC CƯỚI & LỊCH NGÀY CƯỚI ==================== */}
               <section id="tiec-cuoi" className="px-5 py-12 max-w-lg mx-auto text-center relative z-10">
@@ -404,7 +416,7 @@ export function HoaMocNauTemplate({
                     className="mt-3 text-lg sm:text-xl font-serif text-[#4A2816]"
                     style={{ fontFamily: 'var(--font-playfair), serif' }}
                   >
-                    Trân trọng kính mời quý khách đến chung vui cùng chúng tôi
+                    {copy.heroInvite('Trân trọng kính mời quý khách đến chung vui cùng chúng tôi')}
                   </h2>
 
                   {/* Khung ngày tháng số to ấn tượng */}
@@ -440,40 +452,42 @@ export function HoaMocNauTemplate({
                   )}
 
                   {/* Đồng hồ đếm ngược */}
-                  <div className="mt-6 grid grid-cols-4 gap-2.5 max-w-xs mx-auto">
-                    <div className="rounded-xl bg-[#FCF0E7] border border-[#A9553D]/20 p-2.5 text-center">
-                      <span className="block text-xl font-serif font-semibold text-[#A9553D]">
-                        {countdown.days}
-                      </span>
-                      <span className="text-[10px] text-[#846758] uppercase tracking-wider">
-                        ngày
-                      </span>
+                  {sections.countdown && (
+                    <div className="mt-6 grid grid-cols-4 gap-2.5 max-w-xs mx-auto">
+                      <div className="rounded-xl bg-[#FCF0E7] border border-[#A9553D]/20 p-2.5 text-center">
+                        <span className="block text-xl font-serif font-semibold text-[#A9553D]">
+                          {countdown.days}
+                        </span>
+                        <span className="text-[10px] text-[#846758] uppercase tracking-wider">
+                          ngày
+                        </span>
+                      </div>
+                      <div className="rounded-xl bg-[#FCF0E7] border border-[#A9553D]/20 p-2.5 text-center">
+                        <span className="block text-xl font-serif font-semibold text-[#A9553D]">
+                          {countdown.hours}
+                        </span>
+                        <span className="text-[10px] text-[#846758] uppercase tracking-wider">
+                          giờ
+                        </span>
+                      </div>
+                      <div className="rounded-xl bg-[#FCF0E7] border border-[#A9553D]/20 p-2.5 text-center">
+                        <span className="block text-xl font-serif font-semibold text-[#A9553D]">
+                          {countdown.minutes}
+                        </span>
+                        <span className="text-[10px] text-[#846758] uppercase tracking-wider">
+                          phút
+                        </span>
+                      </div>
+                      <div className="rounded-xl bg-[#FCF0E7] border border-[#A9553D]/20 p-2.5 text-center">
+                        <span className="block text-xl font-serif font-semibold text-[#A9553D]">
+                          {countdown.seconds}
+                        </span>
+                        <span className="text-[10px] text-[#846758] uppercase tracking-wider">
+                          giây
+                        </span>
+                      </div>
                     </div>
-                    <div className="rounded-xl bg-[#FCF0E7] border border-[#A9553D]/20 p-2.5 text-center">
-                      <span className="block text-xl font-serif font-semibold text-[#A9553D]">
-                        {countdown.hours}
-                      </span>
-                      <span className="text-[10px] text-[#846758] uppercase tracking-wider">
-                        giờ
-                      </span>
-                    </div>
-                    <div className="rounded-xl bg-[#FCF0E7] border border-[#A9553D]/20 p-2.5 text-center">
-                      <span className="block text-xl font-serif font-semibold text-[#A9553D]">
-                        {countdown.minutes}
-                      </span>
-                      <span className="text-[10px] text-[#846758] uppercase tracking-wider">
-                        phút
-                      </span>
-                    </div>
-                    <div className="rounded-xl bg-[#FCF0E7] border border-[#A9553D]/20 p-2.5 text-center">
-                      <span className="block text-xl font-serif font-semibold text-[#A9553D]">
-                        {countdown.seconds}
-                      </span>
-                      <span className="text-[10px] text-[#846758] uppercase tracking-wider">
-                        giây
-                      </span>
-                    </div>
-                  </div>
+                  )}
 
                   <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                     <a
@@ -510,16 +524,18 @@ export function HoaMocNauTemplate({
                     {receptionEvent.address_text || receptionEvent.address}
                   </p>
 
-                  <div className="mt-5">
-                    <a
-                      href={resolveMapsDirectionUrl(receptionEvent)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#4A2816] px-6 py-2.5 text-xs font-semibold text-[#FFFAF7] shadow transition hover:bg-[#381E10]"
-                    >
-                      MỞ BẢN ĐỒ CHỈ ĐƯỜNG
-                    </a>
-                  </div>
+                  {sections.map && (
+                    <div className="mt-5">
+                      <a
+                        href={resolveMapsDirectionUrl(receptionEvent)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 rounded-full bg-[#4A2816] px-6 py-2.5 text-xs font-semibold text-[#FFFAF7] shadow transition hover:bg-[#381E10]"
+                      >
+                        MỞ BẢN ĐỒ CHỈ ĐƯỜNG
+                      </a>
+                    </div>
+                  )}
                 </ScrollReveal>
               </section>
 
@@ -534,12 +550,12 @@ export function HoaMocNauTemplate({
                       className="mt-1 text-2xl font-serif text-[#4A2816]"
                       style={{ fontFamily: 'var(--font-playfair), serif' }}
                     >
-                      Lịch trình ngày cưới
+                      {copy.title('timeline', 'Lịch trình ngày cưới')}
                     </h2>
                   </ScrollReveal>
 
                   <div className="mt-8 space-y-4 text-left">
-                    {(wedding.timeline.length > 0 ? wedding.timeline : defaultTimelineItems).map(
+                    {copy.timelineItems(defaultTimelineItems).map(
                       (item, idx) => (
                         <ScrollReveal
                           key={idx}
@@ -570,6 +586,39 @@ export function HoaMocNauTemplate({
                 </section>
               )}
 
+              {/* ==================== 6B. TRANG PHỤC GỢI Ý (KHI ĐƯỢC TÙY CHỈNH) ==================== */}
+              {sections.dresscode && (customDresscodeNote || dresscodeSwatches.length > 0) && (
+                <section className="px-5 py-8 max-w-lg mx-auto text-center relative z-10">
+                  <div className="rounded-3xl border border-[#A9553D]/20 bg-white/85 p-6 shadow-sm">
+                    <span className="text-xs uppercase tracking-[0.25em] text-[#846758] font-semibold">
+                      Dress Code
+                    </span>
+                    <h2
+                      className="mt-1 text-2xl font-serif text-[#4A2816]"
+                      style={{ fontFamily: 'var(--font-playfair), serif' }}
+                    >
+                      {copy.title('dress_code', 'Trang phục dự tiệc')}
+                    </h2>
+                    {customDresscodeNote && (
+                      <p className="mt-2 text-xs text-[#6E4B3B] leading-relaxed">{customDresscodeNote}</p>
+                    )}
+                    {dresscodeSwatches.length > 0 && (
+                      <div className="mt-4 flex flex-wrap justify-center gap-4">
+                        {dresscodeSwatches.map((swatch, idx) => (
+                          <div key={`${swatch.hex}-${idx}`} className="flex flex-col items-center gap-1">
+                            <span
+                              className="h-9 w-9 rounded-full border-2 border-white shadow ring-1 ring-[#A9553D]/25"
+                              style={{ backgroundColor: swatch.hex }}
+                            />
+                            <span className="text-[11px] font-medium text-[#4A2816]">{swatch.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+
               {/* ==================== 7. ALBUM ẢNH CƯỚI ==================== */}
               {sections.album && curatedPhotos.length > 0 && (
                 <section id="album-anh-cuoi" className="px-5 py-12 max-w-lg mx-auto text-center relative z-10">
@@ -581,7 +630,7 @@ export function HoaMocNauTemplate({
                       className="mt-1 text-2xl font-serif text-[#4A2816]"
                       style={{ fontFamily: 'var(--font-playfair), serif' }}
                     >
-                      Khoảnh khắc hạnh phúc
+                      {copy.title('album', 'Khoảnh khắc hạnh phúc')}
                     </h2>
                   </ScrollReveal>
 
@@ -678,6 +727,7 @@ export function HoaMocNauTemplate({
                       defaultEventSide={resolvedSide ?? 'both'}
                       canSubmit={sections.can_submit_rsvp}
                       theme={theme}
+                      sectionTitle={copy.title('rsvp', 'Sổ Lưu Bút & Xác Nhận Tham Dự')}
                       revealOnScroll
                       revealReady={isIntroReady}
                     />
@@ -701,7 +751,7 @@ export function HoaMocNauTemplate({
                     className="mt-4 text-xs tracking-widest uppercase text-[#846758]"
                     style={{ fontFamily: 'var(--font-playfair), serif' }}
                   >
-                    Thank You For Celebrating With Us
+                    {copy.thankYou('Thank You For Celebrating With Us')}
                   </p>
                   <p className="mt-1 text-sm font-serif text-[#4A2816]">
                     {coupleTitle}

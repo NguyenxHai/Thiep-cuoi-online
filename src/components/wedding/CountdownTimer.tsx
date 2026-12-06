@@ -8,6 +8,7 @@ import {
 import { useCountdownTimer } from '@/hooks/useCountdownTimer';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
+import { useWeddingCustomization } from './WeddingCustomizationContext';
 
 interface CountdownTimerProps {
   solarDate: string;
@@ -30,7 +31,12 @@ export function CountdownTimer({
   revealOnScroll = false,
   revealReady = true,
 }: CountdownTimerProps) {
+  const { copy, sections } = useWeddingCustomization();
   const { countdown, hasMounted } = useCountdownTimer(solarDate, timeRange);
+
+  if (!sections.countdown) {
+    return null;
+  }
 
   const items = [
     { label: 'Ngày', value: countdown.days },
@@ -50,7 +56,7 @@ export function CountdownTimer({
             className="text-xs uppercase tracking-[0.26em]"
             style={{ color: `var(--t-accent, ${theme.primary_color})` }}
           >
-            Đếm ngược tới ngày chung đôi
+            {copy.title('countdown', 'Đếm ngược tới ngày chung đôi')}
           </p>
           <p
             className="mt-2 text-sm"

@@ -27,6 +27,7 @@ import type { WeddingEventDetail } from '@/types/wedding.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface ThiepCuoi110PreTemplateProps {
   payload: RenderedWeddingPayload;
@@ -152,6 +153,10 @@ export function ThiepCuoi110PreTemplate({
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuestName = resolvedGuestName || guestName || 'Quý Khách';
+        const copy = resolveWeddingCopy(wedding);
+        const customTimelineItems = copy.timelineItems([]);
+        const dresscodeSwatches = copy.dresscodeSwatches([]);
+        const customDresscodeNote = copy.dresscodeNote('');
         const ceremonyEvent = wedding.groom_event;
         const receptionEvent = primaryEvent;
         const targetDate = receptionEvent?.solar_date ?? '2026-12-29';
@@ -224,7 +229,7 @@ export function ThiepCuoi110PreTemplate({
               <section className="px-5 py-8 text-center max-w-lg mx-auto">
                 <ScrollReveal ready={isIntroReady} variant="text-reveal">
                   <h1 className="text-xl sm:text-2xl font-normal tracking-wide text-[#736652]">
-                    Welcome to our wedding
+                    {copy.heroInvite('Welcome to our wedding')}
                   </h1>
                   <p className="mt-2 text-base sm:text-lg font-medium tracking-[0.15em] text-[#8A7B65]">
                     {dateParts.year}.{String(dateParts.month).padStart(2, '0')}.{String(dateParts.day).padStart(2, '0')}
@@ -232,78 +237,99 @@ export function ThiepCuoi110PreTemplate({
                   <p className="mt-1 text-base sm:text-lg font-normal text-[#736652]">
                     {groomFullName} &amp; {brideFullName}
                   </p>
+                  {copy.hasCustomQuote && (
+                    <p className="mt-3 text-xs italic leading-relaxed text-[#736652]/90">
+                      &ldquo;{copy.quote('')}&rdquo;
+                    </p>
+                  )}
                 </ScrollReveal>
 
                 {/* Ảnh cưới cặp đôi đứng cười */}
-                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mt-8 mx-auto w-full max-w-[380px] aspect-[3/4] overflow-hidden rounded-2xl shadow-md border border-[#8A7B65]/15">
-                  <Image
-                    src="/templates/thiep-cuoi-110-pre/images/couple_smile.webp"
-                    alt={`Ảnh cưới ${coupleTitle}`}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 640px) 90vw, 380px"
-                  />
-                  <div className="absolute -bottom-2 -right-2 z-10">
-                    <GoldStar3D size={30} />
-                  </div>
-                </ScrollReveal>
-              </section>
-
-              {/* ==================== 3. LOVE IS LOVE & BỨC THƠ 1 ==================== */}
-              <section id="chuyen-tinh-yeu" className="px-5 py-10 max-w-lg mx-auto">
-                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mx-auto w-full max-w-[340px] aspect-[2/3] overflow-hidden rounded-2xl shadow-md border border-[#8A7B65]/15">
-                  <Image
-                    src="/templates/thiep-cuoi-110-pre/images/bride_solo.webp"
-                    alt={brideFullName}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 640px) 85vw, 340px"
-                  />
-                  <div className="absolute -top-3 -left-3 z-10">
-                    <GoldStar3D size={28} />
-                  </div>
-                </ScrollReveal>
-
-                <ScrollReveal ready={isIntroReady} variant="slide-up" className="mt-6 text-center">
-                  <p className="text-xl sm:text-2xl font-normal text-[#8A7B65]">
-                    Love is love
-                  </p>
-                  <p className="text-xl sm:text-2xl font-normal text-[#8A7B65]">
-                    Feeling love
-                  </p>
-
-                  <div className="mt-8 space-y-2 text-xs sm:text-sm text-[#736652]/90 leading-relaxed font-light px-2">
-                    <p>Ta gặp nhau giữa những vì sao,</p>
-                    <p>nhịp tim rung động, ánh mắt giao nhau,</p>
-                    <p>sánh bước bên nhau qua dòng chảy thời gian.</p>
-                    <p>Mỗi khoảnh khắc đều được khắc ghi vào các chòm sao;</p>
-                    <p>những lời thì thầm tan biến trong màn sương mai cuối cùng</p>
-                    <p>sẽ hóa thành dấu ấn vĩnh cửu màu hổ phách.</p>
-                  </div>
-                </ScrollReveal>
-              </section>
-
-              {/* ==================== 4. ẢNH NẾN BÁNH KEM BĂNG DÍNH & LỜI THƠ 2 ==================== */}
-              <section className="px-5 py-10 max-w-lg mx-auto text-center">
-                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mx-auto w-full max-w-[380px] aspect-[4/3]">
-                  {/* Băng dính dán mép trên ảnh */}
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20">
-                    <WashiTapeBadge />
-                  </div>
-                  <div className="absolute -bottom-3 -left-2 z-20">
-                    <GoldStar3D size={32} />
-                  </div>
-
-                  <div className="relative w-full h-full overflow-hidden rounded-2xl shadow-md border border-[#8A7B65]/15">
+                {sections.album && (
+                  <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mt-8 mx-auto w-full max-w-[380px] aspect-[3/4] overflow-hidden rounded-2xl shadow-md border border-[#8A7B65]/15">
                     <Image
-                      src="/templates/thiep-cuoi-110-pre/images/cake_candle.webp"
-                      alt="Khoảnh khắc lung linh"
+                      src="/templates/thiep-cuoi-110-pre/images/couple_smile.webp"
+                      alt={`Ảnh cưới ${coupleTitle}`}
                       fill
                       className="object-cover"
                       sizes="(max-width: 640px) 90vw, 380px"
                     />
-                  </div>
-                </ScrollReveal>
+                    <div className="absolute -bottom-2 -right-2 z-10">
+                      <GoldStar3D size={30} />
+                    </div>
+                  </ScrollReveal>
+                )}
+              </section>
+
+              {/* ==================== 3. LOVE IS LOVE & BỨC THƠ 1 ==================== */}
+              {sections.love_story && (
+                <section id="chuyen-tinh-yeu" className="px-5 py-10 max-w-lg mx-auto">
+                  {sections.album && (
+                    <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mx-auto w-full max-w-[340px] aspect-[2/3] overflow-hidden rounded-2xl shadow-md border border-[#8A7B65]/15">
+                      <Image
+                        src="/templates/thiep-cuoi-110-pre/images/bride_solo.webp"
+                        alt={brideFullName}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 640px) 85vw, 340px"
+                      />
+                      <div className="absolute -top-3 -left-3 z-10">
+                        <GoldStar3D size={28} />
+                      </div>
+                    </ScrollReveal>
+                  )}
+
+                  <ScrollReveal ready={isIntroReady} variant="slide-up" className="mt-6 text-center">
+                    <p className="text-xl sm:text-2xl font-normal text-[#8A7B65]">
+                      {copy.title('our_story', 'Love is love')}
+                    </p>
+                    {!copy.title('our_story', '') && (
+                      <p className="text-xl sm:text-2xl font-normal text-[#8A7B65]">
+                        Feeling love
+                      </p>
+                    )}
+
+                    <div className="mt-8 space-y-2 text-xs sm:text-sm text-[#736652]/90 leading-relaxed font-light px-2">
+                      {copy.hasCustomStory ? (
+                        <p>{copy.story('')}</p>
+                      ) : (
+                        <>
+                          <p>Ta gặp nhau giữa những vì sao,</p>
+                          <p>nhịp tim rung động, ánh mắt giao nhau,</p>
+                          <p>sánh bước bên nhau qua dòng chảy thời gian.</p>
+                          <p>Mỗi khoảnh khắc đều được khắc ghi vào các chòm sao;</p>
+                          <p>những lời thì thầm tan biến trong màn sương mai cuối cùng</p>
+                          <p>sẽ hóa thành dấu ấn vĩnh cửu màu hổ phách.</p>
+                        </>
+                      )}
+                    </div>
+                  </ScrollReveal>
+                </section>
+              )}
+
+              {/* ==================== 4. ẢNH NẾN BÁNH KEM BĂNG DÍNH & LỜI THƠ 2 ==================== */}
+              <section className="px-5 py-10 max-w-lg mx-auto text-center">
+                {sections.album && (
+                  <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mx-auto w-full max-w-[380px] aspect-[4/3]">
+                    {/* Băng dính dán mép trên ảnh */}
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-20">
+                      <WashiTapeBadge />
+                    </div>
+                    <div className="absolute -bottom-3 -left-2 z-20">
+                      <GoldStar3D size={32} />
+                    </div>
+
+                    <div className="relative w-full h-full overflow-hidden rounded-2xl shadow-md border border-[#8A7B65]/15">
+                      <Image
+                        src="/templates/thiep-cuoi-110-pre/images/cake_candle.webp"
+                        alt="Khoảnh khắc lung linh"
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 640px) 90vw, 380px"
+                      />
+                    </div>
+                  </ScrollReveal>
+                )}
 
                 <ScrollReveal ready={isIntroReady} variant="slide-up">
                   <p className="mt-6 text-2xl font-normal text-[#8A7B65]">
@@ -324,7 +350,7 @@ export function ThiepCuoi110PreTemplate({
                   <div className="flex items-center justify-center gap-2">
                     <WireframeStar size={18} />
                     <h2 className="text-2xl font-normal tracking-wide text-[#736652]">
-                      Wedding Date
+                      {copy.title('save_the_date', 'Wedding Date')}
                     </h2>
                     <GoldStar3D size={20} />
                   </div>
@@ -346,91 +372,150 @@ export function ThiepCuoi110PreTemplate({
                 </ScrollReveal>
 
                 {/* 3 mốc thời gian */}
-                <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-up" className="mt-10 grid grid-cols-3 divide-x divide-[#8A7B65]/20 max-w-md mx-auto">
-                  <div className="flex flex-col items-center px-2">
-                    <ChairRibbonIcon className="h-8 w-8 text-[#8A7B65]" />
-                    <span className="mt-3 text-xs sm:text-sm font-medium text-[#736652]">
-                      Check-in
-                    </span>
-                    <span className="mt-1 text-xs text-[#8A7B65]">
-                      {formatTimeDigits(ceremonyEvent?.time_range ?? '12:00')}
-                    </span>
-                  </div>
+                {sections.timeline && (
+                  <ScrollReveal ready={isIntroReady} delayMs={90} variant="slide-up" className="mt-10 max-w-md mx-auto">
+                    {copy.title('timeline', '') && (
+                      <p className="mb-4 text-xs uppercase tracking-[0.2em] text-[#8A7B65]">
+                        {copy.title('timeline', '')}
+                      </p>
+                    )}
+                    {customTimelineItems.length > 0 ? (
+                      <div className="space-y-3 text-left">
+                        {customTimelineItems.map((item, idx) => (
+                          <div key={`${item.time}-${idx}`} className="flex items-start gap-3 rounded-xl border border-[#8A7B65]/20 bg-white/80 p-3">
+                            <span className="shrink-0 text-xs font-semibold text-[#8A7B65] min-w-[54px]">{item.time}</span>
+                            <div className="text-xs leading-relaxed text-[#736652]">
+                              <p className="font-semibold">{item.title}</p>
+                              {item.description && <p className="mt-0.5 text-[#8A7B65]">{item.description}</p>}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-3 divide-x divide-[#8A7B65]/20">
+                        <div className="flex flex-col items-center px-2">
+                          <ChairRibbonIcon className="h-8 w-8 text-[#8A7B65]" />
+                          <span className="mt-3 text-xs sm:text-sm font-medium text-[#736652]">
+                            Check-in
+                          </span>
+                          <span className="mt-1 text-xs text-[#8A7B65]">
+                            {formatTimeDigits(ceremonyEvent?.time_range ?? '12:00')}
+                          </span>
+                        </div>
 
-                  <div className="flex flex-col items-center px-2">
-                    <FloralArchIcon className="h-8 w-8 text-[#8A7B65]" />
-                    <span className="mt-3 text-xs sm:text-sm font-medium text-[#736652]">
-                      Lễ cưới
-                    </span>
-                    <span className="mt-1 text-xs text-[#8A7B65]">
-                      {formatTimeDigits(receptionEvent?.time_range ?? '13:00')}
-                    </span>
-                  </div>
+                        <div className="flex flex-col items-center px-2">
+                          <FloralArchIcon className="h-8 w-8 text-[#8A7B65]" />
+                          <span className="mt-3 text-xs sm:text-sm font-medium text-[#736652]">
+                            Lễ cưới
+                          </span>
+                          <span className="mt-1 text-xs text-[#8A7B65]">
+                            {formatTimeDigits(receptionEvent?.time_range ?? '13:00')}
+                          </span>
+                        </div>
 
-                  <div className="flex flex-col items-center px-2">
-                    <CutleryRibbonIcon className="h-8 w-8 text-[#8A7B65]" />
-                    <span className="mt-3 text-xs sm:text-sm font-medium text-[#736652]">
-                      Tiệc cưới
-                    </span>
-                    <span className="mt-1 text-xs text-[#8A7B65]">
-                      15:00
-                    </span>
-                  </div>
-                </ScrollReveal>
+                        <div className="flex flex-col items-center px-2">
+                          <CutleryRibbonIcon className="h-8 w-8 text-[#8A7B65]" />
+                          <span className="mt-3 text-xs sm:text-sm font-medium text-[#736652]">
+                            Tiệc cưới
+                          </span>
+                          <span className="mt-1 text-xs text-[#8A7B65]">
+                            15:00
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </ScrollReveal>
+                )}
               </section>
 
               {/* ==================== 6. ĐỒNG HỒ ĐẾM NGƯỢC (COUNTDOWN) ==================== */}
-              <section className="px-5 py-8 max-w-lg mx-auto text-center">
-                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="grid grid-cols-4 gap-3 max-w-xs mx-auto">
-                  <div className="rounded-2xl bg-[#8A7B65] p-3 text-white shadow-sm">
-                    <span className="block text-2xl font-light">
-                      {countdown.days}
-                    </span>
-                    <span className="text-[11px] font-light italic">
-                      ngày
-                    </span>
+              {sections.countdown && (
+                <section className="px-5 py-8 max-w-lg mx-auto text-center">
+                  {copy.title('countdown', '') && (
+                    <p className="mb-3 text-xs uppercase tracking-[0.2em] text-[#8A7B65]">
+                      {copy.title('countdown', '')}
+                    </p>
+                  )}
+                  <ScrollReveal ready={isIntroReady} variant="scale-pop" className="grid grid-cols-4 gap-3 max-w-xs mx-auto">
+                    <div className="rounded-2xl bg-[#8A7B65] p-3 text-white shadow-sm">
+                      <span className="block text-2xl font-light">
+                        {countdown.days}
+                      </span>
+                      <span className="text-[11px] font-light italic">
+                        ngày
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-[#8A7B65] p-3 text-white shadow-sm">
+                      <span className="block text-2xl font-light">
+                        {countdown.hours}
+                      </span>
+                      <span className="text-[11px] font-light italic">
+                        giờ
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-[#8A7B65] p-3 text-white shadow-sm">
+                      <span className="block text-2xl font-light">
+                        {countdown.minutes}
+                      </span>
+                      <span className="text-[11px] font-light italic">
+                        phút
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-[#8A7B65] p-3 text-white shadow-sm">
+                      <span className="block text-2xl font-light">
+                        {countdown.seconds}
+                      </span>
+                      <span className="text-[11px] font-light italic">
+                        giây
+                      </span>
+                    </div>
+                  </ScrollReveal>
+                </section>
+              )}
+
+              {/* ==================== 6B. TRANG PHỤC DỰ TIỆC (KHI ĐƯỢC TÙY CHỈNH) ==================== */}
+              {sections.dresscode && (customDresscodeNote || dresscodeSwatches.length > 0) && (
+                <section className="px-5 py-6 max-w-lg mx-auto text-center">
+                  <div className="rounded-2xl border border-[#8A7B65]/20 bg-white/85 p-5 shadow-sm">
+                    <p className="text-lg font-normal text-[#736652]">
+                      {copy.title('dress_code', 'Dress Code')}
+                    </p>
+                    {customDresscodeNote && (
+                      <p className="mt-2 text-xs leading-relaxed text-[#8A7B65]">{customDresscodeNote}</p>
+                    )}
+                    {dresscodeSwatches.length > 0 && (
+                      <div className="mt-4 flex flex-wrap justify-center gap-4">
+                        {dresscodeSwatches.map((swatch, idx) => (
+                          <div key={`${swatch.hex}-${idx}`} className="flex flex-col items-center gap-1">
+                            <span
+                              className="h-8 w-8 rounded-full border-2 border-white shadow ring-1 ring-[#8A7B65]/30"
+                              style={{ backgroundColor: swatch.hex }}
+                            />
+                            <span className="text-[11px] font-medium text-[#736652]">{swatch.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="rounded-2xl bg-[#8A7B65] p-3 text-white shadow-sm">
-                    <span className="block text-2xl font-light">
-                      {countdown.hours}
-                    </span>
-                    <span className="text-[11px] font-light italic">
-                      giờ
-                    </span>
-                  </div>
-                  <div className="rounded-2xl bg-[#8A7B65] p-3 text-white shadow-sm">
-                    <span className="block text-2xl font-light">
-                      {countdown.minutes}
-                    </span>
-                    <span className="text-[11px] font-light italic">
-                      phút
-                    </span>
-                  </div>
-                  <div className="rounded-2xl bg-[#8A7B65] p-3 text-white shadow-sm">
-                    <span className="block text-2xl font-light">
-                      {countdown.seconds}
-                    </span>
-                    <span className="text-[11px] font-light italic">
-                      giây
-                    </span>
-                  </div>
-                </ScrollReveal>
-              </section>
+                </section>
+              )}
 
               {/* ==================== 7. ẢNH NỤ HÔN BÁNH KEM & LỜI THƠ 3 ==================== */}
               <section className="px-5 py-10 max-w-lg mx-auto text-center">
-                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mx-auto w-full max-w-[380px] aspect-[4/3] overflow-hidden rounded-2xl shadow-md border border-[#8A7B65]/15">
-                  <Image
-                    src="/templates/thiep-cuoi-110-pre/images/kiss_cake.webp"
-                    alt="Nụ hôn ngọt ngào"
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 640px) 90vw, 380px"
-                  />
-                  <div className="absolute top-1/2 -left-2 -translate-y-1/2 z-10">
-                    <GoldStar3D size={28} />
-                  </div>
-                </ScrollReveal>
+                {sections.album && (
+                  <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mx-auto w-full max-w-[380px] aspect-[4/3] overflow-hidden rounded-2xl shadow-md border border-[#8A7B65]/15">
+                    <Image
+                      src="/templates/thiep-cuoi-110-pre/images/kiss_cake.webp"
+                      alt="Nụ hôn ngọt ngào"
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 640px) 90vw, 380px"
+                    />
+                    <div className="absolute top-1/2 -left-2 -translate-y-1/2 z-10">
+                      <GoldStar3D size={28} />
+                    </div>
+                  </ScrollReveal>
+                )}
 
                 <ScrollReveal ready={isIntroReady} variant="slide-up" className="mt-8 space-y-2 text-xs sm:text-sm text-[#736652]/90 leading-relaxed font-light px-2">
                   <p>Ngoài ánh nắng mặt trời,</p>
@@ -451,18 +536,20 @@ export function ThiepCuoi110PreTemplate({
                 </ScrollReveal>
 
                 {/* Bức ảnh khung uốn lượn hình đám mây */}
-                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mt-8 mx-auto w-full max-w-[360px] aspect-[4/3] overflow-hidden rounded-[40px] shadow-md border border-[#8A7B65]/15">
-                  <Image
-                    src="/templates/thiep-cuoi-110-pre/images/cloud_kiss.webp"
-                    alt="Bên nhau trọn đời"
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 640px) 90vw, 360px"
-                  />
-                  <div className="absolute -bottom-2 right-4 z-10">
-                    <GoldStar3D size={32} />
-                  </div>
-                </ScrollReveal>
+                {sections.album && (
+                  <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mt-8 mx-auto w-full max-w-[360px] aspect-[4/3] overflow-hidden rounded-[40px] shadow-md border border-[#8A7B65]/15">
+                    <Image
+                      src="/templates/thiep-cuoi-110-pre/images/cloud_kiss.webp"
+                      alt="Bên nhau trọn đời"
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 640px) 90vw, 360px"
+                    />
+                    <div className="absolute -bottom-2 right-4 z-10">
+                      <GoldStar3D size={32} />
+                    </div>
+                  </ScrollReveal>
+                )}
 
                 {/* Khung địa chỉ và bản đồ */}
                 <ScrollReveal ready={isIntroReady} variant="slide-up" className="mt-8 rounded-2xl border border-[#8A7B65]/20 bg-white/80 p-5 shadow-sm text-left max-w-md mx-auto">
@@ -474,14 +561,16 @@ export function ThiepCuoi110PreTemplate({
                   </p>
 
                   <div className="mt-4 flex flex-wrap items-center gap-3">
-                    <a
-                      href={resolveMapsDirectionUrl(receptionEvent)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center rounded-full bg-[#8A7B65] px-6 py-2 text-xs font-semibold text-white shadow transition hover:bg-[#736652]"
-                    >
-                      Mở Google Maps
-                    </a>
+                    {sections.map && (
+                      <a
+                        href={resolveMapsDirectionUrl(receptionEvent)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center rounded-full bg-[#8A7B65] px-6 py-2 text-xs font-semibold text-white shadow transition hover:bg-[#736652]"
+                      >
+                        Mở Google Maps
+                      </a>
+                    )}
                     <a
                       href={buildGoogleCalendarUrl({ coupleTitle, event: receptionEvent })}
                       target="_blank"
@@ -496,25 +585,27 @@ export function ThiepCuoi110PreTemplate({
 
               {/* ==================== 9. TRAO NHẪN CƯỚI & LỜI THƠ 4 ==================== */}
               <section className="px-5 py-8 max-w-lg mx-auto text-center">
-                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mx-auto w-full max-w-[400px] aspect-[4/3]">
-                  {/* Băng dính mép trên */}
-                  <div className="absolute -top-3 left-1/3 z-20">
-                    <WashiTapeBadge />
-                  </div>
-                  <div className="absolute -top-2 right-4 z-20">
-                    <GoldStar3D size={30} />
-                  </div>
+                {sections.album && (
+                  <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative mx-auto w-full max-w-[400px] aspect-[4/3]">
+                    {/* Băng dính mép trên */}
+                    <div className="absolute -top-3 left-1/3 z-20">
+                      <WashiTapeBadge />
+                    </div>
+                    <div className="absolute -top-2 right-4 z-20">
+                      <GoldStar3D size={30} />
+                    </div>
 
-                  <div className="relative w-full h-full overflow-hidden rounded-2xl shadow-md border border-[#8A7B65]/15">
-                    <Image
-                      src="/templates/thiep-cuoi-110-pre/images/rings_couple.webp"
-                      alt="Trao nhau hẹn ước"
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 640px) 95vw, 400px"
-                    />
-                  </div>
-                </ScrollReveal>
+                    <div className="relative w-full h-full overflow-hidden rounded-2xl shadow-md border border-[#8A7B65]/15">
+                      <Image
+                        src="/templates/thiep-cuoi-110-pre/images/rings_couple.webp"
+                        alt="Trao nhau hẹn ước"
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 640px) 95vw, 400px"
+                      />
+                    </div>
+                  </ScrollReveal>
+                )}
 
                 <ScrollReveal ready={isIntroReady} variant="slide-up" className="mt-8 space-y-2 text-xs sm:text-sm text-[#736652]/90 leading-relaxed font-light px-2">
                   <p>Khi những nguyên tắc gặp gỡ tia lửa tình yêu,</p>
@@ -525,60 +616,64 @@ export function ThiepCuoi110PreTemplate({
               </section>
 
               {/* ==================== 10. HỘP MỪNG CƯỚI ==================== */}
-              <section id="hop-mung-cuoi" className="px-5 py-8 max-w-lg mx-auto text-center">
-                <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-3xl border border-[#8A7B65]/20 bg-white/90 p-6 shadow-sm">
-                  <h3 className="text-xl font-normal text-[#736652]">
-                    Gửi Quà Mừng Cưới
-                  </h3>
-                  <p className="mt-2 text-xs text-[#8A7B65] max-w-xs mx-auto">
-                    Sự hiện diện và lời chúc phúc của quý khách là niềm hạnh phúc lớn nhất đối với chúng mình.
-                  </p>
+              {sections.bank_qr && (
+                <section id="hop-mung-cuoi" className="px-5 py-8 max-w-lg mx-auto text-center">
+                  <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-3xl border border-[#8A7B65]/20 bg-white/90 p-6 shadow-sm">
+                    <h3 className="text-xl font-normal text-[#736652]">
+                      Gửi Quà Mừng Cưới
+                    </h3>
+                    <p className="mt-2 text-xs text-[#8A7B65] max-w-xs mx-auto">
+                      Sự hiện diện và lời chúc phúc của quý khách là niềm hạnh phúc lớn nhất đối với chúng mình.
+                    </p>
 
-                  <div className="mt-5 flex justify-center">
-                    <GiftBoxModal
-                      bankInfo={wedding.bank_info}
-                      theme={theme}
-                      preferredSide={preferredSide ?? resolvedSide}
-                      revealOnScroll
-                      revealReady={isIntroReady}
-                      renderTrigger={(openModal) => (
-                        <button
-                          type="button"
-                          onClick={openModal}
-                          className="inline-flex items-center justify-center rounded-full bg-[#8A7B65] px-8 py-2.5 text-xs font-semibold text-white shadow transition hover:bg-[#736652]"
-                        >
-                          Mở Hộp Mừng Cưới
-                        </button>
-                      )}
-                    />
-                  </div>
-                </ScrollReveal>
-              </section>
+                    <div className="mt-5 flex justify-center">
+                      <GiftBoxModal
+                        bankInfo={wedding.bank_info}
+                        theme={theme}
+                        preferredSide={preferredSide ?? resolvedSide}
+                        revealOnScroll
+                        revealReady={isIntroReady}
+                        renderTrigger={(openModal) => (
+                          <button
+                            type="button"
+                            onClick={openModal}
+                            className="inline-flex items-center justify-center rounded-full bg-[#8A7B65] px-8 py-2.5 text-xs font-semibold text-white shadow transition hover:bg-[#736652]"
+                          >
+                            Mở Hộp Mừng Cưới
+                          </button>
+                        )}
+                      />
+                    </div>
+                  </ScrollReveal>
+                </section>
+              )}
 
               {/* ==================== 11. XÁC NHẬN THAM DỰ & SỔ LƯU BÚT ==================== */}
-              <section id="xac-nhan-tham-du" className="max-w-lg mx-auto">
-                <RsvpWishSection
-                  weddingId={wedding.id}
-                  initialWishes={wishes}
-                  initialPagination={wishes_pagination}
-                  defaultGuestName={displayGuestName}
-                  canSubmit={sections.can_submit_rsvp}
-                  theme={theme}
-                  singleColumn={true}
-                  sectionTitle="Xác Nhận Tham Dự"
-                  revealOnScroll
-                  revealReady={isIntroReady}
-                />
-              </section>
+              {sections.rsvp && (
+                <section id="xac-nhan-tham-du" className="max-w-lg mx-auto">
+                  <RsvpWishSection
+                    weddingId={wedding.id}
+                    initialWishes={wishes}
+                    initialPagination={wishes_pagination}
+                    defaultGuestName={displayGuestName}
+                    canSubmit={sections.can_submit_rsvp}
+                    theme={theme}
+                    singleColumn={true}
+                    sectionTitle={copy.title('rsvp', 'Xác Nhận Tham Dự')}
+                    revealOnScroll
+                    revealReady={isIntroReady}
+                  />
+                </section>
+              )}
 
               {/* ==================== 12. THANK YOU ==================== */}
               <footer className="px-5 pt-6 pb-20 text-center max-w-lg mx-auto">
                 <ScrollReveal ready={isIntroReady} variant="text-reveal">
                   <p className="text-3xl sm:text-4xl font-normal text-[#8A7B65]">
-                    Thank you
+                    {copy.title('thank_you', 'Thank you')}
                   </p>
                   <p className="mt-3 text-xs sm:text-sm text-[#736652]/80 font-light">
-                    Rất mong được gặp bạn tại đám cưới của chúng mình.
+                    {copy.thankYou('Rất mong được gặp bạn tại đám cưới của chúng mình.')}
                   </p>
                   <p className="mt-3 text-base font-normal text-[#8A7B65]">
                     {groomShortName} &amp; {brideShortName}

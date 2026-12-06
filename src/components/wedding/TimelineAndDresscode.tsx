@@ -1,8 +1,11 @@
+'use client';
+
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { TemplateStyleCategory } from '@/types/template.types';
 import type { DresscodeConfig, TimelineItem } from '@/types/wedding.types';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { useWeddingCustomization } from './WeddingCustomizationContext';
 
 interface TimelineAndDresscodeProps {
   timeline: TimelineItem[];
@@ -33,16 +36,30 @@ export function TimelineAndDresscode({
   revealReady = true,
   singleColumn = false,
 }: TimelineAndDresscodeProps) {
-  const hasTimeline = timeline.length > 0;
-  const hasDresscode = Boolean(dresscode && dresscode.colors.length > 0);
+  const { copy, sections } = useWeddingCustomization();
+  const resolvedTimeline = copy.timelineItems(timeline);
+  const resolvedDresscode: DresscodeConfig | null = dresscode
+    ? {
+        ...dresscode,
+        note: copy.dresscodeNote(dresscode.note || '') || null,
+        colors: copy.overrides
+          ? copy.dresscodeColors([]).length > 0
+            ? copy.dresscodeColors([]).map((hex, idx) => ({ name: `Màu ${idx + 1}`, hex }))
+            : dresscode.colors
+          : dresscode.colors,
+      }
+    : null;
+  const hasTimeline = sections.timeline && resolvedTimeline.length > 0;
+  const hasDresscode =
+    sections.dresscode && Boolean(resolvedDresscode && resolvedDresscode.colors.length > 0);
 
   const orderedTimeline = preferredSide
-    ? [...timeline].sort((a, b) => {
+    ? [...resolvedTimeline].sort((a, b) => {
         const score = (side?: 'groom' | 'bride' | 'both') =>
           side === preferredSide ? 0 : side === 'both' || !side ? 1 : 2;
         return score(a.side) - score(b.side);
       })
-    : timeline;
+    : resolvedTimeline;
 
   if (!hasTimeline && !hasDresscode) {
     return null;
@@ -72,7 +89,7 @@ export function TimelineAndDresscode({
               className="mt-2 text-2xl font-semibold sm:text-3xl"
               style={{ fontFamily: 'var(--t-font-heading)' }}
             >
-              Lịch trình &amp; Trang phục gợi ý
+              {copy.title('timeline', 'Lịch trình & Trang phục gợi ý')}
             </h2>
           </div>
         </ScrollReveal>
@@ -151,7 +168,7 @@ export function TimelineAndDresscode({
             </div>
           )}
 
-          {hasDresscode && dresscode && (
+          {hasDresscode && resolvedDresscode && (
             <ScrollReveal
               disabled={!revealOnScroll}
               ready={revealReady}
@@ -171,20 +188,20 @@ export function TimelineAndDresscode({
               >
                 <div>
                   <h3 className="text-sm font-semibold uppercase tracking-[0.18em] opacity-80">
-                    {dresscode.title || 'Trang phục gợi ý'}
+                    {copy.title('dress_code', resolvedDresscode.title || 'Trang phục gợi ý')}
                   </h3>
-                  {dresscode.note && (
+                  {resolvedDresscode.note && (
                     <p
                       className="mt-3 text-sm leading-relaxed"
                       style={{ color: `var(--t-text-muted, ${theme.text_color})`, opacity: 0.8 }}
                     >
-                      {dresscode.note}
+                      {resolvedDresscode.note}
                     </p>
                   )}
                 </div>
 
                 <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-2">
-                  {dresscode.colors.map((swatch) => (
+                  {resolvedDresscode.colors.map((swatch) => (
                     <div
                       key={`${swatch.name}-${swatch.hex}`}
                       className="flex flex-col items-center rounded-xl border border-black/5 p-3 text-center"

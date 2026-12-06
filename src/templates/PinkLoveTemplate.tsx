@@ -28,6 +28,7 @@ import {
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface PinkLoveTemplateProps {
   payload: RenderedWeddingPayload;
@@ -45,6 +46,7 @@ export function PinkLoveTemplate({
   preferredSide = null,
 }: PinkLoveTemplateProps) {
   const { wedding, template, theme, wishes, wishes_pagination, sections, sorted_album } = payload;
+  const copy = resolveWeddingCopy(wedding);
 
   const groomShort = wedding.groom_info.short_name || 'Đức Huấn';
   const brideShort = wedding.bride_info.short_name || 'Minh Phương';
@@ -89,11 +91,9 @@ export function PinkLoveTemplate({
     { time: '18:00', title: 'KHAI TIỆC TỐI / DINNER RECEPTION' },
     { time: '20:30', title: 'TUNG HOA & ÂM NHẠC / AFTER PARTY' },
   ];
-  const timelineItems = wedding.timeline.length > 0 ? wedding.timeline : defaultTimeline;
-  const dressCodeColors =
-    wedding.custom_config.dresscode?.colors?.length
-      ? wedding.custom_config.dresscode.colors
-      : ['#74694F', '#364619', '#8F3A4E', '#010101'];
+  const timelineItems = copy.timelineItems(defaultTimeline);
+  const dressCodeColors = copy.dresscodeColors(['#74694F', '#364619', '#8F3A4E', '#010101']);
+  const dresscodeNoteText = copy.dresscodeNote('');
 
   return (
     <WeddingInvitationShell
@@ -117,9 +117,12 @@ export function PinkLoveTemplate({
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady, isPlaying, toggleMusic }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';
-        const storyExcerpt =
-          wedding.love_story?.[0]?.description ||
-          'Tình yêu của anh và em lớn lên từ những điều giản dị nhất, để hôm nay giai điệu chung đôi ngân vang mãi.';
+        const storyExcerpt = copy.story(
+          'Tình yêu của anh và em lớn lên từ những điều giản dị nhất, để hôm nay giai điệu chung đôi ngân vang mãi.',
+        );
+        const useCustomAlbumTitle = Boolean(
+          copy.overrides.section_titles?.album?.trim() || copy.overrides.vietnamese_titles_enabled,
+        );
 
         return (
           <DesktopSplitInvitationLayout
@@ -152,7 +155,7 @@ export function PinkLoveTemplate({
                     className="text-[42px] leading-tight text-[#364619]"
                     style={{ fontFamily: JMII_FONTS.bohemeFloral }}
                   >
-                    For our special day!
+                    {copy.hasCustomQuote ? copy.quote('For our special day!') : 'For our special day!'}
                   </h1>
                 </ScrollReveal>
 
@@ -212,7 +215,7 @@ export function PinkLoveTemplate({
                       className="text-base tracking-[0.18em] text-[#8F3A4E]"
                       style={{ fontFamily: JMII_FONTS.ebGaramond }}
                     >
-                      BEGINS IN...
+                      {copy.title('countdown', 'BEGINS IN...')}
                     </p>
                     <JmiiCountdownRow
                       solarDate={primaryEvent.solar_date}
@@ -270,7 +273,8 @@ export function PinkLoveTemplate({
                     className="text-xs uppercase tracking-[0.2em]"
                     style={{ fontFamily: JMII_FONTS.ebGaramond }}
                   >
-                    TRÂN TRỌNG KÍNH MỜI {displayGuest.toUpperCase()} · FOR THE WEDDING OF
+                    {copy.heroInvite('TRÂN TRỌNG KÍNH MỜI')} {displayGuest.toUpperCase()} ·{' '}
+                    {primaryEvent.ceremony_name?.toUpperCase() || 'FOR THE WEDDING OF'}
                   </p>
                   <h2 className="text-[48px] leading-tight text-[#8F3A4E]" style={{ fontFamily: JMII_FONTS.bohemeFloral }}>
                     {groomShort} &amp; {brideShort}
@@ -299,10 +303,10 @@ export function PinkLoveTemplate({
                       className="pointer-events-none mx-auto mb-3 w-full rounded object-contain opacity-95"
                     />
                     <p className="text-[30px] text-[#8F3A4E]" style={{ fontFamily: JMII_FONTS.bengoda }}>
-                      Save the date
+                      {copy.title('save_the_date', 'Save the date')}
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#8F3A4E]" style={{ fontFamily: JMII_FONTS.melinda }}>
-                      Two hearts, one journey, and a love that grows more beautiful with every day.
+                      {copy.quote('Two hearts, one journey, and a love that grows more beautiful with every day.')}
                     </p>
                   </div>
 
@@ -330,42 +334,53 @@ export function PinkLoveTemplate({
               </section>
 
               {/* 5. WEDDING TIMELINE (POSTAGE STAMP) & DRESS CODE VUÔNG */}
-              <section id="lich-trinh" className="px-6 py-10 text-center">
-                {sections.timeline && (
-                  <>
-                    <ScrollReveal variant="text-reveal" ready={isIntroReady}>
-                      <h2 className="text-[48px] text-[#8F3A4E]" style={{ fontFamily: JMII_FONTS.bohemeFloral }}>
-                        Wedding Timeline
-                      </h2>
-                    </ScrollReveal>
-                    <div className="mt-6">
-                      <JmiiTimelineList
-                        items={timelineItems}
-                        textColor="#364619"
-                        accentColor="#8F3A4E"
-                        mode="postage-stamp"
-                        ready={isIntroReady}
-                      />
-                    </div>
-                  </>
-                )}
+              {(sections.timeline || sections.dresscode) && (
+                <section id="lich-trinh" className="px-6 py-10 text-center">
+                  {sections.timeline && (
+                    <>
+                      <ScrollReveal variant="text-reveal" ready={isIntroReady}>
+                        <h2 className="text-[48px] text-[#8F3A4E]" style={{ fontFamily: JMII_FONTS.bohemeFloral }}>
+                          {copy.title('timeline', 'Wedding Timeline')}
+                        </h2>
+                      </ScrollReveal>
+                      <div className="mt-6">
+                        <JmiiTimelineList
+                          items={timelineItems}
+                          textColor="#364619"
+                          accentColor="#8F3A4E"
+                          mode="postage-stamp"
+                          ready={isIntroReady}
+                        />
+                      </div>
+                    </>
+                  )}
 
-                <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mt-10">
-                  <h2 className="text-[48px] text-[#8F3A4E]" style={{ fontFamily: JMII_FONTS.bohemeFloral }}>
-                    Dress code
-                  </h2>
-                </ScrollReveal>
-                <div className="mt-4">
-                  <JmiiDressCodeSwatches colors={dressCodeColors} shape="square" ready={isIntroReady} />
-                </div>
-              </section>
+                  {sections.dresscode && (
+                    <>
+                      <ScrollReveal variant="text-reveal" ready={isIntroReady} className={sections.timeline ? 'mt-10' : ''}>
+                        <h2 className="text-[48px] text-[#8F3A4E]" style={{ fontFamily: JMII_FONTS.bohemeFloral }}>
+                          {copy.title('dress_code', 'Dress code')}
+                        </h2>
+                        {dresscodeNoteText && (
+                          <p className="mx-auto mt-2 max-w-[300px] text-xs leading-relaxed text-[#364619]/85" style={{ fontFamily: JMII_FONTS.lora }}>
+                            {dresscodeNoteText}
+                          </p>
+                        )}
+                      </ScrollReveal>
+                      <div className="mt-4">
+                        <JmiiDressCodeSwatches colors={dressCodeColors} shape="square" ready={isIntroReady} />
+                      </div>
+                    </>
+                  )}
+                </section>
+              )}
 
               {/* 6. LOVE STORY + ĐĨA THAN VINYL XOAY + POLAROID & KHUNG NGỌC TRAI */}
               {sections.love_story && (
                 <section id="love-story" className="relative px-5 py-12 text-center">
                   <ScrollReveal variant="text-reveal" ready={isIntroReady}>
                     <h2 className="text-[52px] text-[#8F3A4E]" style={{ fontFamily: JMII_FONTS.bohemeFloral }}>
-                      Love Story
+                      {copy.title('our_story', 'Love Story')}
                     </h2>
                   </ScrollReveal>
 
@@ -448,6 +463,11 @@ export function PinkLoveTemplate({
               {/* 7. GALLERY ẢNH CƯỚI */}
               {sections.album && (
                 <section className="py-10">
+                  {useCustomAlbumTitle && (
+                    <h2 className="mb-4 px-5 text-center text-[38px] text-[#8F3A4E]" style={{ fontFamily: JMII_FONTS.bohemeFloral }}>
+                      {copy.title('album', 'Khoảnh khắc đáng nhớ')}
+                    </h2>
+                  )}
                   <JmiiGallerySlider
                     photos={albumPhotos}
                     accentColor="#8F3A4E"
@@ -497,10 +517,10 @@ export function PinkLoveTemplate({
                     className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center text-white"
                   >
                     <h2 className="text-[48px] leading-none" style={{ fontFamily: JMII_FONTS.bohemeFloral }}>
-                      Thank you!
+                      {copy.title('thank_you', 'Thank you!')}
                     </h2>
                     <p className="mt-3 max-w-[320px] text-xs leading-relaxed text-white/90" style={{ fontFamily: JMII_FONTS.lora }}>
-                      Cảm ơn mọi người đã luôn yêu thương và gửi lời chúc phúc tới chúng mình!
+                      {copy.thankYou('Cảm ơn mọi người đã luôn yêu thương và gửi lời chúc phúc tới chúng mình!')}
                     </p>
                   </ScrollReveal>
                 </div>

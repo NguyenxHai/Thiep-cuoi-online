@@ -15,6 +15,7 @@ import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
 import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface TemplateProps {
   payload: RenderedWeddingPayload;
@@ -32,6 +33,12 @@ export function ModernElegantTemplate({
   preferredSide = null,
 }: TemplateProps) {
   const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
+  const copy = resolveWeddingCopy(wedding);
+  const displayQuote = copy.quote('') || wedding.custom_config.invitation_quote;
+  const customStoryText = copy.overrides.love_story_text?.trim() || '';
+  const storyList = customStoryText
+    ? [{ date: 'OUR STORY', title: copy.title('our_story', 'Câu Chuyện Tình Yêu'), description: customStoryText, image_url: null }]
+    : wedding.love_story;
   const heroPhotoUrl = resolveCuratedHeroPhoto(wedding.cover_image_url, PHOTO_SETS.drape.hero);
   const groomPortrait = resolveCuratedHeroPhoto(wedding.groom_info.avatar_url, PHOTO_SETS.drape.groom);
   const bridePortrait = resolveCuratedHeroPhoto(wedding.bride_info.avatar_url, PHOTO_SETS.drape.bride);
@@ -71,7 +78,7 @@ export function ModernElegantTemplate({
                     className="text-xs uppercase tracking-[0.28em]"
                     style={{ color: theme.primary_color }}
                   >
-                    Save The Date - {formatVietnamSolarDateDisplay(primaryEvent.solar_date)}
+                    {copy.title('save_the_date', 'Save The Date')} - {formatVietnamSolarDateDisplay(primaryEvent.solar_date)}
                   </p>
 
                   <h1
@@ -103,7 +110,7 @@ export function ModernElegantTemplate({
                     }}
                   >
                     <p className="text-xs uppercase tracking-[0.2em] opacity-70">
-                      Trân trọng kính mời
+                      {copy.heroInvite('Trân trọng kính mời')}
                     </p>
                     <p
                       className="mt-1.5 break-words text-xl font-semibold"
@@ -111,9 +118,9 @@ export function ModernElegantTemplate({
                     >
                       {resolvedGuestName}
                     </p>
-                    {wedding.custom_config.invitation_quote && (
+                    {displayQuote && (
                       <p className="mt-2.5 text-sm leading-relaxed opacity-80">
-                        {wedding.custom_config.invitation_quote}
+                        {displayQuote}
                       </p>
                     )}
                   </div>
@@ -227,13 +234,13 @@ export function ModernElegantTemplate({
                       className="mt-2 text-2xl font-semibold sm:text-3xl"
                       style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                     >
-                      Câu Chuyện Tình Yêu
+                      {copy.title('our_story', 'Câu Chuyện Tình Yêu')}
                     </h2>
                   </div>
                 </ScrollReveal>
 
                 <div className="mt-10 space-y-8">
-                  {wedding.love_story.map((story, idx) => (
+                  {storyList.map((story, idx) => (
                     <ScrollReveal
                       key={`${story.date}-${idx}`}
                       variant={idx % 2 === 0 ? 'slide-left' : 'slide-right'}
@@ -315,7 +322,7 @@ export function ModernElegantTemplate({
           />
 
           {/* Lịch trình & Trang phục gợi ý */}
-          {sections.timeline && (
+          {(sections.timeline || sections.dresscode) && (
             <div style={{ backgroundColor: `${theme.secondary_color}45` }}>
               <TimelineAndDresscode
                 timeline={wedding.timeline}
@@ -373,8 +380,9 @@ export function ModernElegantTemplate({
           <footer className="border-t border-black/10 py-10 text-center text-xs opacity-70">
             <ScrollReveal variant="text-reveal" ready={isIntroReady}>
               <p>
-                {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name} - Trân trọng
-                cảm ơn
+                {copy.thankYou(
+                  `${wedding.groom_info.short_name} & ${wedding.bride_info.short_name} - Trân trọng cảm ơn`,
+                )}
               </p>
             </ScrollReveal>
           </footer>

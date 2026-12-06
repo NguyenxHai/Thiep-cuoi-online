@@ -18,6 +18,7 @@ import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase'
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface LongPhungDoTemplateProps {
   payload: RenderedWeddingPayload;
@@ -99,6 +100,8 @@ export function LongPhungDoTemplate({
   preferredSide,
 }: LongPhungDoTemplateProps) {
   const { wedding, template, theme, sections, wishes, wishes_pagination } = payload;
+  const copy = resolveWeddingCopy(wedding);
+  const customDresscodeNote = copy.dresscodeNote('');
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
   const groomShortName = wedding.groom_info.short_name || 'Hoài Nam';
@@ -191,7 +194,7 @@ export function LongPhungDoTemplate({
             >
               {/* Tiêu đề song ngữ đầu trang */}
               <div className="w-full max-w-sm flex items-center justify-between border-b border-[#E9CE9E]/30 pb-3 mb-6 px-2 text-[11px] text-[#E9CE9E]/80 tracking-widest uppercase font-sansModern">
-                <span>Trân Trọng Kính Mời</span>
+                <span>{copy.heroInvite('Trân Trọng Kính Mời')}</span>
                 <span>誠摯邀請</span>
               </div>
 
@@ -301,8 +304,13 @@ export function LongPhungDoTemplate({
                     Thân gửi {resolvedGuestName || 'Quý Khách & Gia Đình'},
                   </p>
                   <p>
-                    Chúng tôi vô cùng hạnh phúc được chia sẻ niềm vui trong ngày trọng đại nhất của cuộc đời. Sự hiện diện và lời chúc phúc của quý khách là niềm vinh hạnh lớn lao đối với gia đình chúng tôi.
+                    {copy.quote(
+                      'Chúng tôi vô cùng hạnh phúc được chia sẻ niềm vui trong ngày trọng đại nhất của cuộc đời. Sự hiện diện và lời chúc phúc của quý khách là niềm vinh hạnh lớn lao đối với gia đình chúng tôi.',
+                    )}
                   </p>
+                  {sections.love_story && copy.hasCustomStory && (
+                    <p className="text-sm text-[#F3E5D0]">{copy.story('')}</p>
+                  )}
                   <p className="italic text-[#E9CE9E]">
                     Trân trọng kính mời quý khách đến chung vui và chứng kiến khoảnh khắc kết duyên trăm năm!
                   </p>
@@ -466,17 +474,19 @@ export function LongPhungDoTemplate({
                 </div>
 
                 {/* Countdown Timer */}
-                <div className="pt-2 text-center">
-                  <CountdownTimer
-                    solarDate={primaryEvent.solar_date}
-                    timeRange={primaryEvent.time_range}
-                    ceremonyLabel={primaryEvent.ceremony_name}
-                    theme={theme}
-                    styleCategory={template.style_category}
-                    revealOnScroll
-                    revealReady={isIntroReady}
-                  />
-                </div>
+                {sections.countdown && (
+                  <div className="pt-2 text-center">
+                    <CountdownTimer
+                      solarDate={primaryEvent.solar_date}
+                      timeRange={primaryEvent.time_range}
+                      ceremonyLabel={primaryEvent.ceremony_name}
+                      theme={theme}
+                      styleCategory={template.style_category}
+                      revealOnScroll
+                      revealReady={isIntroReady}
+                    />
+                  </div>
+                )}
               </div>
             </section>
 
@@ -495,97 +505,108 @@ export function LongPhungDoTemplate({
             </section>
 
             {/* 7. SECTION LỊCH TRÌNH TIỆC CƯỚI (TIMELINE) */}
-            <section id="timeline" className="py-10 px-4 max-w-xl mx-auto">
-              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-8">
-                <h2
-                  className="text-2xl font-bold gold-gradient-text font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
-                >
-                  Lịch Trình Ngày Cưới
-                </h2>
-                <span className="text-xs tracking-widest text-[#E9CE9E]/70 uppercase block mt-1 font-sansModern">
-                  婚禮當日流程
-                </span>
-                <div className="h-px w-16 bg-[#E9CE9E]/40 mx-auto mt-3" />
-              </ScrollReveal>
-
-              <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#E9CE9E]/30">
-                {TIMELINE_STEPS.map((step, idx) => (
-                  <ScrollReveal
-                    key={idx}
-                    ready={isIntroReady}
-                    delayMs={idx * 70}
-                    variant="slide-up"
-                    className="relative flex items-start gap-4"
+            {sections.timeline && (
+              <section id="timeline" className="py-10 px-4 max-w-xl mx-auto">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-8">
+                  <h2
+                    className="text-2xl font-bold gold-gradient-text font-serifLora"
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                   >
-                    <div className="absolute -left-6 top-1.5 w-5 h-5 rounded-full bg-[#E9CE9E] text-[#680E0E] flex items-center justify-center text-[10px] font-bold font-sansModern ring-4 ring-[#520A0A]">
-                      {idx + 1}
-                    </div>
-                    <div className="p-4 rounded-2xl bg-[#520A0A] gold-border flex-1 space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#FFE8B8] bg-black/30 px-2 py-0.5 rounded-md font-sansModern">
-                          {step.time}
-                        </span>
-                        <span className="text-[11px] text-[#E9CE9E]/60 font-sansModern">
-                          {step.subTitle}
-                        </span>
-                      </div>
-                      <h4
-                        className="font-bold text-white text-sm pt-0.5 font-serifLora"
-                        style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
-                      >
-                        {step.title}
-                      </h4>
-                      <p className="text-xs text-[#E9CE9E]/80 font-sansModern leading-relaxed">
-                        {step.desc}
-                      </p>
-                    </div>
-                  </ScrollReveal>
-                ))}
-              </div>
-            </section>
+                    {copy.title('timeline', 'Lịch Trình Ngày Cưới')}
+                  </h2>
+                  <span className="text-xs tracking-widest text-[#E9CE9E]/70 uppercase block mt-1 font-sansModern">
+                    婚禮當日流程
+                  </span>
+                  <div className="h-px w-16 bg-[#E9CE9E]/40 mx-auto mt-3" />
+                </ScrollReveal>
 
-            {/* 8. SECTION TRANG PHỤC TIỆC CƯỚI (DRESS CODE) */}
-            <section id="dress-code" className="py-10 px-4 max-w-xl mx-auto">
-              <ScrollReveal ready={isIntroReady} variant="slide-up" className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center shadow-md">
-                <h3
-                  className="text-lg font-bold gold-gradient-text uppercase tracking-[0.03em] mb-1 font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
-                >
-                  Trang Phục Gợi Ý / 服裝規範
-                </h3>
-                <p className="text-xs text-[#E9CE9E]/80 font-sansModern mb-5">
-                  Để những bức hình lưu niệm được hài hòa và trang trọng nhất
-                </p>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {DRESS_CODES.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-2xl bg-black/25 border border-[#E9CE9E]/20 flex flex-col items-center gap-2"
+                <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#E9CE9E]/30">
+                  {copy.timelineItems(
+                    TIMELINE_STEPS.map((s) => ({ time: s.time, title: s.title, description: s.desc })),
+                  ).map((step, idx) => (
+                    <ScrollReveal
+                      key={`${step.time}-${idx}`}
+                      ready={isIntroReady}
+                      delayMs={idx * 70}
+                      variant="slide-up"
+                      className="relative flex items-start gap-4"
                     >
-                      <div
-                        className="w-8 h-8 rounded-full border-2 border-[#E9CE9E] shadow-sm"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span className="text-xs font-sansModern text-white font-medium text-center leading-tight">
-                        {item.label}
-                      </span>
-                    </div>
+                      <div className="absolute -left-6 top-1.5 w-5 h-5 rounded-full bg-[#E9CE9E] text-[#680E0E] flex items-center justify-center text-[10px] font-bold font-sansModern ring-4 ring-[#520A0A]">
+                        {idx + 1}
+                      </div>
+                      <div className="p-4 rounded-2xl bg-[#520A0A] gold-border flex-1 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-[#FFE8B8] bg-black/30 px-2 py-0.5 rounded-md font-sansModern">
+                            {step.time}
+                          </span>
+                          {TIMELINE_STEPS[idx]?.subTitle && (
+                            <span className="text-[11px] text-[#E9CE9E]/60 font-sansModern">
+                              {TIMELINE_STEPS[idx].subTitle}
+                            </span>
+                          )}
+                        </div>
+                        <h4
+                          className="font-bold text-white text-sm pt-0.5 font-serifLora"
+                          style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
+                        >
+                          {step.title}
+                        </h4>
+                        {step.description && (
+                          <p className="text-xs text-[#E9CE9E]/80 font-sansModern leading-relaxed">
+                            {step.description}
+                          </p>
+                        )}
+                      </div>
+                    </ScrollReveal>
                   ))}
                 </div>
-              </ScrollReveal>
-            </section>
+              </section>
+            )}
+
+            {/* 8. SECTION TRANG PHỤC TIỆC CƯỚI (DRESS CODE) */}
+            {sections.dresscode && (
+              <section id="dress-code" className="py-10 px-4 max-w-xl mx-auto">
+                <ScrollReveal ready={isIntroReady} variant="slide-up" className="p-6 rounded-3xl bg-[#520A0A] gold-border text-center shadow-md">
+                  <h3
+                    className="text-lg font-bold gold-gradient-text uppercase tracking-[0.03em] mb-1 font-serifLora"
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
+                  >
+                    {copy.title('dress_code', 'Trang Phục Gợi Ý / 服裝規範')}
+                  </h3>
+                  <p className="text-xs text-[#E9CE9E]/80 font-sansModern mb-5">
+                    {customDresscodeNote || 'Để những bức hình lưu niệm được hài hòa và trang trọng nhất'}
+                  </p>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {copy.dresscodeColorLabels(DRESS_CODES).map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3 rounded-2xl bg-black/25 border border-[#E9CE9E]/20 flex flex-col items-center gap-2"
+                      >
+                        <div
+                          className="w-8 h-8 rounded-full border-2 border-[#E9CE9E] shadow-sm"
+                          style={{ backgroundColor: item.color }}
+                        />
+                        <span className="text-xs font-sansModern text-white font-medium text-center leading-tight">
+                          {item.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollReveal>
+              </section>
+            )}
 
             {/* 9. SECTION ALBUM ẢNH CƯỚI (GALLERY) */}
-            <section id="album" className="py-10 px-4 max-w-xl mx-auto">
-              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-8">
-                <h2
-                  className="text-2xl font-bold gold-gradient-text font-serifLora"
-                  style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
-                >
-                  Khoảnh Khắc Hạnh Phúc
-                </h2>
+            {sections.album && (
+              <section id="album" className="py-10 px-4 max-w-xl mx-auto">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-8">
+                  <h2
+                    className="text-2xl font-bold gold-gradient-text font-serifLora"
+                    style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
+                  >
+                    {copy.title('album', 'Khoảnh Khắc Hạnh Phúc')}
+                  </h2>
                 <span className="text-xs tracking-widest text-[#E9CE9E]/70 uppercase block mt-1 font-sansModern">
                   相簿 / Wedding Gallery
                 </span>
@@ -622,6 +643,7 @@ export function LongPhungDoTemplate({
                 ))}
               </div>
             </section>
+            )}
 
             {/* Video cưới nếu có */}
             <div className="max-w-xl mx-auto px-4">
@@ -629,7 +651,8 @@ export function LongPhungDoTemplate({
             </div>
 
             {/* 10. SECTION HỘP MỪNG CƯỚI (GIFT BOX MODAL) */}
-            <section id="gift" className="py-10 px-4 max-w-xl mx-auto text-center">
+            {sections.bank_qr && (
+              <section id="gift" className="py-10 px-4 max-w-xl mx-auto text-center">
               <ScrollReveal ready={isIntroReady} variant="scale-pop" className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#520A0A] to-[#3B0707] gold-border shadow-xl space-y-4">
                 <div className="w-12 h-12 mx-auto">
                   <Image
@@ -661,23 +684,26 @@ export function LongPhungDoTemplate({
                 </div>
               </ScrollReveal>
             </section>
+            )}
 
             {/* 11. SECTION SỔ LƯU BÚT & XÁC NHẬN THAM DỰ */}
-            <section id="rsvp" className="py-10 px-4 max-w-xl mx-auto">
-              <RsvpWishSection
-                weddingId={wedding.id}
-                initialWishes={wishes}
-                initialPagination={wishes_pagination}
-                defaultGuestName={resolvedGuestName}
-                defaultEventSide={resolvedSide ?? 'both'}
-                canSubmit={sections.can_submit_rsvp}
-                theme={theme}
-                styleCategory={template.style_category}
-                sectionTitle="Sổ Lưu Bút / 賓客留言"
-                revealOnScroll
-                revealReady={isIntroReady}
-              />
-            </section>
+            {sections.rsvp && (
+              <section id="rsvp" className="py-10 px-4 max-w-xl mx-auto">
+                <RsvpWishSection
+                  weddingId={wedding.id}
+                  initialWishes={wishes}
+                  initialPagination={wishes_pagination}
+                  defaultGuestName={resolvedGuestName}
+                  defaultEventSide={resolvedSide ?? 'both'}
+                  canSubmit={sections.can_submit_rsvp}
+                  theme={theme}
+                  styleCategory={template.style_category}
+                  sectionTitle={copy.title('rsvp', 'Sổ Lưu Bút / 賓客留言')}
+                  revealOnScroll
+                  revealReady={isIntroReady}
+                />
+              </section>
+            )}
 
             {/* LỜI CẢM ƠN CHÂN THÀNH TỪ HAI GIA ĐÌNH */}
             <footer className="pt-8 pb-16 px-4 text-center space-y-3 border-t border-[#E9CE9E]/20 bg-[#4A0808]">
@@ -694,10 +720,12 @@ export function LongPhungDoTemplate({
                   className="text-xl font-bold gold-gradient-text font-serifLora"
                   style={{ fontFamily: 'var(--font-lora), var(--font-playfair), "Times New Roman", Times, serif' }}
                 >
-                  Xin Chân Thành Cảm Ơn
+                  {copy.title('thank_you', 'Xin Chân Thành Cảm Ơn')}
                 </h4>
                 <p className="text-xs text-[#E9CE9E]/80 font-sansModern max-w-xs mx-auto leading-relaxed">
-                  Gia đình xin chân thành cảm ơn quý khách đã đến chung vui và chúc phúc cho ngày trọng đại của chúng tôi!
+                  {copy.thankYou(
+                    'Gia đình xin chân thành cảm ơn quý khách đã đến chung vui và chúc phúc cho ngày trọng đại của chúng tôi!',
+                  )}
                 </p>
                 <p className="text-[11px] text-[#E9CE9E]/60 font-sansModern">
                   您的蒞臨是我們最大的榮幸！

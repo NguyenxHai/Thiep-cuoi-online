@@ -17,6 +17,10 @@ import {
   Select,
   Textarea,
 } from '@/components/ui';
+import {
+  buildCustomizationApiPayload,
+  validateCustomizationState,
+} from '@/components/admin/AdminWeddingCustomizationFields';
 import type { PricingPackageSpec, PricingPackageType } from '@/config/pricing-packages';
 import type { OrderRecord, OrderStatus } from '@/types/order.types';
 import type { TemplateRecord, TemplateStyleCategory } from '@/types/template.types';
@@ -120,6 +124,14 @@ export function AdminCreateWeddingTab({
       return;
     }
 
+    const customizationError = validateCustomizationState(draft.customization);
+    if (customizationError) {
+      onError(customizationError);
+      return;
+    }
+
+    const customPayload = buildCustomizationApiPayload(draft.customization);
+
     setIsPublishingWedding(true);
 
     try {
@@ -147,17 +159,23 @@ export function AdminCreateWeddingTab({
           groom_venue_name: draft.groomVenueName,
           groom_address: draft.groomAddress,
           groom_map_url: draft.groomMapUrl,
+          groom_ceremony_name: customPayload.groomCeremonyName,
           bride_solar_date: draft.brideSolarDate,
           bride_lunar_date: draft.brideLunarDate,
           bride_time_range: draft.brideTimeRange,
           bride_venue_name: draft.brideVenueName,
           bride_address: draft.brideAddress,
           bride_map_url: draft.brideMapUrl,
+          bride_ceremony_name: customPayload.brideCeremonyName,
           basic_invite_side: selectedPackageType === 'basic' ? draft.basicInviteSide : null,
           music_title: draft.musicConfig.title,
           music_url: draft.musicConfig.url ?? '',
           music_config: draft.musicConfig,
           invitation_quote: draft.invitationQuote,
+          timeline: customPayload.timeline,
+          dresscode: customPayload.dresscode,
+          copy_overrides: customPayload.copy_overrides,
+          section_toggles: customPayload.section_toggles,
           groom_bank_name: draft.groomBankName,
           groom_account_number: draft.groomAccountNumber,
           groom_account_holder: draft.groomAccountHolder,

@@ -573,7 +573,7 @@ export function VelvetRomanceCurtainCover({
 
             <div className="pt-1.5">
               <p
-                className="text-[26px] uppercase leading-[1.08] text-[#F5ECE0]"
+                className="text-[20px] uppercase leading-[1.1] tracking-[0.02em] text-[#F5ECE0]"
                 style={{ fontFamily: JMII_FONTS.braven }}
               >
                 {groomShort}
@@ -585,7 +585,7 @@ export function VelvetRomanceCurtainCover({
                 className="mx-auto my-1 h-5 w-auto opacity-85"
               />
               <p
-                className="text-[26px] uppercase leading-[1.08] text-[#F5ECE0]"
+                className="text-[20px] uppercase leading-[1.1] tracking-[0.02em] text-[#F5ECE0]"
                 style={{ fontFamily: JMII_FONTS.braven }}
               >
                 {brideShort}
@@ -801,13 +801,13 @@ export function JmiiLotusCraneCover({
               <p className="text-[9px] uppercase tracking-[0.18em]" style={{ fontFamily: JMII_FONTS.lora }}>
                 THIỆP BÁO HỶ
               </p>
-              <p className="mt-1.5 text-[21px] leading-tight" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+              <p className="mt-2 text-[20px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                 {brideShort}
               </p>
-              <p className="text-base leading-none" style={{ fontFamily: JMII_FONTS.arcittya }}>
+              <p className="my-1 text-base leading-none" style={{ fontFamily: JMII_FONTS.arcittya }}>
                 &amp;
               </p>
-              <p className="text-[21px] leading-tight" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+              <p className="text-[20px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                 {groomShort}
               </p>
             </div>

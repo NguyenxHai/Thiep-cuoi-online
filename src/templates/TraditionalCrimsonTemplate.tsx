@@ -19,6 +19,7 @@ import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
 import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface TemplateProps {
   payload: RenderedWeddingPayload;
@@ -37,6 +38,9 @@ export function TraditionalCrimsonTemplate({
   preferredSide = null,
 }: TemplateProps) {
   const { wedding, template, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
+  const copy = resolveWeddingCopy(wedding);
+  const customQuoteText = copy.quote('');
+  const customStoryText = copy.overrides.love_story_text?.trim() || '';
   const heroPhotoUrl = resolveCuratedHeroPhoto(wedding.cover_image_url, PHOTO_SETS.crimson.landscapes[0]!);
   const groomPortrait = resolveCuratedHeroPhoto(wedding.groom_info.avatar_url, PHOTO_SETS.crimson.groom);
   const bridePortrait = resolveCuratedHeroPhoto(wedding.bride_info.avatar_url, PHOTO_SETS.crimson.bride);
@@ -132,14 +136,14 @@ export function TraditionalCrimsonTemplate({
                     >
                       <div className="mx-auto mt-6 max-w-md border border-[#D4AF37]/70 bg-[#FFF8EE] px-5 py-4">
                         <p className="text-[11px] uppercase tracking-[0.22em] text-[#9E1B24]">
-                          Trân trọng kính mời
+                          {copy.heroInvite('Trân trọng kính mời')}
                         </p>
                         <p className="mt-1 break-words text-xl font-semibold text-[#5E0E14]">
                           {resolvedGuestName}
                         </p>
                         <p className="mt-1.5 text-xs leading-relaxed opacity-80">
-                          Đến dự bữa cơm thân mật chung vui cùng gia đình chúng tôi vào ngày{' '}
-                          {formatVietnamSolarDateDisplay(primaryEvent.solar_date)} ({primaryEvent.lunar_date})
+                          {customQuoteText ||
+                            `Đến dự bữa cơm thân mật chung vui cùng gia đình chúng tôi vào ngày ${formatVietnamSolarDateDisplay(primaryEvent.solar_date)} (${primaryEvent.lunar_date})`}
                         </p>
                       </div>
                     </ScrollReveal>
@@ -173,7 +177,7 @@ export function TraditionalCrimsonTemplate({
                 <section id="save-the-date" className="scroll-mt-6 bg-[#FDF4E7] pt-4">
                   <ScrollReveal ready={isOpened} variant="text-reveal" className="px-4 pt-6 text-center">
                     <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#9E1B24]">
-                      Save The Date
+                      {copy.title('save_the_date', 'Save The Date')}
                     </p>
                   </ScrollReveal>
 
@@ -300,8 +304,23 @@ export function TraditionalCrimsonTemplate({
                 />
               </div>
 
+              {/* CÂU CHUYỆN TÌNH YÊU TÙY CHỈNH (NẾU CÓ) */}
+              {sections.love_story && customStoryText && (
+                <section className="scroll-mt-6 bg-[#FFF9F2] px-5 py-10 text-center">
+                  <div className="mx-auto max-w-xl border border-[#D4AF37]/60 bg-white/80 p-6">
+                    <h2
+                      className="text-xl font-semibold text-[#7A131A]"
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                    >
+                      {copy.title('our_story', 'Câu Chuyện Tình Yêu')}
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed opacity-85">{customStoryText}</p>
+                  </div>
+                </section>
+              )}
+
               {/* 5. LỊCH CƯỚI & TRANG PHỤC GỢI Ý */}
-              {sections.timeline && (
+              {(sections.timeline || sections.dresscode) && (
                 <div id="lich-cuoi" className="scroll-mt-6">
                   <TimelineAndDresscode
                     timeline={wedding.timeline}
@@ -371,11 +390,12 @@ export function TraditionalCrimsonTemplate({
               >
                 <ScrollReveal ready={isOpened} variant="text-reveal">
                   <p className="text-[11px] uppercase tracking-[0.28em] text-[#F2D28B]">
-                    Lời Cảm Ơn
+                    {copy.title('thank_you', 'Lời Cảm Ơn')}
                   </p>
                   <p className="mx-auto mt-2.5 max-w-md text-xs leading-relaxed opacity-90">
-                    Sự hiện diện và lời chúc phúc của Quý khách là niềm vinh hạnh lớn lao của gia
-                    đình hai họ trong ngày trọng đại.
+                    {copy.thankYou(
+                      'Sự hiện diện và lời chúc phúc của Quý khách là niềm vinh hạnh lớn lao của gia đình hai họ trong ngày trọng đại.',
+                    )}
                   </p>
                   <p className="mt-4 text-xs font-semibold">
                     {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}

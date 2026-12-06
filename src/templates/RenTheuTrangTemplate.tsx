@@ -27,6 +27,7 @@ import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
 import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface RenTheuTrangTemplateProps {
   payload: RenderedWeddingPayload;
@@ -122,9 +123,13 @@ function resolveTimelineBadgeKind(
 function LaceCountdownAndCalendar({
   event,
   coupleFullTitle,
+  showCountdown = true,
+  countdownLabel = 'Cùng đếm ngược',
 }: {
   event: WeddingEventDetail;
   coupleFullTitle: string;
+  showCountdown?: boolean;
+  countdownLabel?: string;
 }) {
   const { countdown, hasMounted } = useCountdownTimer(event.solar_date, event.time_range);
   const calendar = useWeddingCalendar(event.solar_date);
@@ -140,43 +145,45 @@ function LaceCountdownAndCalendar({
   return (
     <div className="flex w-full flex-col items-center gap-5">
       {/* Đồng hồ đếm ngược trực tiếp viền ren vàng kim */}
-      <div className="mt-1 flex flex-col items-center">
-        <p
-          className="text-xs uppercase tracking-[0.2em] text-white/80"
-          style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
-        >
-          Cùng đếm ngược
-        </p>
-
-        {!hasMounted ? (
-          <p className="mt-2 text-sm text-white/80">Đang tính toán...</p>
-        ) : countdown.status === 'upcoming' ? (
-          <div className="mt-3 grid grid-cols-4 gap-2.5 sm:gap-4">
-            {countdownUnits.map((unit) => (
-              <div
-                key={unit.label}
-                className="flex min-w-[56px] flex-col items-center rounded-xl border border-white/40 bg-[#0E0F12]/80 px-2.5 py-2 shadow-inner"
-              >
-                <span
-                  className="text-xl font-semibold tabular-nums text-white sm:text-2xl"
-                  style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
-                >
-                  {String(unit.value).padStart(2, '0')}
-                </span>
-                <span className="text-[10px] uppercase tracking-wider text-[#D4AF37]">
-                  {unit.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-2 text-sm font-medium text-white">
-            {countdown.status === 'today_or_ongoing'
-              ? 'Ngày trọng đại đang diễn ra!'
-              : 'Hôn lễ đã diễn ra trọn vẹn'}
+      {showCountdown && (
+        <div className="mt-1 flex flex-col items-center">
+          <p
+            className="text-xs uppercase tracking-[0.2em] text-white/80"
+            style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
+          >
+            {countdownLabel}
           </p>
-        )}
-      </div>
+
+          {!hasMounted ? (
+            <p className="mt-2 text-sm text-white/80">Đang tính toán...</p>
+          ) : countdown.status === 'upcoming' ? (
+            <div className="mt-3 grid grid-cols-4 gap-2.5 sm:gap-4">
+              {countdownUnits.map((unit) => (
+                <div
+                  key={unit.label}
+                  className="flex min-w-[56px] flex-col items-center rounded-xl border border-white/40 bg-[#0E0F12]/80 px-2.5 py-2 shadow-inner"
+                >
+                  <span
+                    className="text-xl font-semibold tabular-nums text-white sm:text-2xl"
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
+                  >
+                    {String(unit.value).padStart(2, '0')}
+                  </span>
+                  <span className="text-[10px] uppercase tracking-wider text-[#D4AF37]">
+                    {unit.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-2 text-sm font-medium text-white">
+              {countdown.status === 'today_or_ongoing'
+                ? 'Ngày trọng đại đang diễn ra!'
+                : 'Hôn lễ đã diễn ra trọn vẹn'}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Tờ lịch tháng nền trắng ngà #F8F9FA viền ren nổi bật */}
       <div className="w-full max-w-[310px] overflow-hidden rounded-[16px] border-2 border-white/60 bg-[#F8F9FA] px-4 pb-4 pt-2.5 text-[#141619] shadow-2xl sm:max-w-[340px]">
@@ -275,13 +282,9 @@ export function RenTheuTrangTemplate({
           wedding.cover_image_url,
           PHOTO_SETS.drape.hero,
         );
-        const timelineItems =
-          wedding.timeline.length > 0 ? wedding.timeline : DEFAULT_TIMELINE_ITEMS;
-        const dresscodeSwatches =
-          wedding.custom_config.dresscode?.colors &&
-          wedding.custom_config.dresscode.colors.length > 0
-            ? wedding.custom_config.dresscode.colors
-            : DEFAULT_DRESSCODE_SWATCHES;
+        const copy = resolveWeddingCopy(wedding);
+        const timelineItems = copy.timelineItems(DEFAULT_TIMELINE_ITEMS);
+        const dresscodeSwatches = copy.dresscodeSwatches(DEFAULT_DRESSCODE_SWATCHES);
         const coupleTitle = `${wedding.groom_info.short_name} & ${wedding.bride_info.short_name}`;
 
         const tocSections: QuickTocSectionItem[] = [
@@ -326,7 +329,7 @@ export function RenTheuTrangTemplate({
                     className="text-[14px] font-semibold uppercase tracking-[0.25em] text-[#D4AF37] sm:text-[16px]"
                     style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
                   >
-                    Wedding Invitation
+                    {copy.title('save_the_date', 'Wedding Invitation')}
                   </p>
                 </ScrollReveal>
 
@@ -505,6 +508,21 @@ export function RenTheuTrangTemplate({
                 </WhiteLaceBorderFrame>
               </section>
 
+              {/* 2B. CÂU CHUYỆN TÌNH YÊU (KHI ĐƯỢC TÙY CHỈNH) */}
+              {sections.love_story && copy.hasCustomStory && (
+                <section className="relative z-10 mx-auto my-6 w-[90%] max-w-[440px] rounded-2xl border border-white/25 bg-[#141619]/90 px-6 py-6 text-center text-white shadow-lg">
+                  <h2
+                    className="text-[18px] font-bold uppercase tracking-[0.08em] text-[#D4AF37]"
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
+                  >
+                    {copy.title('our_story', 'Câu Chuyện Tình Yêu')}
+                  </h2>
+                  <p className="mt-2.5 text-xs leading-relaxed text-white/85">
+                    {copy.story('')}
+                  </p>
+                </section>
+              )}
+
               {/* 3. ALBUM ẢNH PHỐI CẢNH 3D */}
               {sections.album && curatedAlbum.length > 0 && (
                 <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative z-10 overflow-x-clip py-4">
@@ -588,6 +606,8 @@ export function RenTheuTrangTemplate({
                     <LaceCountdownAndCalendar
                       event={receptionEvent}
                       coupleFullTitle={`${wedding.groom_info.full_name} & ${wedding.bride_info.full_name}`}
+                      showCountdown={sections.countdown}
+                      countdownLabel={copy.title('countdown', 'Cùng đếm ngược')}
                     />
 
                     {sections.rsvp && (
@@ -657,38 +677,40 @@ export function RenTheuTrangTemplate({
                 )}
 
                 {/* DRESS CODE */}
-                <section className="relative z-10 flex flex-col items-center gap-4 px-6 py-8 text-center">
-                  <ScrollReveal ready={isIntroReady} variant="slide-up" className="flex flex-col items-center gap-4">
-                    <div>
-                      <h2
-                        className="text-[21px] font-bold uppercase tracking-[0.08em] text-[#FFFFFF]"
-                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
-                      >
-                        Dress Code
-                      </h2>
-                      <p
-                        className="mt-1 text-xs text-white/80 sm:text-sm"
-                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
-                      >
-                        Tone màu trang phục dạ tiệc hài hòa và trang trọng
-                      </p>
-                    </div>
+                {sections.dresscode && (
+                  <section className="relative z-10 flex flex-col items-center gap-4 px-6 py-8 text-center">
+                    <ScrollReveal ready={isIntroReady} variant="slide-up" className="flex flex-col items-center gap-4">
+                      <div>
+                        <h2
+                          className="text-[21px] font-bold uppercase tracking-[0.08em] text-[#FFFFFF]"
+                          style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
+                        >
+                          {copy.title('dress_code', 'Dress Code')}
+                        </h2>
+                        <p
+                          className="mt-1 text-xs text-white/80 sm:text-sm"
+                          style={{ fontFamily: 'var(--font-lora), "Times New Roman", serif' }}
+                        >
+                          {copy.dresscodeNote('Tone màu trang phục dạ tiệc hài hòa và trang trọng')}
+                        </p>
+                      </div>
 
-                    <div className="flex flex-wrap items-center justify-center gap-5 pt-1">
-                      {dresscodeSwatches.map((color) => (
-                        <div key={color.name} className="flex flex-col items-center gap-2">
-                          <span
-                            className="h-11 w-11 rounded-full shadow-[0_4px_12px_rgba(255,255,255,0.2)] ring-2 ring-white/80"
-                            style={{ backgroundColor: color.hex }}
-                          />
-                          <span className="text-[11px] font-medium tracking-wide text-white/90">
-                            {color.name}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollReveal>
-                </section>
+                      <div className="flex flex-wrap items-center justify-center gap-5 pt-1">
+                        {dresscodeSwatches.map((color, idx) => (
+                          <div key={`${color.name}-${idx}`} className="flex flex-col items-center gap-2">
+                            <span
+                              className="h-11 w-11 rounded-full shadow-[0_4px_12px_rgba(255,255,255,0.2)] ring-2 ring-white/80"
+                              style={{ backgroundColor: color.hex }}
+                            />
+                            <span className="text-[11px] font-medium tracking-wide text-white/90">
+                              {color.name}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollReveal>
+                  </section>
+                )}
               </div>
 
               {/* 6. LỊCH TRÌNH NGÀY CƯỚI */}
@@ -704,7 +726,7 @@ export function RenTheuTrangTemplate({
                           className="text-[21px] font-bold uppercase tracking-[0.08em] text-[#FFFFFF]"
                           style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
                         >
-                          Lịch Trình Hôn Lễ
+                          {copy.title('timeline', 'Lịch Trình Hôn Lễ')}
                         </h2>
                         <p className="text-xs text-white/80">
                           Timeline chi tiết ngày trọng đại của chúng mình
@@ -717,7 +739,7 @@ export function RenTheuTrangTemplate({
                         {timelineItems.map((item, idx) => {
                           const badgeKind = resolveTimelineBadgeKind(idx, timelineItems.length);
                           return (
-                            <ScrollReveal key={item.time + item.title} ready={isIntroReady} delayMs={idx * 70} variant="slide-up" className="relative flex items-center gap-4 text-left">
+                            <ScrollReveal key={`${item.time}-${idx}`} ready={isIntroReady} delayMs={idx * 70} variant="slide-up" className="relative flex items-center gap-4 text-left">
                               <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/60 bg-[#141619] shadow-md">
                                 {badgeKind ? (
                                   <LaceTimelineIcon kind={badgeKind} />
@@ -800,7 +822,7 @@ export function RenTheuTrangTemplate({
                         canSubmit={sections.can_submit_rsvp}
                         theme={theme}
                         styleCategory="modern"
-                        sectionTitle="Sổ Lưu Bút & Xác Nhận Tham Dự"
+                        sectionTitle={copy.title('rsvp', 'Sổ Lưu Bút & Xác Nhận Tham Dự')}
                         revealOnScroll
                         revealReady={isIntroReady}
                       />
@@ -816,7 +838,7 @@ export function RenTheuTrangTemplate({
                     className="text-xl font-medium sm:text-2xl"
                     style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", serif' }}
                   >
-                    Cảm ơn quý khách đã chung vui cùng chúng tôi
+                    {copy.thankYou('Cảm ơn quý khách đã chung vui cùng chúng tôi')}
                   </p>
                   <p className="text-xs tracking-widest text-[#D4AF37] uppercase">
                     {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}

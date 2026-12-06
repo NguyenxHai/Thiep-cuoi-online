@@ -33,6 +33,7 @@ import type { PublicWishDto } from '@/types/wish.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { isCustomCouplePhotoUrl } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface CrimsonDoubleHappinessTemplateProps {
   payload: RenderedWeddingPayload;
@@ -268,8 +269,11 @@ export function CrimsonDoubleHappinessTemplate({
     .charAt(0)
     .toUpperCase();
 
-  const timelineItems =
-    wedding.timeline.length > 0 ? wedding.timeline.slice(0, 5) : DEFAULT_CEREMONY_TIMELINE;
+  const copy = resolveWeddingCopy(wedding);
+
+  const timelineItems = copy.timelineItems(DEFAULT_CEREMONY_TIMELINE).slice(0, 5);
+  const dresscodeSwatches = copy.dresscodeSwatches([]);
+  const customDresscodeNote = copy.dresscodeNote('');
 
   const displayWishes = useMemo(() => {
     const approved = wishes
@@ -526,7 +530,7 @@ export function CrimsonDoubleHappinessTemplate({
                     </div>
 
                     <p className="mt-7 text-xs uppercase tracking-[0.22em] text-[#680E0E]/85">
-                      TRÂN TRỌNG KÍNH MỜI
+                      {copy.heroInvite('TRÂN TRỌNG KÍNH MỜI')}
                     </p>
                     <p
                       className="mt-3 text-2xl font-bold text-[#680E0E]"
@@ -539,6 +543,21 @@ export function CrimsonDoubleHappinessTemplate({
                     <p className="mx-auto mt-4 max-w-[290px] text-xs leading-relaxed text-[#680E0E]/90">
                       Đến dự bữa tiệc thân mật mừng ngày hạnh phúc của hai gia đình chúng tôi
                     </p>
+                    {copy.hasCustomQuote && (
+                      <p className="mx-auto mt-3 max-w-[290px] text-xs italic leading-relaxed text-[#680E0E]/85">
+                        &ldquo;{copy.quote('')}&rdquo;
+                      </p>
+                    )}
+                    {sections.love_story && copy.hasCustomStory && (
+                      <div className="mx-auto mt-4 max-w-[300px] rounded-xl border border-[#882925]/25 bg-[#FDF9F6]/75 p-3 text-left">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#882925]">
+                          {copy.title('our_story', 'Chuyện tình yêu')}
+                        </p>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#680E0E]/90">
+                          {copy.story('')}
+                        </p>
+                      </div>
+                    )}
 
                     <div
                       className="mt-8 space-y-1.5 uppercase tracking-wide text-[#680E0E]"
@@ -609,59 +628,65 @@ export function CrimsonDoubleHappinessTemplate({
                       {displayEvent.address_text || displayEvent.address}
                     </p>
 
-                    <a
-                      href={mapHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-6 inline-flex items-center justify-center rounded-full bg-[#680E0E] px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-md transition hover:scale-105 hover:bg-[#882925]"
-                    >
-                      XEM BẢN ĐỒ
-                    </a>
+                    {sections.map && (
+                      <a
+                        href={mapHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-6 inline-flex items-center justify-center rounded-full bg-[#680E0E] px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-md transition hover:scale-105 hover:bg-[#882925]"
+                      >
+                        XEM BẢN ĐỒ
+                      </a>
+                    )}
                   </ScrollReveal>
                 </div>
               </section>
 
               {/* ==================== 3. KHOẢNH KHẮC (LƯỚI ẢNH 2x2) ==================== */}
-              <section id="khoanh-khac" className="scroll-mt-4">
-                <SectionBanner title="KHOẢNH KHẮC" />
+              {sections.album && (
+                <section id="khoanh-khac" className="scroll-mt-4">
+                  <SectionBanner title={copy.title('album', 'KHOẢNH KHẮC')} />
 
-                <div className="px-4 py-8">
-                  <ScrollReveal>
-                    <div className="grid grid-cols-2 gap-3.5">
-                      {gallerySquares.map((src, idx) => (
-                        <div
-                          key={`${src}-${idx}`}
-                          onClick={() => setLightboxUrl(src)}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') setLightboxUrl(src);
-                          }}
-                          aria-label={`Xem ảnh khoảnh khắc ${idx + 1}`}
-                          className="overflow-hidden rounded-xl border border-[#882925]/25 bg-[#7D1412] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
-                        >
-                          <img
-                            src={src}
-                            alt={`Khoảnh khắc ${coupleTitle} ${idx + 1}`}
-                            className="aspect-square w-full object-cover object-top transition duration-500 hover:scale-105"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollReveal>
-                </div>
-              </section>
+                  <div className="px-4 py-8">
+                    <ScrollReveal>
+                      <div className="grid grid-cols-2 gap-3.5">
+                        {gallerySquares.map((src, idx) => (
+                          <div
+                            key={`${src}-${idx}`}
+                            onClick={() => setLightboxUrl(src)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') setLightboxUrl(src);
+                            }}
+                            aria-label={`Xem ảnh khoảnh khắc ${idx + 1}`}
+                            className="overflow-hidden rounded-xl border border-[#882925]/25 bg-[#7D1412] shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
+                          >
+                            <img
+                              src={src}
+                              alt={`Khoảnh khắc ${coupleTitle} ${idx + 1}`}
+                              className="aspect-square w-full object-cover object-top transition duration-500 hover:scale-105"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollReveal>
+                  </div>
+                </section>
+              )}
 
               {/* ==================== 4. ĐẾM NGƯỢC & LỊCH THÁNG CƯỚI ==================== */}
-              <section id="dem-nguoc" className="scroll-mt-4">
-                <SectionBanner title="ĐẾM NGƯỢC NGÀY CƯỚI" />
-                <ScrollReveal>
-                  <RoyalCountdownAndCalendar
-                    event={displayEvent}
-                    onConfirmClick={() => scrollToRsvp(false)}
-                  />
-                </ScrollReveal>
-              </section>
+              {sections.countdown && (
+                <section id="dem-nguoc" className="scroll-mt-4">
+                  <SectionBanner title={copy.title('countdown', 'ĐẾM NGƯỢC NGÀY CƯỚI')} />
+                  <ScrollReveal>
+                    <RoyalCountdownAndCalendar
+                      event={displayEvent}
+                      onConfirmClick={() => scrollToRsvp(false)}
+                    />
+                  </ScrollReveal>
+                </section>
+              )}
 
               {/* ==================== 5. LỊCH TRÌNH NGHI LỄ (TIMELINE) ==================== */}
               {sections.timeline && (
@@ -671,7 +696,7 @@ export function CrimsonDoubleHappinessTemplate({
                       className="text-center text-2xl font-medium uppercase tracking-[0.2em] text-[#680E0E]"
                       style={{ fontFamily: 'var(--font-playfair), "Times New Roman", Times, serif' }}
                     >
-                      TIMELINE
+                      {copy.title('timeline', 'TIMELINE')}
                     </h2>
 
                     <div className="relative mx-auto mt-8 max-w-[320px]">
@@ -703,6 +728,33 @@ export function CrimsonDoubleHappinessTemplate({
                       </div>
                     </div>
                   </ScrollReveal>
+                </section>
+              )}
+
+              {/* ==================== 5B. TRANG PHỤC GỢI Ý (KHI ĐƯỢC TÙY CHỈNH) ==================== */}
+              {sections.dresscode && (customDresscodeNote || dresscodeSwatches.length > 0) && (
+                <section className="scroll-mt-4">
+                  <SectionBanner title={copy.title('dress_code', 'TRANG PHỤC DỰ TIỆC')} />
+                  <div className="px-6 py-6 text-center">
+                    {customDresscodeNote && (
+                      <p className="mx-auto max-w-[300px] text-xs leading-relaxed text-[#680E0E]/90">
+                        {customDresscodeNote}
+                      </p>
+                    )}
+                    {dresscodeSwatches.length > 0 && (
+                      <div className="mt-4 flex flex-wrap justify-center gap-4">
+                        {dresscodeSwatches.map((swatch, idx) => (
+                          <div key={`${swatch.hex}-${idx}`} className="flex flex-col items-center gap-1">
+                            <span
+                              className="h-9 w-9 rounded-full border-2 border-[#FDF9F6] shadow-md ring-1 ring-[#680E0E]/20"
+                              style={{ backgroundColor: swatch.hex }}
+                            />
+                            <span className="text-[11px] font-medium text-[#680E0E]">{swatch.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </section>
               )}
 
@@ -753,7 +805,7 @@ export function CrimsonDoubleHappinessTemplate({
                         canSubmit={sections.can_submit_rsvp}
                         theme={theme}
                         styleCategory="traditional"
-                        sectionTitle="XÁC NHẬN & LỜI CHÚC PHÚC"
+                        sectionTitle={copy.title('rsvp', 'XÁC NHẬN & LỜI CHÚC PHÚC')}
                         singleColumn
                       />
                     </div>
@@ -763,6 +815,11 @@ export function CrimsonDoubleHappinessTemplate({
 
               {/* ==================== 8. DẢI RỒNG PHƯỢNG CUỐI TRANG ==================== */}
               <footer className="pb-16">
+                {copy.thankYou('') && (
+                  <p className="mx-auto mb-5 max-w-[300px] px-4 text-center text-xs leading-relaxed text-[#680E0E]/90">
+                    {copy.thankYou('')}
+                  </p>
+                )}
                 <RoyalDragonGoldBand flipped />
               </footer>
 

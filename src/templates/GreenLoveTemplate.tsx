@@ -22,6 +22,7 @@ import type { WeddingEventDetail } from '@/types/wedding.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface GreenLoveTemplateProps {
   payload: RenderedWeddingPayload;
@@ -144,6 +145,10 @@ export function GreenLoveTemplate({
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuestName = resolvedGuestName || guestName || 'Quý Khách';
+        const copy = resolveWeddingCopy(wedding);
+        const customTimelineItems = copy.timelineItems([]);
+        const dresscodeSwatches = copy.dresscodeSwatches([]);
+        const customDresscodeNote = copy.dresscodeNote('');
         const ceremonyEvent = wedding.groom_event;
         const receptionEvent = primaryEvent;
         const targetDate = receptionEvent?.solar_date ?? '2026-12-29';
@@ -208,7 +213,7 @@ export function GreenLoveTemplate({
 
                   {/* Lời mở đầu & Ngày cưới */}
                   <p className="mt-3 text-xs uppercase tracking-[0.2em] text-[#6B7A63]">
-                    Save The Date
+                    {copy.title('save_the_date', 'Save The Date')}
                   </p>
                   <p
                     className="mt-1 text-base tracking-[0.2em] font-medium text-[#5B6E47]"
@@ -229,9 +234,25 @@ export function GreenLoveTemplate({
                     OUR SPECIAL DAY
                   </p>
                   <blockquote className="mt-4 text-sm sm:text-base leading-relaxed text-[#4A5741] italic font-light px-2">
-                    &ldquo;Hôn nhân là chuyện cả đời, yêu người vừa ý, cưới người mình thương.
-                    Cảm ơn vì đã luôn đồng hành, cùng nhau đi qua những năm tháng thanh xuân rực rỡ nhất.&rdquo;
+                    {copy.hasCustomQuote ? (
+                      copy.quote('')
+                    ) : (
+                      <>
+                        &ldquo;Hôn nhân là chuyện cả đời, yêu người vừa ý, cưới người mình thương.
+                        Cảm ơn vì đã luôn đồng hành, cùng nhau đi qua những năm tháng thanh xuân rực rỡ nhất.&rdquo;
+                      </>
+                    )}
                   </blockquote>
+                  {sections.love_story && copy.hasCustomStory && (
+                    <div className="mt-5 rounded-2xl border border-[#5B6E47]/20 bg-white/80 p-4 text-center">
+                      <p className="text-xs uppercase tracking-[0.2em] text-[#5B6E47] font-semibold">
+                        {copy.title('our_story', 'Câu chuyện tình yêu')}
+                      </p>
+                      <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#4A5741]">
+                        {copy.story('')}
+                      </p>
+                    </div>
+                  )}
                 </ScrollReveal>
 
                 <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 items-center gap-6 pt-6 border-t border-[#5B6E47]/20">
@@ -321,7 +342,7 @@ export function GreenLoveTemplate({
                     className="text-3xl sm:text-4xl text-[#5B6E47]"
                     style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
                   >
-                    Trân trọng kính mời
+                    {copy.heroInvite('Trân trọng kính mời')}
                   </span>
                   <p className="mt-3 text-base sm:text-lg font-medium text-[#38472B]">
                     Quý khách: <span className="text-[#5B6E47] font-semibold">{displayGuestName}</span>
@@ -439,14 +460,16 @@ export function GreenLoveTemplate({
 
                   {/* 2 nút thao tác */}
                   <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                    <a
-                      href={resolveMapsDirectionUrl(receptionEvent)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center rounded-full bg-[#5B6E47] px-6 py-2.5 text-xs font-semibold text-white shadow transition hover:bg-[#4A5741]"
-                    >
-                      Xem chỉ đường
-                    </a>
+                    {sections.map && (
+                      <a
+                        href={resolveMapsDirectionUrl(receptionEvent)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center rounded-full bg-[#5B6E47] px-6 py-2.5 text-xs font-semibold text-white shadow transition hover:bg-[#4A5741]"
+                      >
+                        Xem chỉ đường
+                      </a>
+                    )}
                     <a
                       href={buildGoogleCalendarUrl({ coupleTitle, event: receptionEvent })}
                       target="_blank"
@@ -536,14 +559,16 @@ export function GreenLoveTemplate({
                   </p>
 
                   <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                    <a
-                      href={resolveMapsDirectionUrl(ceremonyEvent)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center rounded-full bg-[#5B6E47] px-6 py-2.5 text-xs font-semibold text-white shadow transition hover:bg-[#4A5741]"
-                    >
-                      Xem chỉ đường
-                    </a>
+                    {sections.map && (
+                      <a
+                        href={resolveMapsDirectionUrl(ceremonyEvent)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center rounded-full bg-[#5B6E47] px-6 py-2.5 text-xs font-semibold text-white shadow transition hover:bg-[#4A5741]"
+                      >
+                        Xem chỉ đường
+                      </a>
+                    )}
                     <a
                       href={buildGoogleCalendarUrl({ coupleTitle, event: ceremonyEvent })}
                       target="_blank"
@@ -556,176 +581,234 @@ export function GreenLoveTemplate({
                 </ScrollReveal>
               </section>
 
+              {/* ==================== 5B & 5C. LỊCH TRÌNH & DRESS CODE (KHI ĐƯỢC TÙY CHỈNH) ==================== */}
+              {sections.timeline && customTimelineItems.length > 0 && (
+                <section className="px-4 py-8 max-w-xl mx-auto">
+                  <div className="rounded-3xl border border-[#5B6E47]/20 bg-white p-6 shadow-sm">
+                    <p className="text-center text-xs uppercase tracking-[0.25em] text-[#5B6E47] font-semibold">
+                      {copy.title('timeline', 'Lịch trình ngày cưới')}
+                    </p>
+                    <div className="mt-5 space-y-3">
+                      {customTimelineItems.map((item, idx) => (
+                        <div key={`${item.time}-${idx}`} className="flex items-start gap-3 rounded-xl bg-[#F7F6F2] p-3">
+                          <span className="shrink-0 font-semibold text-xs text-[#5B6E47] min-w-[52px]">
+                            {item.time}
+                          </span>
+                          <div className="text-xs text-[#38472B]">
+                            <p className="font-semibold">{item.title}</p>
+                            {item.description && <p className="mt-0.5 text-[#6B7A63]">{item.description}</p>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {sections.dresscode && (customDresscodeNote || dresscodeSwatches.length > 0) && (
+                <section className="px-4 py-8 max-w-xl mx-auto text-center">
+                  <div className="rounded-3xl border border-[#5B6E47]/20 bg-white p-6 shadow-sm">
+                    <p className="text-xs uppercase tracking-[0.25em] text-[#5B6E47] font-semibold">
+                      {copy.title('dress_code', 'Trang phục dự tiệc')}
+                    </p>
+                    {customDresscodeNote && (
+                      <p className="mt-2 text-xs text-[#6B7A63]">{customDresscodeNote}</p>
+                    )}
+                    {dresscodeSwatches.length > 0 && (
+                      <div className="mt-4 flex flex-wrap justify-center gap-4">
+                        {dresscodeSwatches.map((swatch, idx) => (
+                          <div key={`${swatch.hex}-${idx}`} className="flex flex-col items-center gap-1">
+                            <span
+                              className="h-9 w-9 rounded-full border-2 border-white shadow ring-1 ring-[#5B6E47]/20"
+                              style={{ backgroundColor: swatch.hex }}
+                            />
+                            <span className="text-[11px] font-medium text-[#38472B]">{swatch.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+
               {/* ==================== 6. GOLDEN HOUR OF LOVE & ALBUM ẢNH ==================== */}
-              <section id="album-anh-cuoi" className="py-12">
-                {/* Banner xanh rêu thơ mộng */}
-                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="bg-[#5B6E47] px-6 py-10 text-center text-white">
-                  <p className="text-xs tracking-[0.3em] uppercase opacity-80 font-medium">
-                    SWEET MOMENTS
-                  </p>
-                  <h2
-                    className="mt-2 text-2xl sm:text-3xl font-light tracking-[0.2em] uppercase"
-                    style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
-                  >
-                    GOLDEN HOUR OF LOVE
-                  </h2>
-                  <p
-                    className="mt-3 text-base sm:text-lg text-white/90 max-w-md mx-auto"
-                    style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
-                  >
-                    &ldquo;You are my today and all of my tomorrows. Every love story is beautiful, but ours is my favorite.&rdquo;
-                  </p>
-                </ScrollReveal>
-
-                {/* Ảnh ngang rộng đồi cỏ */}
-                <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative w-full aspect-[16/9] max-w-3xl mx-auto overflow-hidden shadow-md">
-                  <Image
-                    src="/templates/green-love/images/gallery_wide.webp"
-                    alt="Đồi cỏ thiên nhiên"
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 768px"
-                  />
-                </ScrollReveal>
-
-                {/* Lưới ảnh 2 cột album cưới */}
-                <div className="mt-4 px-4 max-w-xl mx-auto grid grid-cols-2 gap-3">
-                  {natureGallery.map((imgSrc, idx) => (
-                    <ScrollReveal
-                      key={idx}
-                      ready={isIntroReady}
-                      delayMs={(idx % 2) * 90}
-                      variant="scale-pop"
+              {sections.album && (
+                <section id="album-anh-cuoi" className="py-12">
+                  {/* Banner xanh rêu thơ mộng */}
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal" className="bg-[#5B6E47] px-6 py-10 text-center text-white">
+                    <p className="text-xs tracking-[0.3em] uppercase opacity-80 font-medium">
+                      SWEET MOMENTS
+                    </p>
+                    <h2
+                      className="mt-2 text-2xl sm:text-3xl font-light tracking-[0.2em] uppercase"
+                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
                     >
-                      <button
-                        type="button"
-                        onClick={() => setSelectedPhoto(imgSrc)}
-                        className="group relative w-full aspect-[3/4] overflow-hidden rounded-2xl shadow-sm transition hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-[#5B6E47]"
+                      {copy.title('album', 'GOLDEN HOUR OF LOVE')}
+                    </h2>
+                    <p
+                      className="mt-3 text-base sm:text-lg text-white/90 max-w-md mx-auto"
+                      style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
+                    >
+                      &ldquo;You are my today and all of my tomorrows. Every love story is beautiful, but ours is my favorite.&rdquo;
+                    </p>
+                  </ScrollReveal>
+
+                  {/* Ảnh ngang rộng đồi cỏ */}
+                  <ScrollReveal ready={isIntroReady} variant="scale-pop" className="relative w-full aspect-[16/9] max-w-3xl mx-auto overflow-hidden shadow-md">
+                    <Image
+                      src="/templates/green-love/images/gallery_wide.webp"
+                      alt="Đồi cỏ thiên nhiên"
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, 768px"
+                    />
+                  </ScrollReveal>
+
+                  {/* Lưới ảnh 2 cột album cưới */}
+                  <div className="mt-4 px-4 max-w-xl mx-auto grid grid-cols-2 gap-3">
+                    {natureGallery.map((imgSrc, idx) => (
+                      <ScrollReveal
+                        key={idx}
+                        ready={isIntroReady}
+                        delayMs={(idx % 2) * 90}
+                        variant="scale-pop"
                       >
-                        <Image
-                          src={imgSrc}
-                          alt={`Ảnh cưới ${idx + 1}`}
-                          fill
-                          className="object-cover transition duration-300 group-hover:scale-105"
-                          sizes="(max-width: 640px) 48vw, 240px"
-                        />
-                      </button>
-                    </ScrollReveal>
-                  ))}
-                </div>
-              </section>
-
-              {/* ==================== 7. HỘP MỪNG CƯỚI ==================== */}
-              <section id="hop-mung-cuoi" className="px-4 py-8 max-w-xl mx-auto text-center">
-                <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-3xl border border-[#5B6E47]/20 bg-white p-6 sm:p-8 shadow-sm">
-                  <span
-                    className="text-3xl text-[#5B6E47] block"
-                    style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
-                  >
-                    Gửi Quà Chúc Phúc
-                  </span>
-                  <p className="mt-2 text-xs sm:text-sm text-[#6B7A63] max-w-md mx-auto">
-                    Sự hiện diện và lời chúc phúc của quý khách là món quà trân quý nhất. Nếu quý khách ở xa muốn gửi quà mừng cưới, có thể mừng qua số tài khoản tại đây.
-                  </p>
-
-                  <div className="mt-6 flex justify-center">
-                    <GiftBoxModal
-                      bankInfo={wedding.bank_info}
-                      theme={theme}
-                      preferredSide={preferredSide ?? resolvedSide}
-                      revealOnScroll
-                      revealReady={isIntroReady}
-                      renderTrigger={(openModal) => (
                         <button
                           type="button"
-                          onClick={openModal}
-                          className="inline-flex items-center justify-center rounded-full bg-[#5B6E47] px-8 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#4A5741]"
+                          onClick={() => setSelectedPhoto(imgSrc)}
+                          className="group relative w-full aspect-[3/4] overflow-hidden rounded-2xl shadow-sm transition hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-[#5B6E47]"
                         >
-                          Mở Hộp Mừng Cưới
+                          <Image
+                            src={imgSrc}
+                            alt={`Ảnh cưới ${idx + 1}`}
+                            fill
+                            className="object-cover transition duration-300 group-hover:scale-105"
+                            sizes="(max-width: 640px) 48vw, 240px"
+                          />
                         </button>
-                      )}
-                    />
+                      </ScrollReveal>
+                    ))}
                   </div>
-                </ScrollReveal>
-              </section>
+                </section>
+              )}
+
+              {/* ==================== 7. HỘP MỪNG CƯỚI ==================== */}
+              {sections.bank_qr && (
+                <section id="hop-mung-cuoi" className="px-4 py-8 max-w-xl mx-auto text-center">
+                  <ScrollReveal ready={isIntroReady} variant="slide-up" className="rounded-3xl border border-[#5B6E47]/20 bg-white p-6 sm:p-8 shadow-sm">
+                    <span
+                      className="text-3xl text-[#5B6E47] block"
+                      style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
+                    >
+                      Gửi Quà Chúc Phúc
+                    </span>
+                    <p className="mt-2 text-xs sm:text-sm text-[#6B7A63] max-w-md mx-auto">
+                      Sự hiện diện và lời chúc phúc của quý khách là món quà trân quý nhất. Nếu quý khách ở xa muốn gửi quà mừng cưới, có thể mừng qua số tài khoản tại đây.
+                    </p>
+
+                    <div className="mt-6 flex justify-center">
+                      <GiftBoxModal
+                        bankInfo={wedding.bank_info}
+                        theme={theme}
+                        preferredSide={preferredSide ?? resolvedSide}
+                        revealOnScroll
+                        revealReady={isIntroReady}
+                        renderTrigger={(openModal) => (
+                          <button
+                            type="button"
+                            onClick={openModal}
+                            className="inline-flex items-center justify-center rounded-full bg-[#5B6E47] px-8 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#4A5741]"
+                          >
+                            Mở Hộp Mừng Cưới
+                          </button>
+                        )}
+                      />
+                    </div>
+                  </ScrollReveal>
+                </section>
+              )}
 
               {/* ==================== 8. XÁC NHẬN THAM DỰ & SỔ LƯU BÚT ==================== */}
-              <section id="xac-nhan-tham-du" className="max-w-xl mx-auto">
-                <RsvpWishSection
-                  weddingId={wedding.id}
-                  initialWishes={wishes}
-                  initialPagination={wishes_pagination}
-                  defaultGuestName={displayGuestName}
-                  canSubmit={sections.can_submit_rsvp}
-                  theme={theme}
-                  singleColumn={true}
-                  sectionTitle="Sổ Lưu Bút & Xác Nhận Tham Dự"
-                  revealOnScroll
-                  revealReady={isIntroReady}
-                />
-              </section>
+              {sections.rsvp && (
+                <section id="xac-nhan-tham-du" className="max-w-xl mx-auto">
+                  <RsvpWishSection
+                    weddingId={wedding.id}
+                    initialWishes={wishes}
+                    initialPagination={wishes_pagination}
+                    defaultGuestName={displayGuestName}
+                    canSubmit={sections.can_submit_rsvp}
+                    theme={theme}
+                    singleColumn={true}
+                    sectionTitle={copy.title('rsvp', 'Sổ Lưu Bút & Xác Nhận Tham Dự')}
+                    revealOnScroll
+                    revealReady={isIntroReady}
+                  />
+                </section>
+              )}
 
               {/* ==================== 9. ĐẾM NGƯỢC (COUNTDOWN) ==================== */}
-              <section className="px-4 py-12 text-center max-w-xl mx-auto">
-                <ScrollReveal ready={isIntroReady} variant="text-reveal">
-                  <span
-                    className="text-4xl text-[#5B6E47] block"
-                    style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
-                  >
-                    Countdown
-                  </span>
-                  <p className="mt-1 text-xs uppercase tracking-[0.25em] text-[#6B7A63]">
-                    CÙNG ĐÓN CHỜ NGÀY CHUNG ĐÔI
-                  </p>
-                </ScrollReveal>
+              {sections.countdown && (
+                <section className="px-4 py-12 text-center max-w-xl mx-auto">
+                  <ScrollReveal ready={isIntroReady} variant="text-reveal">
+                    <span
+                      className="text-4xl text-[#5B6E47] block"
+                      style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
+                    >
+                      {copy.title('countdown', 'Countdown')}
+                    </span>
+                    <p className="mt-1 text-xs uppercase tracking-[0.25em] text-[#6B7A63]">
+                      CÙNG ĐÓN CHỜ NGÀY CHUNG ĐÔI
+                    </p>
+                  </ScrollReveal>
 
-                <ScrollReveal ready={isIntroReady} delayMs={80} variant="scale-pop" className="mt-6 grid grid-cols-4 gap-3 max-w-sm mx-auto">
-                  <div className="rounded-2xl bg-[#5B6E47] p-3 text-white shadow">
-                    <span
-                      className="block text-2xl sm:text-3xl font-bold"
-                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
-                    >
-                      {String(countdown.days).padStart(2, '0')}
-                    </span>
-                    <span className="text-[10px] uppercase tracking-wider text-white/80">
-                      NGÀY
-                    </span>
-                  </div>
-                  <div className="rounded-2xl bg-[#5B6E47] p-3 text-white shadow">
-                    <span
-                      className="block text-2xl sm:text-3xl font-bold"
-                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
-                    >
-                      {String(countdown.hours).padStart(2, '0')}
-                    </span>
-                    <span className="text-[10px] uppercase tracking-wider text-white/80">
-                      GIỜ
-                    </span>
-                  </div>
-                  <div className="rounded-2xl bg-[#5B6E47] p-3 text-white shadow">
-                    <span
-                      className="block text-2xl sm:text-3xl font-bold"
-                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
-                    >
-                      {String(countdown.minutes).padStart(2, '0')}
-                    </span>
-                    <span className="text-[10px] uppercase tracking-wider text-white/80">
-                      PHÚT
-                    </span>
-                  </div>
-                  <div className="rounded-2xl bg-[#5B6E47] p-3 text-white shadow">
-                    <span
-                      className="block text-2xl sm:text-3xl font-bold"
-                      style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
-                    >
-                      {String(countdown.seconds).padStart(2, '0')}
-                    </span>
-                    <span className="text-[10px] uppercase tracking-wider text-white/80">
-                      GIÂY
-                    </span>
-                  </div>
-                </ScrollReveal>
-              </section>
+                  <ScrollReveal ready={isIntroReady} delayMs={80} variant="scale-pop" className="mt-6 grid grid-cols-4 gap-3 max-w-sm mx-auto">
+                    <div className="rounded-2xl bg-[#5B6E47] p-3 text-white shadow">
+                      <span
+                        className="block text-2xl sm:text-3xl font-bold"
+                        style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
+                      >
+                        {String(countdown.days).padStart(2, '0')}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider text-white/80">
+                        NGÀY
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-[#5B6E47] p-3 text-white shadow">
+                      <span
+                        className="block text-2xl sm:text-3xl font-bold"
+                        style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
+                      >
+                        {String(countdown.hours).padStart(2, '0')}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider text-white/80">
+                        GIỜ
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-[#5B6E47] p-3 text-white shadow">
+                      <span
+                        className="block text-2xl sm:text-3xl font-bold"
+                        style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
+                      >
+                        {String(countdown.minutes).padStart(2, '0')}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider text-white/80">
+                        PHÚT
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-[#5B6E47] p-3 text-white shadow">
+                      <span
+                        className="block text-2xl sm:text-3xl font-bold"
+                        style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
+                      >
+                        {String(countdown.seconds).padStart(2, '0')}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider text-white/80">
+                        GIÂY
+                      </span>
+                    </div>
+                  </ScrollReveal>
+                </section>
+              )}
 
               {/* ==================== 10. LỜI CẢM ƠN (THANK YOU) ==================== */}
               <section className="relative px-4 pt-4 pb-20 text-center max-w-xl mx-auto">
@@ -744,10 +827,12 @@ export function GreenLoveTemplate({
                     className="text-4xl sm:text-5xl text-[#5B6E47] block"
                     style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
                   >
-                    Thank you!
+                    {copy.title('thank_you', 'Thank you!')}
                   </span>
                   <p className="mt-3 text-xs sm:text-sm text-[#4A5741] leading-relaxed max-w-md mx-auto">
-                    Cảm ơn bạn đã luôn là một phần ý nghĩa trong hành trình yêu thương của chúng mình. Sự hiện diện và chúc phúc của bạn là niềm vinh hạnh lớn lao nhất đối với hai gia đình.
+                    {copy.thankYou(
+                      'Cảm ơn bạn đã luôn là một phần ý nghĩa trong hành trình yêu thương của chúng mình. Sự hiện diện và chúc phúc của bạn là niềm vinh hạnh lớn lao nhất đối với hai gia đình.',
+                    )}
                   </p>
                   <p
                     className="mt-4 text-xl text-[#38472B]"

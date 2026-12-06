@@ -35,6 +35,7 @@ import type {
 } from '@/types/wedding.types';
 import { musicConfigSchema, normalizeMusicConfig } from '@/validators/music.validator';
 import {
+  adminWeddingCustomizationFieldsSchema,
   albumPhotoSchema,
   personProfileSchema,
   weddingBankInfoSchema,
@@ -76,6 +77,7 @@ const adminPatchWeddingSchema = z.object({
   music_config: z.unknown().optional(),
   music_url: z.string().trim().max(500).nullable().optional(),
   music_title: z.string().trim().max(120).nullable().optional(),
+  ...adminWeddingCustomizationFieldsSchema.shape,
 });
 
 type AdminPatchWeddingInput = z.infer<typeof adminPatchWeddingSchema>;
@@ -140,11 +142,38 @@ function buildMergedPatchMusicAndConfig(params: {
     ...(patchData.invitation_quote !== undefined
       ? { invitation_quote: patchData.invitation_quote?.trim() || null }
       : {}),
-    ...(patchData.bank_info !== undefined
-      ? { show_bank_info: patchData.bank_info.length > 0 }
-      : currentCustomConfig?.show_bank_info === undefined && currentBankCount > 0
-        ? { show_bank_info: true }
-        : {}),
+    ...(patchData.dresscode !== undefined ? { dresscode: patchData.dresscode } : {}),
+    ...(patchData.copy_overrides !== undefined
+      ? { copy_overrides: patchData.copy_overrides }
+      : {}),
+    ...(patchData.section_toggles?.show_countdown !== undefined
+      ? { show_countdown: patchData.section_toggles.show_countdown }
+      : {}),
+    ...(patchData.section_toggles?.show_album !== undefined
+      ? { show_album: patchData.section_toggles.show_album }
+      : {}),
+    ...(patchData.section_toggles?.show_dresscode !== undefined
+      ? { show_dresscode: patchData.section_toggles.show_dresscode }
+      : {}),
+    ...(patchData.section_toggles?.show_love_story !== undefined
+      ? { show_love_story: patchData.section_toggles.show_love_story }
+      : {}),
+    ...(patchData.section_toggles?.show_timeline !== undefined
+      ? { show_timeline: patchData.section_toggles.show_timeline }
+      : {}),
+    ...(patchData.section_toggles?.show_rsvp !== undefined
+      ? { show_rsvp: patchData.section_toggles.show_rsvp }
+      : {}),
+    ...(patchData.section_toggles?.show_map !== undefined
+      ? { show_map: patchData.section_toggles.show_map }
+      : {}),
+    ...(patchData.section_toggles?.show_bank_info !== undefined
+      ? { show_bank_info: patchData.section_toggles.show_bank_info }
+      : patchData.bank_info !== undefined
+        ? { show_bank_info: patchData.bank_info.length > 0 }
+        : currentCustomConfig?.show_bank_info === undefined && currentBankCount > 0
+          ? { show_bank_info: true }
+          : {}),
     ...(patchData.custom_design_idea !== undefined
       ? { custom_design_idea: patchData.custom_design_idea?.trim() || null }
       : {}),
@@ -306,6 +335,7 @@ function prepareAdminWeddingMutation(params: {
     ...(patchData.bride_info !== undefined ? { bride_info: patchData.bride_info } : {}),
     ...(patchData.groom_event !== undefined ? { groom_event: patchData.groom_event } : {}),
     ...(patchData.bride_event !== undefined ? { bride_event: patchData.bride_event } : {}),
+    ...(patchData.timeline !== undefined ? { timeline: patchData.timeline } : {}),
     ...(patchData.bank_info !== undefined ? { bank_info: patchData.bank_info } : {}),
     ...(patchData.og_image_url !== undefined
       ? { og_image_url: sanitizeMediaPathOrUrl(patchData.og_image_url) }

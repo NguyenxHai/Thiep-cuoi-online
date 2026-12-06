@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBodyScrollLock, useFocusTrap } from '@/hooks';
+import { useWeddingCustomization } from '@/components/wedding/WeddingCustomizationContext';
 import type { AlbumPhoto } from '@/types/wedding.types';
 import { CloseIcon } from './ButtonIcons';
 
@@ -28,6 +29,7 @@ export function BurgundyCoverflowAlbum({
   const [isUserInteracting, setIsUserInteracting] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
   const lightboxRef = useRef<HTMLDivElement>(null);
+  const { copy, sections } = useWeddingCustomization();
 
   useBodyScrollLock(lightboxIndex !== null);
   useFocusTrap(lightboxRef, lightboxIndex !== null);
@@ -65,9 +67,11 @@ export function BurgundyCoverflowAlbum({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [lightboxIndex, total]);
 
-  if (total === 0) {
+  if (!sections.album || total === 0) {
     return null;
   }
+
+  const resolvedTitle = copy.title('album', title);
 
   const goToIndex = (nextIdx: number) => {
     setActiveIndex(((nextIdx % total) + total) % total);
@@ -127,7 +131,7 @@ export function BurgundyCoverflowAlbum({
           }`}
           style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
         >
-          {title}
+          {resolvedTitle}
         </h2>
       )}
 

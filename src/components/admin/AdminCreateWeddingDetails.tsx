@@ -10,7 +10,12 @@ import { AlbumManagerField } from '@/components/shared/AlbumManagerField';
 import { MusicLibrarySelector } from '@/components/shared/MusicLibrarySelector';
 import { OgImageUploaderField } from '@/components/shared/OgImageUploaderField';
 import type { VideoManagerValue } from '@/components/shared/VideoManagerField';
-import { Card, Field, Label, Textarea } from '@/components/ui';
+import {
+  AdminWeddingCustomizationFields,
+  createEmptyWeddingCustomizationState,
+  type WeddingCustomizationFormState,
+} from '@/components/admin/AdminWeddingCustomizationFields';
+import { Card } from '@/components/ui';
 import type { PricingPackageSpec, PricingPackageType } from '@/config/pricing-packages';
 import { DEFAULT_WEDDING_MUSIC_TRACK } from '@/config/wedding-music-library';
 import type { MusicConfig } from '@/types/music.types';
@@ -45,6 +50,7 @@ export interface CreateWeddingDraftState {
   brideMapUrl: string;
   musicConfig: MusicConfig;
   invitationQuote: string;
+  customization: WeddingCustomizationFormState;
   groomBankName: string;
   groomAccountNumber: string;
   groomAccountHolder: string;
@@ -93,6 +99,7 @@ export function createInitialWeddingDraftState(): CreateWeddingDraftState {
       autoplay_music: true,
     }),
     invitationQuote: '',
+    customization: createEmptyWeddingCustomizationState(),
     groomBankName: '',
     groomAccountNumber: '',
     groomAccountHolder: '',
@@ -258,25 +265,24 @@ export function AdminCreateWeddingDetails({
         onChangeBrideQrUrl={(url) => onPatch({ brideQrUrl: url })}
       />
 
-      {/* Nhạc nền & lời mời trang trọng */}
+      {/* Nhạc nền */}
       <Card variant="surface" className="space-y-4 p-4 sm:p-5">
-        <h3 className="text-sm font-semibold text-site-ink">Nhạc nền &amp; Lời ngỏ</h3>
+        <h3 className="text-sm font-semibold text-site-ink">Nhạc nền của thiệp cưới</h3>
         <MusicLibrarySelector
           value={draft.musicConfig}
           onChange={(nextMusicConfig) => onPatch({ musicConfig: nextMusicConfig })}
           allowCustomUpload={true}
           weddingSlug={uploadSlugHint}
         />
-        <Field>
-          <Label>Lời mời trang trọng đầu thiệp</Label>
-          <Textarea
-            rows={2}
-            value={draft.invitationQuote}
-            onChange={(e) => onPatch({ invitationQuote: e.target.value })}
-            placeholder="Câu trích dẫn hoặc lời mời trân trọng hiển thị đầu thiệp"
-          />
-        </Field>
       </Card>
+
+      {/* Bật/Tắt từng mục & Tùy chỉnh câu chữ riêng theo cặp đôi */}
+      <AdminWeddingCustomizationFields
+        state={draft.customization}
+        invitationQuote={draft.invitationQuote}
+        onChangeInvitationQuote={(value) => onPatch({ invitationQuote: value })}
+        onChangeState={(nextCustomization) => onPatch({ customization: nextCustomization })}
+      />
 
       {/* Ảnh bìa chia sẻ liên kết 1200x630 khi gửi qua Zalo / Messenger */}
       <OgImageUploaderField

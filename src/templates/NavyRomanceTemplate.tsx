@@ -29,6 +29,7 @@ import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service
 import { parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface NavyRomanceTemplateProps {
   payload: RenderedWeddingPayload;
@@ -46,6 +47,7 @@ export function NavyRomanceTemplate({
   preferredSide = null,
 }: NavyRomanceTemplateProps) {
   const { wedding, template, theme, wishes, wishes_pagination, sections, sorted_album } = payload;
+  const copy = resolveWeddingCopy(wedding);
 
   const groomShort = wedding.groom_info.short_name || 'Đức Huấn';
   const brideShort = wedding.bride_info.short_name || 'Minh Phương';
@@ -85,11 +87,15 @@ export function NavyRomanceTemplate({
     { time: '17:30', title: 'ĐÓN KHÁCH / WELCOME GUESTS', description: 'Chụp ảnh lưu niệm tại sảnh tiệc' },
     { time: '19:00', title: 'KHAI TIỆC / RECEPTION', description: 'Dùng tiệc tối & nâng ly chung vui' },
   ];
-  const timelineItems = wedding.timeline.length > 0 ? wedding.timeline : defaultTimeline;
-  const dressCodeColors =
-    wedding.custom_config.dresscode?.colors?.length
-      ? wedding.custom_config.dresscode.colors
-      : ['#DBD5C9', '#E9D0CB', '#D0AA95', '#BDC1CE', '#1A3E59', '#0F2537'];
+  const timelineItems = copy.timelineItems(defaultTimeline);
+  const dressCodeColors = copy.dresscodeColors([
+    '#DBD5C9',
+    '#E9D0CB',
+    '#D0AA95',
+    '#BDC1CE',
+    '#1A3E59',
+    '#0F2537',
+  ]);
 
   return (
     <WeddingInvitationShell
@@ -118,9 +124,19 @@ export function NavyRomanceTemplate({
         const groomMother = wedding.groom_info.mother_name || 'Bà Trần Thị Lan';
         const brideFather = wedding.bride_info.father_name || 'Ông Lê Quang Huy';
         const brideMother = wedding.bride_info.mother_name || 'Bà Phạm Thị Hương';
-        const letterText =
-          wedding.love_story?.[0]?.description ||
-          'Cảm ơn em đã luôn bước bên anh qua mọi chặng đường, để từ hôm nay hai ta chính thức viết nên câu chuyện chung đôi trọn đời.';
+        const letterText = copy.story(
+          'Cảm ơn em đã luôn bước bên anh qua mọi chặng đường, để từ hôm nay hai ta chính thức viết nên câu chuyện chung đôi trọn đời.',
+        );
+        const dresscodeNoteText = copy.dresscodeNote('');
+        const useCustomSaveDate = Boolean(
+          copy.overrides.section_titles?.save_the_date?.trim() || copy.overrides.vietnamese_titles_enabled,
+        );
+        const useCustomRsvpTitle = Boolean(
+          copy.overrides.section_titles?.rsvp?.trim() || copy.overrides.vietnamese_titles_enabled,
+        );
+        const useCustomStoryTitle = Boolean(
+          copy.overrides.section_titles?.our_story?.trim() || copy.overrides.vietnamese_titles_enabled,
+        );
 
         return (
           <DesktopSplitInvitationLayout
@@ -199,16 +215,24 @@ export function NavyRomanceTemplate({
                 />
 
                 <ScrollReveal variant="text-reveal" ready={isIntroReady} className="relative z-10 flex items-center justify-center">
-                  <span
-                    className="-mr-1 text-[56px] leading-none"
-                    style={{ fontFamily: JMII_FONTS.desirable }}
-                  >
-                    S
-                  </span>
-                  <div className="text-left leading-tight" style={{ fontFamily: JMII_FONTS.oranienbaum }}>
-                    <p className="text-[24px] tracking-[0.08em]">AVE</p>
-                    <p className="text-[24px] tracking-[0.08em]">THE DATE</p>
-                  </div>
+                  {useCustomSaveDate ? (
+                    <p className="text-[24px] tracking-[0.08em]" style={{ fontFamily: JMII_FONTS.oranienbaum }}>
+                      {copy.title('save_the_date', 'SAVE THE DATE')}
+                    </p>
+                  ) : (
+                    <>
+                      <span
+                        className="-mr-1 text-[56px] leading-none"
+                        style={{ fontFamily: JMII_FONTS.desirable }}
+                      >
+                        S
+                      </span>
+                      <div className="text-left leading-tight" style={{ fontFamily: JMII_FONTS.oranienbaum }}>
+                        <p className="text-[24px] tracking-[0.08em]">AVE</p>
+                        <p className="text-[24px] tracking-[0.08em]">THE DATE</p>
+                      </div>
+                    </>
+                  )}
                 </ScrollReveal>
 
                 {/* Phong bì Navy mở sẵn */}
@@ -276,7 +300,7 @@ export function NavyRomanceTemplate({
                       className="text-[17px] uppercase tracking-[0.14em]"
                       style={{ fontFamily: JMII_FONTS.braven }}
                     >
-                      WE WILL BECOME HUSBAND AND WIFE IN
+                      {copy.title('countdown', 'WE WILL BECOME HUSBAND AND WIFE IN')}
                     </p>
                     <JmiiCountdownRow
                       solarDate={primaryEvent.solar_date}
@@ -304,15 +328,23 @@ export function NavyRomanceTemplate({
                   ready={isIntroReady}
                   className="absolute inset-x-0 bottom-8 text-center text-white"
                 >
-                  <p className="text-[28px] leading-none" style={{ fontFamily: JMII_FONTS.oranienbaum }}>
-                    <span className="text-[38px]" style={{ fontFamily: JMII_FONTS.desirable }}>
-                      T
-                    </span>
-                    WO HEARTS
-                  </p>
-                  <p className="mt-1 text-[24px] tracking-[0.14em]" style={{ fontFamily: JMII_FONTS.oranienbaum }}>
-                    ONE STORY
-                  </p>
+                  {copy.hasCustomQuote ? (
+                    <p className="mx-auto max-w-[330px] px-4 text-[18px] leading-relaxed" style={{ fontFamily: JMII_FONTS.oranienbaum }}>
+                      {copy.quote('TWO HEARTS ONE STORY')}
+                    </p>
+                  ) : (
+                    <>
+                      <p className="text-[28px] leading-[1.2]" style={{ fontFamily: JMII_FONTS.oranienbaum }}>
+                        <span className="text-[38px]" style={{ fontFamily: JMII_FONTS.desirable }}>
+                          T
+                        </span>
+                        WO HEARTS
+                      </p>
+                      <p className="mt-3 text-[24px] tracking-[0.14em]" style={{ fontFamily: JMII_FONTS.oranienbaum }}>
+                        ONE STORY
+                      </p>
+                    </>
+                  )}
                 </ScrollReveal>
               </section>
 
@@ -357,7 +389,8 @@ export function NavyRomanceTemplate({
                     {initials}
                   </p>
                   <p className="mt-3 text-xs tracking-wide opacity-90" style={{ fontFamily: JMII_FONTS.lora }}>
-                    Trân trọng kính mời <strong className="font-semibold">{displayGuest}</strong> tới dự lễ thành hôn của
+                    {copy.heroInvite('Trân trọng kính mời')} <strong className="font-semibold">{displayGuest}</strong> tới dự{' '}
+                    <span className="lowercase">{primaryEvent.ceremony_name || 'lễ thành hôn'}</span> của
                   </p>
 
                   <h2
@@ -396,35 +429,46 @@ export function NavyRomanceTemplate({
               </section>
 
               {/* 5. WEDDING TIMELINE & DRESS CODE (NỀN TRẮNG) */}
-              <section id="lich-trinh" className="px-6 py-12 text-center">
-                {sections.timeline && (
-                  <>
-                    <ScrollReveal variant="text-reveal" ready={isIntroReady}>
-                      <h2 className="text-[32px] leading-tight" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                        Wedding Timeline
-                      </h2>
-                    </ScrollReveal>
-                    <div className="mt-6">
-                      <JmiiTimelineList
-                        items={timelineItems}
-                        textColor="#1A3E59"
-                        accentColor="#1A3E59"
-                        mode="icons"
-                        ready={isIntroReady}
-                      />
-                    </div>
-                  </>
-                )}
+              {(sections.timeline || sections.dresscode) && (
+                <section id="lich-trinh" className="px-6 py-12 text-center">
+                  {sections.timeline && (
+                    <>
+                      <ScrollReveal variant="text-reveal" ready={isIntroReady}>
+                        <h2 className="text-[32px] leading-tight" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                          {copy.title('timeline', 'Wedding Timeline')}
+                        </h2>
+                      </ScrollReveal>
+                      <div className="mt-6">
+                        <JmiiTimelineList
+                          items={timelineItems}
+                          textColor="#1A3E59"
+                          accentColor="#1A3E59"
+                          mode="icons"
+                          ready={isIntroReady}
+                        />
+                      </div>
+                    </>
+                  )}
 
-                <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mt-10">
-                  <h2 className="text-[30px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                    Dress code / trang phục
-                  </h2>
-                </ScrollReveal>
-                <div className="mt-4">
-                  <JmiiDressCodeSwatches colors={dressCodeColors} ready={isIntroReady} />
-                </div>
-              </section>
+                  {sections.dresscode && (
+                    <>
+                      <ScrollReveal variant="text-reveal" ready={isIntroReady} className={sections.timeline ? 'mt-10' : ''}>
+                        <h2 className="text-[30px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                          {copy.title('dress_code', 'Dress code / trang phục')}
+                        </h2>
+                        {dresscodeNoteText && (
+                          <p className="mx-auto mt-2 max-w-[300px] text-xs leading-relaxed opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
+                            {dresscodeNoteText}
+                          </p>
+                        )}
+                      </ScrollReveal>
+                      <div className="mt-6">
+                        <JmiiDressCodeSwatches colors={dressCodeColors} ready={isIntroReady} />
+                      </div>
+                    </>
+                  )}
+                </section>
+              )}
 
               {/* 6. OUR SPECIAL DAY CALENDAR (NỀN NAVY) + FILMSTRIP */}
               <section
@@ -510,20 +554,32 @@ export function NavyRomanceTemplate({
                   </ScrollReveal>
                 </div>
 
-                <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mx-auto mt-10 max-w-[340px]">
-                  <img
-                    src={`${JMII_DECOR_DIR}/flourish-script.png`}
-                    alt=""
-                    aria-hidden="true"
-                    className="mx-auto mb-3 w-36 opacity-75"
-                  />
-                  <p className="text-[13px] italic leading-relaxed opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
-                    {letterText}
-                  </p>
-                </ScrollReveal>
+                {sections.love_story && (
+                  <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mx-auto mt-10 max-w-[340px]">
+                    <img
+                      src={`${JMII_DECOR_DIR}/flourish-script.png`}
+                      alt=""
+                      aria-hidden="true"
+                      className="mx-auto mb-3 w-36 opacity-75"
+                    />
+                    {useCustomStoryTitle && (
+                      <h3 className="mb-2 text-[26px] leading-tight" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                        {copy.title('our_story', 'Câu chuyện của chúng tôi')}
+                      </h3>
+                    )}
+                    <p className="text-[13px] italic leading-relaxed opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {letterText}
+                    </p>
+                  </ScrollReveal>
+                )}
 
                 {sections.album && (
                   <div id="album-anh" className="-mx-6 mt-10">
+                    {(copy.overrides.section_titles?.album?.trim() || copy.overrides.vietnamese_titles_enabled) && (
+                      <h3 className="mb-4 px-6 text-[28px] leading-tight" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                        {copy.title('album', 'Khoảnh khắc đáng nhớ')}
+                      </h3>
+                    )}
                     <JmiiGallerySlider
                       photos={albumPhotos}
                       accentColor="#1A3E59"
@@ -559,12 +615,16 @@ export function NavyRomanceTemplate({
                     wishesBgColor: '#F5F5F4',
                     wishesTextColor: '#1A3E59',
                     showGiftButton: sections.bank_qr,
-                    rsvpTitle: (
+                    rsvpTitle: useCustomRsvpTitle ? (
+                      <h2 className="pb-2 text-[28px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                        {copy.title('rsvp', 'Xác nhận tham dự')}
+                      </h2>
+                    ) : (
                       <div>
                         <p className="text-[24px] tracking-[0.14em]" style={{ fontFamily: JMII_FONTS.britishGreen }}>
                           SEND YOUR WISHES
                         </p>
-                        <p className="-mt-1 text-[38px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                        <p className="mt-1 pb-2 text-[34px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                           to us
                         </p>
                       </div>
@@ -584,11 +644,11 @@ export function NavyRomanceTemplate({
                     ready={isIntroReady}
                     className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center text-white"
                   >
-                    <h2 className="text-[36px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                      Thank you!
+                    <h2 className="text-[34px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                      {copy.title('thank_you', 'Thank you!')}
                     </h2>
-                    <p className="mt-3 max-w-[320px] text-xs leading-relaxed text-white/90" style={{ fontFamily: JMII_FONTS.lora }}>
-                      Cảm ơn bạn đã đến chung vui và gửi lời chúc tốt đẹp nhất tới gia đình chúng mình.
+                    <p className="mt-6 max-w-[320px] text-xs leading-relaxed text-white/90" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {copy.thankYou('Cảm ơn bạn đã đến chung vui và gửi lời chúc tốt đẹp nhất tới gia đình chúng mình.')}
                     </p>
                   </ScrollReveal>
                 </div>

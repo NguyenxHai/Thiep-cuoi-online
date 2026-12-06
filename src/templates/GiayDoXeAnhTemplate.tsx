@@ -21,6 +21,7 @@ import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase'
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface GiayDoXeAnhTemplateProps {
   payload: RenderedWeddingPayload;
@@ -62,6 +63,10 @@ export function GiayDoXeAnhTemplate({
   preferredSide,
 }: GiayDoXeAnhTemplateProps) {
   const { wedding, template, theme, sections, wishes, wishes_pagination } = payload;
+  const copy = resolveWeddingCopy(wedding);
+  const dresscodeSwatches = copy.dresscodeColorLabels(DRESS_CODES);
+  const customStoryText = copy.overrides.love_story_text?.trim() || '';
+  const customTimelineItems = copy.timelineItems([]);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
   const groomShortName = wedding.groom_info.short_name;
@@ -188,22 +193,31 @@ export function GiayDoXeAnhTemplate({
                   <div className="h-0.5 w-12 bg-[#801825] mx-auto mt-1 mb-4 opacity-50"></div>
                 </div>
 
-                <p className="text-sm sm:text-base leading-relaxed text-[#4A2026] font-serif space-y-3">
-                  <span className="block">
-                    Khi bạn nhận được tấm thiệp này, ngày cưới của chúng tớ đã đến rất gần rồi. Giữa hàng vạn ngày trong đời, chúng tớ sẽ hạnh phúc biết bao khi có bạn ở bên vào khoảnh khắc đặc biệt này!
-                  </span>
-                  <span className="block italic text-[#801825] font-semibold text-center py-2">
-                    “Với xác suất gặp nhau chỉ 0.00487, chúng mình đã vượt qua mọi rào cản để cùng nhau bước vào hành trình phiêu lưu trọn đời.”
-                  </span>
-                  <span className="block text-center text-xs font-mono uppercase tracking-widest text-[#731724]">
-                    Lâu lắm rồi không gặp, đám cưới mình nhất định phải tới nha!
-                  </span>
-                </p>
+                {sections.love_story && (
+                  <p className="text-sm sm:text-base leading-relaxed text-[#4A2026] font-serif space-y-3">
+                    {customStoryText ? (
+                      <span className="block">{customStoryText}</span>
+                    ) : (
+                      <>
+                        <span className="block">
+                          Khi bạn nhận được tấm thiệp này, ngày cưới của chúng tớ đã đến rất gần rồi. Giữa hàng vạn ngày trong đời, chúng tớ sẽ hạnh phúc biết bao khi có bạn ở bên vào khoảnh khắc đặc biệt này!
+                        </span>
+                        <span className="block italic text-[#801825] font-semibold text-center py-2">
+                          “Với xác suất gặp nhau chỉ 0.00487, chúng mình đã vượt qua mọi rào cản để cùng nhau bước vào hành trình phiêu lưu trọn đời.”
+                        </span>
+                        <span className="block text-center text-xs font-mono uppercase tracking-widest text-[#731724]">
+                          Lâu lắm rồi không gặp, đám cưới mình nhất định phải tới nha!
+                        </span>
+                      </>
+                    )}
+                  </p>
+                )}
               </ScrollReveal>
             </section>
 
             {/* 3. SECTION ẢNH CƯỚI FILM ĐEN TRẮNG & THƠ TÌNH */}
-            <section id="gallery-bw" className="py-10 px-4 max-w-xl mx-auto space-y-8">
+            {sections.album && (
+              <section id="gallery-bw" className="py-10 px-4 max-w-xl mx-auto space-y-8">
               {/* Ảnh film 1 kèm câu thơ Trọn vẹn */}
               <ScrollReveal ready={isIntroReady} variant="scale-pop" className="p-4 rounded-3xl bg-black/25 border border-white/10 space-y-4">
                 <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden filter grayscale contrast-115">
@@ -261,11 +275,12 @@ export function GiayDoXeAnhTemplate({
                     At this moment
                   </p>
                   <p className="text-sm sm:text-base font-serif italic text-white leading-relaxed">
-                    “Ngay giây phút này, chúng ta vừa yêu, và vừa được yêu.”
+                    {copy.quote('“Ngay giây phút này, chúng ta vừa yêu, và vừa được yêu.”')}
                   </p>
                 </div>
               </ScrollReveal>
             </section>
+            )}
 
             {/* 4. SECTION LỊCH CƯỚI & ĐẾM NGƯỢC */}
             <section id="calendar" className="py-10 px-4 max-w-xl mx-auto">
@@ -289,17 +304,19 @@ export function GiayDoXeAnhTemplate({
                   revealReady={isIntroReady}
                 />
 
-                <div className="mt-8 pt-6 border-t border-[#D9CDB8]">
-                  <CountdownTimer
-                    solarDate={primaryEvent.solar_date}
-                    timeRange={primaryEvent.time_range}
-                    ceremonyLabel={primaryEvent.ceremony_name || 'Lễ Thành Hôn'}
-                    theme={theme}
-                    styleCategory={template.style_category}
-                    revealOnScroll
-                    revealReady={isIntroReady}
-                  />
-                </div>
+                {sections.countdown && (
+                  <div className="mt-8 pt-6 border-t border-[#D9CDB8]">
+                    <CountdownTimer
+                      solarDate={primaryEvent.solar_date}
+                      timeRange={primaryEvent.time_range}
+                      ceremonyLabel={primaryEvent.ceremony_name || 'Lễ Thành Hôn'}
+                      theme={theme}
+                      styleCategory={template.style_category}
+                      revealOnScroll
+                      revealReady={isIntroReady}
+                    />
+                  </div>
+                )}
               </div>
             </section>
 
@@ -317,7 +334,7 @@ export function GiayDoXeAnhTemplate({
               <EventsAndMapSection
                 groomEvent={wedding.groom_event}
                 brideEvent={wedding.bride_event}
-                showMap={true}
+                showMap={sections.map}
                 theme={theme}
                 styleCategory={template.style_category}
                 preferredSide={resolvedSide}
@@ -361,23 +378,45 @@ export function GiayDoXeAnhTemplate({
                   </div>
                 </div>
 
-                {/* Gợi ý trang phục */}
-                <div className="mt-8 pt-6 border-t border-[#D9CDB8] text-center">
-                  <h4 className="text-xs uppercase tracking-widest font-bold text-[#801825] mb-3">
-                    Dress Code Gợi Ý
-                  </h4>
-                  <div className="flex items-center justify-center gap-4 flex-wrap">
-                    {DRESS_CODES.map((item, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5 text-xs text-[#3E1A20]">
-                        <span
-                          className="w-4 h-4 rounded-full border border-black/10 shadow-inner"
-                          style={{ backgroundColor: item.color }}
-                        ></span>
-                        <span>{item.label}</span>
-                      </div>
-                    ))}
+                {/* Lịch trình tùy chỉnh (khi nhập) */}
+                {sections.timeline && customTimelineItems.length > 0 && (
+                  <div className="mt-6 pt-6 border-t border-[#D9CDB8] text-left">
+                    <h4 className="text-xs uppercase tracking-widest font-bold text-[#801825] text-center mb-3">
+                      {copy.title('timeline', 'Lịch Trình Hôn Lễ')}
+                    </h4>
+                    <div className="space-y-2">
+                      {customTimelineItems.map((item, idx) => (
+                        <div key={idx} className="flex items-baseline justify-between text-xs text-[#3E1A20]">
+                          <span className="font-semibold">{item.title}</span>
+                          <span className="font-mono text-[#801825]">{item.time}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
+
+                {/* Gợi ý trang phục */}
+                {sections.dresscode && (
+                  <div className="mt-8 pt-6 border-t border-[#D9CDB8] text-center">
+                    <h4 className="text-xs uppercase tracking-widest font-bold text-[#801825] mb-3">
+                      {copy.title('dress_code', 'Dress Code Gợi Ý')}
+                    </h4>
+                    {copy.dresscodeNote('') && (
+                      <p className="text-xs text-[#4A2026] mb-3">{copy.dresscodeNote('')}</p>
+                    )}
+                    <div className="flex items-center justify-center gap-4 flex-wrap">
+                      {dresscodeSwatches.map((item, idx) => (
+                        <div key={idx} className="flex items-center gap-1.5 text-xs text-[#3E1A20]">
+                          <span
+                            className="w-4 h-4 rounded-full border border-black/10 shadow-inner"
+                            style={{ backgroundColor: item.color }}
+                          ></span>
+                          <span>{item.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </ScrollReveal>
             </section>
 
@@ -413,23 +452,25 @@ export function GiayDoXeAnhTemplate({
             )}
 
             {/* 9. SECTION SỔ LƯU BÚT & XÁC NHẬN THAM DỰ */}
-            <section id="rsvp" className="py-10 px-4 max-w-xl mx-auto">
-              <div className="p-6 rounded-3xl paper-texture text-[#3E1A20] shadow-xl">
-                <RsvpWishSection
-                  weddingId={wedding.id}
-                  initialWishes={wishes}
-                  initialPagination={wishes_pagination}
-                  defaultGuestName={resolvedGuestName}
-                  defaultEventSide={resolvedSide || 'groom'}
-                  canSubmit={true}
-                  theme={theme}
-                  styleCategory={template.style_category}
-                  sectionTitle="Gửi Lời Chúc &amp; Xác Nhận Tham Dự"
-                  revealOnScroll
-                  revealReady={isIntroReady}
-                />
-              </div>
-            </section>
+            {sections.rsvp && (
+              <section id="rsvp" className="py-10 px-4 max-w-xl mx-auto">
+                <div className="p-6 rounded-3xl paper-texture text-[#3E1A20] shadow-xl">
+                  <RsvpWishSection
+                    weddingId={wedding.id}
+                    initialWishes={wishes}
+                    initialPagination={wishes_pagination}
+                    defaultGuestName={resolvedGuestName}
+                    defaultEventSide={resolvedSide || 'groom'}
+                    canSubmit={sections.can_submit_rsvp}
+                    theme={theme}
+                    styleCategory={template.style_category}
+                    sectionTitle="Gửi Lời Chúc & Xác Nhận Tham Dự"
+                    revealOnScroll
+                    revealReady={isIntroReady}
+                  />
+                </div>
+              </section>
+            )}
 
             {/* Lời cảm ơn chân thành cuối thiệp */}
             <footer className="pt-8 pb-16 text-center text-[#F5C26B] text-xs space-y-2">
@@ -443,10 +484,12 @@ export function GiayDoXeAnhTemplate({
               </ScrollReveal>
               <ScrollReveal ready={isIntroReady} variant="text-reveal">
                 <div className="text-2xl font-serif font-bold text-white mb-1">
-                  Thank You So Much!
+                  {copy.title('thank_you', 'Thank You So Much!')}
                 </div>
                 <p className="text-[#F5EBE6]/80 max-w-xs mx-auto leading-relaxed">
-                  Suốt chặng đường đã qua, cảm ơn vì có bạn bên cạnh, cùng chúng mình bắt đầu hành trình mới.
+                  {copy.thankYou(
+                    'Suốt chặng đường đã qua, cảm ơn vì có bạn bên cạnh, cùng chúng mình bắt đầu hành trình mới.',
+                  )}
                 </p>
               </ScrollReveal>
             </footer>

@@ -29,6 +29,7 @@ import {
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface RoyalIvoryTemplateProps {
   payload: RenderedWeddingPayload;
@@ -85,11 +86,15 @@ export function RoyalIvoryTemplate({
     { time: '18:30', title: 'KHAI TIỆC', description: 'Nâng ly chúc mừng cùng gia đình hai họ' },
     { time: '19:30', title: 'AFTER PARTY', description: 'Âm nhạc và những khoảnh khắc kết nối' },
   ];
-  const timelineItems = wedding.timeline.length > 0 ? wedding.timeline : defaultTimeline;
-  const dressCodeColors =
-    wedding.custom_config.dresscode?.colors?.length
-      ? wedding.custom_config.dresscode.colors
-      : ['#000000', '#313B6D', '#705628', '#E8DFBB', '#FFFFFF'];
+  const copy = resolveWeddingCopy(wedding);
+  const timelineItems = copy.timelineItems(defaultTimeline);
+  const dressCodeColors = copy.dresscodeColors([
+    '#000000',
+    '#313B6D',
+    '#705628',
+    '#E8DFBB',
+    '#FFFFFF',
+  ]);
 
   return (
     <WeddingInvitationShell
@@ -117,9 +122,10 @@ export function RoyalIvoryTemplate({
         const groomMother = wedding.groom_info.mother_name || 'Bà Trần Thị Lan';
         const brideFather = wedding.bride_info.father_name || 'Ông Lê Quang Huy';
         const brideMother = wedding.bride_info.mother_name || 'Bà Phạm Thị Hương';
-        const storyExcerpt =
-          wedding.love_story?.[0]?.description ||
-          'Every moment beside you feels timeless — from quiet beginnings to this lifelong promise together.';
+        const storyExcerpt = copy.story(
+          'Every moment beside you feels timeless — from quiet beginnings to this lifelong promise together.',
+        );
+        const heroInviteCopy = copy.heroInvite('');
 
         return (
           <DesktopSplitInvitationLayout
@@ -313,10 +319,19 @@ export function RoyalIvoryTemplate({
                     />
                     <div className="relative z-10 mx-auto w-full max-w-[228px] space-y-2 px-1">
                       <p className="text-[11px]" style={{ fontFamily: JMII_FONTS.lora }}>
-                        Trân trọng kính mời <strong className="font-semibold">{displayGuest}</strong> tới dự
-                        <br />
-                        buổi tiệc cưới của gia đình chúng tôi
+                        {heroInviteCopy || (
+                          <>
+                            Trân trọng kính mời <strong className="font-semibold">{displayGuest}</strong> tới dự
+                            <br />
+                            {primaryEvent.ceremony_name} của gia đình chúng tôi
+                          </>
+                        )}
                       </p>
+                      {copy.hasCustomQuote && (
+                        <p className="text-[10px] italic opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
+                          {copy.quote('')}
+                        </p>
+                      )}
                       <p className="pt-1.5 text-[29px] leading-[1.12] sm:text-[31px]" style={{ fontFamily: JMII_FONTS.thei }}>
                         {brideFull}
                       </p>
@@ -351,7 +366,7 @@ export function RoyalIvoryTemplate({
                         </p>
                       </div>
 
-                      <JmiiMapPinButton event={primaryEvent} accentColor="#705628" />
+                      {sections.map && <JmiiMapPinButton event={primaryEvent} accentColor="#705628" />}
                     </div>
                   </div>
                 </ScrollReveal>
@@ -387,7 +402,7 @@ export function RoyalIvoryTemplate({
                   <>
                     <ScrollReveal variant="text-reveal" ready={isIntroReady}>
                       <h2 className="text-[54px] leading-none" style={{ fontFamily: JMII_FONTS.thei }}>
-                        Timeline
+                        {copy.title('timeline', 'Timeline')}
                       </h2>
                     </ScrollReveal>
                     <div className="mt-6">
@@ -402,17 +417,21 @@ export function RoyalIvoryTemplate({
                   </>
                 )}
 
-                <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mt-12">
-                  <h2 className="text-[50px] leading-none" style={{ fontFamily: JMII_FONTS.thei }}>
-                    Dress code
-                  </h2>
-                  <p className="mt-2 text-xs opacity-80" style={{ fontFamily: JMII_FONTS.lora }}>
-                    Gợi ý sắc màu trang phục dự tiệc
-                  </p>
-                </ScrollReveal>
-                <div className="mt-5">
-                  <JmiiDressCodeSwatches colors={dressCodeColors} ready={isIntroReady} />
-                </div>
+                {sections.dresscode && (
+                  <>
+                    <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mt-12">
+                      <h2 className="text-[50px] leading-none" style={{ fontFamily: JMII_FONTS.thei }}>
+                        {copy.title('dress_code', 'Dress code')}
+                      </h2>
+                      <p className="mt-2 text-xs opacity-80" style={{ fontFamily: JMII_FONTS.lora }}>
+                        {copy.dresscodeNote('Gợi ý sắc màu trang phục dự tiệc')}
+                      </p>
+                    </ScrollReveal>
+                    <div className="mt-5">
+                      <JmiiDressCodeSwatches colors={dressCodeColors} ready={isIntroReady} />
+                    </div>
+                  </>
+                )}
 
                 {/* Khung ảnh Oval ren */}
                 <ScrollReveal variant="scale-pop" ready={isIntroReady} className="relative mx-auto mt-14 max-w-[330px]">
@@ -461,15 +480,19 @@ export function RoyalIvoryTemplate({
                       {initials}
                     </span>
                   </div>
-                  <h2 className="mt-3 text-[48px] leading-none" style={{ fontFamily: JMII_FONTS.thei }}>
-                    Our Memories
-                  </h2>
-                  <p
-                    className="mx-auto mt-3 max-w-[340px] text-[13px] leading-relaxed text-white/90"
-                    style={{ fontFamily: JMII_FONTS.lora }}
-                  >
-                    {storyExcerpt}
-                  </p>
+                  {sections.love_story && (
+                    <>
+                      <h2 className="mt-3 text-[48px] leading-none" style={{ fontFamily: JMII_FONTS.thei }}>
+                        {copy.title('our_story', 'Our Memories')}
+                      </h2>
+                      <p
+                        className="mx-auto mt-3 max-w-[340px] text-[13px] leading-relaxed text-white/90"
+                        style={{ fontFamily: JMII_FONTS.lora }}
+                      >
+                        {storyExcerpt}
+                      </p>
+                    </>
+                  )}
                 </ScrollReveal>
 
                 {sections.album && (
@@ -518,7 +541,7 @@ export function RoyalIvoryTemplate({
                 <section className="px-6 py-10 text-center">
                   <ScrollReveal variant="text-reveal" ready={isIntroReady}>
                     <h2 className="text-[46px] leading-none" style={{ fontFamily: JMII_FONTS.thei }}>
-                      Countdown
+                      {copy.title('countdown', 'Countdown')}
                     </h2>
                     <JmiiCountdownRow
                       solarDate={primaryEvent.solar_date}
@@ -546,15 +569,16 @@ export function RoyalIvoryTemplate({
                     ready={isIntroReady}
                     className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center text-white"
                   >
-                    <h2 className="text-[44px] leading-none" style={{ fontFamily: JMII_FONTS.beyond }}>
-                      Thank you!
+                    <h2 className="text-[40px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.beyond }}>
+                      {copy.title('thank_you', 'Thank you!')}
                     </h2>
                     <p
-                      className="mt-3 max-w-[320px] text-[12px] leading-relaxed text-white/90"
+                      className="mt-6 max-w-[320px] text-[12px] leading-relaxed text-white/90"
                       style={{ fontFamily: JMII_FONTS.lora }}
                     >
-                      Cảm ơn bạn đã dành tình cảm cho chúng mình. Sự hiện diện của bạn chính là món quà ý
-                      nghĩa nhất trong ngày trọng đại!
+                      {copy.thankYou(
+                        'Cảm ơn bạn đã dành tình cảm cho chúng mình. Sự hiện diện của bạn chính là món quà ý nghĩa nhất trong ngày trọng đại!',
+                      )}
                     </p>
                   </ScrollReveal>
                 </div>

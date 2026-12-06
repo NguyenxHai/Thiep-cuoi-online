@@ -23,6 +23,7 @@ import {
 import { MusicPlayerButton } from './MusicPlayerButton';
 import { SplashEnvelope } from './SplashEnvelope';
 import { UniversalAmbientEffect } from './UniversalAmbientEffect';
+import { WeddingCustomizationProvider } from './WeddingCustomizationContext';
 import { WeddingVideoContext } from './WeddingVideoShowcase';
 import {
   buildWeddingThemeCssVars,
@@ -266,6 +267,7 @@ export function WeddingInvitationShell({
         profile={effectiveAiConfig?.animationProfile ?? defaultProfileByCategory}
       >
         <WeddingVideoContext.Provider value={videoContextValue}>
+          <WeddingCustomizationProvider wedding={wedding} sections={sections}>
           <div
           data-wedding-theme-root="true"
           className={`relative min-h-[100dvh] overflow-x-clip transition-colors duration-300 ${fontClassName}`}
@@ -356,6 +358,7 @@ export function WeddingInvitationShell({
             />
           )}
         </div>
+          </WeddingCustomizationProvider>
         </WeddingVideoContext.Provider>
       </AnimationProfileProvider>
     </WeddingThemeCssVarsProvider>

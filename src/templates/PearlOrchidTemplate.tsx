@@ -29,6 +29,7 @@ import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service
 import { parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface PearlOrchidTemplateProps {
   payload: RenderedWeddingPayload;
@@ -46,6 +47,7 @@ export function PearlOrchidTemplate({
   preferredSide = null,
 }: PearlOrchidTemplateProps) {
   const { wedding, template, theme, wishes, wishes_pagination, sections, sorted_album } = payload;
+  const copy = resolveWeddingCopy(wedding);
 
   const groomShort = wedding.groom_info.short_name || 'Đức Huấn';
   const brideShort = wedding.bride_info.short_name || 'Minh Phương';
@@ -83,11 +85,15 @@ export function PearlOrchidTemplate({
     { time: '12:00', title: 'Khai tiệc thân mật' },
     { time: '13:00', title: 'Âm nhạc & Khiêu vũ' },
   ];
-  const timelineItems =
-    wedding.timeline.length > 0 ? wedding.timeline.slice(0, 3) : defaultTimeline;
-  const dressColors = wedding.custom_config.dresscode?.colors?.length
-    ? wedding.custom_config.dresscode.colors.map((c) => (typeof c === 'string' ? c : c.hex))
-    : ['#010101', '#FFFFFF', '#F5ECD2', '#EACABF', '#8A654A'];
+  const timelineItems = copy.timelineItems(defaultTimeline).slice(0, 6);
+  const dressColors = copy.dresscodeColors([
+    '#010101',
+    '#FFFFFF',
+    '#F5ECD2',
+    '#EACABF',
+    '#8A654A',
+  ]);
+  const dresscodeNoteText = copy.dresscodeNote('');
 
   const tocSections: QuickTocSectionItem[] = [
     { id: 'mo-dau', label: 'Mở đầu' },
@@ -133,9 +139,9 @@ export function PearlOrchidTemplate({
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuest = resolvedGuestName || guestName || 'Quý Khách';
         const { year, month, day } = parseVietnamDateParts(primaryEvent.solar_date);
-        const loveStoryText =
-          wedding.love_story?.[0]?.description ||
-          'Những năm tháng bên nhau giản dị nhưng trọn vẹn, giờ đây bước sang trang mới cùng sự chứng kiến của gia đình và những người thương yêu.';
+        const loveStoryText = copy.story(
+          'Những năm tháng bên nhau giản dị nhưng trọn vẹn, giờ đây bước sang trang mới cùng sự chứng kiến của gia đình và những người thương yêu.',
+        );
 
         return (
           <DesktopSplitInvitationLayout
@@ -167,11 +173,11 @@ export function PearlOrchidTemplate({
                 />
                 <div className="absolute inset-x-0 bottom-8 px-6 text-center text-white">
                   <ScrollReveal variant="text-reveal" ready={isIntroReady} requireScroll={false}>
-                    <p className="text-[40px] leading-none" style={{ fontFamily: JMII_FONTS.beyond }}>
+                    <p className="text-[26px] leading-[1.5] sm:text-[30px]" style={{ fontFamily: JMII_FONTS.beyond }}>
                       {brideShort} &amp; {groomShort}
                     </p>
-                    <p className="mt-2 text-xs uppercase tracking-[0.24em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                      SAVE THE DATE · {formatJmiiDateDots(primaryEvent.solar_date)}
+                    <p className="mt-4 text-xs uppercase tracking-[0.24em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {copy.title('save_the_date', 'SAVE THE DATE')} · {formatJmiiDateDots(primaryEvent.solar_date)}
                     </p>
                   </ScrollReveal>
                 </div>
@@ -226,7 +232,7 @@ export function PearlOrchidTemplate({
                     {sections.countdown && (
                       <div className="mt-2">
                         <p className="text-[9px] uppercase tracking-[0.16em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                          IS HAPPENING IN
+                          {copy.title('countdown', 'IS HAPPENING IN')}
                         </p>
                         <JmiiCountdownRow
                           solarDate={primaryEvent.solar_date}
@@ -271,12 +277,20 @@ export function PearlOrchidTemplate({
                 <img src={colonnadePhoto} alt="This day" loading="lazy" className="h-full w-full object-cover" />
                 <div className="absolute inset-0 bg-black/50" />
                 <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 px-6 text-center text-white">
-                  <p className="text-[40px] leading-none" style={{ fontFamily: JMII_FONTS.beyond }}>
-                    This day
-                  </p>
-                  <p className="mt-1 text-xs uppercase tracking-[0.22em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                    OUR HEARTS BECOME ONE
-                  </p>
+                  {copy.hasCustomQuote ? (
+                    <p className="mx-auto max-w-[300px] text-sm uppercase tracking-[0.16em] leading-relaxed" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {copy.quote('OUR HEARTS BECOME ONE')}
+                    </p>
+                  ) : (
+                    <>
+                      <p className="text-[40px] leading-none" style={{ fontFamily: JMII_FONTS.beyond }}>
+                        This day
+                      </p>
+                      <p className="mt-1 text-xs uppercase tracking-[0.22em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                        OUR HEARTS BECOME ONE
+                      </p>
+                    </>
+                  )}
                 </div>
               </section>
 
@@ -295,7 +309,8 @@ export function PearlOrchidTemplate({
                   </div>
                 </div>
                 <p className="text-xs uppercase tracking-[0.18em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                  TRÂN TRỌNG KÍNH MỜI {displayGuest.toUpperCase()} TỚI DỰ LỄ THÀNH HÔN CỦA
+                  {copy.heroInvite('TRÂN TRỌNG KÍNH MỜI')} {displayGuest.toUpperCase()} TỚI DỰ{' '}
+                  {primaryEvent.ceremony_name?.toUpperCase() || 'LỄ THÀNH HÔN'} CỦA
                 </p>
                 <p className="text-[34px] leading-tight" style={{ fontFamily: JMII_FONTS.hoaTay }}>
                   {groomShort}{' '}
@@ -325,49 +340,71 @@ export function PearlOrchidTemplate({
               </section>
 
               {/* 5. TIMELINE ICON TRẮNG & 5 CHẤM DRESSCODE TRÊN ẢNH ĐÊM */}
-              <section className="relative overflow-hidden px-6 py-14 text-center text-white">
-                <img src={timelineBgPhoto} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-black/62" />
-                <div className="relative z-10 mx-auto max-w-[340px]">
-                  <p className="text-[44px] leading-none" style={{ fontFamily: JMII_FONTS.beyond }}>
-                    Timeline
-                  </p>
-                  <div className="mt-7 space-y-6">
-                    {timelineItems.map((item, idx) => (
-                      <div key={`${item.time}-${idx}`} className="flex items-center justify-center gap-4 text-left">
-                        <img
-                          src={timelineIcons[idx % timelineIcons.length]}
-                          alt=""
-                          aria-hidden="true"
-                          className="h-10 w-10 object-contain"
-                        />
-                        <div className="min-w-[160px]" style={{ fontFamily: JMII_FONTS.lora }}>
-                          <p className="text-sm font-semibold tracking-wider">{item.time}</p>
-                          <p className="text-xs uppercase tracking-wider opacity-90">{item.title}</p>
+              {(sections.timeline || sections.dresscode) && (
+                <section className="relative overflow-hidden px-6 py-14 text-center text-white">
+                  <img src={timelineBgPhoto} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                  <div className="absolute inset-0 bg-black/62" />
+                  <div className="relative z-10 mx-auto max-w-[340px]">
+                    {sections.timeline && (
+                      <>
+                        <p className="text-[44px] leading-none" style={{ fontFamily: JMII_FONTS.beyond }}>
+                          {copy.title('timeline', 'Timeline')}
+                        </p>
+                        <div className="mt-7 space-y-6">
+                          {timelineItems.map((item, idx) => (
+                            <div key={`${item.time}-${idx}`} className="flex items-center justify-center gap-4 text-left">
+                              <img
+                                src={timelineIcons[idx % timelineIcons.length]}
+                                alt=""
+                                aria-hidden="true"
+                                className="h-10 w-10 object-contain"
+                              />
+                              <div className="min-w-[160px]" style={{ fontFamily: JMII_FONTS.lora }}>
+                                <p className="text-sm font-semibold tracking-wider">{item.time}</p>
+                                <p className="text-xs uppercase tracking-wider opacity-90">{item.title}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
+
+                    {sections.dresscode && (
+                      <div className={sections.timeline ? 'mt-10 border-t border-white/25 pt-8' : ''}>
+                        <p className="text-[36px] leading-none" style={{ fontFamily: JMII_FONTS.beyond }}>
+                          {copy.title('dress_code', 'Dress code')}
+                        </p>
+                        {dresscodeNoteText && (
+                          <p className="mx-auto mt-2 max-w-[290px] text-xs leading-relaxed text-white/90" style={{ fontFamily: JMII_FONTS.lora }}>
+                            {dresscodeNoteText}
+                          </p>
+                        )}
+                        <div className="mt-4">
+                          <JmiiDressCodeSwatches colors={dressColors} borderColor="rgba(255,255,255,0.45)" ready={isIntroReady} />
                         </div>
                       </div>
-                    ))}
+                    )}
                   </div>
-
-                  <div className="mt-10 border-t border-white/25 pt-8">
-                    <p className="text-[36px] leading-none" style={{ fontFamily: JMII_FONTS.beyond }}>
-                      Dress code
-                    </p>
-                    <div className="mt-4">
-                      <JmiiDressCodeSwatches colors={dressColors} borderColor="rgba(255,255,255,0.45)" ready={isIntroReady} />
-                    </div>
-                  </div>
-                </div>
-              </section>
+                </section>
+              )}
 
               {/* 6. MONOGRAM + KHUNG GIẤY RÁCH CẶP ĐÔI + NHẪN CƯỚI NÉT LIỀN + LỊCH */}
               <section id="cap-doi" className="px-6 py-12 text-center">
                 <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full border border-[#928362]/45 text-2xl tracking-widest" style={{ fontFamily: JMII_FONTS.hastegi }}>
                   {initials}
                 </div>
-                <p className="mx-auto mt-4 max-w-[310px] text-xs leading-relaxed opacity-90" style={{ fontFamily: JMII_FONTS.lora }}>
-                  {loveStoryText}
-                </p>
+                {sections.love_story && (
+                  <>
+                    {(copy.overrides.section_titles?.our_story?.trim() || copy.overrides.vietnamese_titles_enabled) && (
+                      <p className="mt-4 text-[32px] leading-[1.35]" style={{ fontFamily: JMII_FONTS.beyond }}>
+                        {copy.title('our_story', 'Câu chuyện của chúng tôi')}
+                      </p>
+                    )}
+                    <p className="mx-auto mt-4 max-w-[310px] text-xs leading-relaxed opacity-90" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {loveStoryText}
+                    </p>
+                  </>
+                )}
 
                 <div className="mx-auto mt-8 grid max-w-[350px] grid-cols-2 gap-4">
                   <ScrollReveal variant="slide-left" ready={isIntroReady} className="-rotate-2 bg-white p-2 pb-4 shadow-lg">
@@ -411,61 +448,79 @@ export function PearlOrchidTemplate({
               </section>
 
               {/* 7. GOLDEN HOUR OF LOVE NỀN NÂU CÁT #A29578 */}
-              <section id="album-cuoi" className="bg-[#A29578] px-5 py-12 text-center text-white">
-                <p className="text-xl tracking-[0.2em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                  GOLDEN HOUR{' '}
-                  <span className="text-4xl lowercase tracking-normal" style={{ fontFamily: JMII_FONTS.highSpirited }}>
-                    of
-                  </span>{' '}
-                  LOVE
-                </p>
-                <div className="mt-6">
-                  <JmiiEditorialCollage photos={albumPhotos} ready={isIntroReady} />
-                </div>
-              </section>
+              {sections.album && (
+                <section id="album-cuoi" className="bg-[#A29578] px-5 py-12 text-center text-white">
+                  {copy.overrides.section_titles?.album?.trim() || copy.overrides.vietnamese_titles_enabled ? (
+                    <p className="text-[30px] leading-[1.35]" style={{ fontFamily: JMII_FONTS.beyond }}>
+                      {copy.title('album', 'Khoảnh khắc đáng nhớ')}
+                    </p>
+                  ) : (
+                    <p className="text-xl tracking-[0.2em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                      GOLDEN HOUR{' '}
+                      <span className="text-4xl lowercase tracking-normal" style={{ fontFamily: JMII_FONTS.highSpirited }}>
+                        of
+                      </span>{' '}
+                      LOVE
+                    </p>
+                  )}
+                  <div className="mt-6">
+                    <JmiiEditorialCollage photos={albumPhotos} ready={isIntroReady} />
+                  </div>
+                </section>
+              )}
 
               {/* 8. RSVP + QUÀ CƯỚI + LỜI CHÚC */}
-              <section id="rsvp-wishes" className="px-5 py-8">
-                <JmiiRsvpAndWishesSection
-                  weddingId={wedding.id}
-                  initialWishes={wishes}
-                  initialPagination={wishes_pagination}
-                  defaultGuestName={resolvedGuestName || guestName}
-                  defaultEventSide={resolvedSide === 'bride' ? 'bride' : 'groom'}
-                  canSubmit
-                  bankInfo={wedding.bank_info}
-                  theme={theme}
-                  styleCategory={template.style_category}
-                  preferredSide={resolvedSide}
-                  config={{
-                    sectionBgColor: 'transparent',
-                    rsvpTextColor: '#928362',
-                    inputBgColor: 'rgba(255,255,255,0.9)',
-                    inputTextColor: '#705628',
-                    inputBorderColor: '#928362',
-                    buttonBgColor: '#A29578',
-                    buttonTextColor: '#FFFFFF',
-                    wishesBgColor: 'transparent',
-                    wishesTextColor: '#705628',
-                    showGiftButton: true,
-                    rsvpTitle: (
-                      <span className="text-[42px]" style={{ fontFamily: JMII_FONTS.beyond }}>
-                        Gửi lời chúc &amp; Xác nhận
-                      </span>
-                    ),
-                    ready: isIntroReady,
-                  }}
-                />
-              </section>
+              {sections.rsvp && (
+                <section id="rsvp-wishes" className="px-5 py-8">
+                  <JmiiRsvpAndWishesSection
+                    weddingId={wedding.id}
+                    initialWishes={wishes}
+                    initialPagination={wishes_pagination}
+                    defaultGuestName={resolvedGuestName || guestName}
+                    defaultEventSide={resolvedSide === 'bride' ? 'bride' : 'groom'}
+                    canSubmit={sections.can_submit_rsvp}
+                    bankInfo={wedding.bank_info}
+                    theme={theme}
+                    styleCategory={template.style_category}
+                    preferredSide={resolvedSide}
+                    config={{
+                      sectionBgColor: 'transparent',
+                      rsvpTextColor: '#928362',
+                      inputBgColor: 'rgba(255,255,255,0.9)',
+                      inputTextColor: '#705628',
+                      inputBorderColor: '#928362',
+                      buttonBgColor: '#A29578',
+                      buttonTextColor: '#FFFFFF',
+                      wishesBgColor: 'transparent',
+                      wishesTextColor: '#705628',
+                      showGiftButton: sections.bank_qr,
+                      rsvpTitle: (
+                        <span
+                          className="inline-block pb-2 text-[25px] leading-[1.55] sm:text-[28px]"
+                          style={{ fontFamily: JMII_FONTS.beyond }}
+                        >
+                          {copy.title('rsvp', 'Gửi lời chúc & Xác nhận')}
+                        </span>
+                      ),
+                      ready: isIntroReady,
+                    }}
+                  />
+                </section>
+              )}
 
               {/* 9. CHÂN TRANG */}
               <footer className="relative h-[330px] w-full overflow-hidden">
                 <img src={footerPhoto} alt="Thank you" loading="lazy" className="h-full w-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
                 <div className="absolute inset-x-0 bottom-8 px-6 text-center text-white">
-                  <p className="text-[48px] leading-none" style={{ fontFamily: JMII_FONTS.beyond }}>
-                    Thank you!
+                  <p className="text-[38px] leading-[1.35] sm:text-[42px]" style={{ fontFamily: JMII_FONTS.beyond }}>
+                    {copy.title('thank_you', 'Thank you!')}
                   </p>
+                  {copy.thankYou('') && (
+                    <p className="mx-auto mt-2 max-w-[300px] text-xs leading-relaxed text-white/90" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {copy.thankYou('')}
+                    </p>
+                  )}
                 </div>
               </footer>
             </div>

@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import { useWeddingCustomization } from '@/components/wedding/WeddingCustomizationContext';
 import { JMII_FONTS } from './jmii-presets';
 
 export interface JmiiTimelineIconItem {
@@ -22,9 +23,26 @@ export function JmiiVerticalAxisTimeline({
   accentColor: string;
   ready?: boolean;
 }) {
+  const { copy } = useWeddingCustomization();
+  const defaultFlatItems = groups.flatMap((g) => g.items);
+  const resolvedItems = copy.timelineItems(defaultFlatItems);
+  const isCustomTimeline = resolvedItems !== defaultFlatItems;
+  const resolvedGroups = isCustomTimeline
+    ? [
+        {
+          label: copy.title('timeline', groups[0]?.label || 'NGÀY CƯỚI TRỌNG ĐẠI'),
+          items: resolvedItems.map((item, idx) => ({
+            time: item.time,
+            title: item.title,
+            iconSrc: defaultFlatItems[idx % Math.max(1, defaultFlatItems.length)]?.iconSrc || '',
+          })),
+        },
+      ]
+    : groups;
+
   return (
     <div className="mx-auto w-full max-w-[350px] space-y-8">
-      {groups.map((group) => (
+      {resolvedGroups.map((group) => (
         <div key={group.label}>
           <p
             className="mb-4 text-xs font-semibold uppercase tracking-[0.2em]"
@@ -243,7 +261,48 @@ export function JmiiSideStackedTimelineAndDressCode({
 }) {
   return (
     <div className="mx-auto w-full max-w-[390px] space-y-12 px-5">
-      {/* Hàng 1: Ảnh trái + Timeline phải */}
+      <SideStackedInner
+        timelineItems={timelineItems}
+        timelinePhoto={timelinePhoto}
+        dressCodeColors={dressCodeColors}
+        dressCodePhoto={dressCodePhoto}
+        accentColor={accentColor}
+        bulletIconSrc={bulletIconSrc}
+        ready={ready}
+      />
+    </div>
+  );
+}
+
+function SideStackedInner({
+  timelineItems,
+  timelinePhoto,
+  dressCodeColors,
+  dressCodePhoto,
+  accentColor,
+  bulletIconSrc,
+  ready,
+}: {
+  timelineItems: { time: string; title: string }[];
+  timelinePhoto: string;
+  dressCodeColors: string[];
+  dressCodePhoto: string;
+  accentColor: string;
+  bulletIconSrc?: string;
+  ready: boolean;
+}) {
+  const { copy, sections } = useWeddingCustomization();
+  const resolvedTimeline = copy.timelineItems(timelineItems);
+  const resolvedColors = copy.dresscodeColors(dressCodeColors);
+  const dressNote = copy.dresscodeNote('');
+
+  if (!sections.timeline && !sections.dresscode) {
+    return null;
+  }
+
+  return (
+    <>
+      {sections.timeline && (
       <div className="grid grid-cols-[145px_1fr] items-center gap-4">
         <ScrollReveal variant="slide-left" ready={ready}>
           <div className="overflow-hidden rounded-sm shadow-lg">
@@ -264,14 +323,14 @@ export function JmiiSideStackedTimelineAndDressCode({
             TIMELINE OF
           </p>
           <p
-            className="-mt-1 text-[40px] leading-none"
+            className="mt-1 text-[38px] leading-[1.35]"
             style={{ fontFamily: JMII_FONTS.flavinda, color: accentColor }}
           >
-            Wedding
+            {copy.title('timeline', 'Wedding')}
           </p>
 
-          <div className="mt-4 space-y-3">
-            {timelineItems.map((item, idx) => (
+          <div className="mt-5 space-y-3">
+            {resolvedTimeline.map((item, idx) => (
               <div key={`${item.time}-${idx}`} className="flex items-start gap-2">
                 {bulletIconSrc ? (
                   <img
@@ -299,18 +358,28 @@ export function JmiiSideStackedTimelineAndDressCode({
           </div>
         </ScrollReveal>
       </div>
+      )}
 
       {/* Hàng 2: Dresscode + 4 vòng màu xếp chồng dọc trái + Ảnh phải */}
+      {sections.dresscode && (
       <div className="grid grid-cols-[1fr_175px] items-center gap-4">
         <ScrollReveal variant="slide-left" ready={ready} className="flex flex-col items-center">
           <p
             className="text-sm uppercase tracking-[0.18em]"
             style={{ fontFamily: JMII_FONTS.lora, color: accentColor }}
           >
-            DRESS CODE
+            {copy.title('dress_code', 'DRESS CODE')}
           </p>
+          {dressNote && (
+            <p
+              className="mt-1.5 max-w-[145px] text-center text-[11px] leading-relaxed opacity-85"
+              style={{ fontFamily: JMII_FONTS.lora, color: accentColor }}
+            >
+              {dressNote}
+            </p>
+          )}
           <div className="mt-4 flex flex-col items-center">
-            {dressCodeColors.map((hex, idx) => (
+            {resolvedColors.map((hex, idx) => (
               <span
                 key={`${hex}-${idx}`}
                 className="h-10 w-10 rounded-full border border-black/15 shadow-sm"
@@ -336,6 +405,7 @@ export function JmiiSideStackedTimelineAndDressCode({
           </div>
         </ScrollReveal>
       </div>
-    </div>
+      )}
+    </>
   );
 }

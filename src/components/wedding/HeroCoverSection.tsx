@@ -1,4 +1,7 @@
+'use client';
+
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import { useWeddingCustomization } from '@/components/wedding/WeddingCustomizationContext';
 import type { HeroVariant, TemplateStyleCopy } from '@/types/ai-template.types';
 import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 
@@ -47,14 +50,16 @@ export function HeroCoverSection({
   revealReady = true,
   singleColumn = false,
 }: HeroCoverSectionProps) {
+  const { copy } = useWeddingCustomization();
   const cleanSvg = sanitizedSvg?.trim() || null;
   const heroPhotoUrl = coverImageUrl || backgroundCoverImageUrl || null;
   const openingEyebrow = styleCopy?.openingEyebrow || 'Trân Trọng Báo Tin Lễ Thành Hôn';
-  const openingSubtitle =
+  const defaultOpeningSubtitle =
     styleCopy?.openingSubtitle ||
     invitationQuote ||
     'Sự hiện diện của Quý khách là niềm vinh hạnh lớn lao đối với gia đình chúng tôi.';
-  const invitationHeadline = styleCopy?.invitationHeadline || 'Trân trọng kính mời';
+  const openingSubtitle = copy.hasCustomQuote ? copy.quote(defaultOpeningSubtitle) : defaultOpeningSubtitle;
+  const invitationHeadline = copy.heroInvite(styleCopy?.invitationHeadline || 'Trân trọng kính mời');
 
   const svgOrnament = cleanSvg ? (
     <div

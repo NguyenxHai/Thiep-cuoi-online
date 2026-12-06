@@ -28,6 +28,7 @@ import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
 import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface MinimalismBrownTemplateProps {
   payload: RenderedWeddingPayload;
@@ -124,9 +125,13 @@ function resolveTimelineBadgeKind(
 function BrownCountdownAndCalendar({
   event,
   coupleFullTitle,
+  showCountdown = true,
+  countdownLabel = 'Cùng đếm ngược',
 }: {
   event: WeddingEventDetail;
   coupleFullTitle: string;
+  showCountdown?: boolean;
+  countdownLabel?: string;
 }) {
   const { countdown, hasMounted } = useCountdownTimer(event.solar_date, event.time_range);
   const calendar = useWeddingCalendar(event.solar_date);
@@ -142,43 +147,45 @@ function BrownCountdownAndCalendar({
   return (
     <div className="flex w-full flex-col items-center gap-5">
       {/* Đồng hồ đếm ngược trực tiếp */}
-      <div className="mt-1 flex flex-col items-center">
-        <p
-          className="text-xs uppercase tracking-[0.18em] text-[#ECE4D8]/80"
-          style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
-        >
-          Cùng đếm ngược
-        </p>
-
-        {!hasMounted ? (
-          <p className="mt-2 text-sm text-[#ECE4D8]/85">Đang tính toán...</p>
-        ) : countdown.status === 'upcoming' ? (
-          <div className="mt-3 grid grid-cols-4 gap-3 sm:gap-5">
-            {countdownUnits.map((unit) => (
-              <div
-                key={unit.label}
-                className="flex min-w-[54px] flex-col items-center rounded-lg border border-[#ECE4D8]/25 bg-[#2B1711]/60 px-2.5 py-2"
-              >
-                <span
-                  className="text-xl font-semibold tabular-nums text-[#ECE4D8] sm:text-2xl"
-                  style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
-                >
-                  {String(unit.value).padStart(2, '0')}
-                </span>
-                <span className="text-[10px] uppercase tracking-wider text-[#ECE4D8]/70">
-                  {unit.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-2 text-sm font-medium text-[#ECE4D8]">
-            {countdown.status === 'today_or_ongoing'
-              ? 'Ngày trọng đại đang diễn ra!'
-              : 'Hôn lễ đã diễn ra trọn vẹn'}
+      {showCountdown && (
+        <div className="mt-1 flex flex-col items-center">
+          <p
+            className="text-xs uppercase tracking-[0.18em] text-[#ECE4D8]/80"
+            style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
+          >
+            {countdownLabel}
           </p>
-        )}
-      </div>
+
+          {!hasMounted ? (
+            <p className="mt-2 text-sm text-[#ECE4D8]/85">Đang tính toán...</p>
+          ) : countdown.status === 'upcoming' ? (
+            <div className="mt-3 grid grid-cols-4 gap-3 sm:gap-5">
+              {countdownUnits.map((unit) => (
+                <div
+                  key={unit.label}
+                  className="flex min-w-[54px] flex-col items-center rounded-lg border border-[#ECE4D8]/25 bg-[#2B1711]/60 px-2.5 py-2"
+                >
+                  <span
+                    className="text-xl font-semibold tabular-nums text-[#ECE4D8] sm:text-2xl"
+                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                  >
+                    {String(unit.value).padStart(2, '0')}
+                  </span>
+                  <span className="text-[10px] uppercase tracking-wider text-[#ECE4D8]/70">
+                    {unit.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-2 text-sm font-medium text-[#ECE4D8]">
+              {countdown.status === 'today_or_ongoing'
+                ? 'Ngày trọng đại đang diễn ra!'
+                : 'Hôn lễ đã diễn ra trọn vẹn'}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Tờ lịch tháng nền kem #ECE4D8 tương phản bên trong thẻ nâu socola */}
       <div className="w-full max-w-[300px] overflow-hidden rounded-[12px] bg-[#ECE4D8] px-4 pb-4 pt-2 text-[#3E2723] shadow-lg sm:max-w-[330px]">
@@ -280,13 +287,9 @@ export function MinimalismBrownTemplate({
           wedding.cover_image_url,
           PHOTO_SETS.garden.hero,
         );
-        const timelineItems =
-          wedding.timeline.length > 0 ? wedding.timeline : DEFAULT_TIMELINE_ITEMS;
-        const dresscodeSwatches =
-          wedding.custom_config.dresscode?.colors &&
-          wedding.custom_config.dresscode.colors.length > 0
-            ? wedding.custom_config.dresscode.colors
-            : DEFAULT_DRESSCODE_SWATCHES;
+        const copy = resolveWeddingCopy(wedding);
+        const timelineItems = copy.timelineItems(DEFAULT_TIMELINE_ITEMS);
+        const dresscodeSwatches = copy.dresscodeSwatches(DEFAULT_DRESSCODE_SWATCHES);
         const coupleTitle = `${wedding.groom_info.short_name} & ${wedding.bride_info.short_name}`;
 
         const tocSections: QuickTocSectionItem[] = [
@@ -334,7 +337,7 @@ export function MinimalismBrownTemplate({
                     className="text-[15px] font-semibold uppercase tracking-[0.2em] text-[#4A3226] sm:text-[17px]"
                     style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
-                    Save The Date
+                    {copy.title('save_the_date', 'Save The Date')}
                   </p>
                 </ScrollReveal>
 
@@ -437,8 +440,26 @@ export function MinimalismBrownTemplate({
                         className="text-xs sm:text-sm uppercase tracking-[0.14em] text-[#FAF2EB]/90"
                         style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
                       >
-                        Trân trọng báo tin lễ thành hôn của con chúng tôi
+                        {copy.heroInvite('Trân trọng báo tin lễ thành hôn của con chúng tôi')}
                       </p>
+                      {copy.hasCustomQuote && (
+                        <p
+                          className="max-w-[320px] text-xs italic leading-relaxed text-[#ECE4D8]/85"
+                          style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
+                        >
+                          &ldquo;{copy.quote('')}&rdquo;
+                        </p>
+                      )}
+                      {sections.love_story && copy.hasCustomStory && (
+                        <div className="w-full max-w-[340px] rounded-xl border border-[#ECE4D8]/20 bg-[#2B1711]/55 px-4 py-3 text-center">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C5A059]">
+                            {copy.title('our_story', 'Câu chuyện tình yêu')}
+                          </p>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#ECE4D8]/85">
+                            {copy.story('')}
+                          </p>
+                        </div>
+                      )}
 
                       <div className="flex w-full flex-col items-center gap-1.5 text-center">
                         <h3
@@ -512,7 +533,7 @@ export function MinimalismBrownTemplate({
                 <div className="relative z-10 overflow-x-clip">
                   <BrownCastleWatermark className="left-1/2 top-[-4%] w-[150%] -translate-x-1/2" />
                   <ScrollReveal ready={isIntroReady} variant="scale-pop">
-                    <BurgundyCoverflowAlbum photos={curatedAlbum} title="Album Ảnh" />
+                    <BurgundyCoverflowAlbum photos={curatedAlbum} title={copy.title('album', 'Album Ảnh')} />
                   </ScrollReveal>
                 </div>
               )}
@@ -595,6 +616,8 @@ export function MinimalismBrownTemplate({
                     <BrownCountdownAndCalendar
                       event={receptionEvent}
                       coupleFullTitle={`${wedding.groom_info.full_name} & ${wedding.bride_info.full_name}`}
+                      showCountdown={sections.countdown}
+                      countdownLabel={copy.title('countdown', 'Cùng đếm ngược')}
                     />
 
                     {sections.rsvp && (
@@ -666,38 +689,40 @@ export function MinimalismBrownTemplate({
                 )}
 
                 {/* DRESS CODE */}
-                <section className="relative z-10 flex flex-col items-center gap-4 px-6 py-8 text-center">
-                  <ScrollReveal ready={isIntroReady} variant="slide-up" className="flex flex-col items-center gap-4">
-                    <div>
-                      <h2
-                        className="text-[20px] font-bold uppercase tracking-[0.05em] text-[#3E2723]"
-                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
-                      >
-                        Dress Code
-                      </h2>
-                      <p
-                        className="mt-1 text-xs text-[#3E2723]/80 sm:text-sm"
-                        style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
-                      >
-                        Để những bức hình kỷ niệm thêm phần đồng điệu và đẹp mắt
-                      </p>
-                    </div>
+                {sections.dresscode && (
+                  <section className="relative z-10 flex flex-col items-center gap-4 px-6 py-8 text-center">
+                    <ScrollReveal ready={isIntroReady} variant="slide-up" className="flex flex-col items-center gap-4">
+                      <div>
+                        <h2
+                          className="text-[20px] font-bold uppercase tracking-[0.05em] text-[#3E2723]"
+                          style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                        >
+                          {copy.title('dress_code', 'Dress Code')}
+                        </h2>
+                        <p
+                          className="mt-1 text-xs text-[#3E2723]/80 sm:text-sm"
+                          style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
+                        >
+                          {copy.dresscodeNote('Để những bức hình kỷ niệm thêm phần đồng điệu và đẹp mắt')}
+                        </p>
+                      </div>
 
-                    <div className="flex flex-wrap items-center justify-center gap-5 pt-1">
-                      {dresscodeSwatches.map((color) => (
-                        <div key={color.name} className="flex flex-col items-center gap-2">
-                          <span
-                            className="h-11 w-11 rounded-full shadow-[0_4px_10px_rgba(62,39,35,0.2)] ring-2 ring-white/80"
-                            style={{ backgroundColor: color.hex }}
-                          />
-                          <span className="text-[11px] font-medium tracking-wide text-[#3E2723]">
-                            {color.name}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollReveal>
-                </section>
+                      <div className="flex flex-wrap items-center justify-center gap-5 pt-1">
+                        {dresscodeSwatches.map((color, idx) => (
+                          <div key={`${color.name}-${idx}`} className="flex flex-col items-center gap-2">
+                            <span
+                              className="h-11 w-11 rounded-full shadow-[0_4px_10px_rgba(62,39,35,0.2)] ring-2 ring-white/80"
+                              style={{ backgroundColor: color.hex }}
+                            />
+                            <span className="text-[11px] font-medium tracking-wide text-[#3E2723]">
+                              {color.name}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollReveal>
+                  </section>
+                )}
               </div>
 
               {/* 6. LỊCH TRÌNH NGÀY CƯỚI */}
@@ -715,7 +740,7 @@ export function MinimalismBrownTemplate({
                           className="text-[20px] font-bold uppercase tracking-[0.08em] text-[#ECE4D8]"
                           style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                         >
-                          Lịch Trình Hôn Lễ
+                          {copy.title('timeline', 'Lịch Trình Hôn Lễ')}
                         </h2>
                         <p className="text-xs text-[#ECE4D8]/75">
                           Timeline chi tiết ngày trọng đại của chúng mình
@@ -728,7 +753,7 @@ export function MinimalismBrownTemplate({
                         {timelineItems.map((item, idx) => {
                           const badgeKind = resolveTimelineBadgeKind(idx, timelineItems.length);
                           return (
-                            <ScrollReveal key={item.time + item.title} ready={isIntroReady} delayMs={idx * 70} variant="slide-up" className="relative flex items-center gap-4 text-left">
+                            <ScrollReveal key={`${item.time}-${idx}`} ready={isIntroReady} delayMs={idx * 70} variant="slide-up" className="relative flex items-center gap-4 text-left">
                               <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#C5A059]/50 bg-[#2B1711] shadow-inner">
                                 {badgeKind ? (
                                   <BrownTimelineIcon kind={badgeKind} />
@@ -812,7 +837,7 @@ export function MinimalismBrownTemplate({
                         canSubmit={sections.can_submit_rsvp}
                         theme={theme}
                         styleCategory="minimalist"
-                        sectionTitle="Sổ Lưu Bút & Xác Nhận Tham Dự"
+                        sectionTitle={copy.title('rsvp', 'Sổ Lưu Bút & Xác Nhận Tham Dự')}
                         revealOnScroll
                         revealReady={isIntroReady}
                       />
@@ -828,7 +853,7 @@ export function MinimalismBrownTemplate({
                     className="text-xl font-medium sm:text-2xl"
                     style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
-                    Cảm ơn quý khách đã chung vui cùng chúng tôi
+                    {copy.thankYou('Cảm ơn quý khách đã chung vui cùng chúng tôi')}
                   </p>
                   <p className="text-xs tracking-widest text-[#3E2723]/70 uppercase">
                     {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}

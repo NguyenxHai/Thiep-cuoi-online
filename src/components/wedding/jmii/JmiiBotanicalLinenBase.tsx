@@ -29,6 +29,7 @@ import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service
 import { parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 export interface JmiiBotanicalLinenConfig {
   variant: 'autumn' | 'viet-hoang';
@@ -102,10 +103,9 @@ export function JmiiBotanicalLinenBase({
     { time: '18:45', title: 'Bắt đầu khai tiệc' },
     { time: '20:00', title: 'Minigame & Âm nhạc' },
   ];
-  const timelineItems = wedding.timeline.length > 0 ? wedding.timeline : defaultTimeline;
-  const dressColors = wedding.custom_config.dresscode?.colors?.length
-    ? wedding.custom_config.dresscode.colors.map((c) => (typeof c === 'string' ? c : c.hex))
-    : config.dressCodeColors;
+  const copy = resolveWeddingCopy(wedding);
+  const timelineItems = copy.timelineItems(defaultTimeline);
+  const dressColors = copy.dresscodeColors(config.dressCodeColors);
 
   const tocSections: QuickTocSectionItem[] = [
     { id: 'mo-dau', label: 'Mở đầu' },
@@ -147,9 +147,10 @@ export function JmiiBotanicalLinenBase({
           ? { title: 'NHÀ GÁI', father: wedding.bride_info.father_name || 'Ông Lê Quang Huy', mother: wedding.bride_info.mother_name || 'Bà Phạm Thị Hương' }
           : { title: 'NHÀ TRAI', father: wedding.groom_info.father_name || 'Ông Nguyễn Văn Minh', mother: wedding.groom_info.mother_name || 'Bà Trần Thị Lan' };
         const { year, month, day } = parseVietnamDateParts(primaryEvent.solar_date);
-        const loveStoryText =
-          wedding.love_story?.[0]?.description ||
-          'Từ những lần chạm mặt đầu tiên cho đến khoảnh khắc cùng nắm tay đi hết chặng đường dài, tình yêu của chúng tôi lớn lên bằng những quan tâm dịu dàng và chân thành nhất.';
+        const loveStoryText = copy.story(
+          'Từ những lần chạm mặt đầu tiên cho đến khoảnh khắc cùng nắm tay đi hết chặng đường dài, tình yêu của chúng tôi lớn lên bằng những quan tâm dịu dàng và chân thành nhất.',
+        );
+        const heroInviteCopy = copy.heroInvite('');
 
         return (
           <DesktopSplitInvitationLayout
@@ -252,19 +253,28 @@ export function JmiiBotanicalLinenBase({
                   </div>
 
                   <p className="mx-auto mt-3 max-w-[300px] text-[11px] uppercase leading-relaxed tracking-[0.14em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                    WE&apos;VE BEEN WRITING OUR LOVE STORY FOR YEARS... AND THE NEXT CHAPTER BEGINS IN
+                    {copy.quote(
+                      "WE'VE BEEN WRITING OUR LOVE STORY FOR YEARS... AND THE NEXT CHAPTER BEGINS IN",
+                    )}
                   </p>
                   <div className="mx-auto my-4 h-9 w-px opacity-50" style={{ backgroundColor: config.primaryColor }} />
-                  <p className="text-[26px] tracking-[0.1em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                    SAVE <span className="text-[34px]" style={{ fontFamily: JMII_FONTS.flavinda }}>the</span> DATE
-                  </p>
+                  {copy.overrides.vietnamese_titles_enabled ||
+                  copy.overrides.section_titles?.save_the_date?.trim() ? (
+                    <p className="text-[22px] tracking-[0.08em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {copy.title('save_the_date', 'SAVE THE DATE')}
+                    </p>
+                  ) : (
+                    <p className="text-[26px] tracking-[0.1em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                      SAVE <span className="text-[34px]" style={{ fontFamily: JMII_FONTS.flavinda }}>the</span> DATE
+                    </p>
+                  )}
                   <p className="mt-1 text-base tracking-[0.18em]" style={{ fontFamily: JMII_FONTS.lora }}>
                     {formatJmiiDateDots(primaryEvent.solar_date)}
                   </p>
                 </ScrollReveal>
 
                 {isVietHoang && config.ribbonOverlaySrc ? (
-                  <ScrollReveal variant="scale-pop" ready={isIntroReady} className="relative mx-auto mt-8 max-w-[340px]">
+                  <ScrollReveal variant="scale-pop" ready={isIntroReady} className="relative mx-auto mb-10 mt-8 max-w-[340px]">
                     <div className="grid grid-cols-2 gap-1.5 border-4 border-white bg-white shadow-xl">
                       <img src={introPhotoA} alt={brideFull} loading="lazy" className="aspect-[3/4] w-full object-cover" />
                       <img src={introPhotoB} alt={groomFull} loading="lazy" className="aspect-[3/4] w-full object-cover" />
@@ -273,7 +283,7 @@ export function JmiiBotanicalLinenBase({
                       src={config.ribbonOverlaySrc}
                       alt=""
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-5 z-20 mx-auto w-[96%]"
+                      className="pointer-events-none absolute inset-x-0 top-[44%] z-20 mx-auto w-[96%]"
                     />
                   </ScrollReveal>
                 ) : (
@@ -321,7 +331,8 @@ export function JmiiBotanicalLinenBase({
 
                   <ScrollReveal variant="text-reveal" ready={isIntroReady} className="space-y-2 pt-2">
                     <p className="text-xs uppercase tracking-[0.18em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                      TRÂN TRỌNG KÍNH MỜI {displayGuest.toUpperCase()} THAM DỰ LỄ CƯỚI CỦA
+                      {heroInviteCopy ||
+                        `TRÂN TRỌNG KÍNH MỜI ${displayGuest.toUpperCase()} THAM DỰ ${primaryEvent.ceremony_name.toUpperCase()} CỦA`}
                     </p>
                     <p className="text-[28px] uppercase leading-tight tracking-[0.06em]" style={{ fontFamily: JMII_FONTS.ergisa }}>
                       {groomShort}{' '}
@@ -345,33 +356,40 @@ export function JmiiBotanicalLinenBase({
                     <p className="mx-auto max-w-[275px] text-[10.5px] leading-relaxed opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
                       {primaryEvent.address_text || primaryEvent.address}
                     </p>
-                    <div className="pt-2">
-                      <JmiiMapPinButton event={primaryEvent} accentColor={config.primaryColor} />
-                    </div>
+                    {sections.map && (
+                      <div className="pt-2">
+                        <JmiiMapPinButton event={primaryEvent} accentColor={config.primaryColor} />
+                      </div>
+                    )}
                   </ScrollReveal>
                 </div>
               </section>
 
               {/* 4. BANNER CÂU CHUYỆN TÌNH YÊU */}
-              <section id="hanh-trinh" className="relative h-[460px] w-full overflow-hidden">
-                <img src={storyPhoto} alt="Câu chuyện tình yêu" loading="lazy" className="h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/45" />
-                <div className="absolute inset-0 flex flex-col justify-between p-6 text-center text-white">
-                  <ScrollReveal variant="slide-up" ready={isIntroReady}>
-                    <p className="mx-auto max-w-[310px] text-xs leading-relaxed opacity-95" style={{ fontFamily: JMII_FONTS.lora }}>
-                      {loveStoryText}
-                    </p>
-                  </ScrollReveal>
-                  <ScrollReveal variant="text-reveal" ready={isIntroReady}>
-                    <p className="text-[40px] leading-none" style={{ fontFamily: JMII_FONTS.flavinda }}>
-                      The love story
-                    </p>
-                    <p className="mt-1 text-xs uppercase tracking-[0.28em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                      OF US
-                    </p>
-                  </ScrollReveal>
-                </div>
-              </section>
+              {sections.love_story && (
+                <section id="hanh-trinh" className="relative h-[460px] w-full overflow-hidden">
+                  <img src={storyPhoto} alt="Câu chuyện tình yêu" loading="lazy" className="h-full w-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/45" />
+                  <div className="absolute inset-0 flex flex-col justify-between p-6 text-center text-white">
+                    <ScrollReveal variant="slide-up" ready={isIntroReady}>
+                      <p className="mx-auto max-w-[310px] text-xs leading-relaxed opacity-95" style={{ fontFamily: JMII_FONTS.lora }}>
+                        {loveStoryText}
+                      </p>
+                    </ScrollReveal>
+                    <ScrollReveal variant="text-reveal" ready={isIntroReady}>
+                      <p className="text-[40px] leading-none" style={{ fontFamily: JMII_FONTS.flavinda }}>
+                        {copy.title('our_story', 'The love story')}
+                      </p>
+                      {!copy.overrides.vietnamese_titles_enabled &&
+                        !copy.overrides.section_titles?.our_story?.trim() && (
+                          <p className="mt-1 text-xs uppercase tracking-[0.28em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                            OF US
+                          </p>
+                        )}
+                    </ScrollReveal>
+                  </div>
+                </section>
+              )}
 
               {/* 5. CÔ DÂU & CHÚ RỂ POLAROID GẮN DẤU SÁP */}
               <section className="relative px-6 py-12 text-center">
@@ -414,21 +432,23 @@ export function JmiiBotanicalLinenBase({
               </section>
 
               {/* 7. ALBUM CHỮ L-O-V-E LỒNG ẢNH + SLIDER */}
-              <section id="album-cuoi" className="space-y-8 py-10 text-center">
-                <JmiiLoveLetterMaskCollage
-                  photos={albumPhotos}
-                  accentColor={config.primaryColor}
-                  ready={isIntroReady}
-                />
-                <JmiiGallerySlider photos={albumPhotos} accentColor={config.primaryColor} ready={isIntroReady} />
-              </section>
+              {sections.album && (
+                <section id="album-cuoi" className="space-y-8 py-10 text-center">
+                  <JmiiLoveLetterMaskCollage
+                    photos={albumPhotos}
+                    accentColor={config.primaryColor}
+                    ready={isIntroReady}
+                  />
+                  <JmiiGallerySlider photos={albumPhotos} accentColor={config.primaryColor} ready={isIntroReady} />
+                </section>
+              )}
 
               {/* 8. RSVP + QUÀ CƯỚI + COUNTDOWN + SỔ LỜI CHÚC */}
               <section id="rsvp-wishes" className="px-6 py-10 text-center">
                 {sections.countdown && (
                   <ScrollReveal variant="slide-up" ready={isIntroReady} className="mb-10">
-                    <p className="text-[42px] leading-none" style={{ fontFamily: JMII_FONTS.flavinda }}>
-                      Countdown
+                    <p className="text-[38px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.flavinda }}>
+                      {copy.title('countdown', 'Countdown')}
                     </p>
                     <JmiiCountdownRow
                       solarDate={primaryEvent.solar_date}
@@ -436,7 +456,7 @@ export function JmiiBotanicalLinenBase({
                       color={config.primaryColor}
                       numberFont={JMII_FONTS.ergisa}
                       showLabels
-                      className="mt-3"
+                      className="mt-7"
                     />
                   </ScrollReveal>
                 )}
@@ -464,8 +484,11 @@ export function JmiiBotanicalLinenBase({
                     wishesTextColor: config.primaryColor,
                     showGiftButton: true,
                     rsvpTitle: (
-                      <span className="text-[44px]" style={{ fontFamily: JMII_FONTS.flavinda }}>
-                        Xác nhận tham dự
+                      <span
+                        className="inline-block pb-2 text-[26px] leading-[1.45] sm:text-[30px]"
+                        style={{ fontFamily: JMII_FONTS.flavinda }}
+                      >
+                        {copy.title('rsvp', 'Xác nhận tham dự')}
                       </span>
                     ),
                     ready: isIntroReady,
@@ -478,12 +501,18 @@ export function JmiiBotanicalLinenBase({
                 <img src={footerPhoto} alt="Cảm ơn" loading="lazy" className="h-full w-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
                 <div className="absolute inset-x-0 bottom-8 px-6 text-center text-white">
-                  <p className="text-[48px] leading-none" style={{ fontFamily: JMII_FONTS.flavinda }}>
-                    Thank you
+                  <p className="text-[40px] leading-[1.35]" style={{ fontFamily: JMII_FONTS.flavinda }}>
+                    {copy.title('thank_you', 'Thank you')}
                   </p>
-                  <p className="mt-2 text-xs tracking-[0.14em] opacity-90" style={{ fontFamily: JMII_FONTS.lora }}>
-                    {groomShort} &amp; {brideShort} · {formatJmiiDateDots(primaryEvent.solar_date)}
-                  </p>
+                  {copy.thankYou('') ? (
+                    <p className="mt-3 text-xs leading-relaxed opacity-90" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {copy.thankYou('')}
+                    </p>
+                  ) : (
+                    <p className="mt-4 text-xs tracking-[0.14em] opacity-90" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {groomShort} &amp; {brideShort} · {formatJmiiDateDots(primaryEvent.solar_date)}
+                    </p>
+                  )}
                 </div>
               </footer>
             </div>

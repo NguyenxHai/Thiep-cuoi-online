@@ -42,6 +42,7 @@ import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { PHOTO_SETS } from '@/utils/photo-sets';
 import { isCustomCouplePhotoUrl } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface VintageCollageTemplateProps {
   payload: RenderedWeddingPayload;
@@ -105,7 +106,15 @@ function resolveMapUrl(event: WeddingEventDetail): string {
   )}`;
 }
 
-function VintageCalendarAndCountdown({ event }: { event: WeddingEventDetail }) {
+function VintageCalendarAndCountdown({
+  event,
+  showCountdown = true,
+  countdownLabel = '',
+}: {
+  event: WeddingEventDetail;
+  showCountdown?: boolean;
+  countdownLabel?: string;
+}) {
   const calendar = useWeddingCalendar(event.solar_date);
   const { countdown, hasMounted } = useCountdownTimer(event.solar_date, event.time_range);
   const { month, year } = parseVietnamDateParts(event.solar_date);
@@ -171,26 +180,35 @@ function VintageCalendarAndCountdown({ event }: { event: WeddingEventDetail }) {
       </div>
 
       {/* 4 ô đếm ngược đỏ thẫm tròn góc dưới tờ lịch */}
-      <div className="mt-10 grid w-full max-w-[330px] grid-cols-4 gap-2.5 px-2">
-        {[
-          { label: 'ngày', value: hasMounted ? countdown.days : 0 },
-          { label: 'giờ', value: hasMounted ? countdown.hours : 0 },
-          { label: 'phút', value: hasMounted ? countdown.minutes : 0 },
-          { label: 'giây', value: hasMounted ? countdown.seconds : 0 },
-        ].map((unit) => (
-          <div
-            key={unit.label}
-            className="flex flex-col items-center justify-center rounded-xl bg-[#913636] py-3.5 text-[#FFFDF9] shadow-[0_10px_22px_rgba(145,54,54,0.28)]"
-          >
-            <span className="text-xl font-bold tabular-nums leading-none">
-              {unit.value}
-            </span>
-            <span className="mt-1.5 text-[11px] font-normal tracking-wide text-[#F5EDED]/95">
-              {unit.label}
-            </span>
+      {showCountdown && (
+        <div className="mt-10 w-full max-w-[330px] px-2">
+          {countdownLabel && (
+            <p className="mb-3 text-center text-xs font-bold uppercase tracking-[0.2em] text-[#913636]">
+              {countdownLabel}
+            </p>
+          )}
+          <div className="grid w-full grid-cols-4 gap-2.5">
+            {[
+              { label: 'ngày', value: hasMounted ? countdown.days : 0 },
+              { label: 'giờ', value: hasMounted ? countdown.hours : 0 },
+              { label: 'phút', value: hasMounted ? countdown.minutes : 0 },
+              { label: 'giây', value: hasMounted ? countdown.seconds : 0 },
+            ].map((unit) => (
+              <div
+                key={unit.label}
+                className="flex flex-col items-center justify-center rounded-xl bg-[#913636] py-3.5 text-[#FFFDF9] shadow-[0_10px_22px_rgba(145,54,54,0.28)]"
+              >
+                <span className="text-xl font-bold tabular-nums leading-none">
+                  {unit.value}
+                </span>
+                <span className="mt-1.5 text-[11px] font-normal tracking-wide text-[#F5EDED]/95">
+                  {unit.label}
+                </span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -392,6 +410,10 @@ export function VintageCollageTemplate({
       {({ primaryEvent, resolvedGuestName, resolvedSide, isOpened, isIntroReady }) => {
         const displayEvent = activeEvent ?? primaryEvent;
         const mapHref = resolveMapUrl(displayEvent);
+        const copy = resolveWeddingCopy(wedding);
+        const timelineItems = copy.timelineItems([]);
+        const dresscodeSwatches = copy.dresscodeSwatches([]);
+        const customDresscodeNote = copy.dresscodeNote('');
 
         return (
           <DesktopSplitInvitationLayout
@@ -458,7 +480,7 @@ export function VintageCollageTemplate({
                   </ScrollReveal>
                 </div>
 
-                <div className="relative mt-2">
+                <div className="relative mt-9">
                   <TornPaperEdge variant="crimson-to-kraft" />
 
                   <div className="relative bg-[#D8C5A8] pb-3 pt-1">
@@ -553,12 +575,14 @@ export function VintageCollageTemplate({
 
                   <div className="relative z-10 mt-6 space-y-4 text-center text-[13px] leading-relaxed text-[#F7ECE6]/95">
                     <p>
-                      Trân trọng mời <strong className="font-semibold text-white">{resolvedGuestName}</strong> và gia đình
+                      {copy.heroInvite('Trân trọng mời')}{' '}
+                      <strong className="font-semibold text-white">{resolvedGuestName}</strong> và gia đình
                       đến dự lễ cưới của chúng tôi. Sự hiện diện của bạn là niềm hạnh phúc lớn lao của hai gia đình!
                     </p>
                     <div className="mx-auto w-40 border-t border-dotted border-[#FFFDF9]/55 pt-3 text-xs italic text-[#F7ECE6]/85">
-                      &ldquo;To Our Family And Friends, Thank You For Celebrating Our Special Day,
-                      Supporting Us And Sharing Our Love.&rdquo;
+                      {copy.quote(
+                        '“To Our Family And Friends, Thank You For Celebrating Our Special Day, Supporting Us And Sharing Our Love.”',
+                      )}
                     </div>
                   </div>
                 </div>
@@ -675,10 +699,14 @@ export function VintageCollageTemplate({
               {/* ==================== 3. NHẬT KÝ CẮT DÁN & GHIM ĐỎ ==================== */}
               <section id="cau-chuyen" className="bg-[#E6D9C7] px-5 pb-8 pt-2">
                 <ScrollReveal>
-                  <p className="mx-auto max-w-[300px] text-center text-sm font-light leading-relaxed text-[#7A2929]">
-                    {wedding.love_story?.[0]?.description ||
-                      'Mưa khói tan vào nhân thế, trăng sao sáng vì em. Anh lang thang khắp núi sông biển rộng, nhưng trái tim vẫn chỉ hướng về ánh mắt và nụ cười của em.'}
-                  </p>
+                  {sections.love_story && (
+                    <p className="mx-auto max-w-[300px] text-center text-sm font-light leading-relaxed text-[#7A2929]">
+                      {copy.story(
+                        wedding.love_story?.[0]?.description ||
+                          'Mưa khói tan vào nhân thế, trăng sao sáng vì em. Anh lang thang khắp núi sông biển rộng, nhưng trái tim vẫn chỉ hướng về ánh mắt và nụ cười của em.',
+                      )}
+                    </p>
+                  )}
 
                   <div className="relative mx-auto mt-7 w-[90%] max-w-[320px]">
                     <div
@@ -836,29 +864,37 @@ export function VintageCollageTemplate({
                     </p>
                   </div>
 
-                  <div className="my-2 pl-2">
-                    <CurvedSketchArrow flipX className="h-10 w-14" />
-                  </div>
+                  {sections.map && (
+                    <>
+                      <div className="my-2 pl-2">
+                        <CurvedSketchArrow flipX className="h-10 w-14" />
+                      </div>
 
-                  <VintageMapCard
-                    venueName={displayEvent.venue_name}
-                    address={displayEvent.address_text || displayEvent.address}
-                    mapUrl={mapHref}
-                  />
+                      <VintageMapCard
+                        venueName={displayEvent.venue_name}
+                        address={displayEvent.address_text || displayEvent.address}
+                        mapUrl={mapHref}
+                      />
+                    </>
+                  )}
                 </ScrollReveal>
 
                 <ScrollReveal>
-                  <VintageCalendarAndCountdown event={displayEvent} />
+                  <VintageCalendarAndCountdown
+                    event={displayEvent}
+                    showCountdown={sections.countdown}
+                    countdownLabel={copy.title('countdown', '')}
+                  />
                 </ScrollReveal>
 
-                {sections.timeline && wedding.timeline.length > 0 && (
+                {sections.timeline && timelineItems.length > 0 && (
                   <ScrollReveal>
                     <div className="mx-auto mt-10 max-w-[330px] rounded-xl border border-[#913636]/20 bg-[#FAF7F3]/75 px-4 py-5">
                       <h3 className="text-center text-sm font-bold uppercase tracking-[0.2em] text-[#913636]">
-                        Lịch Trình Ngày Vui
+                        {copy.title('timeline', 'Lịch Trình Ngày Vui')}
                       </h3>
                       <div className="mt-4 space-y-3">
-                        {wedding.timeline.slice(0, 5).map((item, idx) => (
+                        {timelineItems.map((item, idx) => (
                           <div
                             key={`${item.time}-${idx}`}
                             className="flex items-start gap-3 border-b border-[#913636]/15 pb-2.5 last:border-b-0 last:pb-0"
@@ -880,10 +916,42 @@ export function VintageCollageTemplate({
                     </div>
                   </ScrollReveal>
                 )}
+
+                {sections.dresscode && (customDresscodeNote || dresscodeSwatches.length > 0) && (
+                  <ScrollReveal>
+                    <div className="mx-auto mt-8 max-w-[330px] rounded-xl border border-[#913636]/20 bg-[#FAF7F3]/75 px-4 py-5 text-center">
+                      <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-[#913636]">
+                        {copy.title('dress_code', 'Trang Phục Dự Tiệc')}
+                      </h3>
+                      {customDresscodeNote && (
+                        <p className="mt-2 text-xs leading-relaxed text-[#7A2929]/90">{customDresscodeNote}</p>
+                      )}
+                      {dresscodeSwatches.length > 0 && (
+                        <div className="mt-4 flex flex-wrap justify-center gap-4">
+                          {dresscodeSwatches.map((swatch, idx) => (
+                            <div key={`${swatch.hex}-${idx}`} className="flex flex-col items-center gap-1">
+                              <span
+                                className="h-8 w-8 rounded-full border-2 border-white shadow ring-1 ring-[#913636]/25"
+                                style={{ backgroundColor: swatch.hex }}
+                              />
+                              <span className="text-[11px] font-medium text-[#5B1F1F]">{swatch.name}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </ScrollReveal>
+                )}
               </section>
 
               {/* ==================== 5. ALBUM KỶ NIỆM & TRANG SỔ KẸP GHIM ==================== */}
-              <section id="album" className="scroll-mt-4 bg-[#E6D9C7] pb-6">
+              {sections.album && (
+                <section id="album" className="scroll-mt-4 bg-[#E6D9C7] pb-6">
+                  {copy.title('album', '') && (
+                    <p className="px-5 pb-4 text-center text-sm font-bold uppercase tracking-[0.2em] text-[#913636]">
+                      {copy.title('album', '')}
+                    </p>
+                  )}
                 <ScrollReveal>
                   <div className="px-5">
                     <div
@@ -1028,6 +1096,7 @@ export function VintageCollageTemplate({
                   </div>
                 </ScrollReveal>
               </section>
+              )}
 
               {/* ==================== 6. XÁC NHẬN THAM DỰ & SỔ LƯU BÚT ==================== */}
               {sections.rsvp && (
@@ -1069,7 +1138,7 @@ export function VintageCollageTemplate({
                         canSubmit={sections.can_submit_rsvp}
                         theme={theme}
                         styleCategory="modern"
-                        sectionTitle="XÁC NHẬN THAM DỰ"
+                        sectionTitle={copy.title('rsvp', 'XÁC NHẬN THAM DỰ')}
                         singleColumn
                       />
                     </div>
@@ -1081,7 +1150,7 @@ export function VintageCollageTemplate({
               <footer className="bg-[#E6D9C7] px-6 pb-24 pt-6 text-center">
                 <ScrollReveal>
                   <p className="text-xl font-light tracking-wide text-[#913636]">
-                    Rất hân hạnh được đón tiếp !
+                    {copy.thankYou('Rất hân hạnh được đón tiếp !')}
                   </p>
                   <p className="mt-1 text-xs font-medium text-[#7A2929]/75">
                     {coupleTitle} — {formatDotDate(displayEvent.solar_date)}

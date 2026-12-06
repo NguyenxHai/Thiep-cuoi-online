@@ -30,6 +30,7 @@ import {
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface VelvetRomanceTemplateProps {
   payload: RenderedWeddingPayload;
@@ -47,6 +48,7 @@ export function VelvetRomanceTemplate({
   preferredSide = null,
 }: VelvetRomanceTemplateProps) {
   const { wedding, template, theme, wishes, wishes_pagination, sections, sorted_album } = payload;
+  const copy = resolveWeddingCopy(wedding);
 
   const groomShort = wedding.groom_info.short_name || 'Đức Huấn';
   const brideShort = wedding.bride_info.short_name || 'Minh Phương';
@@ -85,19 +87,28 @@ export function VelvetRomanceTemplate({
     { time: '18:30', title: 'KHAI TIỆC', description: 'Thưởng thức ẩm thực & nâng ly chúc mừng' },
     { time: '19:30', title: 'AFTER PARTY', description: 'Âm nhạc lãng mạn và khiêu vũ' },
   ];
-  const timelineItems = wedding.timeline.length > 0 ? wedding.timeline : defaultTimeline;
-  const loveStoryItems =
-    wedding.love_story.length > 0
+  const timelineItems = copy.timelineItems(defaultTimeline);
+  const customStoryOverride = copy.overrides.love_story_text?.trim();
+  const loveStoryItems = customStoryOverride
+    ? [{ date: 'OUR STORY', title: copy.title('our_story', 'Câu chuyện của chúng tôi'), description: customStoryOverride }]
+    : wedding.love_story.length > 0
       ? wedding.love_story
       : [
           { date: '2024', title: 'THE FIRST CHAPTER', description: 'Lần đầu ánh mắt chạm nhau giữa phố đông.' },
           { date: '2025', title: 'GROWING TOGETHER', description: 'Cùng nhau bước qua bốn mùa thương nhớ.' },
           { date: '2026', title: 'FOREVER BEGINS', description: 'Chính thức chung đôi trong ngày hạnh phúc.' },
         ];
-  const dressCodeColors =
-    wedding.custom_config.dresscode?.colors?.length
-      ? wedding.custom_config.dresscode.colors
-      : ['#000000', '#520101', '#7D5F39', '#DCCCB8', '#FFFFFF'];
+  const dressCodeColors = copy.dresscodeColors(['#000000', '#520101', '#7D5F39', '#DCCCB8', '#FFFFFF']);
+  const dresscodeNoteText = copy.dresscodeNote('Trang phục gợi ý theo bảng màu tiệc tối cổ điển');
+  const useCustomStoryTitle = Boolean(
+    copy.overrides.section_titles?.our_story?.trim() || copy.overrides.vietnamese_titles_enabled,
+  );
+  const useCustomCountdownTitle = Boolean(
+    copy.overrides.section_titles?.countdown?.trim() || copy.overrides.vietnamese_titles_enabled,
+  );
+  const useCustomRsvpTitle = Boolean(
+    copy.overrides.section_titles?.rsvp?.trim() || copy.overrides.vietnamese_titles_enabled,
+  );
 
   return (
     <WeddingInvitationShell
@@ -163,16 +174,16 @@ export function VelvetRomanceTemplate({
                   />
                 </div>
 
-                <div className="relative z-10 -mt-20 px-6 text-center">
+                <div className="relative z-10 -mt-20 px-4 text-center">
                   <ScrollReveal variant="text-reveal" ready={isIntroReady} requireScroll={false}>
                     <p
-                      className="text-[34px] leading-none text-[#DCCCB8]"
+                      className="text-[32px] leading-none text-[#DCCCB8]"
                       style={{ fontFamily: JMII_FONTS.desirable }}
                     >
-                      Save the date
+                      {copy.title('save_the_date', 'Save the date')}
                     </p>
                     <h1
-                      className="mt-4 text-[44px] uppercase leading-[1.04] tracking-[0.06em] text-[#F5ECE0] sm:text-[52px]"
+                      className="mt-3.5 text-[30px] uppercase leading-[1.08] tracking-[0.03em] text-[#F5ECE0] sm:text-[34px]"
                       style={{ fontFamily: JMII_FONTS.braven }}
                     >
                       {groomShort}
@@ -181,24 +192,32 @@ export function VelvetRomanceTemplate({
                       src={`${JMII_DECOR_DIR}/velvet-heart-flourish.png`}
                       alt=""
                       aria-hidden="true"
-                      className="mx-auto my-0.5 h-8 w-auto opacity-85"
+                      className="mx-auto my-1 h-7 w-auto opacity-85"
                     />
                     <p
-                      className="text-[44px] uppercase leading-[1.04] tracking-[0.06em] text-[#F5ECE0] sm:text-[52px]"
+                      className="text-[30px] uppercase leading-[1.08] tracking-[0.03em] text-[#F5ECE0] sm:text-[34px]"
                       style={{ fontFamily: JMII_FONTS.braven }}
                     >
                       {brideShort}
                     </p>
                     <div className="mx-auto my-5 h-10 w-px bg-[#DCCCB8]/60" />
-                    <p
-                      className="text-sm uppercase tracking-[0.18em]"
-                      style={{ fontFamily: JMII_FONTS.lora }}
-                    >
-                      WE WILL BEGIN OUR LIFE TOGETHER ON
-                    </p>
-                    <p className="mt-1 text-[28px]" style={{ fontFamily: JMII_FONTS.desirable }}>
-                      {getJmiiMonthEnglish(primaryEvent.solar_date)}
-                    </p>
+                      {copy.hasCustomQuote ? (
+                        <p className="text-sm italic leading-relaxed" style={{ fontFamily: JMII_FONTS.lora }}>
+                          {copy.quote('WE WILL BEGIN OUR LIFE TOGETHER ON')}
+                        </p>
+                      ) : (
+                        <>
+                          <p
+                            className="text-sm uppercase tracking-[0.18em]"
+                            style={{ fontFamily: JMII_FONTS.lora }}
+                          >
+                            WE WILL BEGIN OUR LIFE TOGETHER ON
+                          </p>
+                          <p className="mt-1 text-[28px]" style={{ fontFamily: JMII_FONTS.desirable }}>
+                            {getJmiiMonthEnglish(primaryEvent.solar_date)}
+                          </p>
+                        </>
+                      )}
                   </ScrollReveal>
 
                   {/* Thẻ lịch kem viền ren */}
@@ -263,10 +282,11 @@ export function VelvetRomanceTemplate({
                         {initials}
                       </p>
                       <p className="text-[10px] uppercase leading-snug tracking-[0.1em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                        KÍNH MỜI {displayGuest.toUpperCase()} THAM DỰ TIỆC CƯỚI
+                        {copy.heroInvite('KÍNH MỜI')} {displayGuest.toUpperCase()} THAM DỰ{' '}
+                        {primaryEvent.ceremony_name?.toUpperCase() || 'TIỆC CƯỚI'}
                       </p>
                       <p
-                        className="pt-1 text-[28px] uppercase leading-[1.06] sm:text-[31px]"
+                        className="pt-1 text-[20px] uppercase leading-[1.1] tracking-[0.02em] sm:text-[21px]"
                         style={{ fontFamily: JMII_FONTS.braven }}
                       >
                         {groomShort}
@@ -278,7 +298,7 @@ export function VelvetRomanceTemplate({
                         className="mx-auto h-5 w-auto opacity-80"
                       />
                       <p
-                        className="text-[28px] uppercase leading-[1.06] sm:text-[31px]"
+                        className="text-[20px] uppercase leading-[1.1] tracking-[0.02em] sm:text-[21px]"
                         style={{ fontFamily: JMII_FONTS.braven }}
                       >
                         {brideShort}
@@ -393,17 +413,21 @@ export function VelvetRomanceTemplate({
                   </>
                 )}
 
-                <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mt-12 text-center">
-                  <h2 className="text-[36px]" style={{ fontFamily: JMII_FONTS.desirable }}>
-                    Dress code
-                  </h2>
-                  <p className="mt-1 text-xs opacity-80" style={{ fontFamily: JMII_FONTS.lora }}>
-                    Trang phục gợi ý theo bảng màu tiệc tối cổ điển
-                  </p>
-                </ScrollReveal>
-                <div className="mt-4">
-                  <JmiiDressCodeSwatches colors={dressCodeColors} ready={isIntroReady} />
-                </div>
+                {sections.dresscode && (
+                  <>
+                    <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mt-12 text-center">
+                      <h2 className="text-[36px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.desirable }}>
+                        {copy.title('dress_code', 'Dress code')}
+                      </h2>
+                      <p className="mt-6 text-xs opacity-80" style={{ fontFamily: JMII_FONTS.lora }}>
+                        {dresscodeNoteText}
+                      </p>
+                    </ScrollReveal>
+                    <div className="mt-4">
+                      <JmiiDressCodeSwatches colors={dressCodeColors} ready={isIntroReady} />
+                    </div>
+                  </>
+                )}
               </section>
 
               {/* 4. THE STORY OF OUR LOVE */}
@@ -418,12 +442,20 @@ export function VelvetRomanceTemplate({
                   }}
                 >
                   <ScrollReveal variant="text-reveal" ready={isIntroReady}>
-                    <p className="text-[34px] tracking-[0.08em]" style={{ fontFamily: JMII_FONTS.braven }}>
-                      THE STORY
-                    </p>
-                    <p className="-mt-2 text-[34px]" style={{ fontFamily: JMII_FONTS.desirable }}>
-                      of our love
-                    </p>
+                    {useCustomStoryTitle ? (
+                      <p className="text-[32px] leading-[1.35]" style={{ fontFamily: JMII_FONTS.desirable }}>
+                        {copy.title('our_story', 'Câu chuyện của chúng tôi')}
+                      </p>
+                    ) : (
+                      <>
+                        <p className="text-[34px] tracking-[0.08em]" style={{ fontFamily: JMII_FONTS.braven }}>
+                          THE STORY
+                        </p>
+                        <p className="-mt-2 text-[34px]" style={{ fontFamily: JMII_FONTS.desirable }}>
+                          of our love
+                        </p>
+                      </>
+                    )}
                   </ScrollReveal>
 
                   <div className="mt-8 grid grid-cols-2 gap-3">
@@ -480,12 +512,20 @@ export function VelvetRomanceTemplate({
               >
                 {sections.countdown && (
                   <ScrollReveal variant="text-reveal" ready={isIntroReady}>
-                    <p className="text-[32px] tracking-[0.1em]" style={{ fontFamily: JMII_FONTS.braven }}>
-                      COUNTING DOWN
-                    </p>
-                    <p className="-mt-1 text-[24px]" style={{ fontFamily: JMII_FONTS.desirable }}>
-                      To Forever
-                    </p>
+                    {useCustomCountdownTitle ? (
+                      <p className="text-[28px] leading-[1.35]" style={{ fontFamily: JMII_FONTS.desirable }}>
+                        {copy.title('countdown', 'Đếm ngược tới ngày chung đôi')}
+                      </p>
+                    ) : (
+                      <>
+                        <p className="text-[32px] tracking-[0.1em]" style={{ fontFamily: JMII_FONTS.braven }}>
+                          COUNTING DOWN
+                        </p>
+                        <p className="-mt-1 text-[24px]" style={{ fontFamily: JMII_FONTS.desirable }}>
+                          To Forever
+                        </p>
+                      </>
+                    )}
                     <JmiiCountdownRow
                       solarDate={primaryEvent.solar_date}
                       timeRange={primaryEvent.time_range}
@@ -515,7 +555,7 @@ export function VelvetRomanceTemplate({
                   <div className="mt-12">
                     <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mb-6">
                       <h2 className="text-[34px]" style={{ fontFamily: JMII_FONTS.desirable }}>
-                        The Album
+                        {copy.title('album', 'The Album')}
                       </h2>
                     </ScrollReveal>
                     <JmiiEditorialCollage photos={albumPhotos} ready={isIntroReady} />
@@ -550,7 +590,7 @@ export function VelvetRomanceTemplate({
                     showGiftButton: sections.bank_qr,
                     rsvpTitle: (
                       <h2 className="text-[32px]" style={{ fontFamily: JMII_FONTS.desirable }}>
-                        Thank you!
+                        {useCustomRsvpTitle ? copy.title('rsvp', 'Xác nhận tham dự') : copy.title('thank_you', 'Thank you!')}
                       </h2>
                     ),
                     ready: isIntroReady,
@@ -562,6 +602,11 @@ export function VelvetRomanceTemplate({
                 className="py-5 text-center text-[11px] uppercase tracking-[0.22em] text-[#881D1D]"
                 style={{ backgroundColor: '#F5F4F0', fontFamily: JMII_FONTS.lora }}
               >
+                {copy.thankYou('') && (
+                  <p className="mx-auto mb-2 max-w-[320px] px-4 text-xs normal-case tracking-normal opacity-90">
+                    {copy.thankYou('')}
+                  </p>
+                )}
                 {groomShort} &amp; {brideShort} — Chạm Studio Wedding
               </footer>
             </div>

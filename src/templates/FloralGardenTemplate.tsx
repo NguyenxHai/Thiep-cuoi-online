@@ -26,6 +26,7 @@ import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service
 import { parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface FloralGardenTemplateProps {
   payload: RenderedWeddingPayload;
@@ -43,6 +44,7 @@ export function FloralGardenTemplate({
   preferredSide = null,
 }: FloralGardenTemplateProps) {
   const { wedding, template, theme, wishes, wishes_pagination, sections, sorted_album } = payload;
+  const copy = resolveWeddingCopy(wedding);
 
   const groomShort = wedding.groom_info.short_name || 'Đức Huấn';
   const brideShort = wedding.bride_info.short_name || 'Minh Phương';
@@ -65,15 +67,26 @@ export function FloralGardenTemplate({
   const whisperB = albumPhotos[6] || heroPhoto;
   const footerPhoto = albumPhotos[3] || heroPhoto;
 
+  const timelineIcons = [
+    `${JMII_NEXT6_DECOR_DIR}/fg-icon-camera.png`,
+    `${JMII_NEXT6_DECOR_DIR}/fg-icon-table.png`,
+    `${JMII_NEXT6_DECOR_DIR}/fg-icon-music.png`,
+    `${JMII_NEXT6_DECOR_DIR}/fg-icon-bouquet.png`,
+  ];
+  const defaultTimeline = [
+    { time: '08:30', title: 'Đón tiếp khách mời' },
+    { time: '10:30', title: 'Lễ thành hôn' },
+    { time: '11:30', title: 'Tiệc chung vui' },
+    { time: '12:30', title: 'Chụp ảnh lưu niệm' },
+  ];
   const timelineGroups = [
     {
       label: 'NGÀY CƯỚI TRỌNG ĐẠI',
-      items: [
-        { time: '08:30', title: 'Đón tiếp khách mời', iconSrc: `${JMII_NEXT6_DECOR_DIR}/fg-icon-camera.png` },
-        { time: '10:30', title: 'Lễ thành hôn', iconSrc: `${JMII_NEXT6_DECOR_DIR}/fg-icon-table.png` },
-        { time: '11:30', title: 'Tiệc chung vui', iconSrc: `${JMII_NEXT6_DECOR_DIR}/fg-icon-music.png` },
-        { time: '12:30', title: 'Chụp ảnh lưu niệm', iconSrc: `${JMII_NEXT6_DECOR_DIR}/fg-icon-bouquet.png` },
-      ],
+      items: copy.timelineItems(defaultTimeline).map((item, idx) => ({
+        time: item.time,
+        title: item.title,
+        iconSrc: timelineIcons[idx % timelineIcons.length] ?? `${JMII_NEXT6_DECOR_DIR}/fg-icon-camera.png`,
+      })),
     },
   ];
 
@@ -140,11 +153,11 @@ export function FloralGardenTemplate({
                 />
                 <div className="absolute inset-x-0 bottom-8 px-6 text-center text-white">
                   <ScrollReveal variant="text-reveal" ready={isIntroReady} requireScroll={false}>
-                    <p className="text-[44px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                      Save the date!
+                    <p className="text-[38px] leading-[1.35] sm:text-[42px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                      {copy.title('save_the_date', 'Save the date!')}
                     </p>
                     <p
-                      className="mt-2 text-base uppercase tracking-[0.22em]"
+                      className="mt-4 text-base uppercase tracking-[0.22em]"
                       style={{ fontFamily: JMII_FONTS.lora }}
                     >
                       {groomShort} &amp; {brideShort}
@@ -164,7 +177,7 @@ export function FloralGardenTemplate({
 
                 <ScrollReveal variant="slide-up" ready={isIntroReady} className="relative z-10 mt-6">
                   <p className="text-xs uppercase tracking-[0.2em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                    TRÂN TRỌNG KÍNH MỜI {displayGuest.toUpperCase()}
+                    {copy.heroInvite('TRÂN TRỌNG KÍNH MỜI')} {displayGuest.toUpperCase()}
                   </p>
                 </ScrollReveal>
 
@@ -213,7 +226,7 @@ export function FloralGardenTemplate({
                 <div className="absolute inset-0 bg-black/45" />
                 <div className="absolute inset-x-0 bottom-7 px-6 text-center text-white">
                   <p className="text-[36px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                    Two hearts, one future
+                    {copy.quote('Two hearts, one future')}
                   </p>
                 </div>
               </section>
@@ -233,10 +246,10 @@ export function FloralGardenTemplate({
                       <p>{wedding.bride_info.mother_name || 'Bà Phạm Thị Hương'}</p>
                     </div>
                   </div>
-                  <p className="mt-6 text-[34px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                  <p className="mt-6 text-[24px] leading-[1.6] sm:text-[27px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                     {groomFull}
                   </p>
-                  <p className="text-[34px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                  <p className="mt-5 pb-2 text-[24px] leading-[1.6] sm:text-[27px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                     {brideFull}
                   </p>
                 </ScrollReveal>
@@ -260,10 +273,10 @@ export function FloralGardenTemplate({
                     className="mx-auto max-w-[335px] rounded-[42px] border-[1.5px] border-[#AC5F2A] px-6 py-7"
                     style={{ fontFamily: JMII_FONTS.lora }}
                   >
-                    <p className="text-[34px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                    <p className="text-[20px] leading-[2.2] sm:text-[22px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                       {sideTwo.ceremony_name}
                     </p>
-                    <p className="mt-3 text-xs font-semibold tracking-[0.14em]">
+                    <p className="mt-5 text-xs font-semibold tracking-[0.14em]">
                       {formatJmiiTimeLabel(sideTwo.time_range)}, {getJmiiWeekdayLabel(sideTwo.solar_date)}
                     </p>
                     <p className="mt-1 text-base font-semibold tracking-[0.16em]">
@@ -288,16 +301,20 @@ export function FloralGardenTemplate({
                   aria-hidden="true"
                   className="pointer-events-none absolute -left-8 top-4 w-28 opacity-85"
                 />
-                <p className="text-[46px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                  Timeline
-                </p>
-                <div className="mt-6">
-                  <JmiiVerticalAxisTimeline
-                    groups={timelineGroups}
-                    accentColor="#840B1D"
-                    ready={isIntroReady}
-                  />
-                </div>
+                {sections.timeline && (
+                  <>
+                    <p className="text-[38px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                      {copy.title('timeline', 'Timeline')}
+                    </p>
+                    <div className="mt-10">
+                      <JmiiVerticalAxisTimeline
+                        groups={timelineGroups}
+                        accentColor="#840B1D"
+                        ready={isIntroReady}
+                      />
+                    </div>
+                  </>
+                )}
 
                 {/* Thẻ lịch nền vải lanh hồng */}
                 <ScrollReveal variant="slide-up" ready={isIntroReady} className="mt-12">
@@ -323,91 +340,122 @@ export function FloralGardenTemplate({
               </section>
 
               {/* 6. GENTLE WHISPER + GALLERY SLIDER */}
-              <section id="album-cuoi" className="px-5 py-10 text-center">
-                <p className="text-[36px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                  Gentle{' '}
-                  <span className="text-lg uppercase tracking-[0.22em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                    WHISPER
-                  </span>
-                </p>
-                <div className="mx-auto mt-6 grid max-w-[340px] grid-cols-2 items-center gap-3">
-                  <ScrollReveal variant="slide-left" ready={isIntroReady}>
-                    <img src={whisperA} alt="Kỷ niệm A" loading="lazy" className="aspect-[3/4] w-full rounded-sm object-cover shadow-md" />
-                  </ScrollReveal>
-                  <ScrollReveal variant="slide-right" ready={isIntroReady}>
-                    <img src={whisperB} alt="Kỷ niệm B" loading="lazy" className="mt-8 aspect-[3/4] w-full rounded-sm object-cover shadow-md" />
-                  </ScrollReveal>
-                </div>
-                <p
-                  className="mx-auto mt-6 max-w-[300px] text-[26px] leading-snug"
-                  style={{ fontFamily: JMII_FONTS.bohemeFloral }}
-                >
-                  A celebration of love in the softest whispers of nature.
-                </p>
+              {(sections.love_story || sections.album) && (
+                <section id="album-cuoi" className="px-5 py-10 text-center">
+                  {sections.love_story && (
+                    <>
+                      <p className="text-[36px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                        {copy.overrides.section_titles?.our_story?.trim() || copy.overrides.vietnamese_titles_enabled ? (
+                          copy.title('our_story', 'Câu chuyện của chúng tôi')
+                        ) : (
+                          <>
+                            Gentle{' '}
+                            <span className="text-lg uppercase tracking-[0.22em]" style={{ fontFamily: JMII_FONTS.lora }}>
+                              WHISPER
+                            </span>
+                          </>
+                        )}
+                      </p>
+                      <div className="mx-auto mt-6 grid max-w-[340px] grid-cols-2 items-center gap-3">
+                        <ScrollReveal variant="slide-left" ready={isIntroReady}>
+                          <img src={whisperA} alt="Kỷ niệm A" loading="lazy" className="aspect-[3/4] w-full rounded-sm object-cover shadow-md" />
+                        </ScrollReveal>
+                        <ScrollReveal variant="slide-right" ready={isIntroReady}>
+                          <img src={whisperB} alt="Kỷ niệm B" loading="lazy" className="mt-8 aspect-[3/4] w-full rounded-sm object-cover shadow-md" />
+                        </ScrollReveal>
+                      </div>
+                      <p
+                        className="mx-auto mt-6 max-w-[300px] text-[26px] leading-snug"
+                        style={{ fontFamily: JMII_FONTS.bohemeFloral }}
+                      >
+                        {copy.story('A celebration of love in the softest whispers of nature.')}
+                      </p>
+                    </>
+                  )}
 
-                <div className="-mx-5 mt-10">
-                  <JmiiGallerySlider photos={albumPhotos} accentColor="#840B1D" ready={isIntroReady} />
-                </div>
-              </section>
+                  {sections.album && (
+                    <div className={sections.love_story ? '-mx-5 mt-10' : '-mx-5'}>
+                      {(copy.overrides.section_titles?.album?.trim() || copy.overrides.vietnamese_titles_enabled) && (
+                        <p className="mb-4 px-5 text-[34px] leading-[1.35]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                          {copy.title('album', 'Khoảnh khắc đáng nhớ')}
+                        </p>
+                      )}
+                      <JmiiGallerySlider photos={albumPhotos} accentColor="#840B1D" ready={isIntroReady} />
+                    </div>
+                  )}
+                </section>
+              )}
 
               {/* 7. RSVP + COUNTDOWN + SỔ LỜI CHÚC */}
-              <section className="px-5 py-8 text-center">
-                <JmiiRsvpAndWishesSection
-                  weddingId={wedding.id}
-                  initialWishes={wishes}
-                  initialPagination={wishes_pagination}
-                  defaultGuestName={resolvedGuestName || guestName}
-                  defaultEventSide={resolvedSide === 'bride' ? 'bride' : 'groom'}
-                  canSubmit
-                  bankInfo={wedding.bank_info}
-                  theme={theme}
-                  styleCategory={template.style_category}
-                  preferredSide={resolvedSide}
-                  config={{
-                    sectionBgColor: 'transparent',
-                    rsvpTextColor: '#840B1D',
-                    inputBgColor: 'rgba(255,255,255,0.9)',
-                    inputTextColor: '#840B1D',
-                    inputBorderColor: '#840B1D',
-                    buttonBgColor: '#840B1D',
-                    buttonTextColor: '#FFFFFF',
-                    wishesBgColor: 'transparent',
-                    wishesTextColor: '#840B1D',
-                    showGiftButton: true,
-                    rsvpTitle: (
-                      <span className="text-[42px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                        Gửi lời chúc &amp; Xác nhận
-                      </span>
-                    ),
-                    ready: isIntroReady,
-                  }}
-                />
-
-                {sections.countdown && (
-                  <div className="mt-6 pb-4">
-                    <p className="text-[42px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                      Countdown
-                    </p>
-                    <JmiiCountdownRow
-                      solarDate={primaryEvent.solar_date}
-                      timeRange={primaryEvent.time_range}
-                      color="#840B1D"
-                      numberFont={JMII_FONTS.lora}
-                      showLabels
-                      className="mt-3"
+              {(sections.rsvp || sections.countdown) && (
+                <section className="px-5 py-8 text-center">
+                  {sections.rsvp && (
+                    <JmiiRsvpAndWishesSection
+                      weddingId={wedding.id}
+                      initialWishes={wishes}
+                      initialPagination={wishes_pagination}
+                      defaultGuestName={resolvedGuestName || guestName}
+                      defaultEventSide={resolvedSide === 'bride' ? 'bride' : 'groom'}
+                      canSubmit={sections.can_submit_rsvp}
+                      bankInfo={wedding.bank_info}
+                      theme={theme}
+                      styleCategory={template.style_category}
+                      preferredSide={resolvedSide}
+                      config={{
+                        sectionBgColor: 'transparent',
+                        rsvpTextColor: '#840B1D',
+                        inputBgColor: 'rgba(255,255,255,0.9)',
+                        inputTextColor: '#840B1D',
+                        inputBorderColor: '#840B1D',
+                        buttonBgColor: '#840B1D',
+                        buttonTextColor: '#FFFFFF',
+                        wishesBgColor: 'transparent',
+                        wishesTextColor: '#840B1D',
+                        showGiftButton: sections.bank_qr,
+                        rsvpTitle: (
+                          <span
+                            className="inline-block pb-2 text-[24px] leading-[1.6] sm:text-[28px]"
+                            style={{ fontFamily: JMII_FONTS.ecatherina }}
+                          >
+                            {copy.title('rsvp', 'Gửi lời chúc & Xác nhận')}
+                          </span>
+                        ),
+                        ready: isIntroReady,
+                      }}
                     />
-                  </div>
-                )}
-              </section>
+                  )}
+
+                  {sections.countdown && (
+                    <div className="mt-6 pb-4">
+                      <p className="text-[38px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                        {copy.title('countdown', 'Countdown')}
+                      </p>
+                      <JmiiCountdownRow
+                        solarDate={primaryEvent.solar_date}
+                        timeRange={primaryEvent.time_range}
+                        color="#840B1D"
+                        numberFont={JMII_FONTS.lora}
+                        showLabels
+                        className="mt-10"
+                      />
+                    </div>
+                  )}
+                </section>
+              )}
 
               {/* 8. CHÂN TRANG */}
               <footer className="relative h-[340px] w-full overflow-hidden">
                 <img src={footerPhoto} alt="Cảm ơn" loading="lazy" className="h-full w-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
                 <div className="absolute inset-x-0 bottom-8 px-6 text-center text-white">
-                  <p className="text-[48px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                    Thank you!
+                  <p className="text-[40px] leading-[1.35] sm:text-[44px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                    {copy.title('thank_you', 'Thank you!')}
                   </p>
+                  {copy.thankYou('') && (
+                    <p className="mx-auto mt-2 max-w-[300px] text-xs leading-relaxed text-white/90" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {copy.thankYou('')}
+                    </p>
+                  )}
                 </div>
               </footer>
             </div>

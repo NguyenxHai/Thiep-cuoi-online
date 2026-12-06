@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import { useWeddingCustomization } from '@/components/wedding/WeddingCustomizationContext';
 import { useBodyScrollLock, useFocusTrap } from '@/hooks';
 import {
   resolveAlbumThumbUrl,
@@ -58,6 +59,7 @@ export function AlbumLightboxGallery({
     handleTouchEnd,
   } = useAlbumLightbox(photos);
   const themeContext = useWeddingThemeContext();
+  const { copy, sections } = useWeddingCustomization();
   const lightboxRef = useRef<HTMLDivElement>(null);
   const lightboxOpen = Boolean(activePhoto && activeIndex !== null);
   useBodyScrollLock(lightboxOpen);
@@ -65,9 +67,11 @@ export function AlbumLightboxGallery({
   const portalCssVars = themeContext?.cssVars ?? buildWeddingThemeCssVars({ theme, styleCategory });
   const portalFontClass = themeContext?.fontClassName ?? '';
 
-  if (photos.length === 0) {
+  if (!sections.album || photos.length === 0) {
     return null;
   }
+
+  const resolvedTitle = copy.title('album', sectionTitle);
 
   const resolvedVariant: AlbumVariant =
     variant ?? (styleCategory === 'modern' ? 'masonry-grid' : 'clean-two-col');
@@ -86,7 +90,7 @@ export function AlbumLightboxGallery({
         className="mt-2 py-0.5 text-2xl font-semibold leading-[1.35] sm:text-3xl"
         style={{ fontFamily: 'var(--t-font-heading)' }}
       >
-        {sectionTitle}
+        {resolvedTitle}
       </h2>
       <p
         className="mt-2 text-xs"

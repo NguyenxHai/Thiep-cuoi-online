@@ -81,6 +81,28 @@ export interface DresscodeConfig {
   colors: DresscodeColorItem[];
 }
 
+export interface WeddingSectionTitlesOverride {
+  save_the_date?: string | null;
+  our_story?: string | null;
+  timeline?: string | null;
+  dress_code?: string | null;
+  countdown?: string | null;
+  album?: string | null;
+  rsvp?: string | null;
+  thank_you?: string | null;
+}
+
+export interface WeddingCopyOverrides {
+  hero_invite_label?: string | null;
+  love_story_text?: string | null;
+  dresscode_gentleman_note?: string | null;
+  dresscode_lady_note?: string | null;
+  rsvp_subtitle?: string | null;
+  thank_you_message?: string | null;
+  vietnamese_titles_enabled?: boolean;
+  section_titles?: WeddingSectionTitlesOverride | null;
+}
+
 export interface WeddingCustomConfig {
   customer_name?: string | null;
   customer_phone?: string | null;
@@ -95,6 +117,10 @@ export interface WeddingCustomConfig {
   countdown_target_side?: 'groom' | 'bride';
   basic_invite_side?: 'groom' | 'bride' | null;
   dresscode?: DresscodeConfig | null;
+  copy_overrides?: WeddingCopyOverrides | null;
+  show_countdown?: boolean;
+  show_album?: boolean;
+  show_dresscode?: boolean;
   show_love_story?: boolean;
   show_timeline?: boolean;
   show_bank_info?: boolean;

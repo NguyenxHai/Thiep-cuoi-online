@@ -1,4 +1,7 @@
+'use client';
+
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import { useWeddingCustomization } from '@/components/wedding/WeddingCustomizationContext';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
 import type { EventVariant } from '@/types/ai-template.types';
 import type { TemplateStyleCategory } from '@/types/template.types';
@@ -47,6 +50,7 @@ export function EventsAndMapSection({
   revealReady = true,
   singleColumn = false,
 }: EventsAndMapSectionProps) {
+  const { sections } = useWeddingCustomization();
   const groomCard = { key: 'groom' as const, sideLabel: 'Gia đình Nhà Trai', event: groomEvent };
   const brideCard = { key: 'bride' as const, sideLabel: 'Gia đình Nhà Gái', event: brideEvent };
   const events = preferredSide === 'bride' ? [brideCard, groomCard] : [groomCard, brideCard];
@@ -55,7 +59,7 @@ export function EventsAndMapSection({
     item: (typeof events)[number],
     idx: number,
   ) => {
-    const mapLink = showMap ? resolveGoogleMapsLink(item.event) : null;
+    const mapLink = showMap && sections.map ? resolveGoogleMapsLink(item.event) : null;
     const isTimelineCard = variant === 'timeline-cards';
     const isMinimalRow = variant === 'minimal-rows';
 

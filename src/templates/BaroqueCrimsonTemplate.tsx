@@ -28,6 +28,7 @@ import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
 import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface BaroqueCrimsonTemplateProps {
   payload: RenderedWeddingPayload;
@@ -141,9 +142,13 @@ function BaroqueSplitDateLockup({ event }: { event: WeddingEventDetail }) {
 function BaroqueCountdownAndCalendar({
   event,
   coupleTitle,
+  showCountdown = true,
+  countdownTitle = 'CÙNG ĐẾM NGƯỢC',
 }: {
   event: WeddingEventDetail;
   coupleTitle: string;
+  showCountdown?: boolean;
+  countdownTitle?: string;
 }) {
   const { countdown, hasMounted } = useCountdownTimer(event.solar_date, event.time_range);
   const calendar = useWeddingCalendar(event.solar_date);
@@ -151,22 +156,26 @@ function BaroqueCountdownAndCalendar({
 
   return (
     <div className="mt-9 flex w-full flex-col items-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FFDFAF]">
-        CÙNG ĐẾM NGƯỢC
-      </p>
-      <p
-        className="mt-3 text-base font-medium tracking-wide text-[#FFEFD6] tabular-nums"
-        style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
-      >
-        {hasMounted
-          ? `${countdown.days} ngày ${String(countdown.hours).padStart(2, '0')} giờ ${String(
-              countdown.minutes,
-            ).padStart(2, '0')} phút ${String(countdown.seconds).padStart(2, '0')} giây`
-          : '-- ngày -- giờ -- phút -- giây'}
-      </p>
+      {showCountdown && (
+        <>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FFDFAF]">
+            {countdownTitle}
+          </p>
+          <p
+            className="mt-3 text-base font-medium tracking-wide text-[#FFEFD6] tabular-nums"
+            style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
+          >
+            {hasMounted
+              ? `${countdown.days} ngày ${String(countdown.hours).padStart(2, '0')} giờ ${String(
+                  countdown.minutes,
+                ).padStart(2, '0')} phút ${String(countdown.seconds).padStart(2, '0')} giây`
+              : '-- ngày -- giờ -- phút -- giây'}
+          </p>
+        </>
+      )}
 
       {/* Khung lịch tối giản sang trọng với ngày trọng đại là trái tim kem vàng */}
-      <div className="mt-9 w-full max-w-[320px]">
+      <div className={`${showCountdown ? 'mt-9' : ''} w-full max-w-[320px]`}>
         <p
           className="text-center text-base font-medium tracking-wide text-[#FFEFD6]"
           style={{ fontFamily: 'var(--font-lora), "Times New Roman", Times, serif' }}
@@ -238,6 +247,7 @@ export function BaroqueCrimsonTemplate({
   preferredSide = null,
 }: BaroqueCrimsonTemplateProps) {
   const { wedding, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
+  const copy = resolveWeddingCopy(wedding);
 
   return (
     <WeddingInvitationShell
@@ -267,14 +277,18 @@ export function BaroqueCrimsonTemplate({
           PHOTO_SETS.crimson.hero,
         );
 
+        const customDressColors = copy.dresscodeColors([]);
         const dresscodeSwatches =
-          wedding.custom_config.dresscode?.colors &&
-          wedding.custom_config.dresscode.colors.length > 0
-            ? wedding.custom_config.dresscode.colors
-            : DEFAULT_BAROQUE_DRESSCODE;
+          customDressColors.length > 0
+            ? customDressColors.map((hex, idx) => ({ name: `Trang phục ${idx + 1}`, hex }))
+            : wedding.custom_config.dresscode?.colors &&
+                wedding.custom_config.dresscode.colors.length > 0
+              ? wedding.custom_config.dresscode.colors
+              : DEFAULT_BAROQUE_DRESSCODE;
 
-        const timelineItems =
-          wedding.timeline.length > 0 ? wedding.timeline : DEFAULT_BAROQUE_TIMELINE;
+        const timelineItems = copy.timelineItems(DEFAULT_BAROQUE_TIMELINE);
+        const customQuoteText = copy.quote('');
+        const customStoryText = copy.overrides.love_story_text?.trim() || '';
 
         const tocSections: QuickTocSectionItem[] = [
           { id: 'mo-dau', label: 'Save The Date' },
@@ -339,7 +353,7 @@ export function BaroqueCrimsonTemplate({
                     className="text-sm font-semibold uppercase tracking-[0.26em] text-[#FFDFAF]"
                     style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
-                    SAVE THE DATE
+                    {copy.title('save_the_date', 'SAVE THE DATE')}
                   </p>
                 </ScrollReveal>
 
@@ -448,11 +462,16 @@ export function BaroqueCrimsonTemplate({
                     />
 
                     <p className="text-xs uppercase tracking-[0.14em] text-[#FFEFD6]/85">
-                      TRÂN TRỌNG BÁO TIN LỄ THÀNH HÔN CỦA CON CHÚNG TÔI
+                      TRÂN TRỌNG BÁO TIN {ceremonyEvent.ceremony_name?.toUpperCase() || 'LỄ THÀNH HÔN'} CỦA CON CHÚNG TÔI
                     </p>
                     <p className="mt-1 text-xs text-[#FFDFAF]">
-                      Kính mời {resolvedGuestName} tới chung vui
+                      {copy.heroInvite('Kính mời')} {resolvedGuestName} tới chung vui
                     </p>
+                    {customQuoteText && (
+                      <p className="mx-auto mt-2 max-w-[290px] text-xs italic leading-relaxed text-[#FFEFD6]/85">
+                        {customQuoteText}
+                      </p>
+                    )}
 
                     <div className="mx-auto my-4 h-px w-36 bg-[#FFDFAF]/35" />
 
@@ -513,7 +532,7 @@ export function BaroqueCrimsonTemplate({
                 <div className="relative z-10">
                   <BurgundyCoverflowAlbum
                     photos={albumPhotos}
-                    title="ALBUM ẢNH"
+                    title={copy.title('album', 'ALBUM ẢNH')}
                     variant="baroque"
                   />
                 </div>
@@ -573,7 +592,12 @@ export function BaroqueCrimsonTemplate({
                     </div>
                   </div>
 
-                  <BaroqueCountdownAndCalendar event={receptionEvent} coupleTitle={coupleTitle} />
+                  <BaroqueCountdownAndCalendar
+                    event={receptionEvent}
+                    coupleTitle={coupleTitle}
+                    showCountdown={sections.countdown}
+                    countdownTitle={copy.title('countdown', 'CÙNG ĐẾM NGƯỢC')}
+                  />
                 </ScrollReveal>
 
                 <BaroqueFloralCornerSvg
@@ -654,26 +678,43 @@ export function BaroqueCrimsonTemplate({
                   </>
                 )}
 
-                {/* DRESS CODE */}
-                <div className="mt-12 w-full">
-                  <h3
-                    className="text-lg font-bold uppercase tracking-[0.16em] text-[#FFDFAF]"
-                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
-                  >
-                    DRESS CODE
-                  </h3>
-                  <p className="mt-1 text-xs text-[#FFEFD6]/75">Trang phục dự tiệc</p>
-                  <div className="mt-5 flex justify-center gap-4">
-                    {dresscodeSwatches.map((swatch, idx) => (
-                      <span
-                        key={`${swatch.name}-${idx}`}
-                        className="h-9 w-9 rounded-full border border-[#FFDFAF]/50 shadow-md"
-                        style={{ backgroundColor: swatch.hex }}
-                        title={swatch.name}
-                      />
-                    ))}
+                {/* CÂU CHUYỆN TÌNH YÊU (KHI TÙY CHỈNH) */}
+                {sections.love_story && customStoryText && (
+                  <div className="mt-10 w-full max-w-[340px] rounded-2xl border border-[#FFDFAF]/25 bg-[#3A080C]/70 p-5 text-center">
+                    <h3
+                      className="text-base font-bold uppercase tracking-[0.14em] text-[#FFDFAF]"
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                    >
+                      {copy.title('our_story', 'CÂU CHUYỆN TÌNH YÊU')}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-[#FFEFD6]/90">{customStoryText}</p>
                   </div>
-                </div>
+                )}
+
+                {/* DRESS CODE */}
+                {sections.dresscode && (
+                  <div className="mt-12 w-full">
+                    <h3
+                      className="text-lg font-bold uppercase tracking-[0.16em] text-[#FFDFAF]"
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                    >
+                      {copy.title('dress_code', 'DRESS CODE')}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#FFEFD6]/75">
+                      {copy.dresscodeNote('Trang phục dự tiệc')}
+                    </p>
+                    <div className="mt-5 flex justify-center gap-4">
+                      {dresscodeSwatches.map((swatch, idx) => (
+                        <span
+                          key={`${swatch.name}-${idx}`}
+                          className="h-9 w-9 rounded-full border border-[#FFDFAF]/50 shadow-md"
+                          style={{ backgroundColor: swatch.hex }}
+                          title={swatch.name}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* LỊCH TRÌNH NGÀY CƯỚI KÈM BIỂU TƯỢNG CỔ ĐIỂN */}
                 {sections.timeline && (
@@ -682,7 +723,7 @@ export function BaroqueCrimsonTemplate({
                       className="text-lg font-bold uppercase tracking-[0.14em] text-[#FFDFAF]"
                       style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
-                      LỊCH TRÌNH NGÀY CƯỚI
+                      {copy.title('timeline', 'LỊCH TRÌNH NGÀY CƯỚI')}
                     </h3>
 
                     <ol className="relative mx-auto mt-8 max-w-[330px] space-y-7">
@@ -737,7 +778,7 @@ export function BaroqueCrimsonTemplate({
                     canSubmit={sections.can_submit_rsvp}
                     theme={theme}
                     styleCategory="modern"
-                    sectionTitle="SỔ LƯU BÚT"
+                    sectionTitle={copy.title('rsvp', 'SỔ LƯU BÚT')}
                     singleColumn
                   />
                 </section>
@@ -780,8 +821,13 @@ export function BaroqueCrimsonTemplate({
               )}
 
               <footer className="relative z-10 px-6 pb-20 pt-4 text-center">
+                {copy.overrides.section_titles?.thank_you?.trim() && (
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#FFDFAF]">
+                    {copy.title('thank_you', 'Cảm ơn')}
+                  </p>
+                )}
                 <p className="text-xs italic leading-relaxed text-[#FFEFD6]/80">
-                  Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi!
+                  {copy.thankYou('Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi!')}
                 </p>
               </footer>
             </div>

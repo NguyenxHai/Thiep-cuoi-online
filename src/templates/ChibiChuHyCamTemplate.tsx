@@ -18,6 +18,7 @@ import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase'
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface ChibiChuHyCamTemplateProps {
   payload: RenderedWeddingPayload;
@@ -65,6 +66,12 @@ export function ChibiChuHyCamTemplate({
   preferredSide,
 }: ChibiChuHyCamTemplateProps) {
   const { wedding, template, theme, sections, wishes, wishes_pagination } = payload;
+  const copy = resolveWeddingCopy(wedding);
+  const timelineSteps = copy.timelineItems(
+    TIMELINE_STEPS.map((s) => ({ time: s.time, title: s.title, description: s.desc })),
+  );
+  const dresscodeSwatches = copy.dresscodeColorLabels(DRESS_CODES);
+  const customStoryText = copy.overrides.love_story_text?.trim() || '';
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
   const groomShortName = wedding.groom_info.short_name;
@@ -195,7 +202,7 @@ export function ChibiChuHyCamTemplate({
               {/* Tên cô dâu chú rể & Cá nhân hóa lời mời */}
               <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal" className="space-y-3 z-10">
                 <div className="text-xs uppercase tracking-[0.3em] font-medium text-[#D84315]">
-                  Save Our Date
+                  {copy.title('save_the_date', 'Save Our Date')}
                 </div>
                 <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#BF360C] tracking-wide">
                   {groomShortName} <span className="text-[#FF7A30] font-light">&</span> {brideShortName}
@@ -204,7 +211,7 @@ export function ChibiChuHyCamTemplate({
                 {/* Hộp kính gửi khách quý cá nhân hóa */}
                 <div className="mt-4 px-6 py-2.5 rounded-2xl bg-white/90 border border-[#FFE0B2] shadow-sm inline-block max-w-xs">
                   <span className="text-xs text-[#8D6E63] uppercase tracking-wider block mb-0.5">
-                    Trân trọng kính mời
+                    {copy.heroInvite('Trân trọng kính mời')}
                   </span>
                   <span className="text-base font-semibold text-[#E64A19]">
                     {resolvedGuestName || 'Quý Khách & Gia Đình'}
@@ -253,13 +260,19 @@ export function ChibiChuHyCamTemplate({
                   Lời Mời Chân Thành
                 </h2>
                 <p className="text-sm sm:text-base leading-relaxed text-[#5D4037] font-normal space-y-2">
-                  <span>
-                    Đây là lời thông báo chính thức, đồng thời cũng là lời mời chân thành từ tận đáy lòng của chúng mình.
-                  </span>
-                  <br />
-                  <span className="block mt-2">
-                    Với tình yêu và sự tin tưởng son sắt trong trái tim, chúng mình cùng hướng tới một tương lai hạnh phúc trọn vẹn. Chân thành mời bạn và gia đình đến chung vui trong ngày trọng đại nhất của hai đứa mình!
-                  </span>
+                  {copy.hasCustomQuote ? (
+                    <span>{copy.quote('')}</span>
+                  ) : (
+                    <>
+                      <span>
+                        Đây là lời thông báo chính thức, đồng thời cũng là lời mời chân thành từ tận đáy lòng của chúng mình.
+                      </span>
+                      <br />
+                      <span className="block mt-2">
+                        Với tình yêu và sự tin tưởng son sắt trong trái tim, chúng mình cùng hướng tới một tương lai hạnh phúc trọn vẹn. Chân thành mời bạn và gia đình đến chung vui trong ngày trọng đại nhất của hai đứa mình!
+                      </span>
+                    </>
+                  )}
                 </p>
 
                 <div className="mt-6 flex items-center justify-center gap-3 text-xs tracking-widest uppercase font-semibold text-[#FF7A30]">
@@ -348,17 +361,19 @@ export function ChibiChuHyCamTemplate({
                   revealReady={isIntroReady}
                 />
 
-                <div className="mt-8 pt-6 border-t border-[#FFF3E0]">
-                  <CountdownTimer
-                    solarDate={primaryEvent.solar_date}
-                    timeRange={primaryEvent.time_range}
-                    ceremonyLabel={primaryEvent.ceremony_name || 'Lễ Thành Hôn'}
-                    theme={theme}
-                    styleCategory={template.style_category}
-                    revealOnScroll
-                    revealReady={isIntroReady}
-                  />
-                </div>
+                {sections.countdown && (
+                  <div className="mt-8 pt-6 border-t border-[#FFF3E0]">
+                    <CountdownTimer
+                      solarDate={primaryEvent.solar_date}
+                      timeRange={primaryEvent.time_range}
+                      ceremonyLabel={primaryEvent.ceremony_name || 'Lễ Thành Hôn'}
+                      theme={theme}
+                      styleCategory={template.style_category}
+                      revealOnScroll
+                      revealReady={isIntroReady}
+                    />
+                  </div>
+                )}
               </div>
             </section>
 
@@ -376,7 +391,7 @@ export function ChibiChuHyCamTemplate({
               <EventsAndMapSection
                 groomEvent={wedding.groom_event}
                 brideEvent={wedding.bride_event}
-                showMap={true}
+                showMap={sections.map}
                 theme={theme}
                 styleCategory={template.style_category}
                 preferredSide={resolvedSide}
@@ -385,52 +400,77 @@ export function ChibiChuHyCamTemplate({
               />
             </section>
 
-            {/* 6. SECTION TIMELINE LỊCH TRÌNH TIỆC CƯỚI */}
-            <section id="timeline" className="py-10 px-4 max-w-xl mx-auto">
-              <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#FFE0B2] shadow-sm">
-                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-8">
-                  <span className="text-xs uppercase tracking-widest text-[#FF7A30] font-semibold">
-                    Wedding Process
-                  </span>
-                  <h2 className="text-2xl font-serif font-bold text-[#BF360C]">
-                    Lịch Trình Tiệc Cưới
+            {/* CÂU CHUYỆN TÌNH YÊU (KHI TÙY CHỈNH) */}
+            {sections.love_story && customStoryText && (
+              <section className="py-8 px-4 max-w-xl mx-auto">
+                <div className="p-6 rounded-3xl bg-white border border-[#FFE0B2] shadow-sm text-center">
+                  <h2 className="text-xl font-serif font-bold text-[#BF360C]">
+                    {copy.title('our_story', 'Câu Chuyện Tình Yêu')}
                   </h2>
-                </ScrollReveal>
-
-                <div className="relative pl-6 sm:pl-8 border-l-2 border-[#FFE0B2] space-y-6">
-                  {TIMELINE_STEPS.map((step, idx) => (
-                    <ScrollReveal key={idx} ready={isIntroReady} delayMs={idx * 70} variant="slide-up" className="relative group">
-                      <div className="absolute -left-[31px] sm:-left-[39px] top-1 w-6 h-6 rounded-full bg-[#FF7A30] border-4 border-white shadow flex items-center justify-center text-white text-[10px] font-bold">
-                        {idx + 1}
-                      </div>
-                      <div className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFF3E0] text-[#E64A19] text-xs font-bold mb-1">
-                        {step.time}
-                      </div>
-                      <h4 className="text-base font-bold text-[#BF360C]">{step.title}</h4>
-                      <p className="text-xs sm:text-sm text-[#795548] leading-relaxed mt-0.5">{step.desc}</p>
-                    </ScrollReveal>
-                  ))}
+                  <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-[#5D4037]">{customStoryText}</p>
                 </div>
+              </section>
+            )}
 
-                {/* Trang phục gợi ý Dress Code */}
-                <ScrollReveal ready={isIntroReady} variant="slide-up" className="mt-8 pt-6 border-t border-[#FFF3E0] text-center">
-                  <h4 className="text-xs uppercase tracking-widest font-bold text-[#E64A19] mb-3">
-                    Trang phục gợi ý (Dress Code)
-                  </h4>
-                  <div className="flex items-center justify-center gap-4 flex-wrap">
-                    {DRESS_CODES.map((item, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5 text-xs text-[#5D4037]">
-                        <span
-                          className="w-4 h-4 rounded-full border border-black/10 shadow-inner"
-                          style={{ backgroundColor: item.color }}
-                        ></span>
-                        <span>{item.label}</span>
+            {/* 6. SECTION TIMELINE LỊCH TRÌNH TIỆC CƯỚI */}
+            {(sections.timeline || sections.dresscode) && (
+              <section id="timeline" className="py-10 px-4 max-w-xl mx-auto">
+                <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#FFE0B2] shadow-sm">
+                  {sections.timeline && (
+                    <>
+                      <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-8">
+                        <span className="text-xs uppercase tracking-widest text-[#FF7A30] font-semibold">
+                          Wedding Process
+                        </span>
+                        <h2 className="text-2xl font-serif font-bold text-[#BF360C]">
+                          {copy.title('timeline', 'Lịch Trình Tiệc Cưới')}
+                        </h2>
+                      </ScrollReveal>
+
+                      <div className="relative pl-6 sm:pl-8 border-l-2 border-[#FFE0B2] space-y-6">
+                        {timelineSteps.map((step, idx) => (
+                          <ScrollReveal key={idx} ready={isIntroReady} delayMs={idx * 70} variant="slide-up" className="relative group">
+                            <div className="absolute -left-[31px] sm:-left-[39px] top-1 w-6 h-6 rounded-full bg-[#FF7A30] border-4 border-white shadow flex items-center justify-center text-white text-[10px] font-bold">
+                              {idx + 1}
+                            </div>
+                            <div className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFF3E0] text-[#E64A19] text-xs font-bold mb-1">
+                              {step.time}
+                            </div>
+                            <h4 className="text-base font-bold text-[#BF360C]">{step.title}</h4>
+                            {step.description && (
+                              <p className="text-xs sm:text-sm text-[#795548] leading-relaxed mt-0.5">{step.description}</p>
+                            )}
+                          </ScrollReveal>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                </ScrollReveal>
-              </div>
-            </section>
+                    </>
+                  )}
+
+                  {/* Trang phục gợi ý Dress Code */}
+                  {sections.dresscode && (
+                    <ScrollReveal ready={isIntroReady} variant="slide-up" className={`${sections.timeline ? 'mt-8 pt-6 border-t border-[#FFF3E0]' : ''} text-center`}>
+                      <h4 className="text-xs uppercase tracking-widest font-bold text-[#E64A19] mb-3">
+                        {copy.title('dress_code', 'Trang phục gợi ý (Dress Code)')}
+                      </h4>
+                      {copy.dresscodeNote('') && (
+                        <p className="text-xs text-[#795548] mb-3">{copy.dresscodeNote('')}</p>
+                      )}
+                      <div className="flex items-center justify-center gap-4 flex-wrap">
+                        {dresscodeSwatches.map((item, idx) => (
+                          <div key={idx} className="flex items-center gap-1.5 text-xs text-[#5D4037]">
+                            <span
+                              className="w-4 h-4 rounded-full border border-black/10 shadow-inner"
+                              style={{ backgroundColor: item.color }}
+                            ></span>
+                            <span>{item.label}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollReveal>
+                  )}
+                </div>
+              </section>
+            )}
 
             {/* 7. SECTION LƯU Ý NHỎ DÀNH CHO KHÁCH MỜI */}
             <section id="notes" className="py-10 px-4 max-w-xl mx-auto">
@@ -448,15 +488,16 @@ export function ChibiChuHyCamTemplate({
             </section>
 
             {/* 8. SECTION ALBUM ẢNH CƯỚI */}
-            <section id="album" className="py-10 px-4 max-w-xl mx-auto">
-              <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-6">
-                <span className="text-xs uppercase tracking-widest text-[#FF7A30] font-semibold">
-                  Sweet Moments
-                </span>
-                <h2 className="text-2xl font-serif font-bold text-[#BF360C]">
-                  Album Ảnh Cưới
-                </h2>
-              </ScrollReveal>
+            {sections.album && (
+              <section id="album" className="py-10 px-4 max-w-xl mx-auto">
+                <ScrollReveal ready={isIntroReady} variant="text-reveal" className="text-center mb-6">
+                  <span className="text-xs uppercase tracking-widest text-[#FF7A30] font-semibold">
+                    Sweet Moments
+                  </span>
+                  <h2 className="text-2xl font-serif font-bold text-[#BF360C]">
+                    {copy.title('album', 'Album Ảnh Cưới')}
+                  </h2>
+                </ScrollReveal>
 
               <div className="grid grid-cols-2 gap-3">
                 {albumImages.map((src, idx) => (
@@ -498,6 +539,7 @@ export function ChibiChuHyCamTemplate({
                 </div>
               )}
             </section>
+            )}
 
             {/* 9. SECTION VIDEO KỶ NIỆM (NẾU GÓI CƯỚC HỖ TRỢ HOẶC CÓ VIDEO) */}
             <WeddingVideoShowcase theme={theme} revealOnScroll revealReady={isIntroReady} />
@@ -540,21 +582,23 @@ export function ChibiChuHyCamTemplate({
             )}
 
             {/* 11. SECTION SỔ LƯU BÚT & XÁC NHẬN THAM DỰ */}
-            <section id="rsvp" className="py-10 px-4 max-w-xl mx-auto">
-              <RsvpWishSection
-                weddingId={wedding.id}
-                initialWishes={wishes}
-                initialPagination={wishes_pagination}
-                defaultGuestName={resolvedGuestName}
-                defaultEventSide={resolvedSide || 'groom'}
-                canSubmit={true}
-                theme={theme}
-                styleCategory={template.style_category}
-                sectionTitle="Gửi Lời Chúc & Xác Nhận Tham Dự"
-                revealOnScroll
-                revealReady={isIntroReady}
-              />
-            </section>
+            {sections.rsvp && (
+              <section id="rsvp" className="py-10 px-4 max-w-xl mx-auto">
+                <RsvpWishSection
+                  weddingId={wedding.id}
+                  initialWishes={wishes}
+                  initialPagination={wishes_pagination}
+                  defaultGuestName={resolvedGuestName}
+                  defaultEventSide={resolvedSide || 'groom'}
+                  canSubmit={sections.can_submit_rsvp}
+                  theme={theme}
+                  styleCategory={template.style_category}
+                  sectionTitle="Gửi Lời Chúc & Xác Nhận Tham Dự"
+                  revealOnScroll
+                  revealReady={isIntroReady}
+                />
+              </section>
+            )}
 
             {/* Lời cảm ơn chân thành cuối thiệp */}
             <footer className="pt-8 pb-16 text-center text-[#8D6E63] text-xs space-y-2">
@@ -568,10 +612,10 @@ export function ChibiChuHyCamTemplate({
               </ScrollReveal>
               <ScrollReveal ready={isIntroReady} variant="text-reveal">
                 <div className="text-2xl font-serif font-bold text-[#BF360C] mb-1">
-                  Thank you!
+                  {copy.title('thank_you', 'Thank you!')}
                 </div>
                 <p className="text-[#A1887F]">
-                  Cảm ơn bạn đã luôn đồng hành và chia sẻ niềm vui cùng {groomShortName} & {brideShortName}
+                  {copy.thankYou(`Cảm ơn bạn đã luôn đồng hành và chia sẻ niềm vui cùng ${groomShortName} & ${brideShortName}`)}
                 </p>
               </ScrollReveal>
             </footer>

@@ -26,6 +26,7 @@ import {
   type SectionBlockId,
 } from '@/types/ai-template.types';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 const CLIENT_FALLBACK_AI_CONFIG: AiDynamicTemplateConfig = {
   schemaVersion: AI_TEMPLATE_SCHEMA_VERSION,
@@ -48,8 +49,8 @@ const CLIENT_FALLBACK_AI_CONFIG: AiDynamicTemplateConfig = {
     eventVariant: 'timeline-cards',
   },
   requiredSections: [...REQUIRED_SECTION_BLOCKS],
-  optionalSections: ['envelope', 'countdown', 'calendar', 'family', 'album', 'music', 'map', 'thankyou'],
-  sectionOrder: ['hero', 'countdown', 'family', 'events', 'calendar', 'album', 'rsvp', 'giftbox', 'thankyou'],
+  optionalSections: ['envelope', 'countdown', 'calendar', 'family', 'love_story', 'timeline', 'dresscode', 'album', 'music', 'map', 'thankyou'],
+  sectionOrder: ['hero', 'countdown', 'family', 'love_story', 'events', 'timeline', 'calendar', 'album', 'rsvp', 'giftbox', 'thankyou'],
   styleCopy: {
     openingEyebrow: 'Trân Trọng Báo Tin Lễ Thành Hôn',
     openingSubtitle: 'Hạnh phúc lớn nhất là được đón tiếp người thương trong ngày trọng đại.',
@@ -149,6 +150,7 @@ export function DynamicStudioTemplate({
   } = payload;
 
   const aiConfig = payload.ai_config ?? CLIENT_FALLBACK_AI_CONFIG;
+  const copy = resolveWeddingCopy(wedding);
   const sanitizedSvg = payload.ai_sanitized_svg ?? null;
   const showEnvelope = aiConfig.optionalSections.includes('envelope');
 
@@ -170,13 +172,47 @@ export function DynamicStudioTemplate({
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isOpened, isIntroReady }) => {
         const optionalSet = new Set(aiConfig.optionalSections);
+        const customStoryOverride = copy.overrides.love_story_text?.trim();
+        const allowLoveStory = optionalSet.has('love_story') || Boolean(customStoryOverride);
+        const allowTimeline = optionalSet.has('timeline');
+        const allowDresscode = optionalSet.has('dresscode');
         const isTimelineOrDresscodeAvailable =
-          sections.timeline ||
-          Boolean(wedding.custom_config.dresscode && wedding.custom_config.dresscode.colors.length > 0);
+          (allowTimeline && sections.timeline) || (allowDresscode && sections.dresscode);
+        const storyItemsToRender = customStoryOverride
+          ? [{ date: 'OUR STORY', title: copy.title('our_story', 'Câu Chuyện Tình Yêu'), description: customStoryOverride }]
+          : wedding.love_story;
 
         const renderedFlags = {
+          loveStory: false,
           timelineAndDresscode: false,
           eventsWithMap: false,
+        };
+
+        const renderTimelineAndDresscodeBlock = (blockKey: 'timeline' | 'dresscode') => {
+          if (renderedFlags.timelineAndDresscode || !isTimelineOrDresscodeAvailable) {
+            return null;
+          }
+          const visibleTimeline = allowTimeline && sections.timeline ? wedding.timeline : [];
+          const visibleDresscode =
+            allowDresscode && sections.dresscode ? wedding.custom_config.dresscode : null;
+          if (visibleTimeline.length === 0 && !visibleDresscode) {
+            return null;
+          }
+          renderedFlags.timelineAndDresscode = true;
+          return (
+            <section key={blockKey} id="timeline" className="scroll-mt-6">
+              <TimelineAndDresscode
+                timeline={visibleTimeline}
+                dresscode={visibleDresscode}
+                theme={theme}
+                styleCategory={template.style_category}
+                preferredSide={resolvedSide}
+                revealOnScroll
+                revealReady={isOpened}
+                singleColumn
+              />
+            </section>
+          );
         };
 
         const registryHandlers: Partial<Record<SectionBlockId, () => ReactNode>> = {
@@ -247,9 +283,10 @@ export function DynamicStudioTemplate({
             );
           },
           love_story: () => {
-            if (!optionalSet.has('love_story') || !sections.love_story || wedding.love_story.length === 0) {
+            if (!allowLoveStory || !sections.love_story || storyItemsToRender.length === 0) {
               return null;
             }
+            renderedFlags.loveStory = true;
             return (
               <section key="love_story" id="love_story" className="scroll-mt-6 px-4 py-12">
                 <div className="mx-auto max-w-3xl">
@@ -265,12 +302,12 @@ export function DynamicStudioTemplate({
                         className="mt-2 py-0.5 text-2xl font-semibold leading-[1.35] sm:text-3xl"
                         style={{ fontFamily: 'var(--t-font-heading)' }}
                       >
-                        Câu Chuyện Tình Yêu
+                        {copy.title('our_story', 'Câu Chuyện Tình Yêu')}
                       </h2>
                     </div>
                   </ScrollReveal>
                   <div className="mt-8 space-y-4">
-                    {wedding.love_story.map((item, idx) => (
+                    {storyItemsToRender.map((item, idx) => (
                       <ScrollReveal key={`${item.date}-${idx}`} ready={isOpened} delayMs={idx * 70} variant="slide-up">
                         <div
                           className="p-5"
@@ -347,56 +384,10 @@ export function DynamicStudioTemplate({
               </section>
             );
           },
-          timeline: () => {
-            if (
-              renderedFlags.timelineAndDresscode ||
-              !optionalSet.has('timeline') ||
-              !isTimelineOrDresscodeAvailable
-            ) {
-              return null;
-            }
-            renderedFlags.timelineAndDresscode = true;
-            return (
-              <section key="timeline" id="timeline" className="scroll-mt-6">
-                <TimelineAndDresscode
-                  timeline={wedding.timeline}
-                  dresscode={
-                    optionalSet.has('dresscode') ? wedding.custom_config.dresscode : null
-                  }
-                  theme={theme}
-                  styleCategory={template.style_category}
-                  preferredSide={resolvedSide}
-                  revealOnScroll
-                  revealReady={isOpened}
-                  singleColumn
-                />
-              </section>
-            );
-          },
-          dresscode: () => {
-            if (
-              renderedFlags.timelineAndDresscode ||
-              !optionalSet.has('dresscode') ||
-              !isTimelineOrDresscodeAvailable
-            ) {
-              return null;
-            }
-            renderedFlags.timelineAndDresscode = true;
-            return (
-              <section key="dresscode" id="timeline" className="scroll-mt-6">
-                <TimelineAndDresscode
-                  timeline={optionalSet.has('timeline') ? wedding.timeline : []}
-                  dresscode={wedding.custom_config.dresscode}
-                  theme={theme}
-                  styleCategory={template.style_category}
-                  preferredSide={resolvedSide}
-                  revealOnScroll
-                  revealReady={isOpened}
-                  singleColumn
-                />
-              </section>
-            );
-          },
+          timeline: () =>
+            allowTimeline ? renderTimelineAndDresscodeBlock('timeline') : null,
+          dresscode: () =>
+            allowDresscode ? renderTimelineAndDresscodeBlock('dresscode') : null,
           album: () => {
             if (!optionalSet.has('album') || !sections.album || sorted_album.length === 0) {
               return null;
@@ -408,7 +399,7 @@ export function DynamicStudioTemplate({
                   theme={theme}
                   styleCategory={template.style_category}
                   variant={aiConfig.layoutVariants.albumVariant}
-                  sectionTitle={aiConfig.styleCopy.albumSectionTitle}
+                  sectionTitle={copy.title('album', aiConfig.styleCopy.albumSectionTitle)}
                   revealOnScroll
                   revealReady={isOpened}
                   twoColumnsOnly
@@ -429,7 +420,7 @@ export function DynamicStudioTemplate({
                   canSubmit={sections.can_submit_rsvp}
                   theme={theme}
                   styleCategory={template.style_category}
-                  sectionTitle={aiConfig.styleCopy.rsvpSectionTitle}
+                  sectionTitle={copy.title('rsvp', aiConfig.styleCopy.rsvpSectionTitle)}
                   revealOnScroll
                   revealReady={isOpened}
                   singleColumn
@@ -472,10 +463,10 @@ export function DynamicStudioTemplate({
                       className="text-xs uppercase tracking-[0.26em]"
                       style={{ color: 'var(--t-accent)' }}
                     >
-                      Lời Cảm Ơn
+                      {copy.title('thank_you', 'Lời Cảm Ơn')}
                     </p>
                     <p className="mt-3 text-sm leading-relaxed opacity-85">
-                      {aiConfig.styleCopy.thankYouNote}
+                      {copy.thankYou(aiConfig.styleCopy.thankYouNote)}
                     </p>
                     <p
                       className="mt-4 py-0.5 text-2xl font-semibold leading-[1.35]"
@@ -503,6 +494,18 @@ export function DynamicStudioTemplate({
           const renderedNode = renderer();
           if (renderedNode !== null && renderedNode !== undefined) {
             orderedBlocks.push({ id: rawId, node: renderedNode });
+          }
+        }
+
+        if (!renderedFlags.loveStory && Boolean(customStoryOverride) && sections.love_story) {
+          const customStoryNode = registryHandlers.love_story?.();
+          if (customStoryNode) {
+            const insertAt = orderedBlocks.findIndex((item) => item.id === 'rsvp' || item.id === 'thankyou');
+            if (insertAt >= 0) {
+              orderedBlocks.splice(insertAt, 0, { id: 'love_story', node: customStoryNode });
+            } else {
+              orderedBlocks.push({ id: 'love_story', node: customStoryNode });
+            }
           }
         }
 

@@ -340,6 +340,8 @@ export function updateMockWeddingForAdmin(
       | 'album_urls'
       | 'music_url'
       | 'music_title'
+      | 'love_story'
+      | 'timeline'
       | 'bank_info'
       | 'custom_config'
     >
@@ -395,6 +397,12 @@ export function updateMockWeddingForAdmin(
   if (patch.music_title !== undefined) {
     target.music_title = patch.music_title;
   }
+  if (patch.love_story !== undefined) {
+    target.love_story = patch.love_story;
+  }
+  if (patch.timeline !== undefined) {
+    target.timeline = patch.timeline;
+  }
   if (patch.bank_info !== undefined) {
     target.bank_info = patch.bank_info;
   }
@@ -432,6 +440,8 @@ export function updateMockWeddingForOwner(
       | 'album_urls'
       | 'music_url'
       | 'music_title'
+      | 'love_story'
+      | 'timeline'
       | 'bank_info'
       | 'custom_config'
     >

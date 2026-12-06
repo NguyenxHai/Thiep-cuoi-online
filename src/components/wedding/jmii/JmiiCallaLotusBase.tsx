@@ -28,6 +28,7 @@ import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service
 import { parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 export interface JmiiCallaLotusConfig {
   variant: 'ruby' | 'olive' | 'lotus';
@@ -127,7 +128,8 @@ export function JmiiCallaLotusBase({
     { time: '10:15', title: 'KHAI TIỆC', description: 'Nâng ly chúc phúc cùng gia đình' },
     { time: '21:30', title: 'ÂM NHẠC', description: 'Khoảnh khắc giao lưu thân mật' },
   ];
-  const timelineItems = wedding.timeline.length > 0 ? wedding.timeline : defaultTimeline;
+  const copy = resolveWeddingCopy(wedding);
+  const timelineItems = copy.timelineItems(defaultTimeline);
 
   return (
     <WeddingInvitationShell
@@ -152,9 +154,11 @@ export function JmiiCallaLotusBase({
         const groomMother = wedding.groom_info.mother_name || 'Bà Trần Thị Lan';
         const brideFather = wedding.bride_info.father_name || 'Ông Lê Quang Huy';
         const brideMother = wedding.bride_info.mother_name || 'Bà Phạm Thị Hương';
-        const storyText =
-          wedding.love_story?.[0]?.description ||
-          'Từ những ngày đầu gặp gỡ cho tới giây phút nắm tay nhau bước vào lễ đường, từng kỷ niệm nhỏ đều là món quà quý giá nhất cuộc đời chúng mình.';
+        const storyText = copy.story(
+          'Từ những ngày đầu gặp gỡ cho tới giây phút nắm tay nhau bước vào lễ đường, từng kỷ niệm nhỏ đều là món quà quý giá nhất cuộc đời chúng mình.',
+        );
+        const heroInviteCopy = copy.heroInvite('');
+        const ceremonyHeadline = primaryEvent.ceremony_name?.trim() || 'LỄ THÀNH HÔN';
 
         return (
           <DesktopSplitInvitationLayout
@@ -233,7 +237,7 @@ export function JmiiCallaLotusBase({
                     )}
                     <div className="relative z-10 text-center">
                       <p className="text-[10px] tracking-[0.18em]" style={{ fontFamily: JMII_FONTS.lora }}>
-                        SAVE THE DATE
+                        {copy.title('save_the_date', 'SAVE THE DATE')}
                       </p>
                       <p
                         className="mt-0.5 text-[20px] tracking-[0.1em]"
@@ -242,7 +246,7 @@ export function JmiiCallaLotusBase({
                         {formatJmiiDatePipes(primaryEvent.solar_date)}
                       </p>
                       <p
-                        className="mt-3 text-[21px] leading-[1.35]"
+                        className="mt-4 space-y-2.5 text-[19px] leading-[1.45]"
                         style={{ fontFamily: config.ovalHeroFont }}
                       >
                         <span className="block whitespace-nowrap">{groomShort}</span>
@@ -315,7 +319,7 @@ export function JmiiCallaLotusBase({
                   <p className="text-[26px] tracking-[0.2em]" style={{ fontFamily: JMII_FONTS.britishGreen }}>
                     WE ARE
                   </p>
-                  <p className="-mt-2 text-[36px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                  <p className="mt-1 text-[34px] leading-[1.35]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                     Getting Married
                   </p>
                 </ScrollReveal>
@@ -340,9 +344,18 @@ export function JmiiCallaLotusBase({
                     </div>
                   </div>
                   <p className="mx-auto mt-5 max-w-[310px] text-xs leading-relaxed" style={{ fontFamily: JMII_FONTS.lora }}>
-                    TRÂN TRỌNG KÍNH MỜI <strong>{displayGuest.toUpperCase()}</strong> TỚI DỰ LỄ THÀNH HÔN
-                    CỦA GIA ĐÌNH CHÚNG TÔI
+                    {heroInviteCopy || (
+                      <>
+                        TRÂN TRỌNG KÍNH MỜI <strong>{displayGuest.toUpperCase()}</strong> TỚI DỰ{' '}
+                        {ceremonyHeadline.toUpperCase()} CỦA GIA ĐÌNH CHÚNG TÔI
+                      </>
+                    )}
                   </p>
+                  {copy.hasCustomQuote && (
+                    <p className="mx-auto mt-2 max-w-[310px] text-[11px] italic opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
+                      {copy.quote('')}
+                    </p>
+                  )}
                 </ScrollReveal>
 
                 <ScrollReveal variant="slide-up" ready={isIntroReady} className="relative mx-auto mt-6 max-w-[370px]">
@@ -361,15 +374,15 @@ export function JmiiCallaLotusBase({
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow"
                     />
-                    <div className="relative z-10 mx-auto w-full max-w-[206px] space-y-2">
-                      <p className="text-[26px] leading-tight sm:text-[28px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                    <div className="relative z-10 mx-auto w-full max-w-[216px] space-y-2">
+                      <p className="text-[21px] leading-[1.5] sm:text-[22px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                         {groomShort}
                       </p>
-                      <p className="text-[26px] leading-tight sm:text-[28px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                      <p className="pt-1 text-[21px] leading-[1.5] sm:text-[22px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
                         {brideShort}
                       </p>
 
-                      <div className="pt-1.5" style={{ fontFamily: JMII_FONTS.lora }}>
+                      <div className="pt-3.5" style={{ fontFamily: JMII_FONTS.lora }}>
                         <p className="text-[10.5px] uppercase tracking-[0.1em]">ĐƯỢC TỔ CHỨC VÀO LÚC</p>
                         <p className="text-[11.5px] font-semibold">
                           {formatJmiiTimeLabel(primaryEvent.time_range)}, {getJmiiWeekdayLabel(primaryEvent.solar_date)}
@@ -400,7 +413,7 @@ export function JmiiCallaLotusBase({
                         </p>
                       </div>
 
-                      <JmiiMapPinButton event={primaryEvent} accentColor={config.primaryColor} />
+                      {sections.map && <JmiiMapPinButton event={primaryEvent} accentColor={config.primaryColor} />}
                     </div>
                   </div>
                 </ScrollReveal>
@@ -426,10 +439,10 @@ export function JmiiCallaLotusBase({
                   ready={isIntroReady}
                   className="relative z-10 flex h-full flex-col items-center justify-center text-white"
                 >
-                  <p className="text-[36px] leading-none" style={{ fontFamily: JMII_FONTS.desirable }}>
+                  <p className="text-[36px] leading-[1.35]" style={{ fontFamily: JMII_FONTS.desirable }}>
                     Where
                   </p>
-                  <p className="mt-1 text-[22px] tracking-[0.2em]" style={{ fontFamily: JMII_FONTS.britishGreen }}>
+                  <p className="mt-5 text-[22px] tracking-[0.2em]" style={{ fontFamily: JMII_FONTS.britishGreen }}>
                     LOVE BEGINS
                   </p>
                 </ScrollReveal>
@@ -448,11 +461,11 @@ export function JmiiCallaLotusBase({
                 {sections.timeline && (
                   <>
                     <ScrollReveal variant="text-reveal" ready={isIntroReady}>
-                      <h2 className="text-[44px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                        Timeline
+                      <h2 className="text-[40px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                        {copy.title('timeline', 'Timeline')}
                       </h2>
                     </ScrollReveal>
-                    <div className="mt-6">
+                    <div className="mt-10">
                       <JmiiTimelineList
                         items={timelineItems}
                         textColor={config.primaryColor}
@@ -464,14 +477,19 @@ export function JmiiCallaLotusBase({
                   </>
                 )}
 
-                {config.showDressCode && (
+                {config.showDressCode && sections.dresscode && (
                   <>
                     <ScrollReveal variant="text-reveal" ready={isIntroReady} className="mt-10">
-                      <h2 className="text-[42px] leading-none" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                        Dress code
+                      <h2 className="text-[38px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                        {copy.title('dress_code', 'Dress code')}
                       </h2>
+                      {copy.dresscodeNote('') && (
+                        <p className="mt-2 text-xs opacity-85" style={{ fontFamily: JMII_FONTS.lora }}>
+                          {copy.dresscodeNote('')}
+                        </p>
+                      )}
                     </ScrollReveal>
-                    <div className="mt-4">
+                    <div className="mt-7">
                       <JmiiDressCodeSwatches colors={config.dressCodeColors} ready={isIntroReady} />
                     </div>
                   </>
@@ -515,11 +533,11 @@ export function JmiiCallaLotusBase({
                         <img src={envPhotoTop} alt="" className="aspect-square w-full object-cover" />
                       </div>
                     </div>
-                    <h3 className="mt-6 text-[28px]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
-                      Our story
+                    <h3 className="mt-6 text-[28px] leading-[1.4]" style={{ fontFamily: JMII_FONTS.ecatherina }}>
+                      {copy.title('our_story', 'Our story')}
                     </h3>
                     <p
-                      className="mt-2 text-xs leading-relaxed opacity-85"
+                      className="mt-7 text-xs leading-relaxed opacity-85"
                       style={{ fontFamily: JMII_FONTS.lora }}
                     >
                       {storyText}
@@ -621,10 +639,15 @@ export function JmiiCallaLotusBase({
                   <img src={envBackSrc} alt="" aria-hidden="true" className="pointer-events-none absolute bottom-0 w-full" />
                   <div className="relative z-10 mb-14 w-[240px] overflow-hidden border-4 border-white bg-white shadow-xl">
                     <img src={thankPhoto} alt="Thank you" className="aspect-[4/5] w-full object-cover grayscale" />
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/35">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/35 px-4 text-center">
                       <p className="text-[32px] text-white drop-shadow" style={{ fontFamily: JMII_FONTS.beyond }}>
-                        Thank you!
+                        {copy.title('thank_you', 'Thank you!')}
                       </p>
+                      {copy.thankYou('') && (
+                        <p className="mt-2 max-w-[200px] text-[10px] leading-relaxed text-white/95" style={{ fontFamily: JMII_FONTS.lora }}>
+                          {copy.thankYou('')}
+                        </p>
+                      )}
                     </div>
                   </div>
                   <img src={envFrontSrc} alt="" aria-hidden="true" className="pointer-events-none absolute bottom-0 z-20 w-full" />

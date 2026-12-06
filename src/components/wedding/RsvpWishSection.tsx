@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import { useWeddingCustomization } from './WeddingCustomizationContext';
 import { WeddingVideoShowcase } from './WeddingVideoShowcase';
 import { useRsvpForm } from '@/hooks/useRsvpForm';
 import type { ResolvedWeddingTheme } from '@/services/wedding-renderer.service';
@@ -56,6 +57,7 @@ export function RsvpWishSection({
   revealReady = true,
   singleColumn = true,
 }: RsvpWishSectionProps) {
+  const { copy, sections } = useWeddingCustomization();
   const formIdPrefix = useId();
   const guestNameId = `${formIdPrefix}-guest-name`;
   const guestPhoneId = `${formIdPrefix}-guest-phone`;
@@ -112,6 +114,10 @@ export function RsvpWishSection({
     color: `var(--t-text-primary, ${theme.text_color})`,
   };
 
+  if (!sections.rsvp) {
+    return null;
+  }
+
   return (
     <>
       <WeddingVideoShowcase
@@ -127,13 +133,13 @@ export function RsvpWishSection({
               className="text-xs uppercase tracking-[0.26em]"
               style={{ color: `var(--t-accent, ${theme.primary_color})` }}
             >
-              Phản hồi &amp; Chúc phúc
+              {copy.rsvpSubtitle('Phản hồi & Chúc phúc')}
             </p>
             <h2
               className="mt-2 text-2xl font-semibold sm:text-3xl"
               style={{ fontFamily: 'var(--t-font-heading)' }}
             >
-              {sectionTitle}
+              {copy.title('rsvp', sectionTitle)}
             </h2>
           </div>
         </ScrollReveal>

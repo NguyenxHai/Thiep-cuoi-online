@@ -170,7 +170,47 @@ export const dresscodeColorItemSchema = z.object({
 export const dresscodeConfigSchema = z.object({
   title: z.string().trim().max(120).nullable().optional(),
   note: z.string().trim().max(300).nullable().optional(),
-  colors: z.array(dresscodeColorItemSchema).min(1).max(8),
+  colors: z.array(dresscodeColorItemSchema).max(8).default([]),
+});
+
+export const weddingSectionTitlesOverrideSchema = z.object({
+  save_the_date: z.string().trim().max(80).nullable().optional(),
+  our_story: z.string().trim().max(80).nullable().optional(),
+  timeline: z.string().trim().max(80).nullable().optional(),
+  dress_code: z.string().trim().max(80).nullable().optional(),
+  countdown: z.string().trim().max(80).nullable().optional(),
+  album: z.string().trim().max(80).nullable().optional(),
+  rsvp: z.string().trim().max(80).nullable().optional(),
+  thank_you: z.string().trim().max(80).nullable().optional(),
+});
+
+export const weddingCopyOverridesSchema = z.object({
+  hero_invite_label: z.string().trim().max(240).nullable().optional(),
+  love_story_text: z.string().trim().max(800).nullable().optional(),
+  dresscode_gentleman_note: z.string().trim().max(240).nullable().optional(),
+  dresscode_lady_note: z.string().trim().max(240).nullable().optional(),
+  rsvp_subtitle: z.string().trim().max(320).nullable().optional(),
+  thank_you_message: z.string().trim().max(400).nullable().optional(),
+  vietnamese_titles_enabled: z.boolean().optional(),
+  section_titles: weddingSectionTitlesOverrideSchema.nullable().optional(),
+});
+
+export const weddingSectionTogglesSchema = z.object({
+  show_countdown: z.boolean().optional(),
+  show_album: z.boolean().optional(),
+  show_dresscode: z.boolean().optional(),
+  show_love_story: z.boolean().optional(),
+  show_timeline: z.boolean().optional(),
+  show_bank_info: z.boolean().optional(),
+  show_rsvp: z.boolean().optional(),
+  show_map: z.boolean().optional(),
+});
+
+export const adminWeddingCustomizationFieldsSchema = z.object({
+  timeline: z.array(timelineItemSchema).max(20).optional(),
+  dresscode: dresscodeConfigSchema.nullable().optional(),
+  copy_overrides: weddingCopyOverridesSchema.nullable().optional(),
+  section_toggles: weddingSectionTogglesSchema.optional(),
 });
 
 export const weddingCustomConfigSchema = z.object({
@@ -187,6 +227,10 @@ export const weddingCustomConfigSchema = z.object({
   countdown_target_side: z.enum(['groom', 'bride']).optional(),
   basic_invite_side: z.enum(['groom', 'bride']).nullable().optional(),
   dresscode: dresscodeConfigSchema.nullable().optional(),
+  copy_overrides: weddingCopyOverridesSchema.nullable().optional(),
+  show_countdown: z.boolean().optional(),
+  show_album: z.boolean().optional(),
+  show_dresscode: z.boolean().optional(),
   show_love_story: z.boolean().optional(),
   show_timeline: z.boolean().optional(),
   show_bank_info: z.boolean().optional(),

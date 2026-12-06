@@ -21,6 +21,7 @@ import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { buildCuratedAlbumObjects, PHOTO_SETS } from '@/utils/photo-sets';
 import { resolveCuratedAlbumRecords, resolveCuratedHeroPhoto } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface LivestreamTemplateProps {
   payload: RenderedWeddingPayload;
@@ -93,7 +94,15 @@ function resolveGoogleMapLink(event: WeddingEventDetail): string {
   )}`;
 }
 
-function LivestreamCalendarAndCountdown({ event }: { event: WeddingEventDetail }) {
+function LivestreamCalendarAndCountdown({
+  event,
+  showCountdown = true,
+  countdownLabel = 'Lên sóng chính thức sau',
+}: {
+  event: WeddingEventDetail;
+  showCountdown?: boolean;
+  countdownLabel?: string;
+}) {
   const { countdown, hasMounted } = useCountdownTimer(event.solar_date, event.time_range);
   const calendar = useWeddingCalendar(event.solar_date);
   const { year, month } = parseVietnamDateParts(event.solar_date);
@@ -138,32 +147,34 @@ function LivestreamCalendarAndCountdown({ event }: { event: WeddingEventDetail }
       </div>
 
       {/* Bộ đếm ngược studio 4 ô trực quan */}
-      <div className="mt-8 w-full max-w-[350px]">
-        <p className="text-center text-sm font-bold text-[#4DD6FF] drop-shadow-[0_0_8px_rgba(77,214,255,0.4)]">
-          Lên sóng chính thức sau
-        </p>
+      {showCountdown && (
+        <div className="mt-8 w-full max-w-[350px]">
+          <p className="text-center text-sm font-bold text-[#4DD6FF] drop-shadow-[0_0_8px_rgba(77,214,255,0.4)]">
+            {countdownLabel}
+          </p>
 
-        <div className="mt-4 grid grid-cols-4 gap-2">
-          {[
-            { label: 'NGÀY', val: countdown.days },
-            { label: 'GIỜ', val: countdown.hours },
-            { label: 'PHÚT', val: countdown.minutes },
-            { label: 'GIÂY', val: countdown.seconds },
-          ].map((item) => (
-            <div
-              key={item.label}
-              className="rounded-xl border border-white/10 bg-[#1B1733] py-3 text-center shadow-inner"
-            >
-              <p className="text-xl font-extrabold text-white tabular-nums">
-                {hasMounted ? String(item.val).padStart(2, '0') : '--'}
-              </p>
-              <p className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-[#9184B8]">
-                {item.label}
-              </p>
-            </div>
-          ))}
+          <div className="mt-4 grid grid-cols-4 gap-2">
+            {[
+              { label: 'NGÀY', val: countdown.days },
+              { label: 'GIỜ', val: countdown.hours },
+              { label: 'PHÚT', val: countdown.minutes },
+              { label: 'GIÂY', val: countdown.seconds },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="rounded-xl border border-white/10 bg-[#1B1733] py-3 text-center shadow-inner"
+              >
+                <p className="text-xl font-extrabold text-white tabular-nums">
+                  {hasMounted ? String(item.val).padStart(2, '0') : '--'}
+                </p>
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-[#9184B8]">
+                  {item.label}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -251,6 +262,7 @@ export function LivestreamTemplate({
         const ceremonyParts = parseVietnamDateParts(ceremonyEvent.solar_date);
         const receptionParts = parseVietnamDateParts(receptionEvent.solar_date);
         const coupleTitle = `${wedding.groom_info.short_name} & ${wedding.bride_info.short_name}`;
+        const copy = resolveWeddingCopy(wedding);
 
         const albumPhotos: AlbumPhoto[] = resolveCuratedAlbumRecords(
           wedding.cover_image_url,
@@ -272,15 +284,13 @@ export function LivestreamTemplate({
           PHOTO_SETS.drape.bride,
         );
 
-        const dresscodeSwatches =
-          wedding.custom_config.dresscode?.colors &&
-          wedding.custom_config.dresscode.colors.length > 0 &&
-          wedding.custom_config.dresscode.colors.every((c) => !c.hex.includes('8D9B87'))
-            ? wedding.custom_config.dresscode.colors
-            : DEFAULT_STUDIO_DRESSCODE;
+        const rawSwatches = copy.dresscodeSwatches(DEFAULT_STUDIO_DRESSCODE);
+        const dresscodeSwatches = rawSwatches.every((c) => !c.hex.includes('8D9B87'))
+          ? rawSwatches
+          : DEFAULT_STUDIO_DRESSCODE;
+        const customDresscodeNote = copy.dresscodeNote('');
 
-        const timelineItems =
-          wedding.timeline.length > 0 ? wedding.timeline : DEFAULT_STUDIO_TIMELINE;
+        const timelineItems = copy.timelineItems(DEFAULT_STUDIO_TIMELINE);
 
         const tocSections: QuickTocSectionItem[] = [
           { id: 'mo-dau', label: 'Trực tiếp Lễ Cưới' },
@@ -366,7 +376,7 @@ export function LivestreamTemplate({
                       {wedding.bride_info.full_name}
                     </p>
                     <p className="mt-3 text-sm font-bold text-[#4DD6FF] drop-shadow-[0_0_8px_rgba(77,214,255,0.4)]">
-                      Buổi live một đời chỉ có một lần
+                      {copy.quote('Buổi live một đời chỉ có một lần')}
                     </p>
 
                     <div className="mt-6 flex w-full max-w-[330px] items-center gap-3.5 rounded-2xl border border-[#FFC24D]/35 bg-[#1C1540]/75 px-4 py-3 text-left">
@@ -375,7 +385,7 @@ export function LivestreamTemplate({
                       </span>
                       <div className="min-w-0">
                         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#C9BFE6]">
-                          TRÂN TRỌNG KÍNH MỜI
+                          {copy.heroInvite('TRÂN TRỌNG KÍNH MỜI')}
                         </p>
                         <p className="mt-0.5 truncate text-base font-extrabold uppercase text-[#FFC24D]">
                           {resolvedGuestName}
@@ -386,6 +396,16 @@ export function LivestreamTemplate({
                     <p className="mt-5 max-w-xs text-xs leading-relaxed text-[#E9E2FA]/85">
                       Sự hiện diện của quý khách là niềm vinh dự của gia đình chúng tôi.
                     </p>
+                    {sections.love_story && copy.hasCustomStory && (
+                      <div className="mt-5 w-full max-w-[330px] rounded-2xl border border-[#C9BFE6]/20 bg-[#1C1540]/85 px-4 py-3 text-left">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#4DD6FF]">
+                          {copy.title('our_story', 'Câu chuyện tình yêu')}
+                        </p>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#E9E2FA]/90">
+                          {copy.story('')}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </ScrollReveal>
               </header>
@@ -609,7 +629,11 @@ export function LivestreamTemplate({
                   </p>
                 </div>
 
-                <LivestreamCalendarAndCountdown event={receptionEvent} />
+                <LivestreamCalendarAndCountdown
+                  event={receptionEvent}
+                  showCountdown={sections.countdown}
+                  countdownLabel={copy.title('countdown', 'Lên sóng chính thức sau')}
+                />
 
                 {sections.map && (
                   <div className="mx-auto mt-7 max-w-[330px]">
@@ -649,7 +673,7 @@ export function LivestreamTemplate({
               {sections.timeline && (
                 <section id="lich-trinh" className="scroll-mt-6 bg-[#1C1540]/90 px-5 py-10 text-center">
                   <h2 className="text-xl font-extrabold uppercase tracking-wide text-white">
-                    LỊCH TRÌNH NGÀY CƯỚI
+                    {copy.title('timeline', 'LỊCH TRÌNH NGÀY CƯỚI')}
                   </h2>
 
                   <ol className="relative mx-auto mt-8 max-w-[310px] space-y-6 text-left">
@@ -677,31 +701,38 @@ export function LivestreamTemplate({
                 </section>
               )}
 
-              <section className="px-5 py-9 text-center">
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#FF85B3]">
-                  TRANG PHỤC / DRESS CODE
-                </p>
-                <div className="mt-5 flex justify-center gap-4">
-                  {dresscodeSwatches.map((swatch, idx) => (
-                    <span
-                      key={`${swatch.name}-${idx}`}
-                      className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#FF4D8D]/55 bg-[#1C1540] p-1 shadow-[0_0_16px_rgba(255,77,141,0.25)]"
-                      title={swatch.name}
-                    >
+              {sections.dresscode && (
+                <section className="px-5 py-9 text-center">
+                  <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#FF85B3]">
+                    {copy.title('dress_code', 'TRANG PHỤC / DRESS CODE')}
+                  </p>
+                  {customDresscodeNote && (
+                    <p className="mx-auto mt-2 max-w-xs text-xs text-[#E9E2FA]/85 leading-relaxed">
+                      {customDresscodeNote}
+                    </p>
+                  )}
+                  <div className="mt-5 flex justify-center gap-4">
+                    {dresscodeSwatches.map((swatch, idx) => (
                       <span
-                        className="h-full w-full rounded-full"
-                        style={{ backgroundColor: swatch.hex }}
-                      />
-                    </span>
-                  ))}
-                </div>
-              </section>
+                        key={`${swatch.name}-${idx}`}
+                        className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#FF4D8D]/55 bg-[#1C1540] p-1 shadow-[0_0_16px_rgba(255,77,141,0.25)]"
+                        title={swatch.name}
+                      >
+                        <span
+                          className="h-full w-full rounded-full"
+                          style={{ backgroundColor: swatch.hex }}
+                        />
+                      </span>
+                    ))}
+                  </div>
+                </section>
+              )}
 
               {/* 6. KHOẢNH KHẮC HẬU TRƯỜNG XÒE QUẠT */}
               {sections.album && albumPhotos.length > 0 && (
                 <section id="album-anh" className="scroll-mt-6 bg-[#1C1540]/90 px-4 py-10 text-center">
                   <h2 className="text-xl font-extrabold uppercase tracking-wide text-white">
-                    KHOẢNH KHẮC HẬU TRƯỜNG
+                    {copy.title('album', 'KHOẢNH KHẮC HẬU TRƯỜNG')}
                   </h2>
                   <div className="mt-3 flex justify-center gap-1.5" aria-hidden="true">
                     <span className="h-2 w-2 rounded-full bg-[#4DD6FF]" />
@@ -761,7 +792,7 @@ export function LivestreamTemplate({
                     canSubmit={sections.can_submit_rsvp}
                     theme={theme}
                     styleCategory="modern"
-                    sectionTitle="XÁC NHẬN & BÌNH LUẬN CHÚC PHÚC"
+                    sectionTitle={copy.title('rsvp', 'XÁC NHẬN & BÌNH LUẬN CHÚC PHÚC')}
                     singleColumn
                   />
                 </section>
@@ -784,10 +815,10 @@ export function LivestreamTemplate({
                   </div>
                 </div>
                 <p className="text-lg font-extrabold text-[#FFC24D]">
-                  Cảm ơn cả nhà đã theo dõi
+                  {copy.title('thank_you', 'Cảm ơn cả nhà đã theo dõi')}
                 </p>
                 <p className="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-[#E9E2FA]/85">
-                  Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi!
+                  {copy.thankYou('Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi!')}
                 </p>
                 <p className="mt-3 text-sm font-bold text-white">{coupleTitle}</p>
               </footer>

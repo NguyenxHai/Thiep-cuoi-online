@@ -825,6 +825,8 @@ export function ZenBottomToolbar({
   likeCount,
   onLikeClick,
   burstHearts,
+  showRsvp = true,
+  showGift = true,
 }: {
   isToolbarOpen: boolean;
   onToggleToolbar: () => void;
@@ -834,6 +836,8 @@ export function ZenBottomToolbar({
   likeCount: number;
   onLikeClick: () => void;
   burstHearts: Array<{ id: number; drift: number; rot: number }>;
+  showRsvp?: boolean;
+  showGift?: boolean;
 }) {
   const [isShaking, setIsShaking] = useState(false);
 
@@ -896,41 +900,47 @@ export function ZenBottomToolbar({
             : 'pointer-events-none translate-y-4 opacity-0'
         }`}
       >
-        <button
-          type="button"
-          onClick={onOpenWishModal}
-          className="flex items-center gap-2 rounded-[35px] px-3.5 py-2 text-[13px] italic leading-[1.4] text-white backdrop-blur-[2px] transition"
-          style={{ backgroundColor: 'rgba(13, 13, 13, 0.45)' }}
-        >
-          <span>Gửi lời chúc...</span>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-          </svg>
-        </button>
-
-        <div className="flex items-center gap-2.5">
+        {showRsvp ? (
           <button
             type="button"
-            onClick={onOpenGiftModal}
-            aria-label="Mở hộp mừng cưới"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[#FF7B8E] shadow-sm transition hover:scale-105"
-            style={{
-              backgroundColor: 'rgba(13, 13, 13, 0.45)',
-              animation: 'zenGiftJump 3s ease infinite',
-            }}
+            onClick={onOpenWishModal}
+            className="flex items-center gap-2 rounded-[35px] px-3.5 py-2 text-[13px] italic leading-[1.4] text-white backdrop-blur-[2px] transition"
+            style={{ backgroundColor: 'rgba(13, 13, 13, 0.45)' }}
           >
-            <GiftIcon className="h-[18px] w-[18px]" />
+            <span>Gửi lời chúc...</span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
           </button>
+        ) : (
+          <div />
+        )}
+
+        <div className="flex items-center gap-2.5">
+          {showGift && (
+            <button
+              type="button"
+              onClick={onOpenGiftModal}
+              aria-label="Mở hộp mừng cưới"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[#FF7B8E] shadow-sm transition hover:scale-105"
+              style={{
+                backgroundColor: 'rgba(13, 13, 13, 0.45)',
+                animation: 'zenGiftJump 3s ease infinite',
+              }}
+            >
+              <GiftIcon className="h-[18px] w-[18px]" />
+            </button>
+          )}
 
           <button
             type="button"

@@ -20,6 +20,7 @@ import type { WeddingEventDetail } from '@/types/wedding.types';
 import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { resolveCuratedAlbumPhotos } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface LongPhungHuyenTemplateProps {
   payload: RenderedWeddingPayload;
@@ -160,6 +161,9 @@ export function LongPhungHuyenTemplate({
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const displayGuestName = resolvedGuestName || guestName || 'Quý Khách';
+        const copy = resolveWeddingCopy(wedding);
+        const dresscodeSwatches = copy.dresscodeSwatches([]);
+        const customDresscodeNote = copy.dresscodeNote('');
         const ceremonyEvent = wedding.groom_event;
         const receptionEvent = primaryEvent;
         const targetDate = receptionEvent?.solar_date ?? '2026-12-20';
@@ -299,11 +303,18 @@ export function LongPhungHuyenTemplate({
 
                   {/* Lời gửi trao khách mời */}
                   <div className="mt-6 rounded-xl border border-[#FFC662]/25 bg-[#0F0F0F]/80 backdrop-blur-sm px-6 py-3 shadow-lg">
-                    <span className="text-xs text-[#CFCFCF] tracking-wide">Trân trọng kính mời:</span>
+                    <span className="text-xs text-[#CFCFCF] tracking-wide">
+                      {copy.heroInvite('Trân trọng kính mời:')}
+                    </span>
                     <p className="mt-0.5 text-base sm:text-lg font-semibold text-[#FFE494]">
                       {displayGuestName}
                     </p>
                   </div>
+                  {copy.hasCustomQuote && (
+                    <p className="mt-4 max-w-sm text-xs italic leading-relaxed text-[#E2C799]">
+                      &ldquo;{copy.quote('')}&rdquo;
+                    </p>
+                  )}
                 </ScrollReveal>
               </header>
 
@@ -395,7 +406,7 @@ export function LongPhungHuyenTemplate({
                         className="mt-1 text-2xl font-serif text-[#FFC662]"
                         style={{ fontFamily: 'var(--font-cormorant), serif' }}
                       >
-                        Chuyện chúng mình
+                        {copy.title('our_story', 'Chuyện chúng mình')}
                       </h2>
                     </ScrollReveal>
 
@@ -411,7 +422,9 @@ export function LongPhungHuyenTemplate({
 
                     <ScrollReveal ready={isIntroReady} variant="slide-up" className="relative z-10">
                       <p className="mt-5 text-sm text-[#E2C799] leading-relaxed italic">
-                        &ldquo;Gặp gỡ là duyên, đồng hành là nợ, cùng nhau đi trọn cuộc đời là lời hẹn ước thiêng liêng nhất của hai ta.&rdquo;
+                        {copy.story(
+                          '“Gặp gỡ là duyên, đồng hành là nợ, cùng nhau đi trọn cuộc đời là lời hẹn ước thiêng liêng nhất của hai ta.”',
+                        )}
                       </p>
                     </ScrollReveal>
                   </div>
@@ -446,24 +459,26 @@ export function LongPhungHuyenTemplate({
                   </div>
 
                   {/* Đồng hồ đếm ngược ngày hạnh phúc */}
-                  <div className="mt-6 grid grid-cols-4 gap-2 pt-6 border-t border-[#FFC662]/20">
-                    <div className="rounded-xl bg-[#141414] border border-[#FFC662]/20 py-2">
-                      <span className="text-xl font-bold text-[#FFC662]">{countdown.days}</span>
-                      <p className="text-[10px] text-[#A0A0A0] uppercase">Ngày</p>
+                  {sections.countdown && (
+                    <div className="mt-6 grid grid-cols-4 gap-2 pt-6 border-t border-[#FFC662]/20">
+                      <div className="rounded-xl bg-[#141414] border border-[#FFC662]/20 py-2">
+                        <span className="text-xl font-bold text-[#FFC662]">{countdown.days}</span>
+                        <p className="text-[10px] text-[#A0A0A0] uppercase">Ngày</p>
+                      </div>
+                      <div className="rounded-xl bg-[#141414] border border-[#FFC662]/20 py-2">
+                        <span className="text-xl font-bold text-[#FFC662]">{countdown.hours}</span>
+                        <p className="text-[10px] text-[#A0A0A0] uppercase">Giờ</p>
+                      </div>
+                      <div className="rounded-xl bg-[#141414] border border-[#FFC662]/20 py-2">
+                        <span className="text-xl font-bold text-[#FFC662]">{countdown.minutes}</span>
+                        <p className="text-[10px] text-[#A0A0A0] uppercase">Phút</p>
+                      </div>
+                      <div className="rounded-xl bg-[#141414] border border-[#FFC662]/20 py-2">
+                        <span className="text-xl font-bold text-[#FFC662]">{countdown.seconds}</span>
+                        <p className="text-[10px] text-[#A0A0A0] uppercase">Giây</p>
+                      </div>
                     </div>
-                    <div className="rounded-xl bg-[#141414] border border-[#FFC662]/20 py-2">
-                      <span className="text-xl font-bold text-[#FFC662]">{countdown.hours}</span>
-                      <p className="text-[10px] text-[#A0A0A0] uppercase">Giờ</p>
-                    </div>
-                    <div className="rounded-xl bg-[#141414] border border-[#FFC662]/20 py-2">
-                      <span className="text-xl font-bold text-[#FFC662]">{countdown.minutes}</span>
-                      <p className="text-[10px] text-[#A0A0A0] uppercase">Phút</p>
-                    </div>
-                    <div className="rounded-xl bg-[#141414] border border-[#FFC662]/20 py-2">
-                      <span className="text-xl font-bold text-[#FFC662]">{countdown.seconds}</span>
-                      <p className="text-[10px] text-[#A0A0A0] uppercase">Giây</p>
-                    </div>
-                  </div>
+                  )}
 
                   {/* Nút thêm vào Google Calendar */}
                   <a
@@ -497,16 +512,18 @@ export function LongPhungHuyenTemplate({
                     {receptionEvent.address_text || receptionEvent.address}
                   </p>
 
-                  <div className="mt-6 flex justify-center">
-                    <a
-                      href={resolveMapsDirectionUrl(receptionEvent)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FFC662] to-[#B98A2C] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#140D02] shadow-[0_0_16px_rgba(255,198,98,0.4)] transition hover:scale-105"
-                    >
-                      <span>Mở bản đồ chỉ đường</span>
-                    </a>
-                  </div>
+                  {sections.map && (
+                    <div className="mt-6 flex justify-center">
+                      <a
+                        href={resolveMapsDirectionUrl(receptionEvent)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FFC662] to-[#B98A2C] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#140D02] shadow-[0_0_16px_rgba(255,198,98,0.4)] transition hover:scale-105"
+                      >
+                        <span>Mở bản đồ chỉ đường</span>
+                      </a>
+                    </div>
+                  )}
                 </ScrollReveal>
               </section>
 
@@ -522,12 +539,14 @@ export function LongPhungHuyenTemplate({
                         className="mt-1 text-2xl font-serif text-[#FFC662]"
                         style={{ fontFamily: 'var(--font-cormorant), serif' }}
                       >
-                        Lịch trình ngày cưới
+                        {copy.title('timeline', 'Lịch trình ngày cưới')}
                       </h2>
                     </ScrollReveal>
 
                     <div className="mt-6 flex flex-col gap-3">
-                      {(wedding.timeline && wedding.timeline.length > 0 ? wedding.timeline : defaultTimelineItems).map(
+                      {copy.timelineItems(
+                        defaultTimelineItems.map((s) => ({ time: s.time, title: s.title, description: s.desc })),
+                      ).map(
                         (item: any, idx: number) => (
                           <ScrollReveal
                             key={idx}
@@ -559,6 +578,39 @@ export function LongPhungHuyenTemplate({
                 </section>
               )}
 
+              {/* ==================== 6B. TRANG PHỤC GỢI Ý (KHI ĐƯỢC TÙY CHỈNH) ==================== */}
+              {sections.dresscode && (customDresscodeNote || dresscodeSwatches.length > 0) && (
+                <section className="px-5 py-8 max-w-lg mx-auto relative z-10">
+                  <div className="rounded-2xl border border-[#FFC662]/25 bg-[#0C0C0C]/90 p-6 sm:p-8 backdrop-blur-sm shadow-xl text-center">
+                    <span className="text-xs uppercase tracking-[0.25em] text-[#E2C799] font-medium">
+                      Dress Code
+                    </span>
+                    <h2
+                      className="mt-1 text-2xl font-serif text-[#FFC662]"
+                      style={{ fontFamily: 'var(--font-cormorant), serif' }}
+                    >
+                      {copy.title('dress_code', 'Trang phục dự tiệc')}
+                    </h2>
+                    {customDresscodeNote && (
+                      <p className="mt-2 text-xs text-[#CFCFCF] leading-relaxed">{customDresscodeNote}</p>
+                    )}
+                    {dresscodeSwatches.length > 0 && (
+                      <div className="mt-4 flex flex-wrap justify-center gap-4">
+                        {dresscodeSwatches.map((swatch, idx) => (
+                          <div key={`${swatch.hex}-${idx}`} className="flex flex-col items-center gap-1">
+                            <span
+                              className="h-9 w-9 rounded-full border border-[#FFC662]/60 shadow"
+                              style={{ backgroundColor: swatch.hex }}
+                            />
+                            <span className="text-[11px] text-[#E2C799]">{swatch.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+
               {/* ==================== 7. ALBUM ẢNH CƯỚI ==================== */}
               {sections.album && curatedPhotos.length > 0 && (
                 <section id="album-anh-cuoi" className="px-5 py-10 max-w-lg mx-auto text-center relative z-10">
@@ -570,7 +622,7 @@ export function LongPhungHuyenTemplate({
                       className="mt-1 text-2xl font-serif text-[#FFC662]"
                       style={{ fontFamily: 'var(--font-cormorant), serif' }}
                     >
-                      Khoảnh khắc hạnh phúc
+                      {copy.title('album', 'Khoảnh khắc hạnh phúc')}
                     </h2>
                   </ScrollReveal>
 
@@ -667,7 +719,7 @@ export function LongPhungHuyenTemplate({
                         className="mt-1 text-2xl font-serif text-[#FFC662]"
                         style={{ fontFamily: 'var(--font-cormorant), serif' }}
                       >
-                        Sổ lưu bút
+                        {copy.title('rsvp', 'Sổ lưu bút')}
                       </h2>
                     </ScrollReveal>
 
@@ -708,7 +760,7 @@ export function LongPhungHuyenTemplate({
                     {coupleTitle}
                   </h3>
                   <p className="mt-1 text-xs text-[#E2C799]/70">
-                    Cảm ơn quý khách đã chung vui cùng gia đình chúng tôi!
+                    {copy.thankYou('Cảm ơn quý khách đã chung vui cùng gia đình chúng tôi!')}
                   </p>
                 </ScrollReveal>
               </footer>

@@ -23,6 +23,7 @@ import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { buildCuratedAlbumObjects } from '@/utils/photo-sets';
 import { resolveCuratedAlbumRecords } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface LongPhungEmeraldTemplateProps {
   payload: RenderedWeddingPayload;
@@ -218,6 +219,7 @@ export function LongPhungEmeraldTemplate({
   preferredSide = null,
 }: LongPhungEmeraldTemplateProps) {
   const { wedding, theme, sections, sorted_album, wishes, wishes_pagination } = payload;
+  const copy = resolveWeddingCopy(wedding);
 
   return (
     <WeddingInvitationShell
@@ -240,15 +242,19 @@ export function LongPhungEmeraldTemplate({
           buildCuratedAlbumObjects('garden', { includeSoloPortraits: true }),
         );
 
+        const customDressColors = copy.dresscodeColors([]);
         const dresscodeSwatches =
-          wedding.custom_config.dresscode?.colors &&
-          wedding.custom_config.dresscode.colors.length > 0 &&
-          wedding.custom_config.dresscode.colors.every((c) => !c.hex.includes('8D9B87'))
-            ? wedding.custom_config.dresscode.colors
-            : DEFAULT_EMERALD_DRESSCODE;
+          customDressColors.length > 0
+            ? customDressColors.map((hex, idx) => ({ name: `Trang phục ${idx + 1}`, hex }))
+            : wedding.custom_config.dresscode?.colors &&
+                wedding.custom_config.dresscode.colors.length > 0 &&
+                wedding.custom_config.dresscode.colors.every((c) => !c.hex.includes('8D9B87'))
+              ? wedding.custom_config.dresscode.colors
+              : DEFAULT_EMERALD_DRESSCODE;
 
-        const timelineItems =
-          wedding.timeline.length > 0 ? wedding.timeline : DEFAULT_EMERALD_TIMELINE;
+        const timelineItems = copy.timelineItems(DEFAULT_EMERALD_TIMELINE);
+        const customQuoteText = copy.quote('');
+        const customStoryText = copy.overrides.love_story_text?.trim() || '';
 
         const tocSections: QuickTocSectionItem[] = [
           { id: 'mo-dau', label: 'Long Phụng Xanh' },
@@ -338,7 +344,7 @@ export function LongPhungEmeraldTemplate({
                   <EmeraldBotanicalWatermark />
                   <BurgundyCoverflowAlbum
                     photos={albumPhotos}
-                    title="ALBUM ẢNH"
+                    title={copy.title('album', 'ALBUM ẢNH')}
                     variant="emerald"
                   />
                 </div>
@@ -394,11 +400,16 @@ export function LongPhungEmeraldTemplate({
                     <p className="text-xs uppercase leading-relaxed tracking-[0.18em] text-[#D9BC86]">
                       TRÂN TRỌNG BÁO TIN
                       <br />
-                      LỄ THÀNH HÔN CỦA CON CHÚNG TÔI
+                      {ceremonyEvent.ceremony_name?.toUpperCase() || 'LỄ THÀNH HÔN'} CỦA CON CHÚNG TÔI
                     </p>
                     <p className="mt-2 text-xs text-[#E9CE9E]/85">
-                      Kính mời {resolvedGuestName} tới dự buổi lễ
+                      {copy.heroInvite('Kính mời')} {resolvedGuestName} tới dự buổi lễ
                     </p>
+                    {customQuoteText && (
+                      <p className="mx-auto mt-3 max-w-[300px] text-xs italic leading-relaxed text-[#D9BC86]/90">
+                        {customQuoteText}
+                      </p>
+                    )}
 
                     <p
                       className="mt-7 text-[36px] italic leading-tight text-[#E9CE9E] sm:text-[42px]"
@@ -564,25 +575,42 @@ export function LongPhungEmeraldTemplate({
                 )}
 
                 {/* DRESS CODE */}
-                <div className="mt-12 w-full">
-                  <h3
-                    className="text-lg font-semibold uppercase tracking-[0.18em] text-[#E9CE9E]"
-                    style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
-                  >
-                    DRESS CODE
-                  </h3>
-                  <p className="mt-1 text-xs text-[#D9BC86]/80">Trang phục dự tiệc</p>
-                  <div className="mt-5 flex justify-center gap-4">
-                    {dresscodeSwatches.map((swatch, idx) => (
-                      <span
-                        key={`${swatch.name}-${idx}`}
-                        className="h-9 w-9 rounded-full border border-[#E9CE9E]/35 shadow-md"
-                        style={{ backgroundColor: swatch.hex }}
-                        title={swatch.name}
-                      />
-                    ))}
+                {sections.dresscode && (
+                  <div className="mt-12 w-full">
+                    <h3
+                      className="text-lg font-semibold uppercase tracking-[0.18em] text-[#E9CE9E]"
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                    >
+                      {copy.title('dress_code', 'DRESS CODE')}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#D9BC86]/80">
+                      {copy.dresscodeNote('Trang phục dự tiệc')}
+                    </p>
+                    <div className="mt-5 flex justify-center gap-4">
+                      {dresscodeSwatches.map((swatch, idx) => (
+                        <span
+                          key={`${swatch.name}-${idx}`}
+                          className="h-9 w-9 rounded-full border border-[#E9CE9E]/35 shadow-md"
+                          style={{ backgroundColor: swatch.hex }}
+                          title={swatch.name}
+                        />
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
+
+                {/* CÂU CHUYỆN TÌNH YÊU (KHI TÙY CHỈNH) */}
+                {sections.love_story && customStoryText && (
+                  <div className="mt-12 w-full max-w-[340px] rounded-2xl border border-[#E9CE9E]/25 bg-[#1C331A]/75 p-5 text-center">
+                    <h3
+                      className="text-base font-semibold uppercase tracking-[0.14em] text-[#E9CE9E]"
+                      style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                    >
+                      {copy.title('our_story', 'CÂU CHUYỆN TÌNH YÊU')}
+                    </h3>
+                    <p className="mt-2.5 text-xs leading-relaxed text-[#D9BC86]/90">{customStoryText}</p>
+                  </div>
+                )}
 
                 {/* LỊCH TRÌNH NGÀY CƯỚI TINH GỌN */}
                 {sections.timeline && (
@@ -591,7 +619,7 @@ export function LongPhungEmeraldTemplate({
                       className="text-lg font-semibold uppercase tracking-[0.16em] text-[#E9CE9E]"
                       style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                     >
-                      LỊCH TRÌNH NGÀY CƯỚI
+                      {copy.title('timeline', 'LỊCH TRÌNH NGÀY CƯỚI')}
                     </h3>
 
                     <ol className="relative mx-auto mt-8 max-w-[300px] space-y-7">
@@ -628,7 +656,7 @@ export function LongPhungEmeraldTemplate({
                     canSubmit={sections.can_submit_rsvp}
                     theme={theme}
                     styleCategory="traditional"
-                    sectionTitle="SỔ LƯU BÚT"
+                    sectionTitle={copy.title('rsvp', 'SỔ LƯU BÚT')}
                     singleColumn
                   />
                 </section>
@@ -671,8 +699,13 @@ export function LongPhungEmeraldTemplate({
               )}
 
               <footer className="relative z-10 px-6 pb-20 pt-4 text-center">
+                {copy.overrides.section_titles?.thank_you?.trim() && (
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#E9CE9E]">
+                    {copy.title('thank_you', 'Cảm ơn')}
+                  </p>
+                )}
                 <p className="text-xs italic leading-relaxed text-[#D9BC86]/80">
-                  Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi!
+                  {copy.thankYou('Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi!')}
                 </p>
               </footer>
             </div>

@@ -30,6 +30,7 @@ import {
 } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { isCustomCouplePhotoUrl } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface NgayThanhDoiTemplateProps {
   payload: RenderedWeddingPayload;
@@ -228,6 +229,10 @@ function NgayThanhDoiContent({
   wishesPagination: RenderedWeddingPayload['wishes_pagination'];
 }) {
   const { countdown } = useCountdownTimer(primaryEvent.solar_date, primaryEvent.time_range);
+  const copy = resolveWeddingCopy(wedding);
+  const customTimelineItems = copy.timelineItems([]);
+  const dresscodeSwatches = copy.dresscodeSwatches([]);
+  const customDresscodeNote = copy.dresscodeNote('');
   const rsvpForm = useRsvpForm({
     weddingId: wedding.id,
     initialWishes,
@@ -599,21 +604,25 @@ function NgayThanhDoiContent({
             />
           </button>
 
-          <ZenEntranceReveal
-            variant="fadeInRight"
-            durationSec={1.5}
-            delaySec={0}
-            immediate
-            className="w-[33%]"
-          >
-            <button
-              type="button"
-              onClick={() => openGiftModalForSide(resolvedSide)}
-              className="w-full rounded-[8px] bg-white py-[5px] text-center text-[14px] font-normal text-black shadow-sm transition hover:bg-neutral-100 active:scale-95 sm:text-[15.5px]"
+          {sections.bank_qr ? (
+            <ZenEntranceReveal
+              variant="fadeInRight"
+              durationSec={1.5}
+              delaySec={0}
+              immediate
+              className="w-[33%]"
             >
-              Gửi mừng cưới
-            </button>
-          </ZenEntranceReveal>
+              <button
+                type="button"
+                onClick={() => openGiftModalForSide(resolvedSide)}
+                className="w-full rounded-[8px] bg-white py-[5px] text-center text-[14px] font-normal text-black shadow-sm transition hover:bg-neutral-100 active:scale-95 sm:text-[15.5px]"
+              >
+                Gửi mừng cưới
+              </button>
+            </ZenEntranceReveal>
+          ) : (
+            <div className="w-[33%]" />
+          )}
         </div>
       </section>
 
@@ -628,6 +637,20 @@ function NgayThanhDoiContent({
             className="h-auto w-[86px] object-contain"
           />
         </div>
+        {(copy.hasCustomQuote || copy.heroInvite('') !== '') && (
+          <div className="mb-8 text-center">
+            {copy.heroInvite('') !== '' && (
+              <p className="text-xs uppercase tracking-[0.2em] text-[#787878]">
+                {copy.heroInvite('')}
+              </p>
+            )}
+            {copy.hasCustomQuote && (
+              <p className="mt-2 text-sm italic leading-relaxed text-[#4A4A4A]">
+                &ldquo;{copy.quote('')}&rdquo;
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="space-y-6">
           <ZenEntranceReveal variant="zoomIn" durationSec={1.5} delaySec={0} immediate>
@@ -829,7 +852,7 @@ function NgayThanhDoiContent({
               className="mt-2 text-[27px] font-normal leading-[1.65] tracking-[0.03em] text-[#787878] sm:text-[31px]"
               style={{ fontFamily: '"Lumios Marker", var(--font-dancing-script), cursive' }}
             >
-              Album Ảnh Cưới
+              {copy.title('album', 'Album Ảnh Cưới')}
             </h2>
           </ZenEntranceReveal>
 
@@ -926,7 +949,7 @@ function NgayThanhDoiContent({
             className="mt-1 text-[27px] font-normal leading-[1.65] tracking-[0.03em] text-[#787878] sm:text-[31px]"
             style={{ fontFamily: '"Lumios Marker", var(--font-dancing-script), cursive' }}
           >
-            Lịch Cưới
+            {copy.title('save_the_date', 'Lịch Cưới')}
           </h2>
         </ZenEntranceReveal>
 
@@ -945,23 +968,25 @@ function NgayThanhDoiContent({
         </ZenEntranceReveal>
 
         {/* Đếm ngược 4 cột nền trong suốt */}
-        <ZenEntranceReveal variant="fadeInUp" durationSec={1.5} delaySec={0.2}>
-          <div className="mx-auto mt-6 grid max-w-[300px] grid-cols-4 gap-2 text-black">
-            {[
-              { value: countdown.days, label: 'ngày' },
-              { value: countdown.hours, label: 'giờ' },
-              { value: countdown.minutes, label: 'phút' },
-              { value: countdown.seconds, label: 'giây' },
-            ].map((item) => (
-              <div key={item.label} className="text-center">
-                <p className="text-[18px] font-normal tabular-nums sm:text-[20px]">
-                  {item.value}
-                </p>
-                <p className="mt-0.5 text-[14.5px] font-normal sm:text-[15.5px]">{item.label}</p>
-              </div>
-            ))}
-          </div>
-        </ZenEntranceReveal>
+        {sections.countdown && (
+          <ZenEntranceReveal variant="fadeInUp" durationSec={1.5} delaySec={0.2}>
+            <div className="mx-auto mt-6 grid max-w-[300px] grid-cols-4 gap-2 text-black">
+              {[
+                { value: countdown.days, label: 'ngày' },
+                { value: countdown.hours, label: 'giờ' },
+                { value: countdown.minutes, label: 'phút' },
+                { value: countdown.seconds, label: 'giây' },
+              ].map((item) => (
+                <div key={item.label} className="text-center">
+                  <p className="text-[18px] font-normal tabular-nums sm:text-[20px]">
+                    {item.value}
+                  </p>
+                  <p className="mt-0.5 text-[14.5px] font-normal sm:text-[15.5px]">{item.label}</p>
+                </div>
+              ))}
+            </div>
+          </ZenEntranceReveal>
+        )}
       </section>
 
       {/* 6. SỰ KIỆN CƯỚI */}
@@ -1037,32 +1062,87 @@ function NgayThanhDoiContent({
                 </div>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 gap-4">
-                <ZenEntranceReveal variant="fadeInLeft" durationSec={1.5} delaySec={0.2}>
-                  <a
-                    href={resolveEventMapUrl(item.event)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block w-full rounded-[8px] bg-white py-[5px] text-center text-[14px] font-normal text-black shadow-sm transition hover:bg-neutral-100 active:scale-95 sm:text-[15px]"
-                  >
-                    Xem bản đồ
-                  </a>
-                </ZenEntranceReveal>
+              {(sections.map || sections.bank_qr) && (
+                <div className="mt-5 grid grid-cols-2 gap-4">
+                  {sections.map && (
+                    <ZenEntranceReveal variant="fadeInLeft" durationSec={1.5} delaySec={0.2}>
+                      <a
+                        href={resolveEventMapUrl(item.event)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block w-full rounded-[8px] bg-white py-[5px] text-center text-[14px] font-normal text-black shadow-sm transition hover:bg-neutral-100 active:scale-95 sm:text-[15px]"
+                      >
+                        Xem bản đồ
+                      </a>
+                    </ZenEntranceReveal>
+                  )}
 
-                <ZenEntranceReveal variant="fadeInRight" durationSec={1.5} delaySec={0.2}>
-                  <button
-                    type="button"
-                    onClick={() => openGiftModalForSide(item.key)}
-                    className="w-full rounded-[8px] bg-white py-[5px] text-center text-[14px] font-normal text-black shadow-sm transition hover:bg-neutral-100 active:scale-95 sm:text-[15px]"
-                  >
-                    Gửi mừng cưới
-                  </button>
-                </ZenEntranceReveal>
-              </div>
+                  {sections.bank_qr && (
+                    <ZenEntranceReveal variant="fadeInRight" durationSec={1.5} delaySec={0.2}>
+                      <button
+                        type="button"
+                        onClick={() => openGiftModalForSide(item.key)}
+                        className="w-full rounded-[8px] bg-white py-[5px] text-center text-[14px] font-normal text-black shadow-sm transition hover:bg-neutral-100 active:scale-95 sm:text-[15px]"
+                      >
+                        Gửi mừng cưới
+                      </button>
+                    </ZenEntranceReveal>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>
       </section>
+
+      {sections.timeline && customTimelineItems.length > 0 && (
+        <section className="bg-white px-6 py-10 text-center text-black">
+          <h2
+            className="text-[27px] font-normal leading-[1.65] tracking-[0.03em] text-[#787878] sm:text-[31px]"
+            style={{ fontFamily: '"Lumios Marker", var(--font-dancing-script), cursive' }}
+          >
+            {copy.title('timeline', 'Lịch Trình Ngày Cưới')}
+          </h2>
+          <div className="mt-5 space-y-3 text-left">
+            {customTimelineItems.map((item, idx) => (
+              <div key={`${item.time}-${idx}`} className="flex items-start gap-3 rounded-xl bg-[#F8F6F6] p-3.5">
+                <span className="shrink-0 font-semibold text-xs text-[#787878] min-w-[54px]">{item.time}</span>
+                <div className="text-xs leading-relaxed">
+                  <p className="font-semibold text-black">{item.title}</p>
+                  {item.description && <p className="mt-0.5 text-[#555]">{item.description}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {sections.dresscode && (customDresscodeNote || dresscodeSwatches.length > 0) && (
+        <section className="bg-[#F8F6F6] px-6 py-10 text-center text-black">
+          <h2
+            className="text-[27px] font-normal leading-[1.65] tracking-[0.03em] text-[#787878] sm:text-[31px]"
+            style={{ fontFamily: '"Lumios Marker", var(--font-dancing-script), cursive' }}
+          >
+            {copy.title('dress_code', 'Trang Phục Dự Tiệc')}
+          </h2>
+          {customDresscodeNote && (
+            <p className="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-[#555]">{customDresscodeNote}</p>
+          )}
+          {dresscodeSwatches.length > 0 && (
+            <div className="mt-5 flex flex-wrap justify-center gap-4">
+              {dresscodeSwatches.map((swatch, idx) => (
+                <div key={`${swatch.hex}-${idx}`} className="flex flex-col items-center gap-1">
+                  <span
+                    className="h-9 w-9 rounded-full border-2 border-white shadow ring-1 ring-black/15"
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                  <span className="text-[11px] font-medium text-black">{swatch.name}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Khối Video kỷ niệm gói Premium (chỉ hiển thị khi cặp đôi có video) */}
       <WeddingVideoShowcase theme={theme} />
@@ -1126,56 +1206,57 @@ function NgayThanhDoiContent({
       )}
 
       {/* 8. LỜI NGỎ */}
-      <section id="letter" className="bg-white px-[6.5%] pb-14 pt-8 text-center text-black">
-        <div className="mx-auto flex justify-center">
-          <Image
-            src={CURATED_IMAGES.botanicalSprig}
-            alt="Họa tiết cành lá"
-            width={94}
-            height={51}
-            className="h-auto w-[86px] object-contain"
-          />
-        </div>
-
-        <ZenEntranceReveal variant="fadeInUp" durationSec={1.5} delaySec={0.2}>
-          <h2
-            className="mt-1 text-[27px] font-normal leading-[1.65] tracking-[0.03em] text-[#787878] sm:text-[31px]"
-            style={{ fontFamily: '"Lumios Marker", var(--font-dancing-script), cursive' }}
-          >
-            Lời Ngỏ
-          </h2>
-        </ZenEntranceReveal>
-
-        <ZenEntranceReveal variant="fadeInUp" durationSec={1.5} delaySec={0.2}>
-          <div className="mx-auto mt-3 text-[13px] font-normal leading-[1.65] text-black sm:text-[14.5px]">
-            <p>
-              Cảm ơn bạn đã luôn dành tình cảm yêu thương cho vợ chồng mình. Chúng mình hiểu rằng
-              mỗi người đều có những bộn bề riêng, bận rộn với công việc, cuộc sống và cả những lo
-              toan cho gia đình. Nhưng sẽ thật tuyệt vời biết bao nếu trong ngày Hạnh Phúc của chúng
-              mình có sự hiện diện của bạn và người thương. Vợ chồng mình rất mong được đón bạn đến
-              chung vui, cùng chứng kiến khoảnh khắc ý nghĩa và sẻ chia niềm hạnh phúc trong ngày đặc
-              biệt này. Sự có mặt của bạn chính là một món quà vô cùng quý giá đối với chúng mình.
-            </p>
-            <p className="mt-1">Một lần nữa, xin chân thành cảm ơn tất cả mọi người.</p>
-          </div>
-        </ZenEntranceReveal>
-
-        <ZenEntranceReveal variant="zoomIn" durationSec={1.5} delaySec={0.2} className="mt-6">
-          <button
-            type="button"
-            onClick={() => setSelectedPhotoUrl(letterBottomPhotoUrl)}
-            className="relative block aspect-[828/547] w-full overflow-hidden rounded-[15px] shadow-sm transition hover:opacity-95"
-          >
+      {sections.love_story && (
+        <section id="letter" className="bg-white px-[6.5%] pb-14 pt-8 text-center text-black">
+          <div className="mx-auto flex justify-center">
             <Image
-              src={letterBottomPhotoUrl}
-              alt="Lời cảm ơn từ cô dâu chú rể"
-              fill
-              sizes="(max-width: 500px) 88vw, 440px"
-              className="object-cover object-top"
+              src={CURATED_IMAGES.botanicalSprig}
+              alt="Họa tiết cành lá"
+              width={94}
+              height={51}
+              className="h-auto w-[86px] object-contain"
             />
-          </button>
-        </ZenEntranceReveal>
-      </section>
+          </div>
+
+          <ZenEntranceReveal variant="fadeInUp" durationSec={1.5} delaySec={0.2}>
+            <h2
+              className="mt-1 text-[27px] font-normal leading-[1.65] tracking-[0.03em] text-[#787878] sm:text-[31px]"
+              style={{ fontFamily: '"Lumios Marker", var(--font-dancing-script), cursive' }}
+            >
+              {copy.title('our_story', 'Lời Ngỏ')}
+            </h2>
+          </ZenEntranceReveal>
+
+          <ZenEntranceReveal variant="fadeInUp" durationSec={1.5} delaySec={0.2}>
+            <div className="mx-auto mt-3 text-[13px] font-normal leading-[1.65] text-black sm:text-[14.5px]">
+              <p>
+                {copy.story(
+                  'Cảm ơn bạn đã luôn dành tình cảm yêu thương cho vợ chồng mình. Chúng mình hiểu rằng mỗi người đều có những bộn bề riêng, bận rộn với công việc, cuộc sống và cả những lo toan cho gia đình. Nhưng sẽ thật tuyệt vời biết bao nếu trong ngày Hạnh Phúc của chúng mình có sự hiện diện của bạn và người thương. Vợ chồng mình rất mong được đón bạn đến chung vui, cùng chứng kiến khoảnh khắc ý nghĩa và sẻ chia niềm hạnh phúc trong ngày đặc biệt này. Sự có mặt của bạn chính là một món quà vô cùng quý giá đối với chúng mình.',
+                )}
+              </p>
+              {!copy.hasCustomStory && (
+                <p className="mt-1">Một lần nữa, xin chân thành cảm ơn tất cả mọi người.</p>
+              )}
+            </div>
+          </ZenEntranceReveal>
+
+          <ZenEntranceReveal variant="zoomIn" durationSec={1.5} delaySec={0.2} className="mt-6">
+            <button
+              type="button"
+              onClick={() => setSelectedPhotoUrl(letterBottomPhotoUrl)}
+              className="relative block aspect-[828/547] w-full overflow-hidden rounded-[15px] shadow-sm transition hover:opacity-95"
+            >
+              <Image
+                src={letterBottomPhotoUrl}
+                alt="Lời cảm ơn từ cô dâu chú rể"
+                fill
+                sizes="(max-width: 500px) 88vw, 440px"
+                className="object-cover object-top"
+              />
+            </button>
+          </ZenEntranceReveal>
+        </section>
+      )}
 
       {/* 9. KẾT TRANG THANK YOU */}
       <section
@@ -1197,8 +1278,13 @@ function NgayThanhDoiContent({
               className="text-[58px] font-normal leading-[1.3] tracking-[0.02em] text-white sm:text-[66px]"
               style={{ fontFamily: 'var(--font-dancing-script), cursive' }}
             >
-              Thank You!
+              {copy.title('thank_you', 'Thank You!')}
             </p>
+            {copy.thankYou('') && (
+              <p className="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-white/90">
+                {copy.thankYou('')}
+              </p>
+            )}
           </ZenEntranceReveal>
 
           <ZenEntranceReveal variant="zoomIn" durationSec={1.5} delaySec={0.2} className="mt-2">
@@ -1219,7 +1305,7 @@ function NgayThanhDoiContent({
           <div className="absolute bottom-[62px] left-4">
             <ZenFloatingWishesStream
               wishes={floatingWishList}
-              visible={isToolbarOpen && !isHeroOverlapOnDesktop}
+              visible={sections.rsvp && isToolbarOpen && !isHeroOverlapOnDesktop}
             />
           </div>
 
@@ -1232,6 +1318,8 @@ function NgayThanhDoiContent({
             likeCount={likeCount}
             onLikeClick={triggerHeartBurst}
             burstHearts={burstHearts}
+            showRsvp={sections.rsvp}
+            showGift={sections.bank_qr}
           />
         </div>
       </div>

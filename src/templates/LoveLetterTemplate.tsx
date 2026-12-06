@@ -26,6 +26,7 @@ import { extractStartTime, parseVietnamDateParts } from '@/utils/date-calendar';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
 import { PHOTO_SETS } from '@/utils/photo-sets';
 import { resolveCuratedAlbumPhotos } from '@/utils/storage-url';
+import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
 interface LoveLetterTemplateProps {
   payload: RenderedWeddingPayload;
@@ -218,8 +219,12 @@ export function LoveLetterTemplate({
     >
       {({ primaryEvent, resolvedGuestName, resolvedSide, isOpened, isIntroReady }) => {
         const dotDate = formatDotDate(primaryEvent.solar_date);
-        const timelineItems =
-          wedding.timeline.length > 0 ? wedding.timeline.slice(0, 4) : DEFAULT_TIMELINE;
+        const copy = resolveWeddingCopy(wedding);
+        const dresscodeSwatches = copy.dresscodeSwatches([]);
+        const customDresscodeNote = copy.dresscodeNote('');
+        const albumHeading = copy.title('album', '');
+        const timelineHeading = copy.title('timeline', '');
+        const timelineItems = copy.timelineItems(DEFAULT_TIMELINE);
         const groomInitial = (wedding.groom_info.short_name.trim()[0] || 'A').toUpperCase();
         const brideInitial = (wedding.bride_info.short_name.trim()[0] || 'D').toUpperCase();
         const bubbleWishes =
@@ -233,10 +238,10 @@ export function LoveLetterTemplate({
         const tocSections: QuickTocSectionItem[] = [
           { id: 'mo-dau', label: 'Save the Date' },
           { id: 'loi-moi', label: 'Lời mời & Cặp đôi' },
-          { id: 'album-anh', label: 'Khoảnh khắc' },
+          ...(sections.album ? [{ id: 'album-anh', label: 'Khoảnh khắc' }] : []),
           { id: 'thoi-gian', label: 'Thời gian & Lịch tim' },
-          { id: 'lich-trinh', label: 'Lịch trình ngày cưới' },
-          { id: 'dia-diem', label: 'Địa điểm tổ chức' },
+          ...(sections.timeline ? [{ id: 'lich-trinh', label: 'Lịch trình ngày cưới' }] : []),
+          ...(sections.map ? [{ id: 'dia-diem', label: 'Địa điểm tổ chức' }] : []),
           ...(sections.rsvp ? [{ id: 'so-luu-but', label: 'Xác nhận & Lưu bút' }] : []),
         ];
 
@@ -303,7 +308,7 @@ export function LoveLetterTemplate({
                       className="text-[46px] italic leading-tight text-[#424242] sm:text-[54px]"
                       style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
                     >
-                      Save the Date
+                      {copy.title('save_the_date', 'Save the Date')}
                     </h1>
                     <p className="mt-1 text-sm font-medium tracking-wide text-[#424242]">
                       {wedding.groom_info.short_name} &amp; {wedding.bride_info.short_name}
@@ -344,7 +349,7 @@ export function LoveLetterTemplate({
                     >
                       Happy Wedding
                     </p>
-                    <p className="mt-2 text-xs text-[#666666]">Mời bạn đến chung vui~</p>
+                    <p className="mt-2 text-xs text-[#666666]">{copy.heroInvite('Mời bạn đến chung vui~')}</p>
                   </div>
 
                   <div className="mt-5">
@@ -402,7 +407,7 @@ export function LoveLetterTemplate({
                     </div>
 
                     <p className="mt-6 text-xs tracking-wide text-[#666666]">
-                      With you, every moment is sweet.
+                      {copy.quote('With you, every moment is sweet.')}
                     </p>
                   </ScrollReveal>
 
@@ -435,12 +440,28 @@ export function LoveLetterTemplate({
                     </div>
                     <p className="mt-3 text-xs tracking-widest text-[#666666]">Happy Wedding</p>
 
-                    <div className="mx-auto mt-6 max-w-xs space-y-1.5 text-xs leading-relaxed text-[#555555]">
-                      <p>Thời gian trôi nhẹ, tình yêu lớn dần</p>
-                      <p>Không cần những câu chuyện ồn ào</p>
-                      <p>Chỉ mong một mái ấm, hai người, bốn mùa ba bữa cơm</p>
-                      <p>Trong những ngày bình dị, mãi mãi yêu nhau</p>
-                    </div>
+                    {sections.love_story && (
+                      <div className="mx-auto mt-6 max-w-xs space-y-1.5 text-xs leading-relaxed text-[#555555]">
+                        {copy.title('our_story', '') && (
+                          <p
+                            className="mb-2 text-base italic font-semibold text-[#980404]"
+                            style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                          >
+                            {copy.title('our_story', '')}
+                          </p>
+                        )}
+                        {copy.hasCustomStory ? (
+                          <p>{copy.story('')}</p>
+                        ) : (
+                          <>
+                            <p>Thời gian trôi nhẹ, tình yêu lớn dần</p>
+                            <p>Không cần những câu chuyện ồn ào</p>
+                            <p>Chỉ mong một mái ấm, hai người, bốn mùa ba bữa cơm</p>
+                            <p>Trong những ngày bình dị, mãi mãi yêu nhau</p>
+                          </>
+                        )}
+                      </div>
+                    )}
                   </ScrollReveal>
 
                   {/* Khối thơ tình trên nền giấy nháp kem kèm chai sâm panh */}
@@ -468,30 +489,40 @@ export function LoveLetterTemplate({
                 </section>
 
                 {/* 4. DẢI NỀN XANH OLIVE DỊU (#EDEAD8) XẾP 3 BỨC ẢNH CƯỚI */}
-                <section id="album-anh" className="relative scroll-mt-6 bg-[#EDEAD8] px-6 py-12 text-center">
-                  <div className="mx-auto flex max-w-[340px] flex-col gap-5">
-                    {[0, 1, 2].map((idx) => (
-                      <ScrollReveal key={idx} delayMs={idx * 90} variant="scale-pop">
-                        <div className="overflow-hidden rounded-sm border-[6px] border-white bg-white shadow-md">
-                          <img
-                            src={photoUrlAt(idx + 2)}
-                            alt={`Ảnh cưới ${idx + 1}`}
-                            loading="lazy"
-                            className="aspect-[16/10] w-full object-cover"
-                          />
-                        </div>
-                      </ScrollReveal>
-                    ))}
-                  </div>
+                {sections.album && (
+                  <section id="album-anh" className="relative scroll-mt-6 bg-[#EDEAD8] px-6 py-12 text-center">
+                    {albumHeading && (
+                      <h2
+                        className="mb-6 text-[30px] italic text-[#980404]"
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                      >
+                        {albumHeading}
+                      </h2>
+                    )}
+                    <div className="mx-auto flex max-w-[340px] flex-col gap-5">
+                      {[0, 1, 2].map((idx) => (
+                        <ScrollReveal key={idx} delayMs={idx * 90} variant="scale-pop">
+                          <div className="overflow-hidden rounded-sm border-[6px] border-white bg-white shadow-md">
+                            <img
+                              src={photoUrlAt(idx + 2)}
+                              alt={`Ảnh cưới ${idx + 1}`}
+                              loading="lazy"
+                              className="aspect-[16/10] w-full object-cover"
+                            />
+                          </div>
+                        </ScrollReveal>
+                      ))}
+                    </div>
 
-                  <div className="mx-auto mt-5 flex max-w-[340px] justify-end pr-2">
-                    <CrimsonRibbonLoopSvg className="h-16 w-20" />
-                  </div>
+                    <div className="mx-auto mt-5 flex max-w-[340px] justify-end pr-2">
+                      <CrimsonRibbonLoopSvg className="h-16 w-20" />
+                    </div>
 
-                  <p className="mt-4 text-xs leading-relaxed text-[#555555]">
-                    Sáng ngắm sương, chiều ngắm nắng, bên cạnh luôn là em
-                  </p>
-                </section>
+                    <p className="mt-4 text-xs leading-relaxed text-[#555555]">
+                      Sáng ngắm sương, chiều ngắm nắng, bên cạnh luôn là em
+                    </p>
+                  </section>
+                )}
 
                 {/* 5. LỊCH THÁNG VỚI DẤU VÂN TAY TRÁI TIM ĐỎ */}
                 <LoveLetterCalendarSection event={primaryEvent} />
@@ -499,6 +530,14 @@ export function LoveLetterTemplate({
                 {/* 6. LỊCH TRÌNH ĐƯỜNG NÉT ĐỨT CONG ĐỎ KÈM ẢNH ĐỨNG */}
                 {sections.timeline && (
                   <section id="lich-trinh" className="scroll-mt-6 px-5 py-10">
+                    {timelineHeading && (
+                      <h2
+                        className="mb-6 text-center text-[30px] italic text-[#980404]"
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                      >
+                        {timelineHeading}
+                      </h2>
+                    )}
                     <div className="mx-auto grid max-w-[400px] grid-cols-[1.05fr_0.95fr] items-center gap-4">
                       {/* Cột trái: Đường cong nét đứt đỏ với tim đỏ & mốc giờ */}
                       <div className="relative py-2 pl-2">
@@ -581,6 +620,38 @@ export function LoveLetterTemplate({
                   </section>
                 )}
 
+                {/* 7B. TRANG PHỤC DỰ TIỆC (KHI ĐƯỢC TÙY CHỈNH) */}
+                {sections.dresscode && (customDresscodeNote || dresscodeSwatches.length > 0) && (
+                  <section className="px-6 py-8 text-center">
+                    <div className="mx-auto max-w-[340px] rounded-2xl border border-[#980404]/20 bg-[#FFFBF7] p-5 shadow-xs">
+                      <h2
+                        className="text-[28px] italic text-[#980404]"
+                        style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
+                      >
+                        {copy.title('dress_code', 'Dress Code')}
+                      </h2>
+                      {customDresscodeNote && (
+                        <p className="mt-2 text-xs leading-relaxed text-[#555555]">
+                          {customDresscodeNote}
+                        </p>
+                      )}
+                      {dresscodeSwatches.length > 0 && (
+                        <div className="mt-4 flex flex-wrap justify-center gap-4">
+                          {dresscodeSwatches.map((swatch, idx) => (
+                            <div key={`${swatch.hex}-${idx}`} className="flex flex-col items-center gap-1">
+                              <span
+                                className="h-8 w-8 rounded-full border-2 border-white shadow ring-1 ring-[#980404]/20"
+                                style={{ backgroundColor: swatch.hex }}
+                              />
+                              <span className="text-[11px] font-medium text-[#424242]">{swatch.name}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )}
+
                 {/* Khối ảnh kết trước RSVP */}
                 <section className="px-6 py-6 text-center">
                   <HandDrawnRibbonDivider />
@@ -611,7 +682,7 @@ export function LoveLetterTemplate({
                       canSubmit={sections.can_submit_rsvp}
                       theme={theme}
                       styleCategory="modern"
-                      sectionTitle="Xác Nhận Tham Dự & Sổ Lưu Bút"
+                      sectionTitle={copy.title('rsvp', 'Xác Nhận Tham Dự & Sổ Lưu Bút')}
                       singleColumn
                     />
                   </section>
@@ -623,8 +694,13 @@ export function LoveLetterTemplate({
                     className="text-[36px] italic leading-tight text-[#980404]"
                     style={{ fontFamily: 'var(--font-cormorant), "Times New Roman", Times, serif' }}
                   >
-                    Thank you
+                    {copy.title('thank_you', 'Thank you')}
                   </p>
+                  {copy.thankYou('') && (
+                    <p className="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-[#555555]">
+                      {copy.thankYou('')}
+                    </p>
+                  )}
                   <p className="mt-1 text-xs tracking-widest text-[#666666]">{dotDate}</p>
                 </footer>
 

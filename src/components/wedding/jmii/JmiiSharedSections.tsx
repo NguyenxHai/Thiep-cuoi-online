@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 're
 import { createPortal } from 'react-dom';
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
+import { useWeddingCustomization } from '@/components/wedding/WeddingCustomizationContext';
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
 import { useCountdownTimer } from '@/hooks/useCountdownTimer';
 import { useRsvpForm } from '@/hooks/useRsvpForm';
@@ -36,6 +37,11 @@ export function JmiiMapPinButton({
   accentColor: string;
   label?: string;
 }) {
+  const { sections } = useWeddingCustomization();
+  if (!sections.map) {
+    return null;
+  }
+
   return (
     <a
       href={resolveJmiiMapUrl(event)}
@@ -427,9 +433,14 @@ export function JmiiDressCodeSwatches({
   borderColor?: string;
   ready?: boolean;
 }) {
+  const { copy } = useWeddingCustomization();
+  const customColors = copy.overrides ? copy.dresscodeColors([]) : [];
+  const effectiveColors: JmiiDressCodeColorInput[] =
+    customColors.length > 0 ? customColors : colors;
+
   return (
     <div className="flex flex-wrap items-center justify-center gap-3.5">
-      {colors.map((item, idx) => {
+      {effectiveColors.map((item, idx) => {
         const hex = typeof item === 'string' ? item : item.hex;
         const label = typeof item === 'string' ? item : item.name || item.hex;
         return (
@@ -1092,6 +1103,7 @@ export function JmiiRsvpAndWishesSection({
   preferredSide: PreferredGuestSide;
   config: JmiiRsvpConfig;
 }) {
+  const { copy, sections } = useWeddingCustomization();
   const {
     wishes,
     pagination,
@@ -1126,6 +1138,18 @@ export function JmiiRsvpAndWishesSection({
   const inputBg = config.inputBgColor ?? 'transparent';
   const inputText = config.inputTextColor ?? config.rsvpTextColor;
 
+  if (!sections.rsvp) {
+    return null;
+  }
+
+  const resolvedSubtitle = copy.rsvpSubtitle(
+    config.rsvpSubtitle ??
+      'Hãy xác nhận sự có mặt của bạn để chúng mình chuẩn bị đón tiếp một cách chu đáo nhất. Trân trọng!',
+  );
+  const resolvedWishesTitle = copy.overrides.vietnamese_titles_enabled
+    ? 'Lời chúc từ người thương'
+    : (config.wishesTitle ?? 'YOUR WISHES');
+
   return (
     <section id="so-luu-but" className="relative">
       <WeddingVideoShowcase theme={theme} revealOnScroll revealReady={config.ready ?? true} />
@@ -1141,13 +1165,18 @@ export function JmiiRsvpAndWishesSection({
         }}
       >
         <ScrollReveal variant="slide-up" ready={config.ready ?? true} className="mx-auto max-w-[360px]">
-          {config.rsvpTitle && <div className="mb-3 text-center">{config.rsvpTitle}</div>}
+          {config.rsvpTitle ? (
+            <div className="mb-3 text-center">{config.rsvpTitle}</div>
+          ) : (copy.overrides.section_titles?.rsvp?.trim() || copy.overrides.vietnamese_titles_enabled) ? (
+            <h3 className="mb-3 text-center text-2xl font-semibold tracking-wide">
+              {copy.title('rsvp', 'Xác nhận tham dự')}
+            </h3>
+          ) : null}
           <p
             className="mb-6 text-center text-[13px] leading-relaxed"
             style={{ fontFamily: JMII_FONTS.lora }}
           >
-            {config.rsvpSubtitle ??
-              'Hãy xác nhận sự có mặt của bạn để chúng mình chuẩn bị đón tiếp một cách chu đáo nhất. Trân trọng!'}
+            {resolvedSubtitle}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-3" style={{ fontFamily: JMII_FONTS.lora }}>
@@ -1261,7 +1290,7 @@ export function JmiiRsvpAndWishesSection({
             </button>
           </form>
 
-          {config.showGiftButton !== false && (
+          {config.showGiftButton !== false && sections.bank_qr && (
             <div className="mt-3">
               <GiftBoxModal
                 bankInfo={bankInfo}
@@ -1304,7 +1333,7 @@ export function JmiiRsvpAndWishesSection({
             className="text-2xl uppercase tracking-[0.18em]"
             style={{ fontFamily: 'Georgia, serif' }}
           >
-            {config.wishesTitle ?? 'YOUR WISHES'}
+            {resolvedWishesTitle}
           </h3>
           <div className="mx-auto my-2.5 h-px w-10 opacity-35" style={{ backgroundColor: config.wishesTextColor }} />
           <p className="text-xs italic opacity-80" style={{ fontFamily: JMII_FONTS.lora }}>
