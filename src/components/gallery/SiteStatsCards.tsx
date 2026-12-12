@@ -21,7 +21,7 @@ function easeOutCubic(progress: number): number {
 /**
  * Khối 3 thẻ thống kê nổi bật ngay dưới phần mở đầu trang chủ:
  * - Lượt truy cập website (tăng dần khi có lượt ghé thăm thật)
- * - Khách đã đặt hàng (mốc 63 cộng thêm các đơn đặt thật)
+ * - Khách đã đặt hàng (mốc 65 cộng thêm các đơn đặt thật)
  * - Số lượng mẫu thiệp có sẵn trong kho (30+)
  */
 export function SiteStatsCards({ initialStats }: SiteStatsCardsProps) {
