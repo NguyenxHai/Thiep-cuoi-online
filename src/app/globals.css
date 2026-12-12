@@ -708,6 +708,75 @@ img[data-qr-image='true'] {
   }
 }
 
+/* Chuyển động riêng cho mẫu Long Phụng Sum Vầy - Xanh Ngọc */
+@keyframes lp-emerald-dragon-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-3px, -7px, 0) rotate(-1.2deg);
+  }
+}
+
+@keyframes lp-emerald-phoenix-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(3px, -8px, 0) rotate(1.2deg);
+  }
+}
+
+@keyframes lp-emerald-halo-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes lp-emerald-dust-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.7);
+  }
+  20% {
+    opacity: var(--ed-alpha, 0.55);
+  }
+  80% {
+    opacity: var(--ed-alpha, 0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ed-sway, 14px), -90px, 0) scale(1.08);
+  }
+}
+
+@keyframes lp-emerald-sheen {
+  0%,
+  60% {
+    transform: translate3d(-160%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  65% {
+    opacity: 0.75;
+  }
+  85% {
+    transform: translate3d(280%, 0, 0) skewX(-20deg);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(280%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
 /* Chuyển động hoa nhỏ rơi nhẹ cho mẫu Baroque Đỏ Đậm */
 @keyframes bq-blossom-fall {
   0% {
@@ -1232,5 +1301,12 @@ img[data-qr-image='true'] {
   .group:hover .home-card-glint {
     transform: translate3d(340%, 0, 0) skewX(-20deg);
     transition: transform 700ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-emerald-anim {
+    animation: none !important;
+    transition: none !important;
   }
 }

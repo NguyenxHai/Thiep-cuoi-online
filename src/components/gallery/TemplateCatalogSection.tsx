@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RevealOnScroll } from '@/components/shared/RevealOnScroll';
 import { Notice } from '@/components/ui';
 import type { TemplateSummary } from '@/types/template.types';
@@ -11,18 +11,6 @@ interface TemplateCatalogSectionProps {
   templates: TemplateSummary[];
   coupleDisplay: string;
   eventDateDisplay: string;
-}
-
-const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-const MAX_NEW_BADGE_COUNT = 2;
-
-function isRecentlyCreated(createdAt: string, nowMs: number): boolean {
-  const createdMs = Date.parse(createdAt);
-  if (Number.isNaN(createdMs)) {
-    return false;
-  }
-  const ageMs = nowMs - createdMs;
-  return ageMs >= 0 && ageMs <= THIRTY_DAYS_MS;
 }
 
 /**
@@ -55,24 +43,40 @@ function buildCardCaption(template: TemplateSummary): {
   };
 }
 
-/**
- * Xác định nhãn cho từng mẫu thiệp (Mới cho tối đa 2 mẫu tạo gần nhất trong 30 ngày)
- */
-function getTemplateBadge(
-  template: TemplateSummary,
-  newBadgeIds: Set<string>,
-): { label: string; className: string } | null {
-  if (newBadgeIds.has(template.id)) {
-    return {
-      label: 'Mới',
-      className: 'bg-site-champagne text-site-ink',
-    };
-  }
-  return null;
-}
-
 const INITIAL_DISPLAY_LIMIT = 10;
 const BATCH_LOAD_COUNT = 10;
+const CATALOG_VISIBLE_COUNT_KEY = 'cham_catalog_visible_count';
+const CATALOG_LAST_SLUG_KEY = 'cham_catalog_last_slug';
+const CATALOG_SHOULD_RESTORE_KEY = 'cham_catalog_should_restore';
+
+function readSessionStorage(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionStorage(key: string, value: string): void {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    // Bỏ qua nếu trình duyệt hạn chế lưu trữ phiên
+  }
+}
+
+function removeSessionStorage(key: string): void {
+  try {
+    window.sessionStorage.removeItem(key);
+  } catch {
+    // Bỏ qua nếu trình duyệt hạn chế lưu trữ phiên
+  }
+}
+
+function extractTemplateHashSlug(hash: string): string | null {
+  const match = hash.match(/^#template-([a-z0-9-]+)$/i);
+  return match?.[1] ?? null;
+}
 
 /**
  * Lưới thẻ hiển thị trọn vẹn nền thiệp cưới.
@@ -85,10 +89,89 @@ export function TemplateCatalogSection({
   const [visibleCount, setVisibleCount] = useState<number>(INITIAL_DISPLAY_LIMIT);
   const [touchedId, setTouchedId] = useState<string | null>(null);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [highlightedSlug, setHighlightedSlug] = useState<string | null>(null);
+  const pendingScrollSlugRef = useRef<string | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
+    return () => {
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    };
   }, []);
+
+  useEffect(() => {
+    function syncRestoreTarget() {
+      const hashSlug = extractTemplateHashSlug(window.location.hash);
+      const shouldRestore = readSessionStorage(CATALOG_SHOULD_RESTORE_KEY) === '1';
+      const savedSlug = readSessionStorage(CATALOG_LAST_SLUG_KEY);
+      const savedCount = Number(readSessionStorage(CATALOG_VISIBLE_COUNT_KEY) || '0');
+      const targetSlug = hashSlug || (shouldRestore ? savedSlug : null);
+
+      if (!targetSlug) {
+        return;
+      }
+
+      removeSessionStorage(CATALOG_SHOULD_RESTORE_KEY);
+      const idx = templates.findIndex((t) => t.slug === targetSlug);
+      const minForCard =
+        idx >= 0 ? Math.ceil((idx + 1) / BATCH_LOAD_COUNT) * BATCH_LOAD_COUNT : 0;
+      const nextCount = Math.max(
+        INITIAL_DISPLAY_LIMIT,
+        Number.isFinite(savedCount) ? savedCount : 0,
+        minForCard,
+      );
+
+      pendingScrollSlugRef.current = targetSlug;
+      setVisibleCount((prev) => Math.max(prev, nextCount));
+    }
+
+    syncRestoreTarget();
+    window.addEventListener('hashchange', syncRestoreTarget);
+    return () => window.removeEventListener('hashchange', syncRestoreTarget);
+  }, [templates]);
+
+  useEffect(() => {
+    const targetSlug = pendingScrollSlugRef.current;
+    if (!targetSlug) {
+      return;
+    }
+
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('a[data-template-card]'));
+    const cardEl = cards.find((el) => el.getAttribute('data-template-slug') === targetSlug);
+    if (!cardEl) {
+      return;
+    }
+
+    pendingScrollSlugRef.current = null;
+    const scrollToCard = () => {
+      cardEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+    };
+
+    const rafId = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(scrollToCard);
+    });
+    const fallbackTimer = window.setTimeout(scrollToCard, 60);
+
+    if (extractTemplateHashSlug(window.location.hash)) {
+      window.history.replaceState(null, '', '/#danh-sach-mau');
+    }
+
+    setHighlightedSlug(targetSlug);
+    if (highlightTimerRef.current !== null) {
+      window.clearTimeout(highlightTimerRef.current);
+    }
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedSlug(null);
+    }, 1800);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(fallbackTimer);
+    };
+  }, [visibleCount, templates]);
 
   useEffect(() => {
     if (!touchedId) {
@@ -105,33 +188,15 @@ export function TemplateCatalogSection({
   }, [touchedId]);
 
   function handleLoadMore() {
-    setVisibleCount((prev) => prev + BATCH_LOAD_COUNT);
+    setVisibleCount((prev) => {
+      const next = prev + BATCH_LOAD_COUNT;
+      writeSessionStorage(CATALOG_VISIBLE_COUNT_KEY, String(next));
+      return next;
+    });
   }
 
   const displayedTemplates = templates.slice(0, visibleCount);
   const hasMoreTemplates = templates.length > visibleCount;
-
-  // Tính một lần trên toàn bộ danh sách mẫu để chọn tối đa 2 thẻ mang nhãn "Mới"
-  const newBadgeIds = useMemo(() => {
-    const nowMs = Date.now();
-    const candidates = templates
-      .map((template, offset) => ({
-        id: template.id,
-        createdAt: template.created_at,
-        createdMs: Date.parse(template.created_at),
-        order: offset,
-      }))
-      .filter((item) => !Number.isNaN(item.createdMs) && isRecentlyCreated(item.createdAt, nowMs));
-
-    candidates.sort((a, b) => {
-      if (b.createdMs !== a.createdMs) {
-        return b.createdMs - a.createdMs;
-      }
-      return a.order - b.order;
-    });
-
-    return new Set(candidates.slice(0, MAX_NEW_BADGE_COUNT).map((item) => item.id));
-  }, [templates]);
 
   return (
     <section className="mt-8 sm:mt-10">
@@ -146,7 +211,6 @@ export function TemplateCatalogSection({
             {displayedTemplates.map((template, index) => {
               const thumbSrc =
                 resolveTemplateAssetPublicUrl(template.thumbnail_url) || template.thumbnail_url;
-              const badge = getTemplateBadge(template, newBadgeIds);
               const cardCaption = buildCardCaption(template);
               const isTouched = touchedId === template.id;
 
@@ -157,7 +221,9 @@ export function TemplateCatalogSection({
                   className="flex"
                 >
                   <Link
+                    id={`template-${template.slug}`}
                     data-template-card
+                    data-template-slug={template.slug}
                     href={`/templates/${template.slug}`}
                     aria-label={`Xem chi tiết mẫu thiệp ${template.name}`}
                     onClick={(e) => {
@@ -165,20 +231,24 @@ export function TemplateCatalogSection({
                       if (isTouchDevice && !isTouched) {
                         e.preventDefault();
                         setTouchedId(template.id);
+                        return;
                       }
+                      const minVisibleForCard =
+                        Math.ceil((index + 1) / BATCH_LOAD_COUNT) * BATCH_LOAD_COUNT;
+                      writeSessionStorage(CATALOG_LAST_SLUG_KEY, template.slug);
+                      writeSessionStorage(
+                        CATALOG_VISIBLE_COUNT_KEY,
+                        String(Math.max(visibleCount, minVisibleForCard)),
+                      );
+                      writeSessionStorage(CATALOG_SHOULD_RESTORE_KEY, '1');
                     }}
-                    className="group flex w-full flex-col overflow-hidden rounded-2xl border border-site-line bg-site-surface shadow-[0_10px_30px_-12px_rgba(140,59,74,0.25)] transition-all duration-300 hover:-translate-y-1 hover:border-site-accent/40 hover:shadow-[0_16px_38px_-12px_rgba(140,59,74,0.34)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg sm:rounded-3xl"
+                    className={`group flex w-full scroll-mt-28 flex-col overflow-hidden rounded-2xl border border-site-line bg-site-surface shadow-[0_10px_30px_-12px_rgba(140,59,74,0.25)] transition-all duration-300 hover:-translate-y-1 hover:border-site-accent/40 hover:shadow-[0_16px_38px_-12px_rgba(140,59,74,0.34)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg sm:rounded-3xl ${
+                      highlightedSlug === template.slug
+                        ? 'ring-2 ring-site-accent ring-offset-4 ring-offset-site-bg'
+                        : ''
+                    }`}
                   >
                     <div className="relative aspect-[9/16] w-full overflow-hidden bg-site-surface-soft">
-                      {/* Nhãn góc trên (Mới) */}
-                      {badge && (
-                        <span
-                          className={`absolute right-2.5 top-2.5 z-10 overflow-hidden rounded-full px-2.5 py-0.5 text-xs font-bold shadow-sm sm:right-3 sm:top-3 ${badge.className}`}
-                        >
-                          <span className="relative z-10">{badge.label}</span>
-                        </span>
-                      )}
-
                       {/* Ảnh nền thiệp trọn vẹn */}
                       <img
                         src={thumbSrc}

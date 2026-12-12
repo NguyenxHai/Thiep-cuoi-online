@@ -12,6 +12,9 @@ import {
 } from './LivestreamArtwork';
 import {
   EmeraldDragonPhoenixIllustration,
+  EmeraldGoldDustOverlay,
+  EmeraldRoyalCornerFrame,
+  EmeraldRoyalDivider,
   LongPhungEmeraldCrest,
 } from './LongPhungEmeraldArtwork';
 import {
@@ -473,74 +476,58 @@ export function SplashEnvelope({
         className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
           }`}
         style={{
-          background: 'radial-gradient(circle at 50% 38%, #1C2E1A 0%, #0E180D 58%, #070C07 100%)',
+          background: 'radial-gradient(circle at 50% 38%, #1F351C 0%, #111E10 58%, #091008 100%)',
         }}
         role="dialog"
         aria-modal="true"
         aria-label="Màn hình mở thiệp Long Phụng Xanh"
       >
-        {/* Chữ Song Hỷ vàng nhạt rơi chậm đều trên nền xanh ngọc sẫm */}
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-          {DOUBLE_HAPPINESS_FALL_ITEMS.map((item, idx) => (
-            <span
-              key={idx}
-              className="absolute -top-10 select-none font-serif text-[#E9CE9E]"
-              style={
-                {
-                  left: item.left,
-                  fontSize: item.size,
-                  '--lp-alpha': item.alpha,
-                  '--lp-sway': item.sway,
-                  animation: `lp-double-happiness-fall ${item.dur} linear ${item.delay} infinite`,
-                } as CSSProperties
-              }
-            >
-              囍
-            </span>
-          ))}
-        </div>
+        {/* Bụi vàng li ti & chữ Song Hỷ mờ nhẹ trên nền xanh rêu */}
+        <EmeraldGoldDustOverlay />
 
-        {/* Thẻ xanh lục bảo khắc nét mảnh Rồng Phượng đối xứng */}
+        {/* Thẻ xanh rêu viền đôi cung đình có Rồng Phượng chầu tâm */}
         <div
-          className="relative z-10 flex w-full max-w-[350px] flex-col items-center overflow-hidden rounded-2xl border border-[#E9CE9E]/25 px-7 py-10 text-center shadow-[0_24px_64px_rgba(0,0,0,0.72)]"
-          style={{ backgroundColor: 'rgba(24, 41, 22, 0.94)' }}
+          className="relative z-10 flex w-full max-w-[360px] flex-col items-center overflow-hidden rounded-2xl border border-[#E9CE9E]/30 px-7 py-10 text-center shadow-[0_26px_70px_rgba(0,0,0,0.75)]"
+          style={{ backgroundColor: 'rgba(22, 38, 20, 0.96)' }}
         >
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <EmeraldDragonPhoenixIllustration opacityClass="opacity-45" />
-          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#E9CE9E]/18"
+          />
+          <EmeraldRoyalCornerFrame insetClass="inset-3.5" />
+
+          <EmeraldDragonPhoenixIllustration variant="splash" opacityClass="opacity-90" />
 
           <div className="relative z-10 flex w-full flex-col items-center">
+            <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#D9BC86]/90">
+              Long Phụng Sum Vầy
+            </p>
+
             <LongPhungEmeraldCrest />
 
             <h1
-              className="mt-6 text-[36px] italic leading-tight text-[#E9CE9E]"
+              className="mt-5 text-[35px] italic leading-[1.28] text-[#E9CE9E] drop-shadow-[0_2px_10px_rgba(8,16,7,0.85)]"
               style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
             >
               {groomName}
             </h1>
             <span
-              className="my-1 text-xl italic text-[#D9BC86]"
+              className="my-0.5 text-xl italic text-[#D9BC86]"
               style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
             >
               &amp;
             </span>
             <h2
-              className="text-[36px] italic leading-tight text-[#E9CE9E]"
+              className="text-[35px] italic leading-[1.28] text-[#E9CE9E] drop-shadow-[0_2px_10px_rgba(8,16,7,0.85)]"
               style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif' }}
             >
               {brideName}
             </h2>
 
-            <div className="my-5 flex w-40 items-center gap-3">
-              <span className="h-px flex-1 bg-[#E9CE9E]/35" />
-              <svg viewBox="0 0 24 24" fill="none" stroke="#E9CE9E" strokeWidth="1.5" className="h-4 w-4 shrink-0 opacity-85" aria-hidden="true">
-                <path d="M12 4 C9 8 7 12 12 20 C17 12 15 8 12 4 Z" />
-              </svg>
-              <span className="h-px flex-1 bg-[#E9CE9E]/35" />
-            </div>
+            <EmeraldRoyalDivider className="my-5 max-w-[175px]" />
 
             <p
-              className="text-base tracking-wide text-[#E9CE9E]/90"
+              className="text-base tracking-wide text-[#E9CE9E]/95"
               style={{ fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif' }}
             >
               {vnDateText}
@@ -552,7 +539,7 @@ export function SplashEnvelope({
             <button
               type="button"
               onClick={handleOpenClick}
-              className="mt-7 rounded-full px-10 py-2.5 text-base font-semibold tracking-wide text-[#162614] shadow-[0_0_24px_rgba(233,206,158,0.38)] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
+              className="relative mt-7 overflow-hidden rounded-full border border-[#FFF2D8]/45 px-10 py-2.5 text-base font-semibold tracking-wide text-[#162614] shadow-[0_0_24px_rgba(233,206,158,0.38)] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--t-ring-accent)] focus-visible:ring-offset-2"
               style={{
                 backgroundImage:
                   'linear-gradient(90deg, #E9CE9E 0%, #F8E7C8 50%, #E9CE9E 100%)',
@@ -561,7 +548,12 @@ export function SplashEnvelope({
                 fontFamily: 'var(--font-lora), var(--font-lora), "Times New Roman", serif',
               }}
             >
-              Mở thiệp
+              <span
+                aria-hidden="true"
+                className="lp-emerald-anim pointer-events-none absolute -inset-y-2 left-0 w-10 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                style={{ animation: 'lp-emerald-sheen 4.4s ease-in-out infinite' }}
+              />
+              <span className="relative z-10">Mở thiệp</span>
             </button>
           </div>
         </div>

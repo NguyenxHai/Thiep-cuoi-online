@@ -1,170 +1,308 @@
 'use client';
 
+import type { CSSProperties } from 'react';
+
+const GOLD_DUST_SPECKS = [
+  { left: '9%', top: '18%', size: '3px', alpha: 0.55, sway: '12px', dur: '8.5s', delay: '-1s' },
+  { left: '21%', top: '62%', size: '2px', alpha: 0.42, sway: '-10px', dur: '10s', delay: '-4s' },
+  { left: '34%', top: '34%', size: '3px', alpha: 0.5, sway: '14px', dur: '9.2s', delay: '-2.5s' },
+  { left: '48%', top: '76%', size: '2px', alpha: 0.38, sway: '-12px', dur: '11s', delay: '-6s' },
+  { left: '63%', top: '24%', size: '3px', alpha: 0.52, sway: '10px', dur: '8.8s', delay: '-3.2s' },
+  { left: '74%', top: '54%', size: '2.5px', alpha: 0.45, sway: '-14px', dur: '9.8s', delay: '-5.5s' },
+  { left: '86%', top: '29%', size: '3px', alpha: 0.58, sway: '-9px', dur: '8.2s', delay: '-1.8s' },
+  { left: '91%', top: '71%', size: '2px', alpha: 0.4, sway: '11px', dur: '10.6s', delay: '-7s' },
+  { left: '14%', top: '84%', size: '2.5px', alpha: 0.46, sway: '13px', dur: '9.5s', delay: '-4.2s' },
+  { left: '56%', top: '12%', size: '2.5px', alpha: 0.48, sway: '-11px', dur: '9s', delay: '-0.8s' },
+];
+
+const SUBTLE_HAPPINESS_CHARS = [
+  { left: '12%', size: '18px', alpha: 0.09, sway: '12px', dur: '24s', delay: '-4s' },
+  { left: '52%', size: '20px', alpha: 0.08, sway: '-10px', dur: '27s', delay: '-13s' },
+  { left: '84%', size: '17px', alpha: 0.1, sway: '14px', dur: '25s', delay: '-8s' },
+];
+
+const EMERALD_LINEWORK_FILTER =
+  'drop-shadow(0 0 0.65px rgba(245, 222, 174, 0.95)) drop-shadow(0 0 0.65px rgba(245, 222, 174, 0.72)) drop-shadow(0 0 12px rgba(233, 206, 158, 0.3)) brightness(1.16) contrast(1.15) saturate(1.1)';
+
 /**
- * Con dấu tròn vàng cổ khắc chữ Thọ cách điệu cho màn hình mở thiệp Long Phụng Xanh.
+ * Con dấu tròn vàng cổ khắc chữ Song Hỷ hoàng gia cho mẫu Long Phụng Xanh.
  */
 export function LongPhungEmeraldCrest() {
   return (
-    <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[#E9CE9E] shadow-[0_0_26px_rgba(233,206,158,0.42)]">
-      <svg viewBox="0 0 64 64" fill="none" className="h-11 w-11" aria-hidden="true">
-        <circle cx="32" cy="32" r="24" stroke="#162614" strokeWidth="1.6" />
-        <g stroke="#162614" strokeWidth="2.1" strokeLinecap="square">
-          <path d="M16 32 H48 M32 14 V50" />
-          <path d="M21 20 H28 V28 H21 M43 20 H36 V28 H43" />
-          <path d="M21 44 H28 V36 H21 M43 44 H36 V36 H43" />
-        </g>
-      </svg>
+    <div className="relative flex h-16 w-16 items-center justify-center">
+      <div
+        aria-hidden="true"
+        className="lp-emerald-anim absolute -inset-2 rounded-full bg-[#E9CE9E]/24 blur-lg"
+        style={{ animation: 'lp-emerald-halo-pulse 4.5s ease-in-out infinite' }}
+      />
+      <div className="relative flex h-16 w-16 items-center justify-center rounded-full border-[1.5px] border-[#F2D9A8]/90 bg-[#162614] p-1 shadow-[0_8px_28px_rgba(0,0,0,0.58)]">
+        <div className="flex h-full w-full items-center justify-center rounded-full border border-[#E9CE9E]/55 bg-[#1B3019] p-2">
+          <img
+            src="/templates/long-phung-huyen/images/chinese_happiness.webp"
+            alt="Biểu tượng Song Hỷ"
+            loading="eager"
+            decoding="async"
+            className="h-full w-full object-contain"
+            style={{
+              filter:
+                'drop-shadow(0 0 0.6px rgba(245, 222, 174, 0.9)) brightness(1.18) contrast(1.14)',
+            }}
+          />
+        </div>
+      </div>
     </div>
   );
 }
 
 /**
- * Tranh khắc nét mảnh Rồng (trái) & Phượng (phải) màu vàng cổ trên nền xanh lục bảo (#162614).
+ * Tranh khắc nét vàng cổ Rồng (trái) & Phượng (phải) chầu tâm trên nền xanh rêu (#162614).
  */
 export function EmeraldDragonPhoenixIllustration({
-  opacityClass = 'opacity-40',
+  opacityClass = 'opacity-95',
+  variant = 'hero',
 }: {
   opacityClass?: string;
+  variant?: 'hero' | 'splash';
 }) {
-  return (
-    <svg
-      viewBox="0 0 460 440"
-      fill="none"
-      aria-hidden="true"
-      className={`pointer-events-none h-full w-full ${opacityClass}`}
-    >
-      {/* RỒNG CUỘN BÊN TRÁI */}
-      <g stroke="#D9BC86" strokeLinecap="round" strokeLinejoin="round">
-        {/* Đầu rồng quay sang phải hướng vào trung tâm */}
-        <path d="M98 78 C114 54 148 52 164 66 C150 76 152 88 168 92 C148 106 116 106 98 88" strokeWidth="1.5" />
-        <path d="M104 62 Q82 32 58 24 M112 58 Q96 28 76 18 M160 72 Q178 66 190 74" strokeWidth="1.2" />
-        <circle cx="136" cy="70" r="2.6" fill="#D9BC86" />
-        {/* Thân rồng uốn lượn chữ S kèm vây lưng và vảy */}
-        <path
-          d="M96 96 C62 126 56 178 96 212 C136 244 152 288 122 328 C96 364 56 378 38 410"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M122 104 C88 134 84 176 122 206 C164 240 176 292 146 336 C122 370 84 390 66 420"
-          strokeWidth="1.4"
-        />
-        {/* Gai vây sống lưng & vuốt rồng */}
-        <path d="M74 146 L52 142 M68 168 L44 170 M140 248 L166 244 M154 274 L178 278 M124 316 L146 328" strokeWidth="1.15" />
-        <path d="M132 148 C154 144 166 154 162 168 M152 152 L170 152 M156 160 L172 166" strokeWidth="1.2" />
-        <path d="M96 270 C74 278 64 294 74 308 M74 290 L56 294 M78 298 L62 308" strokeWidth="1.2" />
-        {/* Họa tiết vảy nhỏ dọc thân */}
-        <path d="M84 134 Q96 142 104 132 M78 162 Q92 170 100 158 M118 228 Q132 234 140 222 M138 264 Q150 270 156 258 M116 322 Q128 326 134 314" strokeWidth="0.95" opacity="0.7" />
-        {/* Đuôi rồng xòe */}
-        <path d="M44 406 L16 426 M52 414 L34 434 M60 416 L54 436" strokeWidth="1.2" />
-      </g>
+  const isSplash = variant === 'splash';
+  const dragonWidthClass = isSplash
+    ? 'w-[40%] max-w-[138px] -left-2 sm:left-0'
+    : 'w-[42%] max-w-[185px] -left-2 sm:left-1';
+  const phoenixWidthClass = isSplash
+    ? 'w-[40%] max-w-[140px] -right-2 sm:right-0'
+    : 'w-[42%] max-w-[188px] -right-2 sm:right-1';
 
-      {/* PHƯỢNG HOÀNG SẢI CÁNH BÊN PHẢI */}
-      <g stroke="#D9BC86" strokeLinecap="round" strokeLinejoin="round">
-        {/* Mào & đầu chim phượng hướng sang trái */}
-        <path d="M312 86 C296 72 280 76 268 82 C282 90 294 98 308 98" strokeWidth="1.5" />
-        <path d="M306 76 C310 50 326 32 346 28 M316 74 C324 52 340 42 356 42 M324 78 C338 64 352 60 364 62" strokeWidth="1.2" />
-        <circle cx="294" cy="84" r="2.2" fill="#D9BC86" />
-        {/* Cổ và thân phượng mảnh thanh tao */}
-        <path d="M308 98 C320 130 318 176 296 218 C282 246 288 286 312 314" strokeWidth="1.6" />
-        <path d="M326 98 C346 136 346 184 328 226 C318 252 322 288 340 314" strokeWidth="1.4" />
-        {/* Cánh lớn giương cao bên phải */}
-        <path d="M342 134 C378 82 418 52 444 48 C432 82 412 114 388 144 C412 132 430 120 442 108 C428 144 404 170 366 194" strokeWidth="1.5" />
-        <path d="M346 156 C378 146 408 134 430 120 M350 176 C384 170 410 160 426 146" strokeWidth="1" opacity="0.75" />
-        {/* Lông cổ xếp lớp */}
-        <path d="M308 134 Q320 144 332 132 M304 156 Q318 168 332 154 M298 182 Q314 194 330 180" strokeWidth="1" opacity="0.7" />
-        {/* Đuôi phượng dài mềm mại */}
-        <path d="M324 308 C354 338 386 368 416 418" strokeWidth="1.5" />
-        <path d="M312 312 C332 348 352 384 374 426" strokeWidth="1.4" />
-        <path d="M300 310 C306 352 312 390 326 430" strokeWidth="1.4" />
-        <path d="M396 382 C408 386 416 398 408 408 M362 396 C374 402 380 414 370 422 M320 404 C330 410 334 422 324 428" strokeWidth="1.15" />
-      </g>
-    </svg>
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${opacityClass}`}
+    >
+      {/* Vầng sáng nền dịu sau cặp linh vật */}
+      <div
+        className="lp-emerald-anim absolute inset-x-8 top-1/2 h-56 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(233,206,158,0.16)_0%,rgba(233,206,158,0)_70%)] blur-xl"
+        style={{ animation: 'lp-emerald-halo-pulse 6s ease-in-out infinite' }}
+      />
+
+      {/* Rồng cuộn hướng tâm bên trái */}
+      <div
+        className={`lp-emerald-anim absolute top-1/2 flex -translate-y-1/2 items-center justify-start ${dragonWidthClass} ${
+          isSplash ? 'h-[78%]' : 'h-[86%]'
+        }`}
+      >
+        <img
+          src="/templates/long-phung-huyen/images/rong.webp"
+          alt=""
+          loading="eager"
+          decoding="async"
+          className="lp-emerald-anim h-full w-full object-contain object-left"
+          style={{
+            filter: EMERALD_LINEWORK_FILTER,
+            animation: 'lp-emerald-dragon-drift 7.5s ease-in-out infinite',
+          }}
+        />
+      </div>
+
+      {/* Phượng hoàng sải cánh hướng tâm bên phải */}
+      <div
+        className={`lp-emerald-anim absolute top-1/2 flex -translate-y-1/2 items-center justify-end ${phoenixWidthClass} ${
+          isSplash ? 'h-[78%]' : 'h-[86%]'
+        }`}
+      >
+        <img
+          src="/templates/long-phung-huyen/images/phuong.webp"
+          alt=""
+          loading="eager"
+          decoding="async"
+          className="lp-emerald-anim h-full w-full object-contain object-right"
+          style={{
+            filter: EMERALD_LINEWORK_FILTER,
+            animation: 'lp-emerald-phoenix-drift 8s ease-in-out infinite',
+          }}
+        />
+      </div>
+
+      {/* Lớp dịu vùng tâm để tên cô dâu chú rể luôn tách bạch và dễ đọc */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse at 50% 52%, rgba(22, 38, 20, 0.72) 0%, rgba(22, 38, 20, 0.28) 34%, rgba(22, 38, 20, 0) 62%)',
+        }}
+      />
+    </div>
   );
 }
 
 /**
- * Cành lá thảo mộc mảnh vẽ nét vàng nhạt ẩn nhẹ sau các khối giữa thiệp.
+ * Họa tiết góc hồi văn Đông Phương khắc vàng cổ mảnh cho các khung thẻ.
+ */
+export function EmeraldRoyalCornerFrame({
+  className = '',
+  insetClass = 'inset-2.5',
+}: {
+  className?: string;
+  insetClass?: string;
+}) {
+  const corners = [
+    'left-0 top-0',
+    'right-0 top-0 -scale-x-100',
+    'bottom-0 left-0 -scale-y-100',
+    'bottom-0 right-0 -scale-x-100 -scale-y-100',
+  ];
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute ${insetClass} ${className}`}
+    >
+      {corners.map((posClass, idx) => (
+        <svg
+          key={idx}
+          viewBox="0 0 36 36"
+          fill="none"
+          className={`absolute h-7 w-7 text-[#E9CE9E]/88 ${posClass}`}
+        >
+          <path
+            d="M2 24 V2 H24 M2 14 H10 V6 H2 M14 2 V10 H6"
+            stroke="currentColor"
+            strokeWidth="1.55"
+            strokeLinecap="square"
+          />
+          <circle cx="15" cy="15" r="1.4" fill="currentColor" opacity="0.85" />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Giữ lại tên export tương thích, hiển thị họa tiết góc khung cung đình nhẹ nhàng.
  */
 export function EmeraldBotanicalWatermark() {
+  return <EmeraldRoyalCornerFrame insetClass="inset-3" className="opacity-45" />;
+}
+
+/**
+ * Đường phân tách ngang mang phong cách cung đình với hình thoi vàng lồng ở tâm.
+ */
+export function EmeraldRoyalDivider({ className = '' }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 360 480"
-      fill="none"
+    <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-full w-full opacity-[0.09]"
+      className={`mx-auto flex w-full max-w-[240px] items-center justify-center gap-3 ${className}`}
     >
-      <g stroke="#E9CE9E" strokeWidth="1.2" strokeLinecap="round">
-        <path d="M30 40 C90 120 120 220 80 340 C60 400 30 440 16 468" />
-        <path d="M74 114 C46 98 30 112 46 132 C62 142 74 130 74 114 Z" />
-        <path d="M98 182 C126 164 144 176 128 196 C114 208 98 196 98 182 Z" />
-        <path d="M330 60 C270 150 244 250 284 360 C304 410 328 446 346 472" />
-        <path d="M276 154 C306 138 322 152 306 172 C290 182 276 170 276 154 Z" />
-        <path d="M266 250 C238 234 220 248 236 268 C252 278 266 266 266 250 Z" />
-      </g>
-    </svg>
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#E9CE9E]/55 to-[#E9CE9E]/80" />
+      <span className="relative flex h-3 w-3 items-center justify-center">
+        <span className="h-2.5 w-2.5 rotate-45 border border-[#E9CE9E]/85 bg-[#162614]" />
+        <span className="absolute h-1 w-1 rotate-45 bg-[#E9CE9E]" />
+      </span>
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#E9CE9E]/55 to-[#E9CE9E]/80" />
+    </div>
   );
 }
 
 /**
- * Cặp bao lì xì ánh vàng kim khắc họa Rồng Phượng chầu đôi nhấn để mở hộp mừng cưới.
+ * Lớp bụi vàng li ti bay nhẹ cùng vài chữ Song Hỷ siêu mờ tạo chiều sâu trên nền xanh rêu.
+ */
+export function EmeraldGoldDustOverlay() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    >
+      {GOLD_DUST_SPECKS.map((speck, idx) => (
+        <span
+          key={`dust-${idx}`}
+          className="lp-emerald-anim absolute rounded-full"
+          style={
+            {
+              left: speck.left,
+              top: speck.top,
+              width: speck.size,
+              height: speck.size,
+              background:
+                'radial-gradient(circle, #FFF1D2 10%, #E9CE9E 65%, rgba(233, 206, 158, 0) 100%)',
+              boxShadow: '0 0 6px rgba(233, 206, 158, 0.45)',
+              '--ed-alpha': speck.alpha,
+              '--ed-sway': speck.sway,
+              animation: `lp-emerald-dust-rise ${speck.dur} ease-in-out ${speck.delay} infinite`,
+            } as CSSProperties
+          }
+        />
+      ))}
+
+      {SUBTLE_HAPPINESS_CHARS.map((item, idx) => (
+        <span
+          key={`hy-${idx}`}
+          className="lp-emerald-anim absolute -top-10 select-none font-serif text-[#E9CE9E]"
+          style={
+            {
+              left: item.left,
+              fontSize: item.size,
+              '--lp-alpha': item.alpha,
+              '--lp-sway': item.sway,
+              animation: `lp-double-happiness-fall ${item.dur} linear ${item.delay} infinite`,
+            } as CSSProperties
+          }
+        >
+          囍
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Cặp bao lì xì vàng kim chạm nổi Rồng Phượng thật nhấn để mở hộp mừng cưới.
  */
 export function EmeraldGoldEnvelopesTrigger() {
   return (
     <div className="relative mx-auto flex h-56 w-64 items-center justify-center">
+      {/* Hào quang vàng ấm phía sau cặp bao lì xì */}
       <div
         aria-hidden="true"
-        className="absolute h-44 w-44 rounded-full bg-[#E9CE9E]/15 blur-2xl"
+        className="lp-emerald-anim absolute h-44 w-44 rounded-full bg-[#E9CE9E]/20 blur-2xl"
+        style={{ animation: 'lp-emerald-halo-pulse 5s ease-in-out infinite' }}
       />
+
+      {/* Ngôi sao lấp lánh nhỏ trang trí góc trên trái */}
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
         fill="#E9CE9E"
-        className="absolute left-12 top-6 h-4 w-4"
+        className="lp-emerald-anim absolute left-10 top-6 h-3.5 w-3.5 opacity-85"
         style={{ animation: 'lp-float-soft 3.4s ease-in-out infinite' }}
       >
         <path d="M12 1 L14.8 9.2 L23 12 L14.8 14.8 L12 23 L9.2 14.8 L1 12 L9.2 9.2 Z" />
       </svg>
 
-      {/* Bao lì xì vàng kim phía sau bên phải */}
-      <svg
-        viewBox="0 0 112 172"
-        className="absolute right-12 top-10 h-40 w-28 rotate-[11deg] drop-shadow-[0_14px_26px_rgba(0,0,0,0.6)]"
-        style={{ animation: 'lp-float-soft 4.4s ease-in-out 0.6s infinite' }}
+      {/* Bao lì xì vàng kim phụ nằm nghiêng phía sau bên phải */}
+      <div
+        className="lp-emerald-anim absolute right-9 top-8 h-44 w-28 rotate-[15deg] scale-95 opacity-80 drop-shadow-[0_14px_26px_rgba(0,0,0,0.62)] transition-transform duration-500 group-hover:rotate-[18deg] group-hover:translate-x-1"
+        style={{ animation: 'lp-float-soft 4.6s ease-in-out 0.6s infinite' }}
       >
-        <defs>
-          <linearGradient id="emEnvGoldBack" x1="0" y1="0" x2="112" y2="172" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#E6C58B" />
-            <stop offset="100%" stopColor="#B8914E" />
-          </linearGradient>
-        </defs>
-        <rect x="6" y="6" width="100" height="160" rx="8" fill="url(#emEnvGoldBack)" stroke="#F6E3BC" strokeWidth="1.2" />
-        <path d="M6 12 L56 54 L106 12" fill="#D5B172" stroke="#9C783B" strokeWidth="1" />
-        <path d="M26 116 C40 94 74 96 86 124 C76 140 50 144 36 130" stroke="#9D7737" strokeWidth="1.3" fill="none" />
-      </svg>
+        <img
+          src="/templates/long-phung-huyen/images/envelope.webp"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-contain brightness-[0.93] saturate-[0.9]"
+        />
+      </div>
 
-      {/* Bao lì xì vàng kim chính bên trái chạm khắc nổi */}
-      <svg
-        viewBox="0 0 124 188"
-        className="relative z-10 -ml-10 h-44 w-32 -rotate-[8deg] drop-shadow-[0_18px_32px_rgba(0,0,0,0.68)]"
-        style={{ animation: 'lp-float-soft 4s ease-in-out infinite' }}
+      {/* Bao lì xì vàng kim chính chạm nổi Rồng Phượng bên trái */}
+      <div
+        className="lp-emerald-anim relative z-10 -ml-9 h-48 w-32 -rotate-[2deg] drop-shadow-[0_22px_36px_rgba(0,0,0,0.72)] transition-transform duration-500 group-hover:-translate-y-1.5 group-hover:rotate-[1deg]"
+        style={{ animation: 'lp-float-soft 4.1s ease-in-out infinite' }}
       >
-        <defs>
-          <linearGradient id="emEnvGoldFront" x1="0" y1="0" x2="124" y2="188" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#F5DFB6" />
-            <stop offset="50%" stopColor="#E2BE80" />
-            <stop offset="100%" stopColor="#BF9652" />
-          </linearGradient>
-        </defs>
-        <rect x="6" y="6" width="112" height="176" rx="9" fill="url(#emEnvGoldFront)" stroke="#FFF0D2" strokeWidth="1.6" />
-        <path d="M6 12 L62 60 L118 12" fill="#E9CA92" stroke="#AD8644" strokeWidth="1.3" />
-        {/* Họa tiết Rồng Phượng chìm tinh xảo */}
-        <g stroke="#9F7837" strokeWidth="1.2" fill="none" opacity="0.65">
-          <path d="M28 96 C46 78 66 84 60 104 C54 122 30 120 34 106" />
-          <path d="M96 96 C78 78 58 84 64 104 C70 122 94 120 90 106" />
-          <circle cx="62" cy="134" r="14" strokeDasharray="3 3" />
-          <path d="M56 134 H68 M62 128 V140" />
-        </g>
-      </svg>
+        <img
+          src="/templates/long-phung-huyen/images/envelope.webp"
+          alt="Bao lì xì Rồng Phượng vàng kim"
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-contain brightness-105"
+        />
+      </div>
     </div>
   );
 }

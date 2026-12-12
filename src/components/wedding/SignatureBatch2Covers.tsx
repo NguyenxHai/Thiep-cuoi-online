@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import { LongPhungWatermarkBackdrop } from './LongPhungArtwork';
 
@@ -553,6 +553,17 @@ export interface HoangKimIiTimRoyalCoverProps {
   lunarDate?: string;
 }
 
+const ROYAL_PURPLE_DUST_SPECKS = [
+  { left: '10%', top: '16%', size: '2.5px', alpha: 0.55, sway: '10px', dur: '8.4s', delay: '-1.2s' },
+  { left: '18%', top: '44%', size: '2px', alpha: 0.45, sway: '-9px', dur: '9.6s', delay: '-3.8s' },
+  { left: '12%', top: '78%', size: '3px', alpha: 0.5, sway: '12px', dur: '9s', delay: '-5.4s' },
+  { left: '26%', top: '88%', size: '2px', alpha: 0.42, sway: '-8px', dur: '10.2s', delay: '-2.5s' },
+  { left: '78%', top: '22%', size: '2.5px', alpha: 0.52, sway: '-11px', dur: '8.8s', delay: '-4.1s' },
+  { left: '88%', top: '52%', size: '2px', alpha: 0.44, sway: '10px', dur: '9.8s', delay: '-1.9s' },
+  { left: '82%', top: '82%', size: '3px', alpha: 0.55, sway: '-10px', dur: '8.6s', delay: '-6s' },
+  { left: '66%', top: '12%', size: '2px', alpha: 0.46, sway: '9px', dur: '10s', delay: '-3s' },
+];
+
 export function HoangKimIiTimRoyalCover({
   isOpen,
   onOpen,
@@ -568,7 +579,7 @@ export function HoangKimIiTimRoyalCover({
 
   const initials = getCoupleInitialsText(groomName, brideName);
   const royalPanelStyle = {
-    background: 'linear-gradient(180deg, #24102D 0%, #190C1F 55%, #110716 100%)',
+    background: 'linear-gradient(180deg, #271232 0%, #1B0C23 55%, #110617 100%)',
   };
 
   return (
@@ -580,119 +591,284 @@ export function HoangKimIiTimRoyalCover({
         stage === 'fading' ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
       style={{
-        backgroundColor: 'rgba(14, 6, 18, 0.76)',
+        backgroundColor: 'rgba(14, 6, 18, 0.8)',
         fontFamily: '"EB Garamond", "Cormorant Garamond", "Times New Roman", serif',
       }}
     >
-      <div className="relative flex h-full w-full max-w-[440px] items-center justify-center overflow-hidden sm:h-[92vh] sm:max-h-[830px] sm:rounded-[28px] sm:border sm:border-[#B1804C]/50 sm:shadow-2xl">
+      <div className="relative flex h-full w-full max-w-[440px] items-center justify-center overflow-hidden sm:h-[92vh] sm:max-h-[830px] sm:rounded-[28px] sm:border sm:border-[#D4A45B]/55 sm:shadow-2xl">
         {/* Cánh cổng Hoàng Gia Tím bên trái */}
         <div
           aria-hidden="true"
-          className={`absolute inset-y-0 left-0 w-1/2 overflow-hidden border-r border-[#FFE491]/40 shadow-[12px_0_32px_rgba(0,0,0,0.65)] transition-transform duration-900 ease-in-out ${
+          className={`absolute inset-y-0 left-0 w-1/2 overflow-hidden border-r border-[#FFE491]/45 shadow-[12px_0_32px_rgba(0,0,0,0.68)] transition-transform duration-900 ease-in-out ${
             isOpeningOrLater ? '-translate-x-full' : 'translate-x-0'
           }`}
           style={royalPanelStyle}
         >
           <img
-            src="/templates/hoang-kim-ii-tim/images/asset_02.webp"
+            src="/templates/hoang-kim-ii-tim/images/asset_03.webp"
             alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-35"
+            className="absolute inset-0 h-full w-full object-cover opacity-85"
           />
-          <div className="absolute inset-3.5 rounded-l-2xl border border-[#B1804C]/45" />
-          <div className="absolute inset-5 rounded-l-xl border border-[#FFE491]/20" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(40,16,54,0.42) 0%, rgba(22,9,30,0.58) 55%, rgba(12,4,17,0.86) 100%)',
+            }}
+          />
+          {/* Đường viền chỉ vàng đôi tinh tế */}
+          <div className="absolute inset-y-3 left-3 right-0 rounded-l-2xl border-y border-l border-[#D6A65C]/50" />
+          <div className="absolute inset-y-4.5 left-4.5 right-0 rounded-l-xl border-y border-l border-[#FFE491]/20" />
+
+          {/* Hoa văn góc Baroque vàng 24K trên trái & dưới trái */}
+          <img
+            src="/templates/hoang-kim-ii-tim/images/asset_08.webp"
+            alt=""
+            className="pointer-events-none absolute left-3 top-3 w-20 object-contain opacity-90 drop-shadow-[0_2px_10px_rgba(255,228,145,0.28)] sm:w-24"
+          />
+          <img
+            src="/templates/hoang-kim-ii-tim/images/asset_08.webp"
+            alt=""
+            className="pointer-events-none absolute bottom-3 left-3 w-20 -scale-y-100 object-contain opacity-90 drop-shadow-[0_2px_10px_rgba(255,228,145,0.28)] sm:w-24"
+          />
+
+          {/* Cụm hoa mẫu đơn tím bổ trợ góc dưới bên trái tạo thế cân đối chéo */}
+          <img
+            src="/templates/hoang-kim-ii-tim/images/asset_01.webp"
+            alt=""
+            className="pointer-events-none absolute -bottom-6 -left-6 w-36 object-contain opacity-85 drop-shadow-[0_10px_22px_rgba(0,0,0,0.55)]"
+          />
         </div>
 
         {/* Cánh cổng Hoàng Gia Tím bên phải */}
         <div
           aria-hidden="true"
-          className={`absolute inset-y-0 right-0 w-1/2 overflow-hidden border-l border-[#FFE491]/40 shadow-[-12px_0_32px_rgba(0,0,0,0.65)] transition-transform duration-900 ease-in-out ${
+          className={`absolute inset-y-0 right-0 w-1/2 overflow-hidden border-l border-[#FFE491]/45 shadow-[-12px_0_32px_rgba(0,0,0,0.68)] transition-transform duration-900 ease-in-out ${
             isOpeningOrLater ? 'translate-x-full' : 'translate-x-0'
           }`}
           style={royalPanelStyle}
         >
           <img
-            src="/templates/hoang-kim-ii-tim/images/asset_02.webp"
+            src="/templates/hoang-kim-ii-tim/images/asset_03.webp"
             alt=""
-            className="absolute inset-0 h-full w-full -scale-x-100 object-cover opacity-35"
+            className="absolute inset-0 h-full w-full -scale-x-100 object-cover opacity-85"
           />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(40,16,54,0.42) 0%, rgba(22,9,30,0.58) 55%, rgba(12,4,17,0.86) 100%)',
+            }}
+          />
+          {/* Đường viền chỉ vàng đôi tinh tế */}
+          <div className="absolute inset-y-3 left-0 right-3 rounded-r-2xl border-y border-r border-[#D6A65C]/50" />
+          <div className="absolute inset-y-4.5 left-0 right-4.5 rounded-r-xl border-y border-r border-[#FFE491]/20" />
+
+          {/* Hoa văn góc Baroque vàng 24K trên phải & dưới phải */}
+          <img
+            src="/templates/hoang-kim-ii-tim/images/asset_08.webp"
+            alt=""
+            className="pointer-events-none absolute right-3 top-3 w-20 -scale-x-100 object-contain opacity-90 drop-shadow-[0_2px_10px_rgba(255,228,145,0.28)] sm:w-24"
+          />
+          <img
+            src="/templates/hoang-kim-ii-tim/images/asset_08.webp"
+            alt=""
+            className="pointer-events-none absolute bottom-3 right-3 w-20 -scale-x-100 -scale-y-100 object-contain opacity-90 drop-shadow-[0_2px_10px_rgba(255,228,145,0.28)] sm:w-24"
+          />
+
+          {/* Giữ nguyên cụm hoa tím góc trên bên phải */}
           <img
             src="/templates/hoang-kim-ii-tim/images/asset_04.webp"
             alt=""
-            className="absolute -right-6 -top-6 w-40 object-contain opacity-90"
+            className="pointer-events-none absolute -right-5 -top-5 w-44 object-contain opacity-95 drop-shadow-[0_10px_22px_rgba(0,0,0,0.55)]"
           />
-          <div className="absolute inset-3.5 rounded-r-2xl border border-[#B1804C]/45" />
-          <div className="absolute inset-5 rounded-r-xl border border-[#FFE491]/20" />
         </div>
 
-        {/* Tấm phù điêu vòm Hoàng Kim Tím ở tâm hai cánh cổng */}
+        {/* Khe ghép giữa hai cánh cổng ánh vàng dịu */}
         <div
-          className={`relative z-20 mx-5 flex w-full max-w-[336px] flex-col items-center rounded-t-[130px] rounded-b-3xl border-2 border-[#B1804C]/75 bg-[#1E0E26]/95 px-6 pb-8 pt-10 text-center text-white shadow-[0_0_50px_rgba(177,128,76,0.28)] transition-all duration-500 ${
-            isOpeningOrLater ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-0 left-1/2 z-10 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#FFE491]/55 to-transparent transition-opacity duration-500 ${
+            isOpeningOrLater ? 'opacity-0' : 'opacity-100'
+          }`}
+        />
+
+        {/* Bụi vàng hoàng gia lơ lửng dịu mắt trên mặt cổng */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 z-10 overflow-hidden transition-opacity duration-500 ${
+            isOpeningOrLater ? 'opacity-0' : 'opacity-100'
           }`}
         >
+          {ROYAL_PURPLE_DUST_SPECKS.map((speck, idx) => (
+            <span
+              key={`rpd-${idx}`}
+              className="lp-emerald-anim absolute rounded-full"
+              style={
+                {
+                  left: speck.left,
+                  top: speck.top,
+                  width: speck.size,
+                  height: speck.size,
+                  background:
+                    'radial-gradient(circle, #FFF4D4 15%, #E7BE73 70%, rgba(231, 190, 115, 0) 100%)',
+                  boxShadow: '0 0 6px rgba(255, 228, 145, 0.5)',
+                  '--ed-alpha': speck.alpha,
+                  '--ed-sway': speck.sway,
+                  animation: `lp-emerald-dust-rise ${speck.dur} ease-in-out ${speck.delay} infinite`,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </div>
+
+        {/* Tấm phù điêu vòm Hoàng Kim Tím đa tầng ở tâm hai cánh cổng */}
+        <div
+          className={`relative z-20 mx-5 flex w-full max-w-[338px] flex-col items-center overflow-hidden rounded-t-[138px] rounded-b-3xl border-2 border-[#D4A45B]/85 px-6 pb-7 pt-9 text-center text-white shadow-[0_0_55px_rgba(196,143,72,0.32),inset_0_0_26px_rgba(255,228,145,0.1)] transition-all duration-500 ${
+            isOpeningOrLater ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
+          }`}
+          style={{ backgroundColor: '#17091F' }}
+        >
+          {/* Lớp gấm hoa tím chìm & ánh spotlight nhung-vàng bên trong vòm */}
+          <img
+            src="/templates/hoang-kim-ii-tim/images/asset_03.webp"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
+          />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-2 rounded-t-[122px] rounded-b-2xl border border-[#FFE491]/25"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 24%, rgba(132,66,162,0.32) 0%, rgba(24,10,33,0.92) 68%, rgba(16,6,22,0.98) 100%)',
+            }}
           />
 
-          {/* Vương miện & Chữ Save Our Date ánh kim của mẫu */}
+          {/* Hai lớp viền trong điêu khắc tinh xảo */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2 rounded-t-[128px] rounded-b-2xl border border-[#FFE491]/35"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-3.5 rounded-t-[118px] rounded-b-xl border border-[#B1804C]/25"
+          />
+
+          {/* Hai góc hoa văn Baroque vàng nhỏ đối xứng ở đáy trong vòm */}
           <img
-            src="/templates/hoang-kim-ii-tim/images/asset_05.webp"
-            alt="Save Our Date"
-            className="w-40 object-contain drop-shadow"
+            src="/templates/hoang-kim-ii-tim/images/asset_08.webp"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-3 left-3 w-11 -scale-y-100 object-contain opacity-75"
+          />
+          <img
+            src="/templates/hoang-kim-ii-tim/images/asset_08.webp"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-3 right-3 w-11 -scale-x-100 -scale-y-100 object-contain opacity-75"
           />
 
-          <p className="mt-3 text-[10.5px] uppercase tracking-[0.28em] text-[#FFE491]">
-            Hoàng Gia Chi Lễ
-          </p>
+          {/* Nội dung chính bên trong tấm phù điêu */}
+          <div className="relative z-10 flex w-full flex-col items-center">
+            {/* Họa tiết trái tim vàng ở đỉnh vòm */}
+            <img
+              src="/templates/hoang-kim-ii-tim/images/asset_05.webp"
+              alt="Save Our Date"
+              className="w-40 object-contain drop-shadow-[0_4px_12px_rgba(255,228,145,0.32)]"
+            />
 
-          <h1 className="mt-4 text-[30px] font-bold leading-tight tracking-wide text-white">
-            {groomName}
-          </h1>
-          <div className="my-1 flex items-center justify-center gap-3">
-            <span className="h-px w-8 bg-[#B1804C]" />
-            <span className="text-lg italic text-[#FFE491]">&amp;</span>
-            <span className="h-px w-8 bg-[#B1804C]" />
-          </div>
-          <h2 className="text-[30px] font-bold leading-tight tracking-wide text-white">
-            {brideName}
-          </h2>
+            <div className="mt-2.5 flex items-center justify-center gap-2">
+              <span className="h-1 w-1 rotate-45 bg-[#FFE491]/85" />
+              <p className="text-[10.5px] uppercase tracking-[0.28em] text-[#FFE491]">
+                Hoàng Gia Chi Lễ
+              </p>
+              <span className="h-1 w-1 rotate-45 bg-[#FFE491]/85" />
+            </div>
 
-          {/* Thẻ danh dự khách mời */}
-          <div className="mt-5 w-full rounded-xl border border-[#B1804C]/45 bg-[#2A1435]/90 px-4 py-3">
-            <p className="text-[10px] uppercase tracking-[0.24em] text-[#C9B8D2]">
-              Trân trọng kính mời
-            </p>
-            <p className="mt-1 text-xl font-bold text-[#FFE491]">
-              {guestName || 'Quý Khách'}
-            </p>
-          </div>
+            <h1 className="mt-3.5 bg-gradient-to-b from-[#FFFDF7] via-[#FBF0D9] to-[#E5C180] bg-clip-text py-0.5 text-[32px] font-bold leading-[1.22] tracking-wide text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
+              {groomName}
+            </h1>
 
-          <p className="mt-4 text-sm font-semibold tracking-[0.22em] text-[#F3E5F8]">
-            {formatVietnamSolarDateDisplay(solarDate)}
-          </p>
-          {lunarDate && <p className="mt-0.5 text-xs text-[#C9B8D2]/80">{lunarDate}</p>}
-
-          {/* Khóa ấn Hoàng Kim lấp lánh mở cổng */}
-          <button
-            type="button"
-            onClick={trigger}
-            aria-label="Chạm huy hiệu Hoàng Kim để mở thiệp"
-            className="group mt-6 flex flex-col items-center focus:outline-none"
-          >
-            <span className="relative flex h-[68px] w-[68px] items-center justify-center rounded-full border-2 border-[#FFE491] bg-gradient-to-br from-[#DFB26F] via-[#B1804C] to-[#7D5327] text-[#190C1F] shadow-[0_0_28px_rgba(255,228,145,0.45)] transition-transform duration-300 group-hover:scale-105 group-active:scale-95">
-              <span
+            <div className="my-1 flex flex-col items-center">
+              <div className="flex items-center justify-center gap-2.5">
+                <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#E5C180]" />
+                <span className="text-base italic text-[#FFE491]">&amp;</span>
+                <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#E5C180]" />
+              </div>
+              <img
+                src="/templates/hoang-kim-ii-tim/images/asset_09.webp"
+                alt=""
                 aria-hidden="true"
-                className="absolute -inset-1 rounded-full border border-[#FFE491]/55 animate-ping"
+                className="-mt-0.5 w-32 object-contain opacity-90 drop-shadow-[0_2px_6px_rgba(255,228,145,0.28)]"
               />
-              <span className="flex h-[54px] w-[54px] items-center justify-center rounded-full border border-[#190C1F]/35 text-sm font-bold tracking-wider">
-                {initials}
+            </div>
+
+            <h2 className="bg-gradient-to-b from-[#FFFDF7] via-[#FBF0D9] to-[#E5C180] bg-clip-text py-0.5 text-[32px] font-bold leading-[1.22] tracking-wide text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
+              {brideName}
+            </h2>
+
+            {/* Bảng danh dự khách mời kiểu dải lụa Hoàng Gia */}
+            <div className="mt-4 w-full">
+              <div className="flex items-center">
+                <span className="h-1 w-1 rotate-45 bg-[#FFE491]/85" />
+                <span className="h-px flex-1 bg-gradient-to-r from-[#D4A45B]/75 via-[#FFE491]/85 to-[#D4A45B]/75" />
+                <span className="h-1 w-1 rotate-45 bg-[#FFE491]/85" />
+              </div>
+              <div className="bg-gradient-to-r from-transparent via-[#2F163D]/95 to-transparent px-4 py-2.5">
+                <p className="text-[10px] uppercase tracking-[0.26em] text-[#D7C5E1]">
+                  Trân trọng kính mời
+                </p>
+                <p className="mt-1 text-xl font-bold text-[#FFE491] drop-shadow-[0_2px_12px_rgba(255,228,145,0.28)]">
+                  {guestName || 'Quý Khách'}
+                </p>
+              </div>
+              <div className="flex items-center">
+                <span className="h-1 w-1 rotate-45 bg-[#FFE491]/85" />
+                <span className="h-px flex-1 bg-gradient-to-r from-[#D4A45B]/75 via-[#FFE491]/85 to-[#D4A45B]/75" />
+                <span className="h-1 w-1 rotate-45 bg-[#FFE491]/85" />
+              </div>
+            </div>
+
+            <p className="mt-3.5 text-sm font-semibold tracking-[0.22em] text-[#F5E7FA]">
+              {formatVietnamSolarDateDisplay(solarDate)}
+            </p>
+            {lunarDate && <p className="mt-0.5 text-xs text-[#C9B8D2]/85">{lunarDate}</p>}
+
+            {/* Khóa ấn Hoàng Kim đa tầng lấp lánh mở cổng */}
+            <button
+              type="button"
+              onClick={trigger}
+              aria-label="Chạm huy hiệu Hoàng Kim để mở thiệp"
+              className="group mt-5 flex flex-col items-center focus:outline-none"
+            >
+              <span className="relative flex h-[70px] w-[70px] items-center justify-center">
+                <span
+                  aria-hidden="true"
+                  className="lp-emerald-anim absolute -inset-3 rounded-full bg-[#FFE491]/25 blur-lg"
+                  style={{ animation: 'lp-emerald-halo-pulse 4s ease-in-out infinite' }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute -inset-2 rounded-full border border-dashed border-[#FFE491]/55"
+                />
+                <span className="relative flex h-[66px] w-[66px] items-center justify-center overflow-hidden rounded-full border-2 border-[#FFF1C4] bg-gradient-to-br from-[#F3D190] via-[#C6934B] to-[#7D5327] text-[#190C1F] shadow-[0_0_28px_rgba(255,228,145,0.45)] transition-transform duration-300 group-hover:scale-105 group-active:scale-95">
+                  <span
+                    aria-hidden="true"
+                    className="lp-emerald-anim pointer-events-none absolute -inset-y-2 left-0 w-9 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                    style={{ animation: 'lp-emerald-sheen 4.4s ease-in-out infinite' }}
+                  />
+                  <span className="relative z-10 flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[#190C1F]/40 text-sm font-bold tracking-wider">
+                    {initials}
+                  </span>
+                </span>
               </span>
-            </span>
-            <span className="mt-2.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FFE491]">
-              Chạm ấn Hoàng Kim mở thiệp
-            </span>
-          </button>
+              <span className="mt-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#FFE491]">
+                <span className="h-1 w-1 rotate-45 bg-[#FFE491]/85" />
+                <span>Chạm ấn Hoàng Kim mở thiệp</span>
+                <span className="h-1 w-1 rotate-45 bg-[#FFE491]/85" />
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

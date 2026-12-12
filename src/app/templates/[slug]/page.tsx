@@ -116,7 +116,7 @@ export default async function TemplateDetailPage({ params }: TemplateDetailPageP
             </Link>
 
             <ButtonLink
-              href="/#danh-sach-mau"
+              href={`/#template-${template.slug}`}
               variant="ghost"
               size="md"
               className="-mr-2.5 shrink-0 px-2.5 text-xs sm:-mr-4 sm:px-5 sm:text-sm"

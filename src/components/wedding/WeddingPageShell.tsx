@@ -275,7 +275,10 @@ export async function WeddingPageShell(options: {
           className="sticky top-0 z-40 flex items-center border-b border-black/10 bg-white/95 px-4 py-2.5 text-xs backdrop-blur-sm"
           aria-label="Điều hướng xem thử mẫu thiệp"
         >
-          <Link href="/#danh-sach-mau" className="font-semibold text-[#8C3B4A] hover:underline">
+          <Link
+            href={`/#template-${result.payload.template.slug}`}
+            className="font-semibold text-[#8C3B4A] hover:underline"
+          >
             Quay lại kho mẫu
           </Link>
         </nav>
