@@ -122,83 +122,155 @@ export function HoaMocVeilEnvelope({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Mở thiệp cưới"
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-700 ease-out ${
+      aria-label="Mở thiệp cưới Hoa Mộc Nâu"
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden p-4 transition-all duration-700 ease-out sm:p-6 ${
         isOpen
-          ? 'pointer-events-none opacity-0 scale-105'
-          : 'opacity-100 scale-100'
+          ? 'pointer-events-none scale-105 opacity-0'
+          : 'scale-100 opacity-100'
       }`}
       style={{
         background:
-          'radial-gradient(120% 80% at 50% 0%, rgba(169, 85, 61, 0.16), transparent 70%), #FCF0E7',
+          'radial-gradient(110% 80% at 50% 15%, rgba(169, 85, 61, 0.14) 0%, rgba(250, 236, 224, 0.92) 55%, #F5E6D8 100%)',
       }}
       onTransitionEnd={() => {
         if (isOpen) setIsDismissed(true);
       }}
     >
-      <div className="relative mx-auto flex w-full max-w-sm flex-col items-center text-center">
-        {/* Phong bì minh họa phong cách Boho Floral Brown */}
-        <div className="relative mb-6 h-44 w-60 overflow-hidden rounded-2xl bg-[#FFF8F3] shadow-2xl border border-[#A9553D]/25 animate-hoa-moc-breathe">
-          {/* Nắp phong bì tam giác gập */}
-          <div
-            className="absolute inset-x-0 top-0 h-28"
-            style={{
-              background: 'linear-gradient(180deg, #F5E5D8 0%, #EBD5C3 100%)',
-              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-              filter: 'drop-shadow(0 4px 6px rgba(79, 40, 30, 0.14))',
-            }}
-          />
+      {/* Lớp vân giấy màu nước ấm áp phủ toàn màn hình */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-35"
+        style={{
+          backgroundImage: 'url(/templates/hoa-moc-nau/images/paper.webp)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      />
 
-          {/* Con dấu sáp hoa mộc nâu đỏ */}
-          <div
-            className="absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-[#A9553D] text-[#FFF8F3] shadow-lg animate-hoa-moc-pulse"
-            style={{
-              boxShadow: '0 6px 14px rgba(169, 85, 61, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.4)',
-            }}
-          >
-            <span className="font-serif text-sm font-bold tracking-tight">HỶ</span>
+      {/* Họa tiết hoa mộc trang trí hai góc nền khi mở trên màn hình rộng */}
+      <img
+        src="/templates/hoa-moc-nau/images/flower_top.webp"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed -left-24 -top-20 hidden w-[360px] -rotate-12 object-contain opacity-30 sm:block"
+      />
+      <img
+        src="/templates/hoa-moc-nau/images/fixed_flower.webp"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed -bottom-16 -right-12 hidden w-[300px] rotate-12 object-contain opacity-30 sm:block"
+      />
+
+      {/* Khung thiệp mở đầu phong cách Boho Hoa Mộc Nâu */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[376px] flex-col items-center overflow-hidden rounded-t-[130px] rounded-b-[28px] border border-[#846758]/35 bg-[#FFFAF6]/95 px-6 pb-7 pt-9 text-center shadow-[0_24px_64px_rgba(74,40,22,0.16)] backdrop-blur-sm">
+        {/* Vân giấy dịu bên trong thẻ */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{
+            backgroundImage: 'url(/templates/hoa-moc-nau/images/paper.webp)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+
+        {/* Viền chỉ đôi mảnh phía trong */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-2.5 rounded-t-[122px] rounded-b-[20px] border border-[#A9553D]/22"
+        />
+
+        {/* Nhánh hoa mộc góc trên trái và góc dưới phải đung đưa nhẹ */}
+        <img
+          src="/templates/hoa-moc-nau/images/fixed_flower.webp"
+          alt=""
+          aria-hidden="true"
+          className="animate-hoa-moc-sway pointer-events-none absolute -left-8 -top-6 w-28 -rotate-12 object-contain opacity-85"
+        />
+        <img
+          src="/templates/hoa-moc-nau/images/flower_mid.webp"
+          alt=""
+          aria-hidden="true"
+          className="animate-hoa-moc-sway-reverse pointer-events-none absolute -bottom-5 -right-5 w-28 rotate-[15deg] object-contain opacity-85"
+        />
+
+        <div className="relative z-10 flex w-full flex-col items-center">
+          <div className="flex items-center justify-center gap-2.5">
+            <span className="h-px w-6 bg-[#A9553D]/45" />
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.26em] text-[#8B4C39]">
+              Wedding Invitation
+            </p>
+            <span className="h-px w-6 bg-[#A9553D]/45" />
           </div>
 
-          {/* Dải ánh sáng lấp lánh quét ngang */}
-          <div className="absolute inset-y-0 -left-16 w-12 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-hoa-moc-shine" />
-        </div>
+          {/* Phong bì Hoa Mộc Nâu vẽ màu nước tinh xảo */}
+          <div className="relative mt-4 flex items-center justify-center">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute h-36 w-36 rounded-full bg-[#D4A574]/25 blur-2xl"
+            />
+            <img
+              src="/templates/hoa-moc-nau/images/boho_floral_brown.webp"
+              alt="Phong bì thiệp Hoa Mộc Nâu"
+              className="animate-hoa-moc-breathe relative h-44 w-auto object-contain drop-shadow-[0_14px_24px_rgba(74,40,22,0.18)] sm:h-48"
+            />
+          </div>
 
-        {/* Lời gửi trao khách mời */}
-        <p className="text-xs uppercase tracking-[0.2em] text-[#846758] font-semibold">
-          Wedding Invitation
-        </p>
+          {/* Thanh phân cách đính bông hoa mộc */}
+          <div className="mt-2 flex w-44 items-center justify-center gap-2.5">
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#846758]/45" />
+            <img
+              src="/templates/hoa-moc-nau/images/fixed_flower_2.webp"
+              alt=""
+              aria-hidden="true"
+              className="h-5 w-5 object-contain opacity-90"
+            />
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#846758]/45" />
+          </div>
 
-        <h2
-          className="mt-2 text-2xl font-serif text-[#4A2816]"
-          style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
-        >
-          {coupleTitle}
-        </h2>
+          <h2
+            className="mt-2.5 py-0.5 text-[27px] font-semibold leading-[1.28] text-[#4A2816] sm:text-[30px]"
+            style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
+          >
+            {coupleTitle}
+          </h2>
 
-        <p className="mt-1 text-xs text-[#846758]">
-          {weddingDate}
-        </p>
+          <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.2em] text-[#846758]">
+            {weddingDate}
+          </p>
 
-        <div className="mt-5 rounded-2xl border border-[#A9553D]/20 bg-white/70 px-5 py-3 shadow-sm backdrop-blur-sm max-w-[280px]">
-          <p className="text-xs text-[#846758]">Kính mời quý khách:</p>
-          <p className="mt-0.5 text-base font-semibold text-[#4A2816]">
-            {guestName}
+          {/* Dải danh dự kính mời khách quý */}
+          <div className="mt-4 w-full max-w-[270px]">
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-[#A9553D]/35 to-transparent" />
+            <div className="bg-gradient-to-r from-transparent via-[#FAF0E6]/90 to-transparent px-4 py-2.5">
+              <p className="text-[11px] tracking-[0.14em] text-[#846758]">
+                Trân trọng kính mời
+              </p>
+              <p className="mt-0.5 text-lg font-semibold text-[#8B3E2B]">
+                {guestName}
+              </p>
+            </div>
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-[#A9553D]/35 to-transparent" />
+          </div>
+
+          {/* Nút mở thiệp ánh kem nổi bật */}
+          <button
+            type="button"
+            onClick={onOpen}
+            className="relative mt-5 inline-flex items-center justify-center overflow-hidden rounded-full border border-[#F3DEC9]/35 bg-[#4A2816] px-9 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#FFFAF7] shadow-[0_10px_26px_rgba(74,40,22,0.28)] transition-all duration-300 hover:scale-105 hover:bg-[#381E10] active:scale-95"
+            style={{ fontFamily: 'var(--font-lora), serif' }}
+          >
+            <span
+              aria-hidden="true"
+              className="animate-hoa-moc-shine pointer-events-none absolute -inset-y-2 left-0 w-10 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+            />
+            <span className="relative z-10">CHẠM ĐỂ MỞ THIỆP</span>
+          </button>
+
+          <p className="mt-3 text-[11px] italic text-[#846758]/85">
+            Chạm mở thiệp để lắng nghe giai điệu ngọt ngào
           </p>
         </div>
-
-        {/* Nút bấm mở thiệp */}
-        <button
-          type="button"
-          onClick={onOpen}
-          className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[#4A2816] px-8 py-3 text-sm font-semibold tracking-wider text-[#FFFAF7] shadow-lg shadow-[#4A2816]/25 transition-all duration-300 hover:bg-[#381E10] hover:scale-105 active:scale-95"
-          style={{ fontFamily: 'var(--font-lora), serif' }}
-        >
-          <span>CHẠM ĐỂ MỞ THIỆP</span>
-        </button>
-
-        <p className="mt-3 text-[11px] italic text-[#846758]/80">
-          Chạm mở thiệp để lắng nghe giai điệu ngọt ngào
-        </p>
       </div>
 
       <style jsx global>{`
@@ -206,22 +278,37 @@ export function HoaMocVeilEnvelope({
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(-6px); }
         }
-        @keyframes hoaMocPulse {
-          0%, 100% { transform: translate(-50%, -50%) scale(1); }
-          50% { transform: translate(-50%, -50%) scale(1.08); }
+        @keyframes hoaMocSway {
+          0%, 100% { transform: rotate(-12deg) translateY(0); }
+          50% { transform: rotate(-8deg) translateY(-4px); }
+        }
+        @keyframes hoaMocSwayReverse {
+          0%, 100% { transform: rotate(15deg) translateY(0); }
+          50% { transform: rotate(11deg) translateY(4px); }
         }
         @keyframes hoaMocShine {
           0% { left: -70px; }
-          60%, 100% { left: 280px; }
+          55%, 100% { left: 260px; }
         }
         .animate-hoa-moc-breathe {
-          animation: hoaMocBreathe 3.6s ease-in-out infinite;
+          animation: hoaMocBreathe 4s ease-in-out infinite;
         }
-        .animate-hoa-moc-pulse {
-          animation: hoaMocPulse 2s ease-in-out infinite;
+        .animate-hoa-moc-sway {
+          animation: hoaMocSway 6s ease-in-out infinite;
+        }
+        .animate-hoa-moc-sway-reverse {
+          animation: hoaMocSwayReverse 6.5s ease-in-out infinite;
         }
         .animate-hoa-moc-shine {
-          animation: hoaMocShine 3s ease-in-out infinite;
+          animation: hoaMocShine 3.8s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-hoa-moc-breathe,
+          .animate-hoa-moc-sway,
+          .animate-hoa-moc-sway-reverse,
+          .animate-hoa-moc-shine {
+            animation: none !important;
+          }
         }
       `}</style>
     </div>
