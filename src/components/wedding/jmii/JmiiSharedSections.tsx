@@ -1263,6 +1263,8 @@ export function JmiiRsvpAndWishesSection({
 
             {feedback && (
               <p
+                role={feedback.type === 'error' ? 'alert' : 'status'}
+                aria-live={feedback.type === 'error' ? 'assertive' : 'polite'}
                 className={`rounded-xl px-3.5 py-2 text-center text-xs ${
                   feedback.type === 'success'
                     ? 'bg-emerald-50 text-emerald-900'

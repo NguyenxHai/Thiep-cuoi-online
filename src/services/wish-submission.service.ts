@@ -1,3 +1,4 @@
+import { ZodError } from 'zod';
 import { isWeddingLinkExpired } from '../config/pricing-packages';
 import { createSupabaseAdminClient } from '../config/supabase-client';
 import { MOCK_WEDDING_PHUONG_HUAN } from '../data/mock-weddings';
@@ -24,6 +25,7 @@ export interface WishSubmissionOutcome {
   status: number;
   body: {
     source?: 'supabase' | 'mock';
+    is_demo?: boolean;
     rsvp_recorded?: boolean;
     wish?: PublicWishDto | null;
     error?: string;
@@ -53,7 +55,12 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-
  */
 export async function resolveWeddingIdentifier(
   idOrSlug: string,
-): Promise<{ weddingId: string; slug: string; canAcceptWishes: boolean } | null> {
+): Promise<{
+  weddingId: string;
+  slug: string;
+  canAcceptWishes: boolean;
+  existsInDatabase: boolean;
+} | null> {
   if (isSupabaseConfigured()) {
     try {
       const client = createSupabaseAdminClient();
@@ -70,6 +77,7 @@ export async function resolveWeddingIdentifier(
             result.data.is_active &&
             result.data.status === 'published' &&
             !isWeddingLinkExpired(result.data.expires_at),
+          existsInDatabase: true,
         };
       }
     } catch {
@@ -88,6 +96,7 @@ export async function resolveWeddingIdentifier(
         MOCK_WEDDING_PHUONG_HUAN.is_active &&
         MOCK_WEDDING_PHUONG_HUAN.status === 'published' &&
         !isWeddingLinkExpired(MOCK_WEDDING_PHUONG_HUAN.expires_at),
+      existsInDatabase: false,
     };
   }
 
@@ -156,15 +165,22 @@ export async function submitWishPipeline(
   rawInput: Partial<CreateWishInput>,
   clientIp: string,
 ): Promise<WishSubmissionOutcome> {
+  const isPreviewRequest =
+    (rawInput as { is_preview?: unknown } | null)?.is_preview === true;
+
   let validated: CreateWishInput;
   try {
     validated = validateCreateWishInput(rawInput as CreateWishInput);
   } catch (err) {
+    const message =
+      err instanceof ZodError
+        ? err.issues[0]?.message ?? 'Thông tin xác nhận tham dự không hợp lệ.'
+        : err instanceof Error
+          ? err.message
+          : 'Thông tin xác nhận tham dự không hợp lệ.';
     return {
       status: 400,
-      body: {
-        error: err instanceof Error ? err.message : 'Thông tin xác nhận tham dự không hợp lệ.',
-      },
+      body: { error: message },
     };
   }
 
@@ -214,8 +230,13 @@ export async function submitWishPipeline(
     };
   }
 
-  // 4. Lưu vào Supabase hoặc kho mẫu cục bộ và chỉ trả về DTO công khai
-  if (isSupabaseConfigured()) {
+  // 4. Với thiệp mẫu xem thử (hoặc bản ghi không tồn tại trên kho chính), chỉ trả về bản ghi tạm để khách trải nghiệm tức thì và tự biến mất khi tải lại trang
+  const isSampleDemoTarget =
+    isPreviewRequest ||
+    !target.existsInDatabase ||
+    target.weddingId === MOCK_WEDDING_PHUONG_HUAN.id;
+
+  if (isSupabaseConfigured() && !isSampleDemoTarget) {
     try {
       const client = createSupabaseAdminClient();
       const wishRepo = new WishRepository(client);
@@ -255,7 +276,7 @@ export async function submitWishPipeline(
     }
   }
 
-  const createdLocalWish = appendMockWish({
+  const demoWishRecord = {
     id: crypto.randomUUID(),
     wedding_id: target.weddingId,
     guest_name: validated.guest_name,
@@ -266,14 +287,19 @@ export async function submitWishPipeline(
     number_of_guests: validated.number_of_guests,
     is_approved: true,
     created_at: new Date().toISOString(),
-  });
+  };
+
+  if (!isSampleDemoTarget) {
+    appendMockWish(demoWishRecord);
+  }
 
   return {
     status: 201,
     body: {
       source: 'mock',
+      is_demo: isSampleDemoTarget,
       rsvp_recorded: true,
-      wish: toPublicWishDto(createdLocalWish),
+      wish: toPublicWishDto(demoWishRecord),
       rate_limit: {
         limit: rateLimit.limit,
         remaining: rateLimit.remaining,

@@ -23,6 +23,22 @@ interface UseRsvpFormOptions {
 }
 
 const DEVICE_COOLDOWN_MS = 90 * 1000; // Mỗi thiết bị chờ 90 giây giữa 2 lần gửi liên tiếp
+const SAMPLE_DEMO_WEDDING_ID = '22222222-2222-4222-8222-222222222201';
+
+function detectDemoPreviewMode(weddingId: string): boolean {
+  if (weddingId === SAMPLE_DEMO_WEDDING_ID) {
+    return true;
+  }
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  const params = new URLSearchParams(window.location.search);
+  return (
+    params.get('preview') === '1' ||
+    params.get('embed') === '1' ||
+    Boolean(params.get('template'))
+  );
+}
 
 function getCooldownStorageKey(weddingId: string): string {
   return `wedding_rsvp_cooldown_${weddingId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -174,15 +190,19 @@ export function useRsvpForm({
       return;
     }
 
-    // Kiểm tra thời gian chờ trên thiết bị để tránh spam mà không chặn nhầm khách dùng chung Wi-Fi
-    const remainingMs = readDeviceCooldownUntil(weddingId) - Date.now();
-    if (remainingMs > 0) {
-      const waitSeconds = Math.ceil(remainingMs / 1000);
-      setFeedback({
-        type: 'error',
-        text: `Bạn vừa gửi phản hồi trên thiết bị này. Vui lòng chờ thêm ${waitSeconds} giây trước khi gửi tiếp.`,
-      });
-      return;
+    const isDemoMode = detectDemoPreviewMode(weddingId);
+
+    // Kiểm tra thời gian chờ trên thiết bị để tránh spam ở thiệp thật mà vẫn cho phép gửi thử thoải mái ở thiệp mẫu
+    if (!isDemoMode) {
+      const remainingMs = readDeviceCooldownUntil(weddingId) - Date.now();
+      if (remainingMs > 0) {
+        const waitSeconds = Math.ceil(remainingMs / 1000);
+        setFeedback({
+          type: 'error',
+          text: `Bạn vừa gửi phản hồi trên thiết bị này. Vui lòng chờ thêm ${waitSeconds} giây trước khi gửi tiếp.`,
+        });
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -200,12 +220,14 @@ export function useRsvpForm({
           attendance_status: attendanceStatus,
           number_of_guests: attendanceStatus === 'not_attending' ? 0 : numberOfGuests,
           message: message.trim() || null,
+          is_preview: isDemoMode,
         }),
       });
 
       const body = (await response.json()) as {
         wish?: PublicWishDto | null;
         rsvp_recorded?: boolean;
+        is_demo?: boolean;
         error?: string;
       };
 
@@ -222,11 +244,16 @@ export function useRsvpForm({
         setPagination((prev) => ({ ...prev, total: prev.total + 1 }));
       }
 
-      writeDeviceCooldownUntil(weddingId, Date.now() + DEVICE_COOLDOWN_MS);
+      const resolvedDemo = Boolean(body.is_demo || isDemoMode);
+      if (!resolvedDemo) {
+        writeDeviceCooldownUntil(weddingId, Date.now() + DEVICE_COOLDOWN_MS);
+      }
 
       setFeedback({
         type: 'success',
-        text: 'Cảm ơn bạn đã xác nhận tham dự và gửi lời chúc tới gia đình.',
+        text: resolvedDemo
+          ? 'Đã gửi thử thành công! Trên thiệp cưới chính thức, lời chúc và xác nhận tham dự sẽ được lưu lại đầy đủ cho cô dâu chú rể.'
+          : 'Cảm ơn bạn đã xác nhận tham dự và gửi lời chúc tới gia đình.',
       });
       setMessage('');
     } catch {

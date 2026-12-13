@@ -78,7 +78,11 @@ export class WishRepository {
       .single();
 
     if (error) {
-      return { data: null, error: `Không thể gửi lời chúc: ${error.message}` };
+      const friendlyMessage =
+        error.code === '23503'
+          ? 'Không tìm thấy hồ sơ thiệp cưới hợp lệ để lưu lời chúc.'
+          : 'Không thể ghi nhận lời chúc lúc này. Vui lòng thử lại sau ít phút.';
+      return { data: null, error: friendlyMessage };
     }
 
     return { data, error: null };
@@ -113,7 +117,10 @@ export class WishRepository {
     const { data, count, error } = await query;
 
     if (error) {
-      return { data: null, error: `Không thể tải danh sách lời chúc: ${error.message}` };
+      return {
+        data: null,
+        error: 'Không thể tải danh sách lời chúc lúc này. Vui lòng thử lại sau.',
+      };
     }
 
     const wishes = (data ?? [])
@@ -176,7 +183,10 @@ export class WishRepository {
     const { data, error } = await query;
 
     if (error) {
-      return { data: null, error: `Không thể tải danh sách lời chúc: ${error.message}` };
+      return {
+        data: null,
+        error: 'Không thể tải danh sách lời chúc lúc này. Vui lòng thử lại sau.',
+      };
     }
 
     return { data: data ?? [], error: null };

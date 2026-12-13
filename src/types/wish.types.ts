@@ -53,6 +53,7 @@ export interface CreateWishInput {
   message?: string | null;
   attendance_status: AttendanceStatus;
   number_of_guests: number;
+  is_preview?: boolean;
 }
 
 export interface WishQueryOptions extends PaginationOptions {
