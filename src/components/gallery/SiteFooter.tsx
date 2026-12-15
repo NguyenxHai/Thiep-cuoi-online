@@ -1,13 +1,15 @@
 import Image from 'next/image';
 import { AdminAccessTrigger } from '@/components/shared/AdminAccessTrigger';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
-import { ButtonLink, Eyebrow } from '@/components/ui';
+import { Eyebrow } from '@/components/ui';
 import { SITE_CONTACT_INFO } from '@/config/site-contact';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
+import { RandomSampleWeddingLink } from './RandomSampleWeddingLink';
 
 interface SiteFooterProps {
   tone?: 'light' | 'dark';
   sampleSlug?: string;
+  templateSlugs?: string[];
   hideFloatingZalo?: boolean;
 }
 
@@ -20,6 +22,7 @@ const LINK_FOCUS =
 export function SiteFooter({
   tone = 'light',
   sampleSlug = MOCK_WEDDING_PHUONG_HUAN.slug,
+  templateSlugs = [],
   hideFloatingZalo = false,
 }: SiteFooterProps) {
   const isDark = tone === 'dark';
@@ -106,9 +109,10 @@ export function SiteFooter({
               ) : null}
               <p className="leading-relaxed text-site-muted">{SITE_CONTACT_INFO.workingHours}</p>
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                <ButtonLink href={`/${sampleSlug}`} variant="secondary" size="md">
-                  Xem thiệp mẫu thực tế
-                </ButtonLink>
+                <RandomSampleWeddingLink
+                  sampleSlug={sampleSlug}
+                  templateSlugs={templateSlugs}
+                />
               </div>
             </div>
           </div>

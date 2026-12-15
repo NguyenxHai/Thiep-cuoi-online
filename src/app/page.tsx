@@ -102,7 +102,11 @@ export default async function HomePage() {
         </section>
       </div>
 
-      <SiteFooter tone="dark" />
+      <SiteFooter
+        tone="dark"
+        sampleSlug={sampleSlug}
+        templateSlugs={templates.map((t) => t.slug)}
+      />
     </div>
   );
 }

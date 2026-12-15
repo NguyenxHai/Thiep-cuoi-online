@@ -10,6 +10,7 @@ import { SITE_CONTACT_INFO } from '@/config/site-contact';
 import { MOCK_WEDDING_PHUONG_HUAN } from '@/data/mock-weddings';
 import {
   loadEffectivePricingPackageList,
+  loadTemplateCatalog,
   loadTemplateSummaryBySlug,
 } from '@/services/wedding-data-loader';
 import { sanitizeMetaAttributeText } from '@/utils/guest-personalization';
@@ -78,9 +79,10 @@ export async function generateMetadata({ params }: TemplateDetailPageProps): Pro
 
 export default async function TemplateDetailPage({ params }: TemplateDetailPageProps) {
   const { slug } = await params;
-  const [template, pricingPackages] = await Promise.all([
+  const [template, pricingPackages, allTemplates] = await Promise.all([
     loadTemplateSummaryBySlug(slug),
     loadEffectivePricingPackageList(),
+    loadTemplateCatalog(),
   ]);
 
   if (!template) {
@@ -143,7 +145,10 @@ export default async function TemplateDetailPage({ params }: TemplateDetailPageP
         />
       </div>
 
-      <SiteFooter sampleSlug={sampleSlug} />
+      <SiteFooter
+        sampleSlug={sampleSlug}
+        templateSlugs={allTemplates.map((t) => t.slug)}
+      />
     </div>
   );
 }
