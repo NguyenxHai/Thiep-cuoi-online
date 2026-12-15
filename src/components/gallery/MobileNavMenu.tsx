@@ -1,11 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { SmoothScrollLink } from '@/components/shared/SmoothScrollLink';
+import { RandomSampleWeddingLink } from './RandomSampleWeddingLink';
 
 interface MobileNavMenuProps {
   sampleSlug: string;
+  templateSlugs?: string[];
 }
 
 const FOCUS_RING =
@@ -14,7 +15,7 @@ const FOCUS_RING =
 /**
  * Nút mở và danh sách điều hướng thả xuống trên màn hình điện thoại cho thanh đầu trang chủ.
  */
-export function MobileNavMenu({ sampleSlug }: MobileNavMenuProps) {
+export function MobileNavMenu({ sampleSlug, templateSlugs = [] }: MobileNavMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuId = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -104,13 +105,13 @@ export function MobileNavMenu({ sampleSlug }: MobileNavMenuProps) {
               </SmoothScrollLink>
             </li>
             <li>
-              <Link
-                href={`/${sampleSlug}`}
-                onClick={closeMenu}
+              <RandomSampleWeddingLink
+                sampleSlug={sampleSlug}
+                templateSlugs={templateSlugs}
+                label="Xem thiệp thực tế"
+                onAfterClick={closeMenu}
                 className={`flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-medium text-site-ink transition hover:bg-site-surface-soft ${FOCUS_RING}`}
-              >
-                Xem thiệp thực tế
-              </Link>
+              />
             </li>
             <li>
               <SmoothScrollLink

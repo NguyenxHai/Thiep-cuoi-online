@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { MobileNavMenu } from '@/components/gallery/MobileNavMenu';
+import { RandomSampleWeddingLink } from '@/components/gallery/RandomSampleWeddingLink';
 import { SmoothScrollLink } from '@/components/shared/SmoothScrollLink';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import { buildButtonClasses } from '@/components/ui';
@@ -117,12 +118,12 @@ export function DynamicShowcaseHero({
           >
             Mẫu thiệp
           </SmoothScrollLink>
-          <Link
-            href={`/${sampleSlug}`}
+          <RandomSampleWeddingLink
+            sampleSlug={sampleSlug}
+            templateSlugs={templates.map((item) => item.slug)}
+            label="Xem thiệp thực tế"
             className="whitespace-nowrap rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
-          >
-            Xem thiệp thực tế
-          </Link>
+          />
           <SmoothScrollLink
             href="#bang-gia"
             className="whitespace-nowrap rounded-full px-1 py-1 transition hover:text-site-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-focus focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg"
@@ -149,7 +150,10 @@ export function DynamicShowcaseHero({
           >
             Bắt đầu
           </SmoothScrollLink>
-          <MobileNavMenu sampleSlug={sampleSlug} />
+          <MobileNavMenu
+            sampleSlug={sampleSlug}
+            templateSlugs={templates.map((item) => item.slug)}
+          />
         </div>
       </div>
 

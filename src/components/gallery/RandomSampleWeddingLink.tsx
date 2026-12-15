@@ -1,14 +1,23 @@
 'use client';
 
-import { useCallback, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { buildButtonClasses } from '@/components/ui';
+import {
+  buildButtonClasses,
+  type ButtonSize,
+  type ButtonVariant,
+} from '@/components/ui/button-styles';
 
 interface RandomSampleWeddingLinkProps {
   sampleSlug: string;
   templateSlugs?: string[];
   label?: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  fullWidth?: boolean;
+  className?: string;
+  onAfterClick?: () => void;
 }
 
 const LAST_RANDOM_TEMPLATE_KEY = 'cham_last_random_template_slug';
@@ -46,6 +55,11 @@ export function RandomSampleWeddingLink({
   sampleSlug,
   templateSlugs = [],
   label = 'Xem thiệp mẫu thực tế',
+  variant = 'secondary',
+  size = 'md',
+  fullWidth = false,
+  className,
+  onAfterClick,
 }: RandomSampleWeddingLinkProps) {
   const router = useRouter();
   const [preparedHref, setPreparedHref] = useState<string>(`/${sampleSlug}`);
@@ -73,7 +87,14 @@ export function RandomSampleWeddingLink({
     }
   }, [templateSlugs, buildSampleHref]);
 
+  // Chọn sẵn một mẫu ngẫu nhiên ngay sau khi trình duyệt gắn component để bấm nhanh hay mở tab mới đều ngẫu nhiên
+  useEffect(() => {
+    prepareNextTarget();
+  }, [prepareNextTarget]);
+
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    onAfterClick?.();
+
     if (templateSlugs.length === 0) {
       return;
     }
@@ -89,7 +110,9 @@ export function RandomSampleWeddingLink({
     }
 
     writeLastRandomSlug(nextSlug);
-    setPreparedSlug(null);
+    const nextAfterClick = pickRandomTemplateSlug(templateSlugs, nextSlug);
+    setPreparedSlug(nextAfterClick);
+    setPreparedHref(buildSampleHref(nextAfterClick));
 
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) {
       return;
@@ -102,10 +125,18 @@ export function RandomSampleWeddingLink({
   return (
     <Link
       href={preparedHref}
-      onMouseEnter={prepareNextTarget}
-      onFocus={prepareNextTarget}
+      onMouseEnter={() => {
+        if (!preparedSlug) {
+          prepareNextTarget();
+        }
+      }}
+      onFocus={() => {
+        if (!preparedSlug) {
+          prepareNextTarget();
+        }
+      }}
       onClick={handleClick}
-      className={buildButtonClasses({ variant: 'secondary', size: 'md' })}
+      className={className ?? buildButtonClasses({ variant, size, fullWidth })}
     >
       {label}
     </Link>

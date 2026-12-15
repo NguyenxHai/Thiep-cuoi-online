@@ -98,6 +98,7 @@ export default async function HomePage() {
             zaloUrl={getZaloConsultUrl()}
             mode="home"
             sampleSlug={sampleSlug}
+            templateSlugs={templates.map((t) => t.slug)}
           />
         </section>
       </div>

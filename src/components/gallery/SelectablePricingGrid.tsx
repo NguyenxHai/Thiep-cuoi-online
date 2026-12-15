@@ -12,12 +12,14 @@ import {
   buildButtonClasses,
 } from '@/components/ui';
 import type { PricingPackageSpec, PricingPackageType } from '@/config/pricing-packages';
+import { RandomSampleWeddingLink } from './RandomSampleWeddingLink';
 
 interface SelectablePricingGridProps {
   pricingPackages: PricingPackageSpec[];
   zaloUrl: string;
   mode: 'home' | 'detail';
   sampleSlug?: string;
+  templateSlugs?: string[];
   selectedPackage?: PricingPackageType;
   onSelectPackage?: (packageType: PricingPackageType) => void;
   onOrderPackage?: (packageType: PricingPackageType) => void;
@@ -31,6 +33,7 @@ export function SelectablePricingGrid({
   zaloUrl,
   mode,
   sampleSlug = 'phuong-huan-wedding',
+  templateSlugs = [],
   selectedPackage,
   onSelectPackage,
   onOrderPackage,
@@ -149,15 +152,15 @@ export function SelectablePricingGrid({
                   >
                     Chọn mẫu thiệp
                   </SmoothScrollLink>
-                  <ButtonLink
-                    href={`/${sampleSlug}`}
+                  <RandomSampleWeddingLink
+                    sampleSlug={sampleSlug}
+                    templateSlugs={templateSlugs}
+                    label="Xem thiệp mẫu"
                     variant="ghost"
                     size="md"
                     fullWidth
-                    onClick={() => handleSelect(pkg.code)}
-                  >
-                    Xem thiệp mẫu
-                  </ButtonLink>
+                    onAfterClick={() => handleSelect(pkg.code)}
+                  />
                 </>
               ) : (
                 <Button
