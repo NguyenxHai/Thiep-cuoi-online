@@ -1,8 +1,35 @@
 'use client';
 
 import { useEffect } from 'react';
+import { buildFormShieldSubmission } from '@/security/client-human-shield';
 
 const MAX_ERRORS_PER_SESSION = 3;
+
+async function sendProtectedClientErrorReport(payload: {
+  message: string;
+  pathname: string;
+  source: 'error-boundary' | 'window-error' | 'unhandled-rejection';
+}) {
+  try {
+    const shieldProof = await buildFormShieldSubmission('error', '', { minDwellMs: 0 });
+    if (!shieldProof) {
+      return;
+    }
+
+    await fetch('/api/client-errors', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...payload,
+        _shield: shieldProof,
+      }),
+      keepalive: true,
+    });
+  } catch {
+    // Bỏ qua nếu thiết bị ngoại tuyến
+  }
+}
 
 export function reportClientErrorToServer(payload: {
   message: string;
@@ -17,28 +44,12 @@ export function reportClientErrorToServer(payload: {
     return;
   }
 
-  const body = JSON.stringify({
+  const pathname = `${window.location.pathname}${window.location.search}`.slice(0, 200);
+  void sendProtectedClientErrorReport({
     message: cleanMessage,
-    pathname: `${window.location.pathname}${window.location.search}`.slice(0, 200),
+    pathname,
     source: payload.source,
   });
-
-  try {
-    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-      const blob = new Blob([body], { type: 'application/json' });
-      navigator.sendBeacon('/api/client-errors', blob);
-      return;
-    }
-
-    void fetch('/api/client-errors', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body,
-      keepalive: true,
-    });
-  } catch {
-    // Bỏ qua nếu thiết bị ngoại tuyến
-  }
 }
 
 /**

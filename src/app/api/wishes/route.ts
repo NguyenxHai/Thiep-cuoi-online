@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { verifyFormShieldSubmission } from '@/security/human-shield';
 import { extractClientIp } from '@/security/rate-limiter';
 import { submitWishPipeline } from '@/services/wish-submission.service';
 import type { CreateWishInput } from '@/types/wish.types';
@@ -15,6 +16,15 @@ export async function POST(request: NextRequest) {
       { error: 'Nội dung gửi lên không đúng định dạng.' },
       { status: 400 },
     );
+  }
+
+  const shieldOutcome = await verifyFormShieldSubmission(request, {
+    scope: 'wish',
+    shieldPayload:
+      rawBody && typeof rawBody === 'object' ? (rawBody as { _shield?: unknown })._shield : null,
+  });
+  if (!shieldOutcome.ok) {
+    return NextResponse.json({ error: shieldOutcome.error }, { status: shieldOutcome.status });
   }
 
   const clientIp = extractClientIp(request.headers);

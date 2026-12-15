@@ -11,9 +11,9 @@ import {
 } from '@/services/wedding-data-loader';
 import type { TemplateStyleCategory, TemplateSummary } from '@/types/template.types';
 import type { PublicWeddingRecord } from '@/types/wedding.types';
+import { checkRateLimit, extractClientIp } from '@/security/rate-limiter';
 import { formatVietnamSolarDateDisplay } from '@/utils/date-calendar';
 import {
-  resolveGuestNameFromQuery,
   resolveGuestSideFromQuery,
   sanitizeMetaAttributeText,
 } from '@/utils/guest-personalization';
@@ -26,6 +26,61 @@ export const runtime = 'nodejs';
 
 const MAX_OG_IMAGE_BYTES = 295 * 1024;
 const MAX_SOURCE_IMAGE_BYTES = 6 * 1024 * 1024;
+const OG_RESPONSE_CACHE_TTL_MS = 2 * 60 * 1000;
+const OG_RESPONSE_CACHE_MAX_ENTRIES = 60;
+const OG_CACHE_CONTROL_HEADER = 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400';
+
+interface CachedOgImageEntry {
+  bytes: Uint8Array;
+  contentType: 'image/jpeg' | 'image/png';
+  expiresAtMs: number;
+}
+
+const ogResponseCache = new Map<string, CachedOgImageEntry>();
+
+function readCachedOgImage(cacheKey: string): CachedOgImageEntry | null {
+  const entry = ogResponseCache.get(cacheKey);
+  if (!entry) {
+    return null;
+  }
+  if (entry.expiresAtMs <= Date.now()) {
+    ogResponseCache.delete(cacheKey);
+    return null;
+  }
+  // Đẩy mục vừa truy cập xuống cuối để giữ lại các mẫu được chia sẻ nhiều
+  ogResponseCache.delete(cacheKey);
+  ogResponseCache.set(cacheKey, entry);
+  return entry;
+}
+
+function writeCachedOgImage(
+  cacheKey: string,
+  bytes: Uint8Array,
+  contentType: 'image/jpeg' | 'image/png',
+): void {
+  if (ogResponseCache.size >= OG_RESPONSE_CACHE_MAX_ENTRIES) {
+    const oldestKey = ogResponseCache.keys().next().value;
+    if (oldestKey) {
+      ogResponseCache.delete(oldestKey);
+    }
+  }
+  ogResponseCache.set(cacheKey, {
+    bytes,
+    contentType,
+    expiresAtMs: Date.now() + OG_RESPONSE_CACHE_TTL_MS,
+  });
+}
+
+function buildOgCacheResponse(entry: CachedOgImageEntry): Response {
+  return new Response(new Uint8Array(entry.bytes), {
+    status: 200,
+    headers: {
+      'Content-Type': entry.contentType,
+      'Content-Length': String(entry.bytes.byteLength),
+      'Cache-Control': OG_CACHE_CONTROL_HEADER,
+    },
+  });
+}
 const ALLOWED_MIME_MAP: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -341,7 +396,8 @@ async function resolveWeddingCoverPhotoDataUrl(params: {
  */
 async function finalizeOgImageResponse(
   rawPngBuffer: Buffer,
-  cacheControl = 'public, max-age=300',
+  cacheControl = OG_CACHE_CONTROL_HEADER,
+  cacheKey?: string,
 ): Promise<Response> {
   const sharpLib = await getSharp();
   if (sharpLib) {
@@ -351,7 +407,11 @@ async function finalizeOgImageResponse(
           .jpeg({ quality, mozjpeg: true })
           .toBuffer();
         if (jpegBuf.byteLength <= MAX_OG_IMAGE_BYTES || quality === 62) {
-          return new Response(new Uint8Array(jpegBuf), {
+          const payload = new Uint8Array(jpegBuf);
+          if (cacheKey) {
+            writeCachedOgImage(cacheKey, payload, 'image/jpeg');
+          }
+          return new Response(payload, {
             status: 200,
             headers: {
               'Content-Type': 'image/jpeg',
@@ -366,7 +426,11 @@ async function finalizeOgImageResponse(
     }
   }
 
-  return new Response(new Uint8Array(rawPngBuffer), {
+  const fallbackPayload = new Uint8Array(rawPngBuffer);
+  if (cacheKey) {
+    writeCachedOgImage(cacheKey, fallbackPayload, 'image/png');
+  }
+  return new Response(fallbackPayload, {
     status: 200,
     headers: {
       'Content-Type': 'image/png',
@@ -376,7 +440,10 @@ async function finalizeOgImageResponse(
   });
 }
 
-async function renderTemplateShowcaseOg(templateSlug: string): Promise<Response | null> {
+async function renderTemplateShowcaseOg(
+  templateSlug: string,
+  cacheKey?: string,
+): Promise<Response | null> {
   const template = await loadTemplateSummaryBySlug(templateSlug);
   if (!template) {
     return null;
@@ -553,41 +620,72 @@ async function renderTemplateShowcaseOg(templateSlug: string): Promise<Response 
     ).arrayBuffer(),
   );
 
-  return finalizeOgImageResponse(rawPng);
+  return finalizeOgImageResponse(rawPng, OG_CACHE_CONTROL_HEADER, cacheKey);
 }
 
 /**
- * Sinh ảnh xem trước OpenGraph (1200x630, < 300KB JPEG) phía máy chủ cho Zalo, Messenger và Facebook.
- * Hỗ trợ hai chế độ: ảnh chia sẻ thiệp cưới cá nhân hóa và ảnh chia sẻ trang chi tiết từng mẫu.
+ * Sinh ảnh xem trước OpenGraph cố định (1200x630, < 300KB JPEG) phía máy chủ cho Zalo, Messenger và Facebook.
+ * Không thay đổi ảnh theo từng tên khách mời nhằm giữ cố định ảnh bìa của thiệp và chống lạm dụng vẽ ảnh hàng loạt.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
-  const kind = searchParams.get('kind');
-  const templateOverride = searchParams.get('template')?.trim() || null;
+  const kind = searchParams.get('kind') === 'template' ? 'template' : 'wedding';
+  const templateOverride = searchParams.get('template')?.trim().slice(0, 100) || null;
+  const slug = (searchParams.get('slug') ?? 'phuong-huan-wedding').trim().slice(0, 100) || 'phuong-huan-wedding';
+  const requestedSide = resolveGuestSideFromQuery(searchParams.get('side'));
+
+  const canonicalCacheKey = [
+    kind,
+    slug,
+    requestedSide ?? 'default',
+    templateOverride ?? 'default',
+  ].join('|');
+
+  const cachedEntry = readCachedOgImage(canonicalCacheKey);
+  if (cachedEntry) {
+    return buildOgCacheResponse(cachedEntry);
+  }
+
+  const clientIp = extractClientIp(request.headers);
+  const rateCheck = checkRateLimit(`og-image:${clientIp}`, {
+    limit: 40,
+    windowMs: 60_000,
+  });
+  if (!rateCheck.allowed) {
+    return new Response('Quá nhiều yêu cầu tải ảnh xem trước. Vui lòng thử lại sau.', {
+      status: 429,
+      headers: {
+        'Retry-After': String(rateCheck.retryAfterSeconds),
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
 
   if (kind === 'template' && templateOverride) {
-    const templateOgResponse = await renderTemplateShowcaseOg(templateOverride);
+    const templateOgResponse = await renderTemplateShowcaseOg(templateOverride, canonicalCacheKey);
     if (templateOgResponse) {
       return templateOgResponse;
     }
   }
 
-  const slug = searchParams.get('slug') ?? 'phuong-huan-wedding';
-  const guestName = resolveGuestNameFromQuery(searchParams.get('name'), 'Quý khách');
-  const requestedSide = resolveGuestSideFromQuery(searchParams.get('side'));
-
   const result = await loadRenderedWedding(slug, templateOverride);
 
   if (!result.payload) {
+    const cachedFallback = readCachedOgImage('__og_fallback_default__');
+    if (cachedFallback) {
+      return buildOgCacheResponse(cachedFallback);
+    }
     try {
       const defaultPath = path.join(process.cwd(), 'public', 'assets', 'og-default.jpg');
       const fallbackBuf = await fsp.readFile(defaultPath);
-      return new Response(new Uint8Array(fallbackBuf), {
+      const fallbackBytes = new Uint8Array(fallbackBuf);
+      writeCachedOgImage('__og_fallback_default__', fallbackBytes, 'image/jpeg');
+      return new Response(fallbackBytes, {
         status: 200,
         headers: {
           'Content-Type': 'image/jpeg',
           'Content-Length': String(fallbackBuf.byteLength),
-          'Cache-Control': 'public, max-age=3600',
+          'Cache-Control': OG_CACHE_CONTROL_HEADER,
         },
       });
     } catch {
@@ -795,12 +893,12 @@ export async function GET(request: NextRequest) {
                 style={{
                   display: 'flex',
                   marginTop: '8px',
-                  fontSize: '30px',
+                  fontSize: '26px',
                   fontWeight: 600,
                   color: primaryColor,
                 }}
               >
-                {guestName}
+                Hân hạnh được đón tiếp
               </div>
             </div>
 
@@ -834,6 +932,8 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  const resolvedCacheKey = result.payload ? canonicalCacheKey : '__og_fallback_text__';
+
   if (coverDataUrl) {
     try {
       const photoResponse = new ImageResponse(renderCard(coverDataUrl), {
@@ -842,7 +942,7 @@ export async function GET(request: NextRequest) {
         fonts,
       });
       const rawPng = Buffer.from(await photoResponse.arrayBuffer());
-      return finalizeOgImageResponse(rawPng);
+      return finalizeOgImageResponse(rawPng, OG_CACHE_CONTROL_HEADER, resolvedCacheKey);
     } catch {
       // Chuyển sang khung chữ gọn nhẹ nếu không giải mã được ảnh nguồn
     }
@@ -855,5 +955,5 @@ export async function GET(request: NextRequest) {
       fonts,
     }).arrayBuffer(),
   );
-  return finalizeOgImageResponse(fallbackPng);
+  return finalizeOgImageResponse(fallbackPng, OG_CACHE_CONTROL_HEADER, resolvedCacheKey);
 }

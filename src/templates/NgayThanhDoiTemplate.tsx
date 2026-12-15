@@ -1351,6 +1351,9 @@ function NgayThanhDoiContent({
         isSubmitting={rsvpForm.isSubmitting}
         feedback={rsvpForm.feedback}
         onSubmit={rsvpForm.handleSubmit}
+        honeypotValue={rsvpForm.honeypotValue}
+        onHoneypotChange={rsvpForm.setHoneypotValue}
+        onFormFocus={rsvpForm.prepareShield}
         wishes={rsvpForm.wishes}
       />
 

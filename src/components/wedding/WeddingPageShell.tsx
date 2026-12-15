@@ -133,11 +133,9 @@ export async function buildWeddingPageMetadata(options: {
       : `${absUrl}?v=${versionStamp}`;
     resolvedOgMimeType = 'image/jpeg';
   } else if (slug) {
+    // Luôn dùng chung 1 ảnh bìa cố định cho mỗi thiệp cưới, không thay đổi ảnh theo từng tên khách mời
     const ogParams = new URLSearchParams();
     ogParams.set('slug', slug);
-    if (isPersonalized) {
-      ogParams.set('name', safeGuestName);
-    }
     if (preferredSide) {
       ogParams.set('side', preferredSide === 'bride' ? 'gai' : 'trai');
     }

@@ -65,38 +65,95 @@ export function useRealtimeWishes({
       return undefined;
     }
 
-    const source = new EventSource(`/api/weddings/${encodeURIComponent(weddingId)}/wishes/stream`);
+    const MAX_CONSECUTIVE_ERRORS = 3;
+    const HIDDEN_DISCONNECT_DELAY_MS = 45 * 1000;
+    let source: EventSource | null = null;
+    let consecutiveErrors = 0;
+    let permanentlyStopped = false;
+    let hiddenCloseTimer: ReturnType<typeof setTimeout> | null = null;
 
-    source.addEventListener('connected', () => {
-      setConnectionMode('sse');
-    });
-
-    source.addEventListener('wish', (event) => {
-      try {
-        const parsed = JSON.parse((event as MessageEvent<string>).data) as {
-          type: 'INSERT' | 'UPDATE';
-          wish?: PublicWishDto;
-        };
-        if (parsed.wish) {
-          upsertWish(parsed.wish);
-        }
-      } catch {
-        // Bỏ qua gói tin hỏng định dạng
+    const closeSource = () => {
+      if (source) {
+        source.close();
+        source = null;
       }
-    });
-
-    source.onerror = () => {
       setConnectionMode('idle');
     };
 
-    const handlePageHide = () => {
-      source.close();
+    const openSource = () => {
+      if (permanentlyStopped || source) {
+        return;
+      }
+      const nextSource = new EventSource(
+        `/api/weddings/${encodeURIComponent(weddingId)}/wishes/stream`,
+      );
+      source = nextSource;
+
+      nextSource.addEventListener('connected', () => {
+        consecutiveErrors = 0;
+        setConnectionMode('sse');
+      });
+
+      nextSource.addEventListener('wish', (event) => {
+        try {
+          const parsed = JSON.parse((event as MessageEvent<string>).data) as {
+            type: 'INSERT' | 'UPDATE';
+            wish?: PublicWishDto;
+          };
+          if (parsed.wish) {
+            upsertWish(parsed.wish);
+          }
+        } catch {
+          // Bỏ qua gói tin hỏng định dạng
+        }
+      });
+
+      nextSource.onerror = () => {
+        consecutiveErrors += 1;
+        setConnectionMode('idle');
+        if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+          // Tránh trình duyệt tự kết nối lại vô hạn khi máy chủ đang giới hạn lưu lượng
+          permanentlyStopped = true;
+          closeSource();
+        }
+      };
     };
+
+    openSource();
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        if (!hiddenCloseTimer) {
+          hiddenCloseTimer = setTimeout(() => {
+            hiddenCloseTimer = null;
+            closeSource();
+          }, HIDDEN_DISCONNECT_DELAY_MS);
+        }
+      } else {
+        if (hiddenCloseTimer) {
+          clearTimeout(hiddenCloseTimer);
+          hiddenCloseTimer = null;
+        }
+        if (!source && !permanentlyStopped) {
+          openSource();
+        }
+      }
+    };
+
+    const handlePageHide = () => {
+      closeSource();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('pagehide', handlePageHide);
 
     return () => {
+      if (hiddenCloseTimer) {
+        clearTimeout(hiddenCloseTimer);
+      }
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pagehide', handlePageHide);
-      source.close();
+      closeSource();
     };
   }, [weddingId, upsertWish]);
 

@@ -9,8 +9,11 @@ export interface TelegramNotifyResult {
 }
 
 const ALERT_COOLDOWN_MS = 15 * 60 * 1000;
+const CLIENT_ERROR_GLOBAL_WINDOW_MS = 10 * 60 * 1000;
+const CLIENT_ERROR_GLOBAL_MAX_ALERTS = 5;
 const globalForTelegramAlert = globalThis as unknown as {
   __weddingTelegramAlertLastSentAt?: Map<string, number>;
+  __weddingClientErrorGlobalTimestamps?: number[];
 };
 
 function escapeHtmlText(value: string): string {
@@ -196,6 +199,21 @@ export async function sendTelegramSystemAlert(
   }
 
   const now = Date.now();
+
+  // Giới hạn trần toàn cục đối với cảnh báo lỗi phát sinh từ trình duyệt để tránh xả tin rác Telegram
+  if (alertKey.startsWith('client:')) {
+    const cutoff = now - CLIENT_ERROR_GLOBAL_WINDOW_MS;
+    const recent = (globalForTelegramAlert.__weddingClientErrorGlobalTimestamps ?? []).filter(
+      (ts) => ts > cutoff,
+    );
+    if (recent.length >= CLIENT_ERROR_GLOBAL_MAX_ALERTS) {
+      globalForTelegramAlert.__weddingClientErrorGlobalTimestamps = recent;
+      return { sent: false, reason: 'Đã đạt giới hạn cảnh báo lỗi trình duyệt trong khung giờ.' };
+    }
+    recent.push(now);
+    globalForTelegramAlert.__weddingClientErrorGlobalTimestamps = recent;
+  }
+
   const lastSent = globalForTelegramAlert.__weddingTelegramAlertLastSentAt.get(alertKey) ?? 0;
   if (now - lastSent < ALERT_COOLDOWN_MS) {
     return { sent: false, reason: 'Đang trong thời gian giãn cách cảnh báo.' };

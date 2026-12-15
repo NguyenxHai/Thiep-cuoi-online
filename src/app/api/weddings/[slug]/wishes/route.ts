@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { verifyFormShieldSubmission } from '@/security/human-shield';
 import { extractClientIp } from '@/security/rate-limiter';
 import {
   fetchWeddingWishesPipeline,
@@ -39,7 +40,7 @@ export async function GET(
 
 /**
  * Cổng API gửi lời chúc và xác nhận tham dự mới (POST /api/weddings/:id/wishes),
- * tích hợp kiểm tra từ khóa nhạy cảm, giới hạn độ dài, giới hạn tần suất theo IP và phát sóng Realtime.
+ * tích hợp kiểm tra từ khóa nhạy cảm, giới hạn độ dài, xác minh người thật chạy ngầm, giới hạn tần suất theo IP và phát sóng Realtime.
  */
 export async function POST(
   request: NextRequest,
@@ -49,12 +50,27 @@ export async function POST(
 
   let rawBody: Record<string, unknown>;
   try {
-    rawBody = (await request.json()) as Record<string, unknown>;
+    const parsedJson = (await request.json()) as unknown;
+    if (!parsedJson || typeof parsedJson !== 'object') {
+      return NextResponse.json(
+        { error: 'Nội dung gửi lên không đúng định dạng.' },
+        { status: 400 },
+      );
+    }
+    rawBody = parsedJson as Record<string, unknown>;
   } catch {
     return NextResponse.json(
       { error: 'Nội dung gửi lên không đúng định dạng.' },
       { status: 400 },
     );
+  }
+
+  const shieldOutcome = await verifyFormShieldSubmission(request, {
+    scope: 'wish',
+    shieldPayload: rawBody._shield,
+  });
+  if (!shieldOutcome.ok) {
+    return NextResponse.json({ error: shieldOutcome.error }, { status: shieldOutcome.status });
   }
 
   const input: Partial<CreateWishInput> = {

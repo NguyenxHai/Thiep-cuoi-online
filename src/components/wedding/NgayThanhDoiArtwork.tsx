@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import Image from 'next/image';
+import { SilentHoneypotField } from '@/components/shared/SilentHoneypotField';
 import type { EventSide } from '@/types/common.types';
 import type { AttendanceStatus, PublicWishDto } from '@/types/wish.types';
 import { buildWeddingMonthCalendar, parseVietnamDateParts } from '@/utils/date-calendar';
@@ -533,6 +534,9 @@ export function ZenQuickWishModal({
   isSubmitting,
   feedback,
   onSubmit,
+  honeypotValue = '',
+  onHoneypotChange,
+  onFormFocus,
   wishes,
 }: {
   isOpen: boolean;
@@ -549,6 +553,9 @@ export function ZenQuickWishModal({
   isSubmitting: boolean;
   feedback: { type: 'success' | 'error'; text: string } | null;
   onSubmit: (e: FormEvent) => void;
+  honeypotValue?: string;
+  onHoneypotChange?: (val: string) => void;
+  onFormFocus?: () => void;
   wishes: PublicWishDto[];
 }) {
   const [activeTab, setActiveTab] = useState<'write' | 'list'>('write');
@@ -639,7 +646,10 @@ export function ZenQuickWishModal({
         </div>
 
         {activeTab === 'write' ? (
-          <form onSubmit={onSubmit} className="mt-4 space-y-3">
+          <form onSubmit={onSubmit} onFocusCapture={onFormFocus} className="mt-4 space-y-3">
+            {onHoneypotChange && (
+              <SilentHoneypotField value={honeypotValue} onChange={onHoneypotChange} />
+            )}
             {!canSubmit && (
               <p className="rounded-xl bg-[#FFF0F3] px-3 py-2 text-center text-xs text-[#C23B58]">
                 Thiệp đang ở chế độ xem mẫu. Khi kích hoạt thiệp chính thức, lời chúc của khách sẽ được lưu tự động.

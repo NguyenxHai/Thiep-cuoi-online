@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import { SilentHoneypotField } from '@/components/shared/SilentHoneypotField';
 import { GiftBoxModal } from '@/components/wedding/GiftBoxModal';
 import { useWeddingCustomization } from '@/components/wedding/WeddingCustomizationContext';
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
@@ -1122,6 +1123,9 @@ export function JmiiRsvpAndWishesSection({
     isSubmitting,
     feedback,
     handleSubmit,
+    honeypotValue,
+    setHoneypotValue,
+    prepareShield,
     maxGuestNameLength,
     maxMessageLength,
   } = useRsvpForm({
@@ -1179,7 +1183,13 @@ export function JmiiRsvpAndWishesSection({
             {resolvedSubtitle}
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-3" style={{ fontFamily: JMII_FONTS.lora }}>
+          <form
+            onSubmit={handleSubmit}
+            onFocusCapture={prepareShield}
+            className="space-y-3"
+            style={{ fontFamily: JMII_FONTS.lora }}
+          >
+            <SilentHoneypotField value={honeypotValue} onChange={setHoneypotValue} />
             <input
               type="text"
               value={guestName}

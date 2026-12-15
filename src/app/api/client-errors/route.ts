@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
+import { verifyFormShieldSubmission } from '@/security/human-shield';
 import { checkRateLimit, extractClientIp } from '@/security/rate-limiter';
 import { sendTelegramSystemAlert } from '@/services/telegram-notifier.service';
 
@@ -29,6 +30,17 @@ export async function POST(request: NextRequest) {
     rawBody = await request.json();
   } catch {
     return NextResponse.json({ accepted: false }, { status: 400 });
+  }
+
+  const shieldOutcome = await verifyFormShieldSubmission(request, {
+    scope: 'error',
+    shieldPayload:
+      rawBody && typeof rawBody === 'object' ? (rawBody as { _shield?: unknown })._shield : null,
+    minDwellMs: 0,
+    requireInteraction: false,
+  });
+  if (!shieldOutcome.ok) {
+    return NextResponse.json({ accepted: false }, { status: shieldOutcome.status });
   }
 
   const parsed = clientErrorSchema.safeParse(rawBody);

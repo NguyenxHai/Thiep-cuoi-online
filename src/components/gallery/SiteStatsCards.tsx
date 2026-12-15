@@ -148,25 +148,17 @@ export function SiteStatsCards({ initialStats }: SiteStatsCardsProps) {
         }
 
         try {
-          const res = await fetch('/api/site-visit', { method: 'POST' });
+          const res = await fetch('/api/site-visit', {
+            method: 'POST',
+            credentials: 'same-origin',
+          });
           if (res.ok && active) {
             const updated = (await res.json()) as SitePublicStats;
             setStats(updated);
-            return;
           }
         } catch {
-          // Giữ số liệu hiện tại nếu tạm mất kết nối
+          // Giữ số liệu định kỳ hiện tại nếu tạm mất kết nối
         }
-      }
-
-      try {
-        const res = await fetch('/api/site-visit', { cache: 'no-store' });
-        if (res.ok && active) {
-          const latest = (await res.json()) as SitePublicStats;
-          setStats(latest);
-        }
-      } catch {
-        // Bỏ qua lỗi nạp phụ
       }
     }
 

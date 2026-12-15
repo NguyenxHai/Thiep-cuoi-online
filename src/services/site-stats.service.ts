@@ -157,7 +157,7 @@ async function fetchSitePublicStatsUncached(): Promise<SitePublicStats> {
 const getCachedSitePublicStats = unstable_cache(
   async () => fetchSitePublicStatsUncached(),
   ['site-public-stats'],
-  { revalidate: 30, tags: ['site-stats'] },
+  { revalidate: 60, tags: ['site-stats'] },
 );
 
 export function revalidateSiteStatsCache(): void {
@@ -169,7 +169,7 @@ export function revalidateSiteStatsCache(): void {
 }
 
 /**
- * Tải 3 thông số thống kê trang chủ (có bộ nhớ đệm 30 giây và tự làm mới khi có lượt truy cập/đơn hàng mới).
+ * Tải 3 thông số thống kê trang chủ (cập nhật định kỳ mỗi 60 giây để tránh tải lại trang chủ liên tục).
  */
 export async function loadSitePublicStats(
   options: { bypassCache?: boolean } = {},
@@ -248,7 +248,7 @@ export async function recordRealSiteVisit(): Promise<SitePublicStats> {
       ]);
 
       if (visitResult !== null) {
-        revalidateSiteStatsCache();
+        // Không phá bộ nhớ đệm trang chủ ở từng lượt ghé thăm; để bộ đếm định kỳ 60 giây cập nhật nhẹ nhàng
         return {
           websiteVisits: visitResult,
           customerOrders,
@@ -261,7 +261,6 @@ export async function recordRealSiteVisit(): Promise<SitePublicStats> {
   }
 
   runtimeState.visitDelta += 1;
-  revalidateSiteStatsCache();
   return {
     websiteVisits: BASE_WEBSITE_VISITS + runtimeState.visitDelta,
     customerOrders: BASE_CUSTOMER_ORDERS + listMockOrders().length,

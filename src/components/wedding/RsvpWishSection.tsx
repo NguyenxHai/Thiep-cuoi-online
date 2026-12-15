@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import { ScrollReveal } from '@/components/shared/ScrollReveal';
+import { SilentHoneypotField } from '@/components/shared/SilentHoneypotField';
 import { useWeddingCustomization } from './WeddingCustomizationContext';
 import { WeddingVideoShowcase } from './WeddingVideoShowcase';
 import { useRsvpForm } from '@/hooks/useRsvpForm';
@@ -88,6 +89,9 @@ export function RsvpWishSection({
     isSubmitting,
     feedback,
     handleSubmit,
+    honeypotValue,
+    setHoneypotValue,
+    prepareShield,
     maxGuestNameLength,
     maxMessageLength,
   } = useRsvpForm({
@@ -158,7 +162,8 @@ export function RsvpWishSection({
                   tâm.
                 </p>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} onFocusCapture={prepareShield} className="space-y-4">
+                  <SilentHoneypotField value={honeypotValue} onChange={setHoneypotValue} />
                   <div>
                     <label
                       htmlFor={guestNameId}

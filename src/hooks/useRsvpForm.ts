@@ -1,6 +1,11 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  buildFormShieldSubmission,
+  initHumanInteractionTracking,
+  prepareFormShield,
+} from '@/security/client-human-shield';
 import type { EventSide } from '@/types/common.types';
 import type {
   AttendanceStatus,
@@ -138,11 +143,29 @@ export function useRsvpForm({
   const [attendanceStatus, setAttendanceStatus] = useState<AttendanceStatus>('attending');
   const [numberOfGuests, setNumberOfGuests] = useState(1);
   const [message, setMessage] = useState('');
+  const [honeypotValue, setHoneypotValue] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null,
   );
+
+  useEffect(() => {
+    if (!canSubmit) {
+      return undefined;
+    }
+    initHumanInteractionTracking();
+    const timer = window.setTimeout(() => {
+      void prepareFormShield('wish');
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [canSubmit]);
+
+  const prepareShield = useCallback(() => {
+    if (canSubmit) {
+      void prepareFormShield('wish');
+    }
+  }, [canSubmit]);
 
   const handleAttendanceChange = (nextStatus: AttendanceStatus) => {
     setAttendanceStatus(nextStatus);
@@ -209,8 +232,18 @@ export function useRsvpForm({
     setFeedback(null);
 
     try {
+      const shieldProof = await buildFormShieldSubmission('wish', honeypotValue);
+      if (!shieldProof) {
+        setFeedback({
+          type: 'error',
+          text: 'Chưa thể xác thực phiên thao tác trên trình duyệt. Vui lòng thử gửi lại.',
+        });
+        return;
+      }
+
       const response = await fetch(`/api/weddings/${encodeURIComponent(weddingId)}/wishes`, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           wedding_id: weddingId,
@@ -221,6 +254,7 @@ export function useRsvpForm({
           number_of_guests: attendanceStatus === 'not_attending' ? 0 : numberOfGuests,
           message: message.trim() || null,
           is_preview: isDemoMode,
+          _shield: shieldProof,
         }),
       });
 
@@ -287,6 +321,9 @@ export function useRsvpForm({
     isSubmitting,
     feedback,
     handleSubmit,
+    honeypotValue,
+    setHoneypotValue,
+    prepareShield,
     maxGuestNameLength: MAX_WISH_GUEST_NAME_LENGTH,
     maxMessageLength: MAX_WISH_MESSAGE_LENGTH,
   };

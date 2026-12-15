@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { revalidatePath } from 'next/cache';
 import { ZodError } from 'zod';
 import { getZaloConsultUrl } from '../config/env';
 import { getPricingPackageSpec } from '../config/pricing-packages';
@@ -135,11 +134,6 @@ export async function submitOrderPipeline(
   }
 
   revalidateSiteStatsCache();
-  try {
-    revalidatePath('/');
-  } catch {
-    // Bỏ qua nếu chạy ngoài ngữ cảnh yêu cầu Next.js
-  }
 
   return {
     status: 201,

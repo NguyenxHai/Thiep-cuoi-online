@@ -1,7 +1,12 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { SilentHoneypotField } from '@/components/shared/SilentHoneypotField';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
+import {
+  buildFormShieldSubmission,
+  prepareFormShield,
+} from '@/security/client-human-shield';
 import {
   Button,
   Dialog,
@@ -53,6 +58,7 @@ export function TemplateOrderModal({
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customIdea, setCustomIdea] = useState('');
+  const [honeypotValue, setHoneypotValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submittedState, setSubmittedState] = useState<SubmittedOrderState | null>(null);
@@ -60,6 +66,9 @@ export function TemplateOrderModal({
 
   useEffect(() => {
     setSelectedPackage(initialPackageType);
+    if (isOpen) {
+      void prepareFormShield('order');
+    }
   }, [initialPackageType, isOpen]);
 
   const hasUnsavedInput = Boolean(
@@ -73,8 +82,15 @@ export function TemplateOrderModal({
     setIsSubmitting(true);
 
     try {
+      const shieldProof = await buildFormShieldSubmission('order', honeypotValue);
+      if (!shieldProof) {
+        setErrorMessage('Chưa thể xác nhận phiên thao tác trên trình duyệt. Vui lòng thử lại.');
+        return;
+      }
+
       const response = await fetch('/api/orders', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -86,6 +102,7 @@ export function TemplateOrderModal({
           customer_name: customerName,
           customer_zalo_phone: customerPhone,
           ...(customIdea.trim() ? { custom_idea: customIdea.trim() } : {}),
+          _shield: shieldProof,
         }),
       });
 
@@ -128,6 +145,7 @@ export function TemplateOrderModal({
     setErrorMessage(null);
     setSubmittedState(null);
     setCustomIdea('');
+    setHoneypotValue('');
     setManualCopied(false);
     onClose();
   }
@@ -141,7 +159,14 @@ export function TemplateOrderModal({
       closeOnBackdropClick={!hasUnsavedInput}
     >
       {!submittedState ? (
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form
+          onSubmit={handleSubmit}
+          onFocusCapture={() => {
+            void prepareFormShield('order');
+          }}
+          className="space-y-5"
+        >
+          <SilentHoneypotField value={honeypotValue} onChange={setHoneypotValue} />
           {/* Bước 1: Chọn gói dịch vụ */}
           <fieldset className="space-y-2.5">
             <legend className="text-sm font-semibold text-site-ink">
