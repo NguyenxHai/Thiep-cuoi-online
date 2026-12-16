@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ZaloConsultButton } from '@/components/shared/ZaloConsultButton';
 import {
   Button,
@@ -43,7 +43,7 @@ export function ClientPortalView({
   isExpired,
 }: ClientPortalViewProps) {
   const [passcodeInput, setPasscodeInput] = useState('');
-  const [verifiedPasscode, setVerifiedPasscode] = useState<string | null>(null);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -54,6 +54,47 @@ export function ClientPortalView({
   const [activeTab, setActiveTab] = useState<PortalTabKey>('invite-links');
   const [copiedCommonLink, setCopiedCommonLink] = useState(false);
 
+  // Tự động khôi phục phiên đã đăng nhập (hiệu lực 4 giờ) qua Cookie bảo mật HttpOnly
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/client-portal/${encodeURIComponent(slug)}`, {
+      cache: 'no-store',
+      credentials: 'same-origin',
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          body: {
+            authenticated?: boolean;
+            wedding?: PublicWeddingRecord;
+            package_spec?: PricingPackageSpec;
+            wishes?: WishRecord[];
+            analytics?: RsvpAnalyticsSummary;
+          } | null,
+        ) => {
+          if (!active || !body?.authenticated || !body.wedding || !body.package_spec) {
+            return;
+          }
+          setWedding(body.wedding);
+          setPackageSpec(body.package_spec);
+          setWishes(body.wishes ?? []);
+          setAnalytics(body.analytics ?? null);
+        },
+      )
+      .catch(() => {
+        // Bỏ qua nếu chưa có phiên hoặc mất kết nối
+      })
+      .finally(() => {
+        if (active) {
+          setIsCheckingSession(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
   async function handleUnlockPortal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAuthError(null);
@@ -62,9 +103,9 @@ export function ClientPortalView({
     try {
       const res = await fetch(`/api/client-portal/${encodeURIComponent(slug)}`, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/json',
-          'x-wedding-passcode': passcodeInput.trim(),
         },
         body: JSON.stringify({ passcode: passcodeInput.trim() }),
       });
@@ -82,15 +123,15 @@ export function ClientPortalView({
         return;
       }
 
-      const trimmedPin = passcodeInput.trim();
-      setVerifiedPasscode(trimmedPin);
+      setPasscodeInput('');
       setWedding(body.wedding);
       setPackageSpec(body.package_spec);
 
-      // Tải danh sách xác nhận tham dự đầy đủ từ cổng kiểm tra Header passcode
+      // Tải danh sách xác nhận tham dự đầy đủ thông qua Cookie phiên vừa cấp
       try {
         const rsvpRes = await fetch(`/api/weddings/${encodeURIComponent(body.wedding.id)}/rsvp`, {
-          headers: { 'x-wedding-passcode': trimmedPin },
+          cache: 'no-store',
+          credentials: 'same-origin',
         });
         if (rsvpRes.ok) {
           const rsvpJson = (await rsvpRes.json()) as {
@@ -115,21 +156,27 @@ export function ClientPortalView({
   }
 
   async function handleToggleWishApproval(wish: WishRecord) {
-    if (!verifiedPasscode) {
+    if (!wedding) {
       return;
     }
 
     try {
       const res = await fetch(`/api/wishes/${encodeURIComponent(wish.id)}`, {
         method: 'PATCH',
+        credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/json',
-          'x-wedding-passcode': verifiedPasscode,
         },
         body: JSON.stringify({
           is_approved: !wish.is_approved,
         }),
       });
+      if (res.status === 401) {
+        setWedding(null);
+        setPackageSpec(null);
+        setAuthError('Phiên làm việc đã hết hạn. Vui lòng nhập lại mã PIN quản lý.');
+        return;
+      }
       if (!res.ok) {
         return;
       }
@@ -141,6 +188,29 @@ export function ClientPortalView({
     } catch {
       // Bỏ qua nếu kết nối gián đoạn
     }
+  }
+
+  async function handleLockPortal() {
+    setWedding(null);
+    setPackageSpec(null);
+    setPasscodeInput('');
+    setAuthError(null);
+    try {
+      await fetch(`/api/client-portal/${encodeURIComponent(slug)}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+      });
+    } catch {
+      // Bỏ qua lỗi mạng khi đăng xuất
+    }
+  }
+
+  if (isCheckingSession && !wedding) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-site-bg px-4 text-sm text-site-muted">
+        Đang kiểm tra phiên đăng nhập cổng quản lý...
+      </div>
+    );
   }
 
   if (!wedding || !packageSpec) {
@@ -217,9 +287,7 @@ export function ClientPortalView({
               variant="secondary"
               size="md"
               onClick={() => {
-                setVerifiedPasscode(null);
-                setWedding(null);
-                setPasscodeInput('');
+                void handleLockPortal();
               }}
             >
               Khóa lại

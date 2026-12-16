@@ -7,6 +7,13 @@ import {
   timingSafeCompareStrings,
 } from '@/security/admin-session';
 import {
+  clearPersistentAdminFailBucket,
+  readPersistentAdminFailBucket,
+  readPersistentOtpEmailCooldown,
+  writePersistentAdminFailBucket,
+  writePersistentOtpEmailCooldown,
+} from '@/security/persistent-lock-store';
+import {
   sendAdminUnauthorizedAccessOtpEmail,
   type TelegramNotifyResult,
 } from '@/services/telegram-notifier.service';
@@ -624,12 +631,26 @@ export async function recordAdminPasswordFailureOrIssueOtp(
       ? rawIpBucket
       : { count: 0, windowStartMs: nowMs };
 
-  const currentCount = Math.max(cookieBucket.count, activeIpBucket.count);
+  const persistentIpBucket = await readPersistentAdminFailBucket(
+    ipKey,
+    ADMIN_LOGIN_FAIL_WINDOW_MS,
+    nowMs,
+  );
+
+  const currentCount = Math.max(
+    cookieBucket.count,
+    activeIpBucket.count,
+    persistentIpBucket.count,
+  );
   const nextCount = currentCount + 1;
-  const windowStartMs = currentCount > 0 ? Math.min(cookieBucket.windowStartMs, activeIpBucket.windowStartMs) : nowMs;
+  const windowStartMs =
+    currentCount > 0
+      ? Math.min(cookieBucket.windowStartMs, activeIpBucket.windowStartMs, persistentIpBucket.windowStartMs)
+      : nowMs;
 
   if (nextCount < ADMIN_LOGIN_FAIL_THRESHOLD) {
     ipBuckets.set(ipKey, { count: nextCount, windowStartMs });
+    await writePersistentAdminFailBucket(ipKey, ADMIN_LOGIN_FAIL_WINDOW_MS, nowMs);
     return {
       triggeredOtp: false,
       failedCount: nextCount,
@@ -638,9 +659,16 @@ export async function recordAdminPasswordFailureOrIssueOtp(
     };
   }
 
-  const lastSentAt = getLastOtpEmailSentMap().get(ipKey) ?? 0;
-  const elapsedSinceLastSend = nowMs - lastSentAt;
-  if (lastSentAt > 0 && elapsedSinceLastSend < ADMIN_OTP_EMAIL_COOLDOWN_MS) {
+  const lastSentAtMem = getLastOtpEmailSentMap().get(ipKey) ?? 0;
+  const persistentCooldownUntil = await readPersistentOtpEmailCooldown(ipKey);
+  const persistentElapsed =
+    persistentCooldownUntil > 0
+      ? ADMIN_OTP_EMAIL_COOLDOWN_MS - (persistentCooldownUntil - nowMs)
+      : ADMIN_OTP_EMAIL_COOLDOWN_MS + 1;
+  const memElapsed = lastSentAtMem > 0 ? nowMs - lastSentAtMem : ADMIN_OTP_EMAIL_COOLDOWN_MS + 1;
+  const elapsedSinceLastSend = Math.min(memElapsed, persistentElapsed);
+
+  if (elapsedSinceLastSend < ADMIN_OTP_EMAIL_COOLDOWN_MS) {
     const retryAfterSeconds = Math.max(
       1,
       Math.ceil((ADMIN_OTP_EMAIL_COOLDOWN_MS - elapsedSinceLastSend) / 1000),
@@ -684,6 +712,7 @@ export async function recordAdminPasswordFailureOrIssueOtp(
   }
 
   getLastOtpEmailSentMap().set(ipKey, nowMs);
+  await writePersistentOtpEmailCooldown(ipKey, nowMs + ADMIN_OTP_EMAIL_COOLDOWN_MS, nowMs);
 
   await store.saveChallenge({
     id: challengeId,
@@ -697,6 +726,7 @@ export async function recordAdminPasswordFailureOrIssueOtp(
   });
 
   ipBuckets.delete(ipKey);
+  await clearPersistentAdminFailBucket(ipKey);
 
   const otpCookie = buildOtpChallengeCookieValue(
     {
@@ -729,7 +759,9 @@ export async function clearAdminFailAndChallengeState(
   deps: AdminOtpDependencies = {},
 ): Promise<void> {
   const nowMs = (deps.nowMs ?? Date.now)();
-  getIpFailBuckets().delete(options.clientIp || 'unknown');
+  const ipKey = options.clientIp || 'unknown';
+  getIpFailBuckets().delete(ipKey);
+  await clearPersistentAdminFailBucket(ipKey);
 
   if (!options.otpCookie) {
     return;

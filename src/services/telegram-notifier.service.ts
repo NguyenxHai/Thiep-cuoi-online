@@ -267,3 +267,38 @@ export async function sendAdminUnauthorizedAccessOtpEmail(
     note: 'Chỉ áp dụng 1 lần duy nhất tại chính thiết bị vừa thực hiện đăng nhập.',
   });
 }
+
+export interface SendAdminNewDeviceLoginAlertInput {
+  clientIp: string;
+  userAgent: string;
+  viaOtp: boolean;
+  nowMs?: number;
+}
+
+/**
+ * Gửi cảnh báo tức thời về Gmail / Telegram khi phát hiện đăng nhập Trang Quản Trị thành công
+ * từ một thiết bị hoặc địa chỉ mạng mới chưa từng ghi nhận trước đó.
+ */
+export async function sendAdminNewDeviceLoginAlert(
+  input: SendAdminNewDeviceLoginAlertInput,
+): Promise<TelegramNotifyResult> {
+  const timestampMs = input.nowMs ?? Date.now();
+  const timestamp = new Date(timestampMs).toLocaleString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+  });
+  const shortDevice = input.userAgent.trim().slice(0, 140) || 'Không rõ trình duyệt';
+  const methodLabel = input.viaOtp ? 'Mã PIN dùng 1 lần qua Gmail' : 'Mật khẩu / Mã PIN quản trị';
+
+  const subject = '[BẢO MẬT] Đăng nhập quản trị thành công từ thiết bị/mạng mới';
+  const lines = [
+    'Hệ thống vừa ghi nhận một lượt đăng nhập Trang Quản Trị thành công từ thiết bị hoặc địa chỉ mạng mới.',
+    `Thời điểm đăng nhập: ${timestamp} (Giờ Việt Nam)`,
+    `Địa chỉ mạng: ${input.clientIp}`,
+    `Thiết bị trình duyệt: ${shortDevice}`,
+    `Hình thức xác thực: ${methodLabel}`,
+    'Nếu chính bạn vừa đăng nhập trên thiết bị này, bạn có thể bỏ qua thông báo này.',
+    'Nếu không phải bạn, hãy đổi ngay mật khẩu quản trị và khóa bí mật phiên đăng nhập.',
+  ];
+
+  return dispatchNotification(subject, lines);
+}

@@ -440,6 +440,66 @@ export interface Database {
         };
         Relationships: [];
       };
+      security_rate_limits: {
+        Row: {
+          bucket_key: string;
+          attempts_json: number[];
+          cooldown_until: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          bucket_key: string;
+          attempts_json?: number[];
+          cooldown_until?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          bucket_key?: string;
+          attempts_json?: number[];
+          cooldown_until?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      admin_audit_logs: {
+        Row: {
+          id: string;
+          action: string;
+          target_type: string | null;
+          target_id: string | null;
+          summary: string;
+          client_ip: string;
+          ua_binding: string;
+          user_agent: string;
+          metadata: Record<string, unknown>;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          action: string;
+          target_type?: string | null;
+          target_id?: string | null;
+          summary: string;
+          client_ip?: string;
+          ua_binding?: string;
+          user_agent?: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          action?: string;
+          target_type?: string | null;
+          target_id?: string | null;
+          summary?: string;
+          client_ip?: string;
+          ua_binding?: string;
+          user_agent?: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

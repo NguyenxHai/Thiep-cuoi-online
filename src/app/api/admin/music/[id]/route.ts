@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import { MusicTrackRepository } from '@/repositories/music-track.repository';
+import { recordAdminAuditEvent } from '@/security/admin-audit.service';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateMusicLibraryCache } from '@/services/cache-revalidation';
 import { attachPublicUrlToTrack, handleDeleteMusicTrack } from '@/services/wedding-music.service';
@@ -93,6 +94,13 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     }
 
     revalidateMusicLibraryCache();
+    await recordAdminAuditEvent({
+      request,
+      action: 'music_update',
+      targetType: 'music_track',
+      targetId: data.id,
+      summary: `Cập nhật bài hát "${data.title}".`,
+    });
     return NextResponse.json({ track: attachPublicUrlToTrack(client, data) });
   } catch (err) {
     return NextResponse.json(
@@ -128,6 +136,13 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     }
 
     revalidateMusicLibraryCache();
+    await recordAdminAuditEvent({
+      request,
+      action: 'music_delete',
+      targetType: 'music_track',
+      targetId: id,
+      summary: `Xóa/lưu trữ bài hát "${id}" (${result.action}).`,
+    });
     return NextResponse.json({
       success: true,
       action: result.action,

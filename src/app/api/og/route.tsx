@@ -5,6 +5,7 @@ import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
 import { resolveAllowedBasicSide } from '@/config/pricing-packages';
 import { SITE_CONTACT_INFO } from '@/config/site-contact';
+import { isTrustedOgImageUrl } from '@/security/og-url-guard';
 import {
   loadRenderedWedding,
   loadTemplateSummaryBySlug,
@@ -258,11 +259,17 @@ async function readRawImageBuffer(candidateUrl: string): Promise<{ buffer: Buffe
   }
 
   if (candidateUrl.startsWith('https://')) {
+    if (!isTrustedOgImageUrl(candidateUrl)) {
+      return null;
+    }
     const inferredMime = getRasterMimeFromPath(candidateUrl);
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 3500);
-      const res = await fetch(candidateUrl, { signal: controller.signal });
+      const res = await fetch(candidateUrl, {
+        signal: controller.signal,
+        redirect: 'error',
+      });
       clearTimeout(timer);
 
       if (!res.ok) {

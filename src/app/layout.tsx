@@ -62,6 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="vi" className={DEFAULT_SITE_FONT_CLASSES}>
       <head>
         <meta name="color-scheme" content="light only" />
+        <meta name="referrer" content="same-origin" />
         <meta
           name="format-detection"
           content="telephone=no, date=no, address=no, email=no"

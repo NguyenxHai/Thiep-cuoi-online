@@ -6,6 +6,7 @@ import {
   updateRuntimePricingPackage,
 } from '@/config/pricing-packages';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
+import { recordAdminAuditEvent } from '@/security/admin-audit.service';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateCatalogAndPricingCache } from '@/services/cache-revalidation';
 import {
@@ -106,6 +107,13 @@ export async function PUT(request: NextRequest) {
           const updatedSpec = updateRuntimePricingPackage(input.package_type, patch);
           revalidateCatalogAndPricingCache();
           const freshPackages = await loadEffectivePricingPackageList({ bypassCache: true });
+          await recordAdminAuditEvent({
+            request,
+            action: 'pricing_update',
+            targetType: 'pricing',
+            targetId: input.package_type,
+            summary: `Cập nhật bảng giá gói "${nextSpec.name}" (${nextSpec.price_vnd}).`,
+          });
 
           return NextResponse.json({
             updated: updatedSpec,
@@ -136,6 +144,13 @@ export async function PUT(request: NextRequest) {
     const updatedSpec = updateRuntimePricingPackage(input.package_type, patch);
     revalidateCatalogAndPricingCache();
     const freshPackages = await loadEffectivePricingPackageList({ bypassCache: true });
+    await recordAdminAuditEvent({
+      request,
+      action: 'pricing_update',
+      targetType: 'pricing',
+      targetId: input.package_type,
+      summary: `Cập nhật bảng giá gói "${nextSpec.name}" (${nextSpec.price_vnd}).`,
+    });
 
     return NextResponse.json({
       updated: updatedSpec,
@@ -145,6 +160,13 @@ export async function PUT(request: NextRequest) {
 
   const updatedSpec = updateRuntimePricingPackage(input.package_type, patch);
   revalidateCatalogAndPricingCache();
+  await recordAdminAuditEvent({
+    request,
+    action: 'pricing_update',
+    targetType: 'pricing',
+    targetId: input.package_type,
+    summary: `Cập nhật bảng giá gói "${nextSpec.name}" (${nextSpec.price_vnd}).`,
+  });
 
   return NextResponse.json({
     updated: updatedSpec,

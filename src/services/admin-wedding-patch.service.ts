@@ -14,6 +14,7 @@ import {
 } from '@/data/mock-admin-store';
 import { TemplateRepository } from '@/repositories/template.repository';
 import { WeddingRepository } from '@/repositories/wedding.repository';
+import { recordAdminAuditEvent } from '@/security/admin-audit.service';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateWeddingCache } from '@/services/cache-revalidation';
 import { buildTemplateConfigSnapshot } from '@/services/template-lifecycle.service';
@@ -491,6 +492,13 @@ export async function handleAdminPatchWeddingRequest(
           }
         } else {
           revalidateWeddingCache({ slug: res.data.slug, weddingId: res.data.id });
+          await recordAdminAuditEvent({
+            request,
+            action: 'wedding_update',
+            targetType: 'wedding',
+            targetId: res.data.id,
+            summary: `Cập nhật trạng thái hiển thị thiệp "${res.data.slug}" (${patchData.is_active ? 'bật' : 'tắt'}).`,
+          });
           return NextResponse.json({ wedding: res.data });
         }
       }
@@ -552,6 +560,13 @@ export async function handleAdminPatchWeddingRequest(
           newMusicStoragePath: prepared.nextMusicConfig.storagePath,
           hasMusicPatch,
         });
+        await recordAdminAuditEvent({
+          request,
+          action: 'wedding_update',
+          targetType: 'wedding',
+          targetId: res.data.id,
+          summary: `Cập nhật thông tin thiệp cưới "${res.data.slug}".`,
+        });
         return NextResponse.json({ wedding: res.data });
       }
     } catch (err) {
@@ -581,6 +596,13 @@ export async function handleAdminPatchWeddingRequest(
       return NextResponse.json({ error: 'Không tìm thấy thiệp cưới.' }, { status: 404 });
     }
     revalidateWeddingCache({ slug: updated.slug, weddingId: updated.id });
+    await recordAdminAuditEvent({
+      request,
+      action: 'wedding_update',
+      targetType: 'wedding',
+      targetId: updated.id,
+      summary: `Cập nhật trạng thái hiển thị thiệp "${updated.slug}".`,
+    });
     return NextResponse.json({ wedding: updated });
   }
 
@@ -618,6 +640,14 @@ export async function handleAdminPatchWeddingRequest(
     oldMusicStoragePath: preparedLocal.oldStoragePath,
     newMusicStoragePath: preparedLocal.nextMusicConfig.storagePath,
     hasMusicPatch,
+  });
+
+  await recordAdminAuditEvent({
+    request,
+    action: 'wedding_update',
+    targetType: 'wedding',
+    targetId: updated.id,
+    summary: `Cập nhật thông tin thiệp cưới "${updated.slug}".`,
   });
 
   return NextResponse.json({ wedding: updated });

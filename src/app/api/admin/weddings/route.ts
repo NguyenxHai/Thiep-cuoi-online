@@ -14,6 +14,7 @@ import {
 } from '@/data/mock-admin-store';
 import { TemplateRepository } from '@/repositories/template.repository';
 import { WeddingRepository } from '@/repositories/wedding.repository';
+import { recordAdminAuditEvent } from '@/security/admin-audit.service';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import { handleAdminPatchWeddingRequest } from '@/services/admin-wedding-patch.service';
 import { revalidateWeddingCache } from '@/services/cache-revalidation';
@@ -418,6 +419,13 @@ export async function POST(request: NextRequest) {
         }
       } else {
         revalidateWeddingCache({ slug: saved.data.slug, weddingId: saved.data.id });
+        await recordAdminAuditEvent({
+          request,
+          action: 'wedding_create',
+          targetType: 'wedding',
+          targetId: saved.data.id,
+          summary: `Tạo mới thiệp cưới "${saved.data.slug}".`,
+        });
 
         return NextResponse.json(
           {
@@ -455,6 +463,14 @@ export async function POST(request: NextRequest) {
     package_type: data.package_type,
     cover_image_url: coverImageUrl,
     music_url: resolvedCreateMusicConfig.url,
+  });
+
+  await recordAdminAuditEvent({
+    request,
+    action: 'wedding_create',
+    targetType: 'wedding',
+    targetId: localRecord.id,
+    summary: `Tạo mới thiệp cưới "${localRecord.slug}".`,
   });
 
   return NextResponse.json(
@@ -571,6 +587,13 @@ export async function DELETE(request: NextRequest) {
     }
 
     revalidateWeddingCache({ slug: deletedSlug || null, weddingId: id });
+    await recordAdminAuditEvent({
+      request,
+      action: 'wedding_delete',
+      targetType: 'wedding',
+      targetId: id,
+      summary: `Xóa thiệp cưới "${deletedSlug || id}".`,
+    });
     return NextResponse.json({
       deleted: true,
       id,
@@ -585,6 +608,13 @@ export async function DELETE(request: NextRequest) {
   }
 
   const deletedFiles = await cleanupWeddingStorageFolder(parsed.data.slug);
+  await recordAdminAuditEvent({
+    request,
+    action: 'wedding_storage_cleanup',
+    targetType: 'wedding_storage',
+    targetId: parsed.data.slug,
+    summary: `Dọn tệp lưu trữ của thiệp "${parsed.data.slug}" (${deletedFiles} tệp).`,
+  });
   return NextResponse.json({
     slug: parsed.data.slug,
     deleted_files: deletedFiles,

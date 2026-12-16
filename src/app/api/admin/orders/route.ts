@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import { deleteMockOrder } from '@/data/mock-order-store';
 import { OrderRepository } from '@/repositories/order.repository';
+import { recordAdminAuditEvent } from '@/security/admin-audit.service';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
 
@@ -58,6 +59,13 @@ export async function PATCH(request: NextRequest) {
           { status: 400 },
         );
       }
+      await recordAdminAuditEvent({
+        request,
+        action: 'order_status_update',
+        targetType: 'order',
+        targetId: parsed.data.id,
+        summary: `Cập nhật trạng thái đơn hàng sang "${parsed.data.status}".`,
+      });
       return NextResponse.json({ order: data });
     } catch {
       return NextResponse.json(
@@ -82,6 +90,13 @@ export async function PATCH(request: NextRequest) {
 
   target.status = parsed.data.status;
   target.updated_at = new Date().toISOString();
+  await recordAdminAuditEvent({
+    request,
+    action: 'order_status_update',
+    targetType: 'order',
+    targetId: parsed.data.id,
+    summary: `Cập nhật trạng thái đơn hàng sang "${parsed.data.status}".`,
+  });
   return NextResponse.json({ order: target });
 }
 
@@ -125,6 +140,13 @@ export async function DELETE(request: NextRequest) {
           );
         }
       } else {
+        await recordAdminAuditEvent({
+          request,
+          action: 'order_delete',
+          targetType: 'order',
+          targetId: parsed.data.id,
+          summary: `Xóa yêu cầu đặt thiệp "${parsed.data.id}".`,
+        });
         return NextResponse.json({ deleted: true });
       }
     } catch (err) {
@@ -147,6 +169,14 @@ export async function DELETE(request: NextRequest) {
   if (!removed) {
     return NextResponse.json({ error: 'Không tìm thấy yêu cầu đặt thiệp cần xóa.' }, { status: 404 });
   }
+
+  await recordAdminAuditEvent({
+    request,
+    action: 'order_delete',
+    targetType: 'order',
+    targetId: parsed.data.id,
+    summary: `Xóa yêu cầu đặt thiệp "${parsed.data.id}".`,
+  });
 
   return NextResponse.json({ deleted: true });
 }

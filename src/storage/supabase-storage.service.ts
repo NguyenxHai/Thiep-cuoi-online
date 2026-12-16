@@ -144,6 +144,29 @@ export function detectRealRasterImageMime(
   return null;
 }
 
+const HEIC_MAJOR_BRANDS = new Set(['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1']);
+
+/**
+ * Kiểm tra chữ ký nhị phân (magic bytes) cho toàn bộ ảnh cưới & ảnh bìa tải lên (JPEG, PNG, WebP, HEIC).
+ */
+export function detectRealUploadImageMime(
+  buffer: Buffer,
+): 'image/webp' | 'image/jpeg' | 'image/png' | 'image/heic' | null {
+  const raster = detectRealRasterImageMime(buffer);
+  if (raster) {
+    return raster;
+  }
+
+  if (buffer.byteLength >= 12 && buffer.subarray(4, 8).toString('ascii') === 'ftyp') {
+    const brand = buffer.subarray(8, 12).toString('ascii').toLowerCase();
+    if (HEIC_MAJOR_BRANDS.has(brand)) {
+      return 'image/heic';
+    }
+  }
+
+  return null;
+}
+
 /**
  * Kiểm tra tính hợp lệ về loại tệp và dung lượng trước khi lưu trữ.
  */
@@ -363,6 +386,24 @@ export async function uploadWeddingMedia(
     }
     effectiveMimeType = detectedMime;
     effectiveExtension = ALLOWED_TEMPLATE_BG_MIME_EXT[detectedMime] ?? validation.extension;
+  } else if (options.mediaKind === 'og') {
+    const detectedMime = detectRealUploadImageMime(fileBuffer);
+    if (detectedMime !== 'image/jpeg') {
+      throw new Error(
+        'Ảnh bìa chia sẻ Zalo / Messenger phải là tệp JPEG hợp lệ thực sự.',
+      );
+    }
+    effectiveMimeType = 'image/jpeg';
+    effectiveExtension = 'jpg';
+  } else if (options.mediaKind === 'photo') {
+    const detectedMime = detectRealUploadImageMime(fileBuffer);
+    if (!detectedMime || !ALLOWED_IMAGE_TYPES[detectedMime]) {
+      throw new Error(
+        'Nội dung tệp không phải ảnh hợp lệ (chỉ chấp nhận chữ ký ảnh thật JPG, PNG, WebP hoặc HEIC).',
+      );
+    }
+    effectiveMimeType = detectedMime;
+    effectiveExtension = ALLOWED_IMAGE_TYPES[detectedMime] ?? validation.extension;
   }
 
   const safeSlug = options.weddingSlug?.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60) || 'general';

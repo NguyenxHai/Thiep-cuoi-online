@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import { MusicTrackRepository } from '@/repositories/music-track.repository';
+import { recordAdminAuditEvent } from '@/security/admin-audit.service';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateMusicLibraryCache } from '@/services/cache-revalidation';
 import { attachPublicUrlToTrack } from '@/services/wedding-music.service';
@@ -109,6 +110,13 @@ export async function POST(request: NextRequest) {
     }
 
     revalidateMusicLibraryCache();
+    await recordAdminAuditEvent({
+      request,
+      action: 'music_create',
+      targetType: 'music_track',
+      targetId: data.id,
+      summary: `Thêm bài hát "${data.title}" vào kho nhạc.`,
+    });
     return NextResponse.json({ track: attachPublicUrlToTrack(client, data) }, { status: 201 });
   } catch (err) {
     return NextResponse.json(

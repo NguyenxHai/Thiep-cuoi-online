@@ -551,3 +551,123 @@ VALUES
     4
   )
 ON CONFLICT (slug) DO NOTHING;
+
+-- ============================================================================
+-- Bước 61: Lưu trữ tập trung giới hạn thử sai mật khẩu/PIN, nhật ký thao tác quản trị
+-- và khóa quyền gọi trực tiếp hàm cập nhật số liệu mẫu thiệp từ bên ngoài.
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.security_rate_limits (
+  bucket_key TEXT PRIMARY KEY,
+  attempts_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  cooldown_until TIMESTAMPTZ NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_security_rate_limits_updated_at
+  ON public.security_rate_limits(updated_at);
+
+ALTER TABLE public.security_rate_limits ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Service role only for security_rate_limits" ON public.security_rate_limits;
+CREATE POLICY "Service role only for security_rate_limits"
+  ON public.security_rate_limits
+  FOR ALL
+  TO service_role
+  USING (true)
+  WITH CHECK (true);
+
+CREATE TABLE IF NOT EXISTS public.admin_audit_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  action TEXT NOT NULL,
+  target_type TEXT NULL,
+  target_id TEXT NULL,
+  summary TEXT NOT NULL,
+  client_ip TEXT NOT NULL DEFAULT '',
+  ua_binding TEXT NOT NULL DEFAULT '',
+  user_agent TEXT NOT NULL DEFAULT '',
+  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_admin_audit_logs_action_created
+  ON public.admin_audit_logs(action, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_admin_audit_logs_device_ip
+  ON public.admin_audit_logs(ua_binding, client_ip);
+
+ALTER TABLE public.admin_audit_logs ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Service role only for admin_audit_logs" ON public.admin_audit_logs;
+CREATE POLICY "Service role only for admin_audit_logs"
+  ON public.admin_audit_logs
+  FOR ALL
+  TO service_role
+  USING (true)
+  WITH CHECK (true);
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.proname = 'increment_template_metric'
+  ) THEN
+    ALTER FUNCTION public.increment_template_metric(UUID, TEXT, INTEGER) SET search_path = public;
+    REVOKE ALL ON FUNCTION public.increment_template_metric(UUID, TEXT, INTEGER) FROM PUBLIC, anon, authenticated;
+    GRANT EXECUTE ON FUNCTION public.increment_template_metric(UUID, TEXT, INTEGER) TO service_role;
+  END IF;
+END $$;
+
+-- ============================================================================
+-- Bước 62: Thu hồi triệt để toàn bộ quyền đọc/ghi trực tiếp qua khóa công khai
+-- Buộc mọi thao tác dữ liệu đi qua máy chủ trung tâm (service_role).
+-- ============================================================================
+
+DO $$
+DECLARE
+  target_tables TEXT[] := ARRAY[
+    'templates',
+    'weddings',
+    'wishes',
+    'orders',
+    'pricing_settings',
+    'music_tracks',
+    'site_stats',
+    'admin_login_challenges',
+    'security_rate_limits',
+    'admin_audit_logs'
+  ];
+  tbl TEXT;
+  pol RECORD;
+  service_policy_name TEXT;
+BEGIN
+  FOREACH tbl IN ARRAY target_tables LOOP
+    IF to_regclass('public.' || tbl) IS NOT NULL THEN
+      EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', tbl);
+
+      FOR pol IN
+        SELECT policyname
+        FROM pg_policies
+        WHERE schemaname = 'public'
+          AND tablename = tbl
+          AND roles::text[] && ARRAY['anon', 'authenticated', 'public']
+      LOOP
+        EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', pol.policyname, tbl);
+      END LOOP;
+
+      EXECUTE format('REVOKE ALL ON TABLE public.%I FROM PUBLIC, anon, authenticated', tbl);
+      EXECUTE format('GRANT ALL ON TABLE public.%I TO service_role', tbl);
+
+      service_policy_name := format('Service role full access on %s', tbl);
+      EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', service_policy_name, tbl);
+      EXECUTE format(
+        'CREATE POLICY %I ON public.%I FOR ALL TO service_role USING (true) WITH CHECK (true)',
+        service_policy_name,
+        tbl
+      );
+    END IF;
+  END LOOP;
+END $$;

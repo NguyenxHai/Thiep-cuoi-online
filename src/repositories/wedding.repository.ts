@@ -17,6 +17,7 @@ import type {
   WeddingRecord,
   WeddingStatus,
 } from '../types/wedding.types.js';
+import { timingSafeCompareStrings } from '../security/timing-safe.js';
 import {
   isValidWeddingSlug,
   validateCreateWeddingInput,
@@ -217,7 +218,10 @@ export class WeddingRepository {
       return { data: null, error: 'Không tìm thấy hồ sơ đám cưới tương ứng.' };
     }
 
-    return { data: data.passcode === normalizedPasscode, error: null };
+    return {
+      data: timingSafeCompareStrings(data.passcode.trim(), normalizedPasscode),
+      error: null,
+    };
   }
 
   /**

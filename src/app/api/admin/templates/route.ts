@@ -6,6 +6,7 @@ import {
   getMockTemplateBySlug,
 } from '@/data/mock-admin-store';
 import { TemplateRepository } from '@/repositories/template.repository';
+import { recordAdminAuditEvent } from '@/security/admin-audit.service';
 import { requireAdminApiAccess } from '@/security/admin-session';
 import { revalidateTemplateCache } from '@/services/cache-revalidation';
 import {
@@ -322,6 +323,13 @@ export async function POST(request: NextRequest) {
       if (shouldRevalidatePublicTemplateCache(null, res.data.status)) {
         revalidateTemplateCache({ slug: res.data.slug });
       }
+      await recordAdminAuditEvent({
+        request,
+        action: 'template_create',
+        targetType: 'template',
+        targetId: res.data.id,
+        summary: `Tạo mẫu thiệp mới "${res.data.slug}".`,
+      });
       return NextResponse.json(
         { template: res.data, warnings: contrastWarnings },
         { status: 201 },
@@ -361,6 +369,13 @@ export async function POST(request: NextRequest) {
     if (shouldRevalidatePublicTemplateCache(null, created.status)) {
       revalidateTemplateCache({ slug: created.slug });
     }
+    await recordAdminAuditEvent({
+      request,
+      action: 'template_create',
+      targetType: 'template',
+      targetId: created.id,
+      summary: `Tạo mẫu thiệp mới "${created.slug}".`,
+    });
     return NextResponse.json(
       { template: created, warnings: contrastWarnings },
       { status: 201 },
@@ -410,6 +425,13 @@ export async function PATCH(request: NextRequest) {
         { status: 400 },
       );
     }
+    await recordAdminAuditEvent({
+      request,
+      action: 'template_clone',
+      targetType: 'template',
+      targetId: clonedRes.data.id,
+      summary: `Nhân bản mẫu thiệp "${clonedRes.data.slug}" từ mẫu "${input.id}".`,
+    });
     // Bản sao luôn khởi tạo ở trạng thái bản nháp (draft), không làm mới bộ nhớ đệm công khai
     return NextResponse.json({ template: clonedRes.data }, { status: 201 });
   }
@@ -485,6 +507,14 @@ export async function PATCH(request: NextRequest) {
       weddingSlugs: referencedWeddingSlugs,
     });
   }
+
+  await recordAdminAuditEvent({
+    request,
+    action: 'template_update',
+    targetType: 'template',
+    targetId: updateRes.data.id,
+    summary: `Cập nhật mẫu thiệp "${updateRes.data.slug}" (${updateRes.data.status}).`,
+  });
 
   return NextResponse.json(
     { template: updateRes.data, warnings: updateRes.warnings ?? [] },

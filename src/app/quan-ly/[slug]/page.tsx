@@ -9,6 +9,7 @@ import {
 } from '@/config/pricing-packages';
 import { createSupabaseAdminClient } from '@/config/supabase-client';
 import { findMockWeddingBySlugForOwner } from '@/data/mock-admin-store';
+import { isWeddingOpenForPortal } from '@/security/portal-passcode-guard';
 import { isSupabaseConfigured } from '@/services/wedding-data-loader';
 
 interface ClientPortalPageProps {
@@ -36,11 +37,14 @@ const loadPortalSummary = cache(async (slug: string): Promise<PortalSummaryData 
       const client = createSupabaseAdminClient();
       const { data, error } = await client
         .from('weddings')
-        .select('groom_info, bride_info, package_type, custom_config, expires_at')
+        .select('groom_info, bride_info, package_type, custom_config, expires_at, is_active, status')
         .eq('slug', slug)
         .maybeSingle();
 
       if (!error && data) {
+        if (!isWeddingOpenForPortal(data)) {
+          return null;
+        }
         const effectiveType = resolveEffectiveWeddingPackageType(
           data.package_type,
           data.custom_config,
@@ -58,7 +62,7 @@ const loadPortalSummary = cache(async (slug: string): Promise<PortalSummaryData 
   }
 
   const localWedding = findMockWeddingBySlugForOwner(slug);
-  if (localWedding) {
+  if (localWedding && isWeddingOpenForPortal(localWedding)) {
     const effectiveType = resolveEffectiveWeddingPackageType(
       localWedding.package_type,
       localWedding.custom_config,
@@ -78,8 +82,15 @@ export async function generateMetadata({ params }: ClientPortalPageProps): Promi
   const { slug } = await params;
   const summary = await loadPortalSummary(slug);
 
+  if (!summary) {
+    return {
+      title: 'Không tìm thấy trang',
+      robots: { index: false, follow: false },
+    };
+  }
+
   return {
-    title: summary?.coupleHint
+    title: summary.coupleHint
       ? `Quản lý thiệp cưới - ${summary.coupleHint}`
       : 'Quản lý thiệp cưới',
     robots: { index: false, follow: false },

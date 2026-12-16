@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getAdminAccessConfig } from '@/config/env';
+import { recordAdminSuccessfulLoginAndAlertIfNewDevice } from '@/security/admin-audit.service';
 import {
   ADMIN_FAIL_STATE_COOKIE_NAME,
   ADMIN_OTP_COOKIE_NAME,
@@ -124,6 +125,7 @@ export async function POST(request: NextRequest) {
   // Cho phép đăng nhập thẳng nếu đúng mật khẩu hoặc mã PIN quản trị chính
   if (verifyAdminAccessCredential(trimmedCredential)) {
     await clearAdminFailAndChallengeState({ clientIp, otpCookie, userAgent });
+    await recordAdminSuccessfulLoginAndAlertIfNewDevice({ request, viaOtp: false });
 
     const token = createAdminSessionToken({ userAgent });
     const response = NextResponse.json(
@@ -150,6 +152,7 @@ export async function POST(request: NextRequest) {
 
     if (otpOutcome.status === 'valid') {
       await clearAdminFailAndChallengeState({ clientIp });
+      await recordAdminSuccessfulLoginAndAlertIfNewDevice({ request, viaOtp: true });
       const token = createAdminSessionToken({ userAgent });
       const response = NextResponse.json(
         { authenticated: true, viaOtp: true },

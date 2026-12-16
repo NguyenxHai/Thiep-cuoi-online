@@ -9,10 +9,14 @@ ALTER TABLE public.pricing_settings ENABLE ROW LEVEL SECURITY;
 
 -- Gỡ bỏ toàn bộ chính sách truy cập công khai trực tiếp vào bảng dữ liệu
 DROP POLICY IF EXISTS "Public can read active templates" ON public.templates;
+DROP POLICY IF EXISTS "Public can view active templates" ON public.templates;
 DROP POLICY IF EXISTS "Public can read active weddings" ON public.weddings;
+DROP POLICY IF EXISTS "Public can view published or archived weddings" ON public.weddings;
 DROP POLICY IF EXISTS "Public can update wedding config or photos" ON public.weddings;
 DROP POLICY IF EXISTS "Public can read approved wishes" ON public.wishes;
+DROP POLICY IF EXISTS "Public can view approved wishes of public weddings" ON public.wishes;
 DROP POLICY IF EXISTS "Public can submit new wishes" ON public.wishes;
+DROP POLICY IF EXISTS "Public can submit wishes to published weddings" ON public.wishes;
 DROP POLICY IF EXISTS "Public can create new template orders" ON public.orders;
 DROP POLICY IF EXISTS "Public can view pricing settings" ON public.pricing_settings;
 
