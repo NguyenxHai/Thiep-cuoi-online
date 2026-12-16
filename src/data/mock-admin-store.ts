@@ -38,6 +38,7 @@ const ALL_FEATURES: TemplateFeatureCode[] = [
 interface GlobalAdminRuntimeState {
   templates: TemplateRecord[];
   weddings: WeddingRecord[];
+  deletedTemplateSlugs: Set<string>;
 }
 
 const globalForAdminStore = globalThis as unknown as {
@@ -58,13 +59,18 @@ function getAdminRuntimeState(): GlobalAdminRuntimeState {
         default_config: { ...tpl.default_config },
       })),
       weddings: [initialWedding],
+      deletedTemplateSlugs: new Set<string>(),
     };
   } else {
+    if (!globalForAdminStore.__weddingAdminRuntimeState.deletedTemplateSlugs) {
+      globalForAdminStore.__weddingAdminRuntimeState.deletedTemplateSlugs = new Set<string>();
+    }
+    const deletedSlugs = globalForAdminStore.__weddingAdminRuntimeState.deletedTemplateSlugs;
     const existingSlugs = new Set(
       globalForAdminStore.__weddingAdminRuntimeState.templates.map((tpl) => tpl.slug),
     );
     for (const tpl of MOCK_TEMPLATES) {
-      if (!existingSlugs.has(tpl.slug)) {
+      if (!existingSlugs.has(tpl.slug) && !deletedSlugs.has(tpl.slug)) {
         globalForAdminStore.__weddingAdminRuntimeState.templates.push({
           ...tpl,
           features: [...tpl.features],
@@ -207,6 +213,21 @@ export function updateMockTemplateRecord(
     updated_at: new Date().toISOString(),
   });
   return target;
+}
+
+export function deleteMockTemplateRecord(id: string): TemplateRecord | null {
+  const state = getAdminRuntimeState();
+  const idx = state.templates.findIndex((tpl) => tpl.id === id);
+  if (idx < 0) {
+    return null;
+  }
+
+  const [removed] = state.templates.splice(idx, 1);
+  if (!removed) {
+    return null;
+  }
+  state.deletedTemplateSlugs.add(removed.slug);
+  return removed;
 }
 
 export function cloneMockTemplateAsDraft(

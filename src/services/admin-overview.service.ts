@@ -64,7 +64,9 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
           !pricingCheckRes.error,
       );
 
-      if (tplRes.data && tplRes.data.length > 0) {
+      if (schemaOk && tplRes.data) {
+        templates = tplRes.data;
+      } else if (tplRes.data && tplRes.data.length > 0) {
         templates = tplRes.data;
       }
       if (!weddingRes.error && weddingRes.data) {

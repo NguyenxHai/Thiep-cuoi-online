@@ -319,8 +319,18 @@ async function fetchSupabaseTemplateCatalogUncached(): Promise<TemplateSummary[]
     const repo = new TemplateRepository(client);
     const result = await repo.listCatalogTemplates();
 
-    if (result.data && result.data.length > 0) {
-      return result.data;
+    if (!result.error && Array.isArray(result.data)) {
+      if (result.data.length > 0) {
+        return result.data;
+      }
+
+      // Nếu tất cả mẫu đều đã ẩn (archived/draft), giữ trang khách trống thay vì tự nạp lại mẫu cục bộ
+      const { count, error: countErr } = await client
+        .from('templates')
+        .select('id', { count: 'exact', head: true });
+      if (!countErr && (count ?? 0) > 0) {
+        return [];
+      }
     }
   } catch {
     // Rút về nguồn mẫu cục bộ khi chưa sẵn sàng kết nối
@@ -374,6 +384,15 @@ const loadTemplateSummaryBySlugPerRequest = cache(
           if (result.data) {
             return result.data;
           }
+
+          // Nếu Supabase kết nối ổn định và bảng templates đã có dữ liệu nhưng mẫu này đang ẩn/đã xóa -> trả về null
+          const { count, error: countErr } = await client
+            .from('templates')
+            .select('id', { count: 'exact', head: true });
+          if (!countErr && (count ?? 0) > 0) {
+            return null;
+          }
+
           const legacyOverlay = await repo.getLegacyMetricsOverlayBySlug(normalizedSlug);
           const local = getMockTemplateBySlug(normalizedSlug);
           if (local && local.status === 'published') {
@@ -455,6 +474,13 @@ const loadTemplateBySlugPerRequest = cache(
           const result = await repo.getPublishedTemplateBySlug(normalizedSlug);
           if (result.data) {
             return result.data;
+          }
+
+          const { count, error: countErr } = await client
+            .from('templates')
+            .select('id', { count: 'exact', head: true });
+          if (!countErr && (count ?? 0) > 0) {
+            return null;
           }
         } catch {
           // Rút về nguồn mẫu cục bộ khi chưa kết nối được máy chủ

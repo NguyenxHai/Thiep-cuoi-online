@@ -191,10 +191,11 @@ export function AdminDashboardClient({
           />
         </TabPanel>
 
-        {/* TAB 2: QUẢN LÝ KHO MẪU (KHAI BÁO + GẠT ẨN/HIỆN, KHÔNG CÓ NÚT XÓA) */}
+        {/* TAB 2: QUẢN LÝ KHO MẪU (ẨN KHỎI TRANG KHÁCH, NHÂN BẢN VÀ XÓA HẲN) */}
         <TabPanel id="templates">
           <AdminTemplatesTab
             templates={templates}
+            weddings={weddings}
             onTemplatesChange={setTemplates}
             onRefreshOverview={refreshOverview}
             onNotice={setGlobalNotice}

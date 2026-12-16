@@ -66,6 +66,10 @@ const patchTemplateSchema = z.object({
   background_path: z.string().trim().max(500).nullable().optional(),
 });
 
+const deleteTemplateSchema = z.object({
+  id: z.string().trim().min(1, 'Thiếu định danh mẫu thiệp cần xóa'),
+});
+
 function isUsableThumbnailRef(raw: string | null | undefined): boolean {
   const val = raw?.trim() || '';
   if (!val) {
@@ -518,6 +522,56 @@ export async function PATCH(request: NextRequest) {
 
   return NextResponse.json(
     { template: updateRes.data, warnings: updateRes.warnings ?? [] },
+    { status: 200 },
+  );
+}
+
+/**
+ * Xóa hẳn một mẫu thiệp khỏi kho khi chưa có thiệp cưới khách hàng nào sử dụng.
+ */
+export async function DELETE(request: NextRequest) {
+  const deniedResponse = await requireAdminApiAccess(request);
+  if (deniedResponse) {
+    return deniedResponse;
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Dữ liệu gửi lên không đúng định dạng.' }, { status: 400 });
+  }
+
+  const parsed = deleteTemplateSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || 'Thiếu định danh mẫu thiệp cần xóa.' },
+      { status: 400 },
+    );
+  }
+
+  const supabaseClient = hasAdminSupabase() ? createSupabaseAdminClient() : null;
+  const lifecycle = new TemplateLifecycleService(supabaseClient);
+  const delRes = await lifecycle.deleteTemplateSafely(parsed.data.id);
+
+  if (delRes.error || !delRes.data) {
+    return NextResponse.json(
+      { error: delRes.error || 'Không thể xóa mẫu thiệp.' },
+      { status: delRes.statusCode ?? 400 },
+    );
+  }
+
+  revalidateTemplateCache({ slug: delRes.data.slug });
+  await recordAdminAuditEvent({
+    request,
+    action: 'template_delete',
+    targetType: 'template',
+    targetId: delRes.data.id,
+    summary: `Xóa hẳn mẫu thiệp "${delRes.data.slug}".`,
+  });
+
+  return NextResponse.json(
+    { deleted: true, template: delRes.data },
     { status: 200 },
   );
 }

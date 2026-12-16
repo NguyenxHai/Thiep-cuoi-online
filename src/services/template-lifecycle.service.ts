@@ -2,6 +2,7 @@ import type { TypedSupabaseClient } from '../config/supabase-client.js';
 import {
   cloneMockTemplateAsDraft,
   countMockWeddingsByTemplateId,
+  deleteMockTemplateRecord,
   getMockTemplateById,
   listMockTemplates,
   updateMockTemplateRecord,
@@ -689,5 +690,123 @@ export class TemplateLifecycleService {
       return { data: null, error: 'Không thể nhân bản mẫu thiệp.' };
     }
     return { data: cloned, error: null };
+  }
+
+  async deleteTemplateSafely(
+    id: string,
+  ): Promise<ServiceResult<TemplateRecord> & { statusCode?: number }> {
+    if (this.client) {
+      const repo = new TemplateRepository(this.client);
+      const existingRes = await repo.getTemplateById(id);
+      if (existingRes.error || !existingRes.data) {
+        return {
+          data: null,
+          statusCode: 404,
+          error: existingRes.error ?? 'Không tìm thấy mẫu thiệp cần xóa.',
+        };
+      }
+
+      const refCountRes = await repo.countReferencedWeddings(id);
+      if (refCountRes.error) {
+        return { data: null, statusCode: 400, error: refCountRes.error };
+      }
+
+      const refCount = refCountRes.data ?? 0;
+      if (refCount > 0) {
+        return {
+          data: null,
+          statusCode: 409,
+          error: `Không thể xóa hẳn mẫu "${existingRes.data.name}" vì đang có ${refCount} thiệp cưới của khách hàng sử dụng. Vui lòng chọn "Ẩn khỏi trang khách" để ngừng mở bán mà vẫn giữ nguyên thiệp cũ.`,
+        };
+      }
+
+      const deletedRes = await repo.deleteTemplate(id);
+      if (deletedRes.error || !deletedRes.data) {
+        return {
+          data: null,
+          statusCode: deletedRes.error?.includes('sử dụng') ? 409 : 400,
+          error: deletedRes.error ?? 'Không thể xóa mẫu thiệp.',
+        };
+      }
+
+      const bgPathsToClean = new Set<string>();
+      if (existingRes.data.background_path?.trim()) {
+        bgPathsToClean.add(existingRes.data.background_path.trim());
+      }
+      const coverLayerPath = isNonEmptyConfigObject(existingRes.data.config)
+        ? existingRes.data.config.backgroundLayers?.coverLayerPath?.trim()
+        : '';
+      if (coverLayerPath) {
+        bgPathsToClean.add(coverLayerPath);
+      }
+
+      for (const pathItem of bgPathsToClean) {
+        await cleanupUnusedOldTemplateBackground({
+          oldBackgroundPath: pathItem,
+          newBackgroundPath: null,
+          countReferences: async (pathToCheck) => {
+            const countRes = await repo.countTemplatesByBackgroundPath(pathToCheck);
+            return countRes.error ? null : countRes.data ?? 0;
+          },
+        });
+      }
+
+      return { data: deletedRes.data, error: null };
+    }
+
+    const localExisting = getMockTemplateById(id);
+    if (!localExisting) {
+      return {
+        data: null,
+        statusCode: 404,
+        error: 'Không tìm thấy mẫu thiệp cần xóa.',
+      };
+    }
+
+    const mockRefCount = countMockWeddingsByTemplateId(id);
+    if (mockRefCount > 0) {
+      return {
+        data: null,
+        statusCode: 409,
+        error: `Không thể xóa hẳn mẫu "${localExisting.name}" vì đang có ${mockRefCount} thiệp cưới của khách hàng sử dụng. Vui lòng chọn "Ẩn khỏi trang khách" để ngừng mở bán mà vẫn giữ nguyên thiệp cũ.`,
+      };
+    }
+
+    const deletedLocal = deleteMockTemplateRecord(id);
+    if (!deletedLocal) {
+      return {
+        data: null,
+        statusCode: 404,
+        error: 'Không tìm thấy mẫu thiệp cần xóa.',
+      };
+    }
+
+    const localPaths = new Set<string>();
+    if (localExisting.background_path?.trim()) {
+      localPaths.add(localExisting.background_path.trim());
+    }
+    const localCoverLayerPath = isNonEmptyConfigObject(localExisting.config)
+      ? localExisting.config.backgroundLayers?.coverLayerPath?.trim()
+      : '';
+    if (localCoverLayerPath) {
+      localPaths.add(localCoverLayerPath);
+    }
+
+    for (const pathItem of localPaths) {
+      await cleanupUnusedOldTemplateBackground({
+        oldBackgroundPath: pathItem,
+        newBackgroundPath: null,
+        countReferences: async (pathToCheck) =>
+          listMockTemplates(false).filter((tpl) => {
+            const colMatch = tpl.background_path?.trim().replace(/^\/+/, '') === pathToCheck;
+            const layerMatch =
+              isNonEmptyConfigObject(tpl.config) &&
+              tpl.config.backgroundLayers?.coverLayerPath?.trim().replace(/^\/+/, '') === pathToCheck;
+            return colMatch || layerMatch;
+          }).length,
+      });
+    }
+
+    return { data: deletedLocal, error: null };
   }
 }

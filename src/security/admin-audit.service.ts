@@ -16,6 +16,7 @@ export type AdminAuditAction =
   | 'template_create'
   | 'template_update'
   | 'template_clone'
+  | 'template_delete'
   | 'pricing_update'
   | 'order_status_update'
   | 'order_delete'

@@ -23,6 +23,7 @@ import {
   validateCreateWeddingInput,
   validateUpdateWeddingInput,
 } from '../validators/wedding.validator.js';
+import { resolveTemplateStatusFromRow, TemplateRepository } from './template.repository.js';
 
 const PUBLIC_WEDDING_COLUMNS =
   'id, slug, template_id, package_type, is_active, status, groom_info, bride_info, groom_event, bride_event, cover_image_url, og_image_url, album_urls, music_url, music_title, love_story, timeline, bank_info, custom_config, template_config_snapshot, published_at, expires_at, created_at, updated_at';
@@ -68,9 +69,13 @@ function normalizeWeddingWithTemplate(
     return null;
   }
 
-  const legacyIsActive = (rawTemplate as unknown as { is_active?: boolean }).is_active;
-  const resolvedStatus =
-    rawTemplate.status ?? (legacyIsActive === false ? 'archived' : 'published');
+  const resolvedStatus = resolveTemplateStatusFromRow(
+    rawTemplate as unknown as {
+      status?: unknown;
+      is_active?: unknown;
+      default_config?: Record<string, unknown> | null;
+    },
+  );
 
   // Cho phép render thiệp với cả mẫu đang mở bán (published) và mẫu đã ngừng bán (archived), chặn mẫu nháp (draft)
   if (resolvedStatus !== 'published' && resolvedStatus !== 'archived') {
@@ -486,14 +491,11 @@ export class WeddingRepository {
     weddingId: string,
     newTemplateId: string,
   ): Promise<ServiceResult<PublicWeddingRecord>> {
-    const { data: template, error: templateError } = await this.client
-      .from('templates')
-      .select('id, status, render_mode, config')
-      .eq('id', newTemplateId)
-      .maybeSingle();
+    const templateRepo = new TemplateRepository(this.client);
+    const { data: template, error: templateError } = await templateRepo.getTemplateById(newTemplateId);
 
-    if (templateError) {
-      return { data: null, error: `Không thể kiểm tra mẫu thiệp mới: ${templateError.message}` };
+    if (templateError && !template) {
+      return { data: null, error: 'Mẫu thiệp được chọn không tồn tại hoặc đã ngừng cung cấp.' };
     }
 
     if (!template || template.status !== 'published') {
