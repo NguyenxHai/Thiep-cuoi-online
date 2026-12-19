@@ -117,137 +117,211 @@ export function GrasslandVeilEnvelope({
 }) {
   const [isDismissed, setIsDismissed] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const timer = window.setTimeout(() => setIsDismissed(true), 780);
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
+
   if (isDismissed) return null;
+
+  const parts = coupleTitle.split('&').map((s) => s.trim()).filter(Boolean);
+  const firstName = parts[0] || coupleTitle;
+  const secondName = parts.slice(1).join(' & ');
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Mở thiệp cưới đồng cỏ"
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-700 ease-out ${
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 transition-all duration-700 ease-out sm:p-6 ${
         isOpen
-          ? 'pointer-events-none opacity-0 scale-105'
-          : 'opacity-100 scale-100'
+          ? 'pointer-events-none scale-105 opacity-0'
+          : 'scale-100 opacity-100'
       }`}
       style={{
         background:
-          'radial-gradient(120% 80% at 50% 0%, rgba(106, 141, 115, 0.22), transparent 70%), #F4F6F3',
+          'radial-gradient(115% 80% at 50% 12%, #F6FAF6 0%, #E7EFE8 58%, #D9E5DB 100%)',
       }}
-      onTransitionEnd={() => {
-        if (isOpen) setIsDismissed(true);
+      onTransitionEnd={(e) => {
+        if (isOpen && e.target === e.currentTarget) setIsDismissed(true);
       }}
     >
-      <div className="relative mx-auto flex w-full max-w-sm flex-col items-center text-center">
-        {/* Phong bì minh họa phong cách đồng cỏ tự nhiên */}
-        <div className="relative mb-6 h-44 w-60 overflow-hidden rounded-2xl bg-[#FFFFFF] shadow-[0_16px_40px_rgba(60,80,65,0.16)] border border-[#D5DDD6] animate-grassland-breathe">
-          {/* Nắp phong bì tam giác gập */}
-          <div
-            className="absolute inset-x-0 top-0 h-28"
-            style={{
-              background: 'linear-gradient(180deg, #E6ECE6 0%, #D8E2D8 100%)',
-              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-              filter: 'drop-shadow(0 4px 6px rgba(60, 80, 65, 0.12))',
-            }}
-          />
+      {/* Thẻ vòm nhà kính đồng cỏ xanh mát */}
+      <div className="relative z-10 my-auto flex w-full max-w-[376px] flex-col items-center overflow-hidden rounded-t-[178px] rounded-b-[28px] border border-[#96B29C]/50 bg-[#FFFFFF]/96 px-6 pb-8 pt-10 text-center text-[#2E4033] shadow-[0_24px_64px_rgba(52,74,58,0.16)] backdrop-blur-sm">
+        {/* Viền chỉ đôi xanh lá sage bên trong */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-2.5 rounded-t-[170px] rounded-b-[20px] border border-[#6A8D73]/28"
+        />
 
-          {/* Họa tiết cỏ may / lá cây trang trí */}
-          <div className="absolute top-1 right-1 h-12 w-12 opacity-65 pointer-events-none">
-            <Image
-              src="/templates/thiep-cuoi-2/images/grass_decor.png"
-              alt=""
-              fill
-              className="object-contain"
-            />
-          </div>
+        {/* Cành lá khuynh diệp và cỏ đồng nội uốn nhẹ hai góc */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 110 140"
+          className="animate-grassland-sway pointer-events-none absolute -left-6 top-8 h-32 w-20 text-[#6A8D73]/70"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+        >
+          <path d="M12 128 C22 92 42 54 78 16" />
+          <path d="M26 98 C10 92 8 76 22 72 C32 76 32 88 26 98 Z" fill="#89A990" fillOpacity="0.3" />
+          <path d="M38 76 C56 76 62 60 52 54 C40 58 38 66 38 76 Z" fill="#A7C4A0" fillOpacity="0.34" />
+          <path d="M52 52 C36 46 36 32 48 28 C58 34 58 44 52 52 Z" fill="#89A990" fillOpacity="0.3" />
+          <path d="M64 36 C78 36 84 22 76 16 C64 20 62 28 64 36 Z" fill="#A7C4A0" fillOpacity="0.34" />
+          <circle cx="80" cy="14" r="2.2" fill="#6A8D73" fillOpacity="0.45" />
+        </svg>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 110 140"
+          className="animate-grassland-sway-rev pointer-events-none absolute -bottom-3 -right-3 h-32 w-24 -scale-x-100 text-[#6A8D73]/65"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+        >
+          <path d="M14 132 C26 96 46 58 84 20" />
+          <path d="M30 98 C14 92 12 76 26 72 C36 76 36 88 30 98 Z" fill="#89A990" fillOpacity="0.28" />
+          <path d="M48 70 C64 70 70 54 60 48 C48 52 46 60 48 70 Z" fill="#A7C4A0" fillOpacity="0.32" />
+          <path d="M64 42 C48 36 48 22 60 18 C70 24 70 34 64 42 Z" fill="#89A990" fillOpacity="0.28" />
+        </svg>
 
-          {/* Con dấu sáp chữ Hỷ đỏ may mắn */}
-          <div
-            className="absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-[#C71717] text-white shadow-lg animate-grassland-pulse"
-            style={{
-              boxShadow:
-                '0 4px 14px rgba(199, 23, 23, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.35)',
-            }}
+        <div className="relative z-10 flex w-full flex-col items-center">
+          {/* Dấu sáp ngà điểm chữ Hỷ thư pháp đỏ son */}
+          <button
+            type="button"
+            onClick={onOpen}
+            aria-label="Chạm vào ấn Song Hỷ để mở thiệp"
+            className="animate-grassland-pulse relative mt-2 flex h-[78px] w-[78px] cursor-pointer items-center justify-center rounded-full border-2 border-[#D2B98B] bg-[radial-gradient(circle_at_32%_28%,#FFFDF8,#F2ECE0_72%,#E3D8C3)] shadow-[0_12px_26px_rgba(62,84,66,0.18)] transition-transform duration-300 hover:scale-105"
           >
-            <div className="relative h-7 w-7">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-1.5 rounded-full border border-[#B89B67]/45"
+            />
+            <div className="relative h-10 w-10">
               <Image
-                src="/templates/thiep-cuoi-2/images/red_happiness_seal.png"
-                alt="Song Hỷ"
+                src="/templates/thiep-cuoi-2/images/ribbon_happiness.png"
+                alt="Chữ Hỷ"
                 fill
                 className="object-contain"
+                sizes="40px"
               />
             </div>
+          </button>
+
+          <p className="mt-4 text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#556B5B]">
+            Fall In Love • Wedding Invitation
+          </p>
+
+          {/* Tên cặp đôi tách dòng cân đối */}
+          <h2
+            className="mt-3 flex flex-col items-center text-[30px] font-semibold leading-[1.24] tracking-wide text-[#2E4033] sm:text-[32px]"
+            style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
+          >
+            <span>{firstName}</span>
+            {secondName ? (
+              <>
+                <span
+                  className="my-0.5 text-lg font-normal italic text-[#6A8D73]"
+                  style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), serif' }}
+                >
+                  &amp;
+                </span>
+                <span>{secondName}</span>
+              </>
+            ) : null}
+          </h2>
+
+          {/* Đường kẻ chiếc lá thanh mảnh */}
+          <div className="my-4 flex w-44 items-center gap-2.5">
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#6A8D73]/60" />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-4 w-4 text-[#6A8D73]"
+              fill="currentColor"
+              fillOpacity="0.4"
+              stroke="currentColor"
+              strokeWidth="1.2"
+            >
+              <path d="M12 3 C7 8 7 15 12 21 C17 15 17 8 12 3 Z" />
+            </svg>
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#6A8D73]/60" />
           </div>
 
-          {/* Dải sáng quét qua phong bì */}
-          <div className="absolute inset-y-0 -left-16 w-12 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-grassland-shine" />
-        </div>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#556B5B]">
+            {weddingDate}
+          </p>
 
-        {/* Lời đề tựa */}
-        <p className="text-xs uppercase tracking-[0.25em] text-[#556B5B] font-semibold">
-          Fall In Love • Wedding
-        </p>
+          {/* Dải kính mời khách quý tông xanh dịu */}
+          <div className="mt-4 w-full max-w-[260px] rounded-xl border border-[#C6D6C9] bg-[#F2F6F2]/90 px-4 py-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#5E7464]">
+              Trân trọng kính mời
+            </p>
+            <p
+              className="mt-1 break-words text-lg font-bold text-[#2E4033]"
+              style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
+            >
+              {guestName || 'Quý Khách'}
+            </p>
+          </div>
 
-        <h2
-          className="mt-2 text-2xl font-serif text-[#2C3830] tracking-wide"
-          style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
-        >
-          {coupleTitle}
-        </h2>
+          {/* Nút mở thiệp xanh rừng ánh kem */}
+          <button
+            type="button"
+            onClick={onOpen}
+            className="relative mt-6 inline-flex items-center justify-center overflow-hidden rounded-full border border-[#DCE8DE]/45 bg-gradient-to-r from-[#45644D] via-[#5A7F63] to-[#3B5642] px-9 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white shadow-[0_10px_24px_rgba(62,84,66,0.3)] transition-transform duration-300 hover:scale-105 active:scale-95"
+          >
+            <span
+              aria-hidden="true"
+              className="animate-grassland-shine pointer-events-none absolute -inset-y-2 left-0 w-10 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+            />
+            <span className="relative z-10">Chạm để mở thiệp</span>
+          </button>
 
-        <p className="mt-1 text-xs text-[#6B7D70]">
-          {weddingDate}
-        </p>
-
-        <div className="mt-6 flex flex-col items-center">
-          <p className="text-xs text-[#6B7D70]">Trân trọng kính mời</p>
-          <p className="mt-1 text-base font-semibold text-[#2C3830] px-4 py-1 rounded-full bg-white/80 border border-[#D5DDD6] shadow-sm">
-            {guestName || 'Quý Khách'}
+          <p className="mt-3 text-[11px] italic text-[#5E7464]/85">
+            Chạm mở thiệp để lắng nghe giai điệu đồng nội
           </p>
         </div>
-
-        {/* Nút mở thiệp xanh đồng cỏ */}
-        <button
-          type="button"
-          onClick={onOpen}
-          className="group relative mt-7 inline-flex items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#4E6E56] via-[#5C8166] to-[#3F5B46] px-8 py-3 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-[0_4px_16px_rgba(78,110,86,0.35)] transition duration-300 hover:scale-105 active:scale-95"
-        >
-          <span>Mở thiệp cưới</span>
-        </button>
       </div>
 
       <style jsx global>{`
-        @keyframes grasslandBreathe {
-          0%, 100% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-4px);
-          }
-        }
         @keyframes grasslandPulse {
-          0%, 100% {
-            transform: translate(-50%, -50%) scale(1);
-          }
-          50% {
-            transform: translate(-50%, -50%) scale(1.06);
-          }
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.05); }
+        }
+        @keyframes grasslandSway {
+          0%, 100% { transform: rotate(0deg); }
+          50% { transform: rotate(4deg); }
+        }
+        @keyframes grasslandSwayRev {
+          0%, 100% { transform: scaleX(-1) rotate(0deg); }
+          50% { transform: scaleX(-1) rotate(4deg); }
         }
         @keyframes grasslandShine {
-          0% {
-            left: -80px;
-          }
-          40%, 100% {
-            left: 140%;
-          }
-        }
-        .animate-grassland-breathe {
-          animation: grasslandBreathe 3.5s ease-in-out infinite;
+          0% { left: -70px; }
+          55%, 100% { left: 260px; }
         }
         .animate-grassland-pulse {
-          animation: grasslandPulse 2.4s ease-in-out infinite;
+          animation: grasslandPulse 2.8s ease-in-out infinite;
+        }
+        .animate-grassland-sway {
+          animation: grasslandSway 6s ease-in-out infinite;
+        }
+        .animate-grassland-sway-rev {
+          animation: grasslandSwayRev 6.4s ease-in-out infinite;
         }
         .animate-grassland-shine {
-          animation: grasslandShine 4.5s ease-in-out infinite;
+          animation: grasslandShine 3.8s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-grassland-pulse,
+          .animate-grassland-sway,
+          .animate-grassland-sway-rev,
+          .animate-grassland-shine {
+            animation: none !important;
+          }
         }
       `}</style>
     </div>

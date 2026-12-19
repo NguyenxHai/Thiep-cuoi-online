@@ -102,102 +102,183 @@ export function BlueEnvelopeVeil({
 }) {
   const [isDismissed, setIsDismissed] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const timer = window.setTimeout(() => setIsDismissed(true), 780);
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
+
   if (isDismissed) return null;
+
+  const parts = coupleTitle.split('&').map((s) => s.trim()).filter(Boolean);
+  const firstName = parts[0] || coupleTitle;
+  const secondName = parts.slice(1).join(' & ');
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Mở thiệp cưới xanh dương"
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-700 ease-out ${
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 transition-all duration-700 ease-out sm:p-6 ${
         isOpen
-          ? 'pointer-events-none opacity-0 scale-105'
-          : 'opacity-100 scale-100'
+          ? 'pointer-events-none scale-105 opacity-0'
+          : 'scale-100 opacity-100'
       }`}
       style={{
         background:
-          'radial-gradient(120% 80% at 50% 0%, rgba(50, 92, 147, 0.2), transparent 70%), #F4F7FB',
+          'radial-gradient(115% 80% at 50% 15%, #F6F9FD 0%, #E5EDF7 56%, #D7E4F3 100%)',
       }}
-      onTransitionEnd={() => {
-        if (isOpen) setIsDismissed(true);
+      onTransitionEnd={(e) => {
+        if (isOpen && e.target === e.currentTarget) setIsDismissed(true);
       }}
     >
-      <div className="relative mx-auto flex w-full max-w-sm flex-col items-center text-center">
-        {/* Phong bì minh họa màu xanh dương timeline */}
-        <div className="relative mb-6 h-44 w-60 overflow-hidden rounded-2xl bg-[#FFFFFF] shadow-[0_18px_45px_rgba(50,92,147,0.22)] border border-[#C5D5EB] animate-blue-breathe">
-          {/* Nắp phong bì tam giác xanh dương */}
-          <div
-            className="absolute inset-x-0 top-0 h-28"
-            style={{
-              background: 'linear-gradient(180deg, #456DA1 0%, #325C93 100%)',
-              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-              filter: 'drop-shadow(0 4px 6px rgba(50, 92, 147, 0.25))',
-            }}
-          />
+      {/* Vân vải dệt chéo trắng mịn phủ toàn màn hình */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 opacity-45"
+        style={{
+          backgroundImage: 'url(/templates/thiep-cuoi-53/images/blue_envelope_card.png)',
+          backgroundSize: '360px 360px',
+          backgroundRepeat: 'repeat',
+        }}
+      />
 
-          {/* Họa tiết nơ tim nhỏ */}
-          <div className="absolute top-2 right-2 h-10 w-10 opacity-70 pointer-events-none">
-            <Image
-              src="/templates/thiep-cuoi-53/images/love_heart.png"
-              alt=""
-              fill
-              className="object-contain"
-            />
-          </div>
+      {/* Thẻ giấy cotton xanh sứ kiểu Pháp */}
+      <div className="relative z-10 my-auto flex w-full max-w-[376px] flex-col items-center overflow-hidden rounded-[26px] border border-[#B8CBE4] bg-[#FFFFFF]/96 px-6 pb-8 pt-9 text-center text-[#1C2C42] shadow-[0_26px_68px_rgba(38,68,110,0.18)] backdrop-blur-sm">
+        {/* Viền chỉ đôi xanh dương và vàng champagne */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-2.5 rounded-[19px] border border-[#325C93]/24"
+        />
 
-          {/* Con dấu sáp niêm phong xanh/bạc */}
-          <div
-            className="absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-[#B89B72] text-white shadow-lg animate-blue-pulse"
-            style={{
-              boxShadow:
-                '0 4px 14px rgba(50, 92, 147, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.4)',
-            }}
+        {/* Bốn góc hoa văn mảnh xanh sứ cổ điển */}
+        {[
+          'left-3.5 top-3.5',
+          'right-3.5 top-3.5 -scale-x-100',
+          'bottom-3.5 left-3.5 -scale-y-100',
+          'bottom-3.5 right-3.5 -scale-x-100 -scale-y-100',
+        ].map((pos, idx) => (
+          <svg
+            key={idx}
+            aria-hidden="true"
+            viewBox="0 0 36 36"
+            className={`pointer-events-none absolute h-7 w-7 text-[#456DA1]/55 ${pos}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.15"
+            strokeLinecap="round"
           >
-            <div className="relative h-7 w-7">
-              <Image
-                src="/templates/thiep-cuoi-53/images/wax_seal.webp"
-                alt="Con dấu sáp"
-                fill
-                className="object-contain"
-              />
-            </div>
+            <path d="M2 20 C2 9 9 2 20 2" />
+            <path d="M6 16 C6 10 10 6 16 6" strokeOpacity="0.65" />
+            <circle cx="9.5" cy="9.5" r="1.3" fill="currentColor" />
+          </svg>
+        ))}
+
+        <div className="relative z-10 flex w-full flex-col items-center">
+          <div className="flex items-center justify-center gap-2.5">
+            <span className="h-px w-7 bg-[#456DA1]/45" />
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#456DA1]">
+              Wedding Invitation
+            </p>
+            <span className="h-px w-7 bg-[#456DA1]/45" />
           </div>
 
-          {/* Dải sáng nhẹ nhàng quét qua phong bì */}
-          <div className="absolute inset-y-0 -left-16 w-12 bg-gradient-to-r from-transparent via-white/45 to-transparent animate-blue-shine" />
-        </div>
+          {/* Phong bì xanh dương tạo khối 3D có chỉ khâu vàng mảnh */}
+          <button
+            type="button"
+            onClick={onOpen}
+            aria-label="Chạm vào con dấu sáp để mở thiệp"
+            className="animate-blue-breathe relative mt-5 h-36 w-56 cursor-pointer border-none bg-transparent p-0 drop-shadow-[0_18px_32px_rgba(38,68,110,0.28)] transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none"
+          >
+            <svg viewBox="0 0 240 156" className="h-full w-full" aria-hidden="true">
+              <defs>
+                <linearGradient id="tc53Pocket" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#3D679D" />
+                  <stop offset="100%" stopColor="#264772" />
+                </linearGradient>
+                <linearGradient id="tc53Flap" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#527EB5" />
+                  <stop offset="100%" stopColor="#325C93" />
+                </linearGradient>
+              </defs>
+              <rect x="4" y="4" width="232" height="148" rx="12" fill="url(#tc53Pocket)" stroke="#8AA8CE" strokeWidth="1" />
+              <polygon points="8,148 120,74 232,148" fill="#2F5689" stroke="#9BB6D9" strokeOpacity="0.35" strokeWidth="0.9" />
+              <polygon points="8,8 120,96 232,8" fill="url(#tc53Flap)" stroke="#B8CEE8" strokeOpacity="0.45" strokeWidth="1" />
+              <path d="M18 14 L120 89 L222 14" fill="none" stroke="#E7CFA3" strokeOpacity="0.55" strokeDasharray="3 3" strokeWidth="0.9" />
+            </svg>
+            <div className="animate-blue-pulse absolute left-1/2 top-[59%] flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#F5E7CE] bg-[radial-gradient(circle_at_32%_28%,#DFC59A,#B08F5C_76%,#8F7245)] shadow-[0_6px_18px_rgba(24,44,74,0.48)]">
+              <div className="relative h-8 w-8">
+                <Image
+                  src="/templates/thiep-cuoi-53/images/wax_seal.webp"
+                  alt="Con dấu sáp"
+                  fill
+                  className="object-contain"
+                  sizes="32px"
+                />
+              </div>
+            </div>
+          </button>
 
-        {/* Lời đề tựa */}
-        <p className="text-xs uppercase tracking-[0.25em] text-[#456DA1] font-semibold">
-          Wedding Invitation • Timeline
-        </p>
+          {/* Tên cặp đôi tách dòng cân đối */}
+          <h2
+            className="mt-4 flex flex-col items-center text-[29px] font-semibold leading-[1.24] tracking-wide text-[#1C2C42] sm:text-[31px]"
+            style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
+          >
+            <span>{firstName}</span>
+            {secondName ? (
+              <>
+                <span
+                  className="my-0.5 text-lg font-normal italic text-[#456DA1]"
+                  style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), serif' }}
+                >
+                  &amp;
+                </span>
+                <span>{secondName}</span>
+              </>
+            ) : null}
+          </h2>
 
-        <h2
-          className="mt-2 text-2xl font-serif text-[#1C2C42] tracking-wide"
-          style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
-        >
-          {coupleTitle}
-        </h2>
+          {/* Đường phân cách kim cương xanh sứ */}
+          <div className="my-3.5 flex w-44 items-center gap-2.5">
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#456DA1]/55" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-[#B89B72]" aria-hidden="true" />
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#456DA1]/55" />
+          </div>
 
-        <p className="mt-1 text-xs text-[#5A7499]">
-          {weddingDate}
-        </p>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#536E92]">
+            {weddingDate}
+          </p>
 
-        <div className="mt-6 flex flex-col items-center">
-          <p className="text-xs text-[#5A7499]">Trân trọng kính mời</p>
-          <p className="mt-1 text-base font-semibold text-[#1C2C42] px-4 py-1 rounded-full bg-white/90 border border-[#C5D5EB] shadow-sm">
-            {guestName || 'Quý Khách'}
+          {/* Hộp kính mời khách quý tông xanh dịu */}
+          <div className="mt-4 w-full max-w-[260px] rounded-xl border border-[#C6D5EA] bg-[#F2F6FC]/92 px-4 py-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#536E92]">
+              Trân trọng kính mời
+            </p>
+            <p
+              className="mt-1 break-words text-lg font-bold text-[#1C2C42]"
+              style={{ fontFamily: 'var(--font-playfair), "Times New Roman", serif' }}
+            >
+              {guestName || 'Quý Khách'}
+            </p>
+          </div>
+
+          {/* Nút mở thiệp xanh hoàng gia ánh sáng lướt */}
+          <button
+            type="button"
+            onClick={onOpen}
+            className="relative mt-6 inline-flex items-center justify-center overflow-hidden rounded-full border border-[#D4E2F4]/55 bg-gradient-to-r from-[#2B4E7D] via-[#456DA1] to-[#24436C] px-9 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white shadow-[0_10px_24px_rgba(43,78,125,0.34)] transition-transform duration-300 hover:scale-105 active:scale-95"
+          >
+            <span
+              aria-hidden="true"
+              className="animate-blue-shine pointer-events-none absolute -inset-y-2 left-0 w-10 -skew-x-12 bg-gradient-to-r from-transparent via-white/32 to-transparent"
+            />
+            <span className="relative z-10">Chạm để mở thiệp</span>
+          </button>
+
+          <p className="mt-3 text-[11px] italic text-[#536E92]/85">
+            Chạm mở thiệp để lắng nghe giai điệu hạnh phúc
           </p>
         </div>
-
-        {/* Nút mở thiệp xanh dương trang nhã */}
-        <button
-          type="button"
-          onClick={onOpen}
-          className="group relative mt-7 inline-flex items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#325C93] via-[#456DA1] to-[#2B4E7D] px-8 py-3 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-[0_4px_16px_rgba(50,92,147,0.35)] transition duration-300 hover:scale-105 active:scale-95"
-        >
-          <span>Mở thiệp cưới</span>
-        </button>
       </div>
 
       <style jsx global>{`
@@ -219,20 +300,27 @@ export function BlueEnvelopeVeil({
         }
         @keyframes blueShine {
           0% {
-            left: -80px;
+            left: -70px;
           }
-          40%, 100% {
-            left: 140%;
+          55%, 100% {
+            left: 260px;
           }
         }
         .animate-blue-breathe {
-          animation: blueBreathe 3.5s ease-in-out infinite;
+          animation: blueBreathe 3.8s ease-in-out infinite;
         }
         .animate-blue-pulse {
-          animation: bluePulse 2.4s ease-in-out infinite;
+          animation: bluePulse 2.6s ease-in-out infinite;
         }
         .animate-blue-shine {
-          animation: blueShine 4.5s ease-in-out infinite;
+          animation: blueShine 3.8s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-blue-breathe,
+          .animate-blue-pulse,
+          .animate-blue-shine {
+            animation: none !important;
+          }
         }
       `}</style>
     </div>

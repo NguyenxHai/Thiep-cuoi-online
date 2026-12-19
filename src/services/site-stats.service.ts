@@ -5,7 +5,7 @@ import { isSupabaseConfigured } from '@/services/wedding-data-loader';
 import { runWithKeyLock } from '@/utils/async-key-lock';
 
 export const BASE_WEBSITE_VISITS = 2418;
-export const BASE_CUSTOMER_ORDERS = 65;
+export const BASE_CUSTOMER_ORDERS = 67;
 export const TEMPLATE_STOCK_LABEL = '30+';
 const LEGACY_STATS_ANCHOR_SLUG = 'royal-ivory';
 

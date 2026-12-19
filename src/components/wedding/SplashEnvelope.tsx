@@ -29,6 +29,8 @@ import {
 import { OliveDoorWaxSealSvg } from './LoveLetterArtwork';
 import { BurgundyRoseSprig } from './MinimalismBurgundyArtwork';
 import { UniversalAmbientEffect } from './UniversalAmbientEffect';
+import { RoyalDragonGoldBand } from './CrimsonDoubleHappinessArtwork';
+import { BotanicalLineSprig } from './VintageCollageArtwork';
 
 type SplashEmblemKind = 'double-happiness' | 'bow' | 'crest' | 'leaf' | 'heart' | 'wax-seal';
 
@@ -311,68 +313,162 @@ export function SplashEnvelope({
 
     return (
       <div
-        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden p-5 transition-all duration-700 ${isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-y-auto p-4 transition-all duration-700 ease-out sm:p-6 ${isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
           }`}
         style={{
-          background: 'radial-gradient(circle at 50% 40%, #882925 0%, #680E0E 65%, #460707 100%)',
+          background: 'radial-gradient(circle at 50% 34%, #8E2B26 0%, #5F0D0D 62%, #390505 100%)',
         }}
         role="dialog"
         aria-modal="true"
         aria-label="Màn hình mở thiệp Đỏ Vàng Chữ Hỷ"
       >
-        <div className="relative w-full max-w-[356px] overflow-hidden rounded-2xl border border-[#E5BA7D]/55 bg-[#ECDFD6] text-center text-[#680E0E] shadow-[0_24px_60px_rgba(36,4,4,0.6)]">
-          {/* Dải hoa văn Song Long mạ vàng viền trên & dưới */}
-          <div className="bg-[#882925] px-5 py-3 text-[#F9E7CB]">
-            <p className="text-xs font-semibold uppercase tracking-[0.26em]">
-              LỄ THÀNH HÔN TRUYỀN THỐNG
-            </p>
+        {/* Bụi vàng cung đình trôi nhẹ phía sau */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+          {DOUBLE_HAPPINESS_FALL_ITEMS.map((item, idx) => (
+            <span
+              key={idx}
+              className="absolute -top-10 select-none font-serif text-[#E5BA7D]"
+              style={
+                {
+                  left: item.left,
+                  fontSize: item.size,
+                  '--lp-alpha': item.alpha * 0.6,
+                  '--lp-sway': item.sway,
+                  animation: `lp-double-happiness-fall ${item.dur} linear ${item.delay} infinite`,
+                } as CSSProperties
+              }
+            >
+              囍
+            </span>
+          ))}
+        </div>
+
+        {/* Thẻ lụa kem viền vàng cung đình kết hợp dải Song Long */}
+        <div className="relative z-10 my-auto w-full max-w-[376px] overflow-hidden rounded-[22px] border border-[#E5BA7D]/65 bg-[#F9F2EA] text-center text-[#680E0E] shadow-[0_28px_72px_rgba(24,2,2,0.72)]">
+          {/* Dải hoa văn Song Long mạ vàng phía trên */}
+          <div className="relative bg-[#882925]">
+            <RoyalDragonGoldBand className="opacity-75" />
+            <div className="absolute inset-0 flex items-center justify-center bg-[#6E1715]/45 px-4">
+              <p className="rounded-full bg-[#6E1715]/65 px-4 py-1 text-[10.5px] font-semibold uppercase tracking-[0.26em] text-[#FCEAD0] drop-shadow">
+                Lễ Thành Hôn Truyền Thống
+              </p>
+            </div>
           </div>
 
-          <div className="kh-dragon-silk-bg px-6 pb-8 pt-6">
-            {/* Chữ Song Hỷ đỏ nổi viền kem */}
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border-2 border-[#882925]/35 bg-[#882925] text-2xl font-bold text-white shadow">
-              囍
-            </div>
+          <div className="kh-dragon-silk-bg relative px-7 pb-8 pt-6">
+            {/* Viền chỉ vàng đôi bên trong */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-2.5 rounded-[14px] border border-[#B57B3C]/32"
+            />
 
-            <div className="mx-auto mt-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#680E0E]/65 text-xs italic font-semibold tracking-wider text-[#680E0E]">
-              {groomInitial} &amp; {brideInitial}
-            </div>
-
-            <p className="mt-4 text-xs uppercase tracking-[0.26em] text-[#680E0E]/85">
-              TRÂN TRỌNG KÍNH MỜI
-            </p>
-            <p className="mt-1 text-lg font-bold text-[#680E0E]">{guestName}</p>
-
-            <div className="mx-auto my-4 h-px w-24 bg-[#882925]/30" />
-
-            <h1
-              className="text-2xl font-semibold uppercase tracking-wide text-[#680E0E]"
-              style={{ fontFamily: 'var(--font-playfair), var(--font-lora), "Times New Roman", serif' }}
-            >
-              {groomName}
-            </h1>
-            <span className="my-0.5 block text-base italic text-[#882925]">&amp;</span>
-            <h2
-              className="text-2xl font-semibold uppercase tracking-wide text-[#680E0E]"
-              style={{ fontFamily: 'var(--font-playfair), var(--font-lora), "Times New Roman", serif' }}
-            >
-              {brideName}
-            </h2>
-
-            <p className="mt-4 text-sm font-semibold tracking-[0.22em] text-[#882925]">
-              {vnDateText}
-            </p>
-
-            <button
-              type="button"
-              onClick={handleOpenClick}
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#680E0E] px-8 py-3 text-xs font-bold uppercase tracking-[0.2em] text-white shadow-[0_8px_22px_rgba(104,14,14,0.35)] transition hover:scale-105 hover:bg-[#882925]"
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            {/* Góc cung đình hồi văn tinh xảo */}
+            {[
+              'left-3.5 top-3.5',
+              'right-3.5 top-3.5 -scale-x-100',
+              'bottom-3.5 left-3.5 -scale-y-100',
+              'bottom-3.5 right-3.5 -scale-x-100 -scale-y-100',
+            ].map((pos, idx) => (
+              <svg
+                key={idx}
+                aria-hidden="true"
+                viewBox="0 0 32 32"
+                className={`pointer-events-none absolute h-6 w-6 text-[#9B682C]/65 ${pos}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.2"
+              >
+                <path d="M2 20 V4 H20" />
+                <path d="M2 10 H10 V2" />
               </svg>
-              <span>Mở thiệp</span>
-            </button>
+            ))}
+
+            <div className="relative z-10 flex flex-col items-center">
+              {/* Ấn Song Hỷ đỏ son viền vàng nổi bật */}
+              <button
+                type="button"
+                onClick={handleOpenClick}
+                aria-label="Chạm vào ấn Song Hỷ để mở thiệp"
+                className="relative flex h-[68px] w-[68px] cursor-pointer items-center justify-center rounded-full border-2 border-[#E5BA7D] bg-[radial-gradient(circle_at_30%_28%,#A8312B,#6E110E_74%,#4A0707)] text-2xl font-bold text-[#FCEAD0] shadow-[0_10px_24px_rgba(104,14,14,0.34)] transition-transform duration-300 hover:scale-105"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-1.5 rounded-full border border-[#E5BA7D]/45"
+                />
+                <span className="font-serif leading-none">囍</span>
+              </button>
+
+              {/* Monogram tên viết tắt hai họ */}
+              <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#882925]/30 bg-white/65 px-3.5 py-0.5 text-[11px] font-semibold italic tracking-[0.16em] text-[#680E0E]">
+                <span>{groomInitial}</span>
+                <span className="h-1 w-1 rounded-full bg-[#B57B3C]" aria-hidden="true" />
+                <span>{brideInitial}</span>
+              </div>
+
+              <h1
+                className="mt-3.5 text-[28px] font-semibold uppercase tracking-wide text-[#680E0E] sm:text-[30px]"
+                style={{ fontFamily: 'var(--font-playfair), var(--font-lora), "Times New Roman", serif' }}
+              >
+                {groomName}
+              </h1>
+              <span
+                className="my-0.5 block text-lg italic text-[#A56A2C]"
+                style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), serif' }}
+              >
+                &amp;
+              </span>
+              <h2
+                className="text-[28px] font-semibold uppercase tracking-wide text-[#680E0E] sm:text-[30px]"
+                style={{ fontFamily: 'var(--font-playfair), var(--font-lora), "Times New Roman", serif' }}
+              >
+                {brideName}
+              </h2>
+
+              {/* Đường phân cách kim cương vàng */}
+              <div className="my-4 flex w-44 items-center gap-2.5">
+                <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#B57B3C]/65" />
+                <span className="h-2 w-2 rotate-45 border border-[#B57B3C] bg-[#E5BA7D]/45" aria-hidden="true" />
+                <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#B57B3C]/65" />
+              </div>
+
+              <p className="text-xs font-semibold tracking-[0.24em] text-[#882925]">
+                {vnDateText}
+              </p>
+
+              {/* Hộp kính mời khách quý */}
+              <div className="mt-4 w-full max-w-[262px] rounded-xl border border-[#C69C6D]/45 bg-white/70 px-4 py-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#882925]/80">
+                  Trân trọng kính mời
+                </p>
+                <p
+                  className="mt-1 break-words text-lg font-bold text-[#680E0E]"
+                  style={{ fontFamily: 'var(--font-playfair), var(--font-lora), serif' }}
+                >
+                  {guestName}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleOpenClick}
+                className="relative mt-6 inline-flex items-center justify-center overflow-hidden rounded-full border border-[#F0D3A0]/55 bg-gradient-to-r from-[#5F0D0D] via-[#882925] to-[#5F0D0D] px-9 py-3 text-xs font-bold uppercase tracking-[0.18em] text-[#FCEAD0] shadow-[0_10px_24px_rgba(104,14,14,0.34)] transition-transform duration-300 hover:scale-105 active:scale-95"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 h-full w-10"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent)',
+                    animation: 'button-shine 3.4s ease-in-out infinite',
+                  }}
+                />
+                <span className="relative z-10">Chạm để mở thiệp</span>
+              </button>
+
+              <p className="mt-3 text-[11px] italic text-[#882925]/75">
+                Chạm mở thiệp để lắng nghe giai điệu ngày vui
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -388,75 +484,126 @@ export function SplashEnvelope({
 
     return (
       <div
-        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-hidden bg-[#913636] p-5 transition-all duration-700 ${isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+        className={`fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-y-auto bg-[#8D3232] p-4 transition-all duration-700 ease-out sm:p-6 ${isOpening ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
           }`}
+        style={{
+          background: 'radial-gradient(circle at 50% 25%, #A34242 0%, #7C2828 58%, #4F1515 100%)',
+        }}
         role="dialog"
         aria-modal="true"
         aria-label="Màn hình mở thiệp Cắt Dán Cổ Điển"
       >
         <div
           aria-hidden="true"
-          className="vc-halftone-cream pointer-events-none absolute right-0 top-0 h-56 w-56 opacity-70"
+          className="vc-halftone-cream pointer-events-none fixed right-0 top-0 h-56 w-56 opacity-60"
         />
+        <BotanicalLineSprig className="pointer-events-none fixed -bottom-4 -left-4 hidden h-56 w-36 opacity-50 sm:block" />
+        <BotanicalLineSprig className="pointer-events-none fixed -right-4 top-8 hidden h-52 w-32 -scale-x-100 opacity-40 sm:block" />
 
-        <div className="relative w-full max-w-[350px]">
-          {/* Băng keo giấy kraft dán góc trên */}
-          <span
+        <div className="relative z-10 my-auto w-full max-w-[368px]">
+          {/* Tờ giấy kraft nghiêng phía sau tạo chiều sâu cắt dán thủ công */}
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-3 left-1/2 z-20 h-6 w-28 -translate-x-1/2 -rotate-2 bg-[#D6C4AA]/90 shadow-sm"
+            className="pointer-events-none absolute -inset-x-2 bottom-2 top-3 -rotate-[3deg] rounded-sm bg-[#CEB89B] opacity-90 shadow-[0_18px_38px_rgba(34,8,8,0.38)]"
           />
 
+          {/* Băng keo giấy kraft dán chéo góc trên */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-3 left-1/2 z-20 h-6 w-28 -translate-x-1/2 -rotate-2 bg-[#E3D3BA]/92 shadow-sm"
+          />
+
+          {/* Tờ thiệp giấy kem xé tay cả mép trên lẫn mép dưới */}
           <div
-            className="relative overflow-hidden rounded-sm bg-[#E6D9C7] px-7 pb-8 pt-10 text-center text-[#7A2929] shadow-[0_24px_54px_rgba(40,12,12,0.45)]"
+            className="relative overflow-hidden bg-[#F1E6D6] px-7 pb-9 pt-10 text-center text-[#6E2020] shadow-[0_26px_62px_rgba(32,8,8,0.48)]"
             style={{
               backgroundImage:
-                'radial-gradient(rgba(145,54,54,0.06) 1px, transparent 1px)',
+                'radial-gradient(rgba(145,54,54,0.065) 1px, transparent 1px)',
               backgroundSize: '14px 14px',
             }}
           >
-            <p
-              className="text-3xl italic text-[#913636]"
-              style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif', transform: 'rotate(-2deg)' }}
+            {/* Viền chỉ mảnh cổ điển bên trong */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-3 border border-[#913636]/20"
+            />
+
+            {/* Tem bưu điện cổ điển có răng cưa góc trên phải */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-5 top-5 flex h-14 w-12 rotate-[7deg] flex-col items-center justify-center border border-dashed border-[#913636]/55 bg-[#FAF4EC]/90 p-1 text-[8px] font-bold uppercase tracking-widest text-[#913636]/80 shadow-sm"
             >
-              We&apos;re Married
-            </p>
+              <span>POST</span>
+              <span className="my-0.5 h-px w-6 bg-[#913636]/40" />
+              <span className="text-[11px] font-serif">囍</span>
+            </div>
 
-            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.26em] text-[#913636]/80">
-              TRÂN TRỌNG KÍNH MỜI
-            </p>
-            <p className="mt-1 text-base font-bold text-[#6E1F1F]">{guestName}</p>
-
-            <div className="mx-auto my-5 h-px w-28 bg-[#913636]/30" />
-
-            <h1
-              className="text-3xl font-light tracking-wide text-[#7A2929]"
-              style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
-            >
-              {groomName}
-            </h1>
-            <span className="my-0.5 block text-lg italic text-[#913636]">&amp;</span>
-            <h2
-              className="text-3xl font-light tracking-wide text-[#7A2929]"
-              style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
-            >
-              {brideName}
-            </h2>
-
-            <p className="mt-5 inline-block border-b border-t border-[#913636]/35 px-4 py-1 text-xs font-medium tracking-[0.24em] text-[#7A2929]">
-              {vnDateText}
-            </p>
-
-            <div className="mt-7">
-              <button
-                type="button"
-                onClick={handleOpenClick}
-                className="inline-flex items-center gap-2 rounded-full bg-[#913636] px-8 py-3 text-xs font-bold uppercase tracking-[0.18em] text-[#FFFDF9] shadow-[0_8px_20px_rgba(145,54,54,0.35)] transition hover:scale-105 hover:bg-[#7A2929]"
+            <div className="relative z-10 flex flex-col items-center">
+              <p
+                className="pr-8 text-[34px] italic leading-tight text-[#913636]"
+                style={{ fontFamily: 'var(--font-dancing-script), "Times New Roman", Times, serif', transform: 'rotate(-2deg)' }}
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                </svg>
-                <span>Mở thiệp</span>
-              </button>
+                We&apos;re Married
+              </p>
+
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#913636]/70">
+                Save The Date • Scrapbook
+              </p>
+
+              {/* Tên cặp đôi serif thanh mảnh */}
+              <h1
+                className="mt-5 text-[32px] font-medium leading-[1.2] tracking-wide text-[#6E1F1F]"
+                style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
+              >
+                {groomName}
+              </h1>
+              <span className="my-0.5 block text-lg italic text-[#913636]">&amp;</span>
+              <h2
+                className="text-[32px] font-medium leading-[1.2] tracking-wide text-[#6E1F1F]"
+                style={{ fontFamily: 'var(--font-cormorant), var(--font-lora), "Times New Roman", serif' }}
+              >
+                {brideName}
+              </h2>
+
+              <p className="mt-4 inline-block border-b border-t border-dashed border-[#913636]/45 px-5 py-1 text-xs font-semibold tracking-[0.24em] text-[#7A2929]">
+                {vnDateText}
+              </p>
+
+              {/* Nhãn giấy mời khách quý dán nghiêng nhẹ */}
+              <div className="mt-5 w-full max-w-[258px] rotate-[0.6deg] border border-[#913636]/25 bg-[#FAF5EE]/92 px-4 py-3 shadow-sm">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#913636]/75">
+                  Trân trọng kính mời
+                </p>
+                <p
+                  className="mt-1 break-words text-lg font-bold text-[#6E1F1F]"
+                  style={{ fontFamily: 'var(--font-playfair), var(--font-lora), serif' }}
+                >
+                  {guestName}
+                </p>
+              </div>
+
+              <div className="mt-6">
+                <button
+                  type="button"
+                  onClick={handleOpenClick}
+                  className="relative inline-flex items-center justify-center overflow-hidden rounded-full bg-[#8D3232] px-9 py-3 text-xs font-bold uppercase tracking-[0.18em] text-[#FFFDF9] shadow-[0_10px_24px_rgba(124,40,40,0.38)] transition hover:scale-105 hover:bg-[#732323]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 h-full w-10"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent)',
+                      animation: 'button-shine 3.4s ease-in-out infinite',
+                    }}
+                  />
+                  <span className="relative z-10">Chạm để mở thiệp</span>
+                </button>
+              </div>
+
+              <p className="mt-3 text-[11px] italic text-[#7A2929]/75">
+                Chạm mở thiệp để lắng nghe giai điệu kỷ niệm
+              </p>
             </div>
           </div>
         </div>
