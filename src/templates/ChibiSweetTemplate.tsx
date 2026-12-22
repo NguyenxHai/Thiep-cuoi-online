@@ -47,7 +47,7 @@ export function ChibiSweetTemplate({
 
   const heroCoverPhoto = resolveCuratedHeroPhoto(
     wedding.cover_image_url,
-    template.thumbnail_url || PHOTO_SETS.garden.hero,
+    PHOTO_SETS.garden.hero,
   );
 
   return (
@@ -148,7 +148,7 @@ export function ChibiSweetTemplate({
                       }}
                     >
                       <img
-                        src={template.thumbnail_url || wedding.cover_image_url || ''}
+                        src={heroCoverPhoto}
                         alt={`${wedding.groom_info.short_name} và ${wedding.bride_info.short_name}`}
                         decoding="async"
                         className="aspect-[4/5] w-full rounded-[1.5rem] object-cover"

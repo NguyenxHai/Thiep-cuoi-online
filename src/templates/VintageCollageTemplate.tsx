@@ -480,10 +480,10 @@ export function VintageCollageTemplate({
                   </ScrollReveal>
                 </div>
 
-                <div className="relative mt-9">
+                <div className="relative mt-6">
                   <TornPaperEdge variant="crimson-to-kraft" />
 
-                  <div className="relative bg-[#D8C5A8] pb-3 pt-1">
+                  <div className="relative bg-[#D8C5A8] pb-3 pt-4">
                     <KraftRulerColumn className="absolute bottom-2 left-0 top-1 z-10 w-6" />
 
                     <div
@@ -494,7 +494,7 @@ export function VintageCollageTemplate({
                       you make my heart smile every day &amp; always...
                     </div>
 
-                    <div className="relative z-20 mx-auto -mt-12 w-[82%] max-w-[330px]">
+                    <div className="relative z-20 mx-auto -mt-3 w-[82%] max-w-[330px]">
                       <div
                         className="vc-sticker-cutout relative overflow-hidden rounded-[22px] bg-[#913636]"
                         onClick={() => setLightboxUrl(heroPhoto)}

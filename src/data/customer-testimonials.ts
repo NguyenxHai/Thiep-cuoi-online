@@ -37,6 +37,19 @@ export const CUSTOMER_TESTIMONIALS: CustomerTestimonialItem[] = [
     packageName: 'Gói Premium',
   },
   {
+    id: 'rv-19',
+    coupleName: 'Văn Tùng & Thu Trang',
+    initials: 'T & T',
+    location: 'Nam Định',
+    weddingMonth: 'Tháng 11/2026',
+    ratingDisplay: '4.5 / 5',
+    quote:
+      'Làm thiệp đẹp nha mn ơi, lúc đầu vợ mình cứ sợ gửi link thì các bác ở quê không biết bấm kiểu gì mà tới lúc gửi xong mở lên nhìn rõ chữ to nên ai cũng xem được hết. Cơ mà lúc đầu mình gửi ảnh hơi lộn xộn nên bên shop làm lại giúp 2 lần, chờ tầm tối hôm sau mới xong chứ không liền trong ngày được, bù lại nhận link xong ưng lắm luôn, mấy đứa bạn cùng lớp còn khen nhìn sang xịn.',
+    templateName: 'Royal Ivory',
+    templateSlug: 'royal-ivory',
+    packageName: 'Gói Nâng cao',
+  },
+  {
     id: 'rv-03',
     coupleName: 'Hoàng Phúc & Ngọc Trâm',
     initials: 'P & T',
@@ -60,6 +73,19 @@ export const CUSTOMER_TESTIMONIALS: CustomerTestimonialItem[] = [
       'Nhà mình có in ít thiệp giấy để gửi tận tay ông bà họ hàng lớn tuổi ở quê, còn toàn bộ bạn bè đại học và đồng nghiệp đều gửi thiệp điện tử của Chạm Studio. Tổng chi phí nhẹ hơn dự tính rất nhiều mà ai nhận cũng xem được rõ lịch trình và bản đồ.',
     templateName: 'Long Phụng Đỏ',
     templateSlug: 'long-phung-do',
+    packageName: 'Gói Cơ bản',
+  },
+  {
+    id: 'rv-20',
+    coupleName: 'Đình Nam & Ngọc Ánh',
+    initials: 'N & A',
+    location: 'Bắc Ninh',
+    weddingMonth: 'Tháng 10/2026',
+    ratingDisplay: '4.0 / 5',
+    quote:
+      'Thiệp đẹp màu nâu nhẹ nhìn ngoài rất ưng mắt, giá vậy là ok rồi chứ đi in hết cả bộ thì tốn. Mình trừ 1 sao nhẹ tại hôm nhắn tin buổi trưa hỏi đổi bài nhạc nền đợi hơi lâu tầm hơn tiếng mới thấy rep, chắc bên bạn đang đông khách mùa cưới. Lúc rep lại thì đổi nhạc với sửa tên bố mẹ nhanh gọn, nói chung ổn áp nên giới thiệu cho em gái sắp cưới luôn.',
+    templateName: 'Hoa Mộc Nâu',
+    templateSlug: 'hoa-moc-nau',
     packageName: 'Gói Cơ bản',
   },
   {
@@ -99,6 +125,19 @@ export const CUSTOMER_TESTIMONIALS: CustomerTestimonialItem[] = [
       'Bạn bè mình nhiều người đang làm việc ở Nhật và Úc không về dự kịp, nhờ hộp mừng cưới có sẵn mã chuyển khoản với nút sao chép nhanh mà mọi người gửi lời chúc lẫn quà cưới rất gọn, không phải nhắn hỏi đi hỏi lại số tài khoản.',
     templateName: 'Olive Calla',
     templateSlug: 'olive-calla',
+    packageName: 'Gói Nâng cao',
+  },
+  {
+    id: 'rv-21',
+    coupleName: 'Quang Huy & Bích Ngọc',
+    initials: 'H & N',
+    location: 'Nghệ An',
+    weddingMonth: 'Tháng 09/2026',
+    ratingDisplay: '4.5 / 5',
+    quote:
+      'Ổn nha, thích cái kiểu mở phong bì xong ảnh nó hiện lên nhìn hay hay. Mình không rành công nghệ lắm lúc đầu loay hoay mãi không biết cách tự gõ tên khách vô link, hỏi lại bạn tư vấn thì được gửi hướng dẫn làm thử 2 cái là hiểu ngay. Có 1 chỗ nhỏ là ảnh bìa lúc share qua Zalo cắt hơi sát đầu chú rể xong nhắn bảo shop căn lại tí là đẹp liền.',
+    templateName: 'Phong Bì Xanh Rêu',
+    templateSlug: 'phong-bi-xanh-reu',
     packageName: 'Gói Nâng cao',
   },
   {
@@ -152,6 +191,19 @@ export const CUSTOMER_TESTIMONIALS: CustomerTestimonialItem[] = [
     packageName: 'Gói Premium',
   },
   {
+    id: 'rv-22',
+    coupleName: 'Thanh Sơn & Mỹ Linh',
+    initials: 'S & L',
+    location: 'Đồng Nai',
+    weddingMonth: 'Tháng 08/2026',
+    ratingDisplay: '4.0 / 5',
+    quote:
+      'Mình đặt mẫu màu hồng này vì vợ thích, nhìn dễ thương lắm mà gửi cho bạn bè ai cũng khen thiệp chạy mượt không bị nặng máy. Trừ nhẹ một chút là kho mẫu nhiều quá lúc chọn hai vợ chồng phân vân cả tối với lại gói cơ bản chỉ để được 10 tấm hình nên phải lọc bỏ bớt mấy tấm chụp ngoại cảnh hơi tiếc. Còn lại mọi thứ ok, làm nhanh đúng hẹn.',
+    templateName: 'Anh Đào Hồng',
+    templateSlug: 'anh-dao-hong',
+    packageName: 'Gói Cơ bản',
+  },
+  {
     id: 'rv-12',
     coupleName: 'Hữu Phước & Diệu Linh',
     initials: 'P & L',
@@ -202,6 +254,19 @@ export const CUSTOMER_TESTIMONIALS: CustomerTestimonialItem[] = [
     templateName: 'Trắng Xám Nơ Đỏ',
     templateSlug: 'trang-xam-no-do',
     packageName: 'Gói Cơ bản',
+  },
+  {
+    id: 'rv-23',
+    coupleName: 'Hoàng Việt & Minh Châu',
+    initials: 'V & C',
+    location: 'Thái Nguyên',
+    weddingMonth: 'Tháng 07/2026',
+    ratingDisplay: '4.5 / 5',
+    quote:
+      'Nói thật là ban đầu mình không định làm thiệp online đâu tại nghĩ nó hơi sơ sài, nhưng vợ cứ bảo làm để gửi bạn đại học ở xa cho tiện. Ai ngờ nhận bản hoàn chỉnh xong thấy đẹp thật sự á, kiểu tinh tế chứ không bị màu mè quá, phần bản đồ bấm phát ra đúng nhà hàng luôn. Hơi tiếc nhỏ xíu là giá mà có thêm mục ghi chú chỗ gửi xe riêng ở đầu trang nữa thì tiện hơn, nhưng ghi vào phần dặn dò ở dưới cũng vẫn ổn.',
+    templateName: 'Bạch Liên',
+    templateSlug: 'bach-lien',
+    packageName: 'Gói Nâng cao',
   },
   {
     id: 'rv-16',

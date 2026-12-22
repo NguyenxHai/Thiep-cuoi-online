@@ -202,30 +202,54 @@ export function ThiepCuoi44Template({
               {/* ==================== 1. HERO COVER PHONG BÌ KEM HOA CÚC ==================== */}
               <header className="relative flex flex-col items-center justify-start text-center z-10 px-5 pt-16 pb-12 overflow-hidden">
                 {/* Cành hoa cúc viền góc trên */}
-                <div
+                <svg
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-2 -right-4 w-40 h-40 opacity-80 z-0"
+                  viewBox="0 0 110 110"
+                  className="pointer-events-none absolute -top-2 -right-3 w-28 h-28 opacity-80 z-0 -scale-x-100"
                 >
-                  <Image
-                    src="/templates/thiep-cuoi-44/images/daisy_corner_1.png"
-                    alt=""
-                    fill
-                    priority
-                    className="object-contain"
-                  />
-                </div>
-                <div
+                  <g fill="none" stroke="#8C997A" strokeWidth="1.3" strokeLinecap="round" strokeOpacity="0.65">
+                    <path d="M12 102 C26 70 46 46 76 24" />
+                    <path d="M24 78 C12 72 14 56 26 56" fill="#A6B494" fillOpacity="0.3" />
+                    <path d="M40 62 C54 64 60 52 52 44" fill="#A6B494" fillOpacity="0.3" />
+                  </g>
+                  <g transform="translate(58,34)">
+                    {Array.from({ length: 10 }).map((_, p) => (
+                      <ellipse key={p} cx="0" cy="-11" rx="3.4" ry="8.5" fill="#FFFFFF" stroke="#D9CEBC" strokeWidth="0.6" transform={`rotate(${p * 36})`} />
+                    ))}
+                    <circle cx="0" cy="0" r="5" fill="#E0B85A" />
+                    <circle cx="-1.2" cy="-1.2" r="2" fill="#F2D785" />
+                  </g>
+                  <g transform="translate(28,54) scale(0.7)">
+                    {Array.from({ length: 8 }).map((_, p) => (
+                      <ellipse key={p} cx="0" cy="-10" rx="3.3" ry="7.5" fill="#FFFFFF" stroke="#D9CEBC" strokeWidth="0.6" transform={`rotate(${p * 45})`} />
+                    ))}
+                    <circle cx="0" cy="0" r="4.6" fill="#E0B85A" />
+                  </g>
+                </svg>
+                <svg
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-4 -left-6 w-36 h-36 opacity-75 z-0"
+                  viewBox="0 0 110 110"
+                  className="pointer-events-none absolute -top-2 -left-3 w-28 h-28 opacity-80 z-0"
                 >
-                  <Image
-                    src="/templates/thiep-cuoi-44/images/daisy_branch_1.png"
-                    alt=""
-                    fill
-                    priority
-                    className="object-contain"
-                  />
-                </div>
+                  <g fill="none" stroke="#8C997A" strokeWidth="1.3" strokeLinecap="round" strokeOpacity="0.65">
+                    <path d="M12 102 C26 70 46 46 76 24" />
+                    <path d="M24 78 C12 72 14 56 26 56" fill="#A6B494" fillOpacity="0.3" />
+                    <path d="M40 62 C54 64 60 52 52 44" fill="#A6B494" fillOpacity="0.3" />
+                  </g>
+                  <g transform="translate(58,34)">
+                    {Array.from({ length: 10 }).map((_, p) => (
+                      <ellipse key={p} cx="0" cy="-11" rx="3.4" ry="8.5" fill="#FFFFFF" stroke="#D9CEBC" strokeWidth="0.6" transform={`rotate(${p * 36})`} />
+                    ))}
+                    <circle cx="0" cy="0" r="5" fill="#E0B85A" />
+                    <circle cx="-1.2" cy="-1.2" r="2" fill="#F2D785" />
+                  </g>
+                  <g transform="translate(28,54) scale(0.7)">
+                    {Array.from({ length: 8 }).map((_, p) => (
+                      <ellipse key={p} cx="0" cy="-10" rx="3.3" ry="7.5" fill="#FFFFFF" stroke="#D9CEBC" strokeWidth="0.6" transform={`rotate(${p * 45})`} />
+                    ))}
+                    <circle cx="0" cy="0" r="4.6" fill="#E0B85A" />
+                  </g>
+                </svg>
 
                 <ScrollReveal ready={isIntroReady} requireScroll={false} variant="text-reveal">
                   <p className="text-[11px] uppercase tracking-[0.3em] text-[#8C7B6A] font-semibold">
@@ -263,13 +287,12 @@ export function ThiepCuoi44Template({
 
                 <ScrollReveal ready={isIntroReady} requireScroll={false} delayMs={180} variant="slide-up">
                   {/* Họa tiết dải hoa cúc trang trí */}
-                  <div className="relative mt-6 w-36 h-8 mx-auto opacity-80">
-                    <Image
-                      src="/templates/thiep-cuoi-44/images/daisy_divider.png"
-                      alt=""
-                      fill
-                      className="object-contain"
-                    />
+                  <div className="mt-6 flex items-center justify-center gap-3 mx-auto w-44 opacity-85" aria-hidden="true">
+                    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#B89B72]/70" />
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#B89B72]" fill="none" stroke="currentColor" strokeWidth="1.2">
+                      <path d="M12 3 L14.2 9.8 L21 12 L14.2 14.2 L12 21 L9.8 14.2 L3 12 L9.8 9.8 Z" fill="#E0B85A" fillOpacity="0.28" />
+                    </svg>
+                    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#B89B72]/70" />
                   </div>
 
                   {/* Ngày tháng cưới trang nhã */}

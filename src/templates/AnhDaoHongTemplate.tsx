@@ -126,9 +126,10 @@ export function AnhDaoHongTemplate({
       {({ primaryEvent, resolvedGuestName, resolvedSide, isIntroReady }) => {
         const weddingContent = (
           <div className="relative mx-auto max-w-[500px] overflow-hidden bg-[#FFF8F8] text-[#4A1D24] shadow-2xl selection:bg-[#C96868] selection:text-white">
-            
+
             {/* Style & Animation nội tại của mẫu Anh Đào - Hồng */}
-            <style dangerouslySetInnerHTML={{ __html: `
+            <style dangerouslySetInnerHTML={{
+              __html: `
               @keyframes adh-rise { 0% { opacity: 0; transform: translateY(24px); filter: blur(4px); } 100% { opacity: 1; transform: translateY(0); filter: blur(0); } }
               @keyframes adh-write { 0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateX(-8px); } 100% { opacity: 1; clip-path: inset(-20% -10% -20% 0); transform: translateX(0); } }
               @keyframes adh-polaroid { 0% { opacity: 0; transform: translateY(40px) rotate(-14deg) scale(.9); } 70% { opacity: 1; transform: translateY(-4px) rotate(7deg) scale(1.01); } 100% { opacity: 1; transform: translateY(0) rotate(5deg) scale(1); } }
@@ -153,9 +154,9 @@ export function AnhDaoHongTemplate({
 
             {/* ==================== 1. BÌA THIỆP / HERO SECTION (ANH ĐÀO HỒNG) ==================== */}
             <section id="cover" className="relative isolate overflow-hidden pt-8 pb-12 px-6 border-b border-[#F5DADA] bg-gradient-to-b from-white via-[#FFF8F8] to-[#FFF8F8]">
-              
+
               {/* Cành hoa anh đào bung nở ở góc trên */}
-              <div className="pointer-events-none absolute -top-6 -right-10 w-[80%] max-w-[380px] z-20">
+              <div className="pointer-events-none absolute -top-8 -right-14 w-[62%] max-w-[290px] z-0 opacity-70">
                 <Image
                   src={sakuraBranchImage}
                   alt="Cành hoa anh đào bung nở"
@@ -167,7 +168,7 @@ export function AnhDaoHongTemplate({
               </div>
 
               <div className="relative z-10 max-w-[420px] mx-auto text-left">
-                
+
                 {/* Lời đề tặng đầu thiệp */}
                 <div className="adh-rise mb-6">
                   <span className="inline-block px-3 py-1 rounded-full text-[11px] uppercase font-bold tracking-[0.25em] bg-[#C96868]/10 text-[#C96868] border border-[#C96868]/20">
@@ -458,9 +459,8 @@ export function AnhDaoHongTemplate({
                       <button
                         type="button"
                         onClick={() => setSelectedPhotoIndex(index)}
-                        className={`relative w-full overflow-hidden rounded-lg bg-black/5 focus:outline-none focus:ring-2 focus:ring-[#C96868] transition-transform active:scale-95 ${
-                          index === 0 ? 'h-full aspect-[3/3.8]' : 'aspect-[3/4]'
-                        }`}
+                        className={`relative w-full overflow-hidden rounded-lg bg-black/5 focus:outline-none focus:ring-2 focus:ring-[#C96868] transition-transform active:scale-95 ${index === 0 ? 'h-full aspect-[3/3.8]' : 'aspect-[3/4]'
+                          }`}
                       >
                         <Image
                           src={url}

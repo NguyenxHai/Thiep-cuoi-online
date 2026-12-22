@@ -17,6 +17,7 @@ import { WeddingInvitationShell } from '@/components/wedding/WeddingInvitationSh
 import { WeddingVideoShowcase } from '@/components/wedding/WeddingVideoShowcase';
 import type { RenderedWeddingPayload } from '@/services/wedding-renderer.service';
 import type { PreferredGuestSide } from '@/utils/guest-personalization';
+import { PHOTO_SETS } from '@/utils/photo-sets';
 import { resolveCuratedAlbumPhotos, resolveCuratedHeroPhoto } from '@/utils/storage-url';
 import { resolveWeddingCopy } from '@/utils/wedding-copy';
 
@@ -39,14 +40,7 @@ const TOC_SECTIONS: QuickTocSectionItem[] = [
   { id: 'rsvp', label: 'Sổ lưu bút' },
 ];
 
-const DEFAULT_ALBUM_PHOTOS = [
-  '/templates/hoa-lua-nau/images/img_9.webp',
-  '/templates/hoa-lua-nau/images/img_18.webp',
-  '/templates/hoa-lua-nau/images/img_36.webp',
-  '/templates/hoa-lua-nau/images/img_45.webp',
-  '/templates/hoa-lua-nau/images/img_54.webp',
-  '/templates/hoa-lua-nau/images/img_27.webp',
-];
+const DEFAULT_ALBUM_PHOTOS = PHOTO_SETS.garden.portraits.slice(0, 6);
 
 const WEDDING_TIMELINE_ITEMS = [
   { time: '17:30', title: 'Đón tiếp khách mời', desc: 'Đón chào quan viên hai họ và các vị khách quý tại sảnh tiệc' },
@@ -91,7 +85,7 @@ export function HoaLuaNauTemplate({
   const ribbonBannerImage = '/templates/hoa-lua-nau/images/img_27.webp';
   const heroImage = resolveCuratedHeroPhoto(
     wedding.cover_image_url,
-    '/templates/hoa-lua-nau/images/img_9.webp',
+    PHOTO_SETS.garden.hero,
   );
 
   const albumImages = resolveCuratedAlbumPhotos(
@@ -153,7 +147,7 @@ export function HoaLuaNauTemplate({
             <section id="cover" className="relative isolate overflow-hidden pt-10 pb-12 px-6 border-b border-[#E8DBCF] bg-gradient-to-b from-[#FFFDF9] via-[#FAF3EA] to-[#FAF3EA]">
               
               {/* Dải lụa nâu óng ả vắt góc trên bên phải */}
-              <div className="pointer-events-none absolute -top-4 -right-12 w-[85%] max-w-[420px] z-20">
+              <div className="pointer-events-none absolute -top-4 -right-12 w-[72%] max-w-[330px] z-0 opacity-45">
                 <Image
                   src={ribbonBannerImage}
                   alt="Dải hoa lụa nâu óng ả"

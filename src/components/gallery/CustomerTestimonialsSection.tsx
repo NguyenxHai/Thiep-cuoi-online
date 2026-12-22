@@ -18,6 +18,12 @@ export function CustomerTestimonialsSection() {
   const [visibleCount, setVisibleCount] = useState<number>(INITIAL_VISIBLE_COUNT);
 
   const totalCount = CUSTOMER_TESTIMONIALS.length;
+  const averageRating = (
+    CUSTOMER_TESTIMONIALS.reduce((sum, item) => {
+      const parsed = Number.parseFloat(item.ratingDisplay);
+      return sum + (Number.isFinite(parsed) ? parsed : 5);
+    }, 0) / Math.max(1, totalCount)
+  ).toFixed(1);
   const visibleItems = CUSTOMER_TESTIMONIALS.slice(0, visibleCount);
   const remainingCount = Math.max(0, totalCount - visibleItems.length);
   const isExpandedAll = remainingCount === 0 && totalCount > INITIAL_VISIBLE_COUNT;
@@ -47,7 +53,7 @@ export function CustomerTestimonialsSection() {
       <div className="mx-auto mt-6 grid max-w-2xl grid-cols-3 divide-x divide-site-line rounded-2xl border border-site-line bg-site-surface py-3.5 text-center shadow-sm sm:py-4">
         <div className="px-2">
           <p className="font-siteSans text-lg font-semibold text-site-ink tabular-nums sm:text-2xl">
-            4.9 / 5
+            {averageRating} / 5
           </p>
           <p className="mt-0.5 text-[11px] text-site-muted sm:text-xs">
             Mức độ hài lòng
